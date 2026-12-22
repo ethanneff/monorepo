@@ -5,11 +5,7 @@ const schema = JSON.stringify({
   '@type': 'Person',
   jobTitle: site.role,
   name: site.name,
-  sameAs: [
-    'https://github.com/ethanneff',
-    'https://linkedin.com/in/ethanneff',
-    'https://x.com/ethanneff',
-  ],
+  sameAs: Object.values(site.profiles),
   url: site.url,
 });
 
