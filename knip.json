@@ -5,8 +5,7 @@
     "**/eslint.config.mjs",
     "**/jest.*.js",
     "**/babel.config.js",
-    "**/*.web.*",
-    "**/postcss.config.mjs"
+    "**/*.web.*"
   ],
   "rules": {
     "binaries": "off",

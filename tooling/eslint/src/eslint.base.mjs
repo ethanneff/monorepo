@@ -12,7 +12,6 @@ import perfectionist from 'eslint-plugin-perfectionist';
 import prettier from 'eslint-plugin-prettier/recommended';
 import promise from 'eslint-plugin-promise';
 import react from 'eslint-plugin-react';
-import reactCompiler from 'eslint-plugin-react-compiler';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import useEffect from 'eslint-plugin-react-you-might-not-need-an-effect';
@@ -30,15 +29,11 @@ const configs = {
     parser: typescriptPlugin.parser,
     parserOptions: { projectService: true },
   },
-  plugins: {
-    'react-compiler': reactCompiler, // https://www.npmjs.com/package/eslint-plugin-react-compiler
-  },
   ignores: ['dist', 'node_modules', 'build'],
 };
 
 const rules = {
   rules: {
-    'react-compiler/react-compiler': 'error',
     // plugin default overrides
     '@next/next/no-html-link-for-pages': 'off',
     'react/react-in-jsx-scope': 'off', // not needed with react 17+
@@ -206,7 +201,7 @@ export default defineConfig(
     react.configs.flat['all'],
     react.configs.flat['jsx-runtime'], // https://github.com/jsx-eslint/eslint-plugin-react
   ]),
-  reactHooks.configs.flat.recommended, // https://github.com/facebook/react/tree/main/packages/eslint-plugin-react-hooks
+  reactHooks.configs.flat.recommended, // includes react compiler rules: https://react.dev/reference/eslint-plugin-react-hooks
   reactPlugin.configs['recommended-type-checked'], // https://github.com/Rel1cx/eslint-react
   reactRefresh.configs['recommended'], // https://github.com/ArnaudBarre/eslint-plugin-react-refresh
   useEffect.configs.recommended, // https://github.com/NickvanDyke/eslint-plugin-react-you-might-not-need-an-effect
