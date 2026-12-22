@@ -1,12 +1,12 @@
 {
   "dependencies": {
-    "@react-navigation/native": "7.5.1",
+    "@react-navigation/native": "7.5.5",
     "@shared/components": "workspace:*",
     "@shared/store": "workspace:*",
     "@shared/utils": "workspace:*",
     "@vercel/analytics": "2.0.1",
-    "@vercel/speed-insights": "2.0.0",
-    "next": "16.4.3",
+    "@vercel/speed-insights": "2.1.1",
+    "next": "16.5.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native-web": "0.21.4"
