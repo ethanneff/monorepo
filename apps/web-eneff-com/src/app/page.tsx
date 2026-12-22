@@ -13,7 +13,9 @@ import { SkillsSection } from '@/src/components/SkillsSection';
 const sections = ['intro', 'work', 'skills', 'connect'];
 
 const Home = () => {
-  const [activeSection, setActiveSection] = useState('intro');
+  const [currentSection, setCurrentSection] = useState('intro');
+  const [isAtPageEnd, setIsAtPageEnd] = useState(false);
+  const pageEndRef = useRef<HTMLDivElement>(null);
   const sectionsRef = useRef<(HTMLElement | null)[]>([]);
 
   useEffect(() => {
@@ -21,11 +23,11 @@ const Home = () => {
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
+            setCurrentSection(entry.target.id);
           }
         }
       },
-      // Active section is the one crossing a line 60% down the viewport.
+      // Current section is the one crossing a line 60% down the viewport.
       { rootMargin: '-60% 0px -40% 0px' },
     );
 
@@ -39,6 +41,23 @@ const Home = () => {
       observer.disconnect();
     };
   }, []);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      setIsAtPageEnd(entries.at(-1)?.isIntersecting ?? false);
+    });
+
+    if (pageEndRef.current) {
+      observer.observe(pageEndRef.current);
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  // On tall screens the last section ends the page before it reaches the line.
+  const activeSection = isAtPageEnd ? 'connect' : currentSection;
 
   const handleReferenceSet = useCallback(
     (index: number) => (element: HTMLElement | null) => {
@@ -60,6 +79,7 @@ const Home = () => {
         <SkillsSection onRefSet={handleReferenceSet(2)} />
         <ConnectSection onRefSet={handleReferenceSet(3)} />
         <Footer />
+        <div ref={pageEndRef} />
       </main>
       <BottomGradient />
     </div>

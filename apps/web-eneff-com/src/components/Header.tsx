@@ -11,7 +11,7 @@ export const Header = ({ onRefSet }: HeaderProperties) => {
 
   return (
     <header
-      className="min-h-screen flex items-center"
+      className="min-h-screen flex items-center max-lg:py-20"
       id="intro"
       ref={onRefSet}
     >

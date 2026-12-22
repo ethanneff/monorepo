@@ -13,20 +13,24 @@ import {
   View,
 } from '@shared/components';
 import { useStore } from '@shared/store';
-import { useEffect } from 'react';
+import { useTheme } from 'next-themes';
+import { useCallback, useEffect } from 'react';
 
 const noop = () => false;
 
 const ComponentsPage = () => {
-  const theme = useStore((state) => state.application.theme);
-  const toggleTheme = useStore(
-    (state) => state.application.actions.toggleTheme,
-  );
-  const isDark = theme === 'dark';
+  const { resolvedTheme, setTheme } = useTheme();
+  const isDark = useStore((state) => state.application.theme === 'dark');
+  const setStoreTheme = useStore((state) => state.application.actions.setTheme);
 
+  // Shared components read their colors from the store, so mirror next-themes.
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', isDark);
-  }, [isDark]);
+    setStoreTheme(resolvedTheme === 'dark' ? 'dark' : 'light');
+  }, [resolvedTheme, setStoreTheme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme(isDark ? 'light' : 'dark');
+  }, [isDark, setTheme]);
 
   return (
     <View style={{ marginHorizontal: 'auto', maxWidth: 640, padding: 24 }}>
