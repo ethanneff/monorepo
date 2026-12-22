@@ -7,12 +7,15 @@ import { ExperienceSection } from '@/src/components/ExperienceSection';
 import { Footer } from '@/src/components/Footer';
 import { Header } from '@/src/components/Header';
 import { Navigation } from '@/src/components/Navigation';
+import { PersonSchema } from '@/src/components/PersonSchema';
 import { SkillsSection } from '@/src/components/SkillsSection';
 
-const sections = ['intro', 'work', 'thoughts', 'connect'];
+const sections = ['intro', 'work', 'skills', 'connect'];
 
 const Home = () => {
-  const [activeSection, setActiveSection] = useState('intro');
+  const [currentSection, setCurrentSection] = useState('intro');
+  const [isAtPageEnd, setIsAtPageEnd] = useState(false);
+  const pageEndRef = useRef<HTMLDivElement>(null);
   const sectionsRef = useRef<(HTMLElement | null)[]>([]);
 
   useEffect(() => {
@@ -20,11 +23,12 @@ const Home = () => {
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
+            setCurrentSection(entry.target.id);
           }
         }
       },
-      { rootMargin: '0px 0px -20% 0px', threshold: 0.3 },
+      // Current section is the one crossing a line 60% down the viewport.
+      { rootMargin: '-60% 0px -40% 0px' },
     );
 
     for (const section of sectionsRef.current) {
@@ -38,6 +42,23 @@ const Home = () => {
     };
   }, []);
 
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      setIsAtPageEnd(entries.at(-1)?.isIntersecting ?? false);
+    });
+
+    if (pageEndRef.current) {
+      observer.observe(pageEndRef.current);
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  // On tall screens the last section ends the page before it reaches the line.
+  const activeSection = isAtPageEnd ? 'connect' : currentSection;
+
   const handleReferenceSet = useCallback(
     (index: number) => (element: HTMLElement | null) => {
       sectionsRef.current[index] = element;
@@ -47,6 +68,7 @@ const Home = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground relative">
+      <PersonSchema />
       <Navigation
         activeSection={activeSection}
         sections={sections}
@@ -57,6 +79,7 @@ const Home = () => {
         <SkillsSection onRefSet={handleReferenceSet(2)} />
         <ConnectSection onRefSet={handleReferenceSet(3)} />
         <Footer />
+        <div ref={pageEndRef} />
       </main>
       <BottomGradient />
     </div>

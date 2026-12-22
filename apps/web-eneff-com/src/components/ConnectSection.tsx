@@ -1,3 +1,4 @@
+import { site } from '@/src/utils/site';
 import { SocialLink } from './SocialLink';
 
 type ConnectSectionProperties = {
@@ -8,20 +9,20 @@ const socials = [
   {
     handle: '@ethanneff',
     name: 'GitHub',
-    url: 'https://github.com/ethanneff',
+    url: site.profiles.github,
   },
   {
     handle: '@ethanneff',
     name: 'LinkedIn',
-    url: 'https://linkedin.com/in/ethanneff',
+    url: site.profiles.linkedin,
   },
   {
     handle: '@ethanneff',
     name: 'Twitter',
-    url: 'https://x.com/ethanneff',
+    url: site.profiles.twitter,
   },
   {
-    handle: '@eneff.com',
+    handle: 'Send me a message',
     name: 'Email',
     url: 'mailto:ethan.t.neff@gmail.com',
   },

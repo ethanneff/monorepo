@@ -7,11 +7,11 @@ type HeaderProperties = {
 };
 
 export const Header = ({ onRefSet }: HeaderProperties) => {
-  const skills = ['React Native', 'React', 'GraphQL', 'Node', 'Go'];
+  const skills = ['React Native', 'React', 'GraphQL', 'Node', 'Go', 'AI'];
 
   return (
     <header
-      className="min-h-screen flex items-center"
+      className="min-h-screen flex items-center max-lg:py-20"
       id="intro"
       ref={onRefSet}
     >
@@ -27,15 +27,15 @@ export const Header = ({ onRefSet }: HeaderProperties) => {
           </div>
 
           <div className="space-y-6 max-w-md">
-            <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed text-foreground">
-              Tech Lead with expertise in scaling mobile systems, building
-              high-performing teams, and driving cross-functional strategic
-              vision.
+            <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed">
+              Staff Software Engineer with expertise in scaling mobile systems,
+              building high-performing teams, and driving cross-functional
+              strategic vision.
             </p>
 
             <div className="flex flex-row gap-6 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                <div className="w-2 h-2 bg-green-500 rounded-full motion-safe:animate-pulse" />
                 Available for work
               </div>
               <div>Sunnyvale, CA</div>
