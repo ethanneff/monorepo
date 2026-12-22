@@ -5,9 +5,9 @@
 Every PR that changes what a user sees (layout, styling, copy, components, screens) includes before and after screenshots in its **Before / After** section, side by side in a table:
 
 ```markdown
-| Before | After |
-|---|---|
-| ![before](<url>) | ![after](<url>) |
+| Before         | After         |
+| -------------- | ------------- |
+| ![before](url) | ![after](url) |
 ```
 
 - **Before** is `master`; **after** is the PR branch. Capture the same screen, viewport, and theme in both.
