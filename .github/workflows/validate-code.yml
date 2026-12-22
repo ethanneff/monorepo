@@ -42,3 +42,6 @@ jobs:
 
       - name: Run format
         run: pnpm format
+        env:
+          # shellcheck downloads its binary from GitHub; authenticate to avoid rate limits
+          GITHUB_TOKEN: ${{ github.token }}
