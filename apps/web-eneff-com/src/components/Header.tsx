@@ -7,7 +7,7 @@ type HeaderProperties = {
 };
 
 export const Header = ({ onRefSet }: HeaderProperties) => {
-  const skills = ['React Native', 'React', 'GraphQL', 'Node', 'Go'];
+  const skills = ['React Native', 'React', 'GraphQL', 'Node', 'Go', 'AI'];
 
   return (
     <header
