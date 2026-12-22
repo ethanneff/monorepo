@@ -14,25 +14,25 @@ const skills: Skill[] = [
   {
     category: 'Foundation',
     excerpt: 'Javascript, SQL, Git, REST APIs, mobile and web development',
-    title: 'Core Technologies',
+    title: 'Core Technologies (13+ years)',
   },
   {
     category: 'Specialization',
     excerpt:
       'React Native, React, Redux, Jest, Agile, Lean, AB testing, TypeScript',
-    title: 'Mobile & Frontend',
+    title: 'Mobile & Frontend (10+ years)',
   },
   {
     category: 'Backend & Native',
     excerpt:
       'Swift, Objective-C, GraphQL, Node, Java, Cordova, Ionic, Fastlane, Redis, Rails',
-    title: 'Full Stack',
+    title: 'Full Stack (3+ years)',
   },
   {
     category: 'Infrastructure',
     excerpt:
       'Docker, K8s, Nginx, SEO, WCAG 2.1, Photoshop, Python, Bash, Next.js',
-    title: 'DevOps & Tools',
+    title: 'DevOps & Tools (2+ years)',
   },
 ];
 
