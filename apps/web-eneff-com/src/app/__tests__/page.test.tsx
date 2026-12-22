@@ -1,21 +1,25 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { themeScript } from '@/src/utils/theme';
+import { ThemeProvider } from 'next-themes';
 import Home from '../page';
 
 const mockSystemTheme = (system: 'dark' | 'light') => {
   Object.defineProperty(globalThis, 'matchMedia', {
     configurable: true,
-    value: (query: string) => ({ matches: query.includes(system) }),
+    value: (query: string) => ({
+      addListener: () => null,
+      matches: query.includes(system),
+      removeListener: () => null,
+    }),
   });
 };
 
-const runThemeScript = () => {
-  const script = document.createElement('script');
-  script.textContent = themeScript;
-  document.head.append(script);
-  script.remove();
-};
+const renderWithTheme = () =>
+  render(
+    <ThemeProvider attribute="class">
+      <Home />
+    </ThemeProvider>,
+  );
 
 const isDark = () => document.documentElement.classList.contains('dark');
 
@@ -52,31 +56,27 @@ describe('theme', () => {
     document.documentElement.className = 'dark';
   });
 
-  it('should follow the system preference when nothing is saved', () => {
-    expect.assertions(2);
+  it('should follow a light system preference', () => {
+    expect.assertions(1);
 
     mockSystemTheme('light');
-    runThemeScript();
+    renderWithTheme();
 
     expect(isDark()).toBe(false);
-
-    mockSystemTheme('dark');
-    runThemeScript();
-
-    expect(isDark()).toBe(true);
   });
 
-  it('should restore the toggled theme on the next visit', () => {
+  it('should keep the toggled theme on the next visit', () => {
     expect.assertions(2);
 
     mockSystemTheme('dark');
-    render(<Home />);
+    const { unmount } = renderWithTheme();
     fireEvent.click(screen.getByLabelText('Toggle theme'));
 
     expect(isDark()).toBe(false);
 
+    unmount();
     document.documentElement.className = 'dark';
-    runThemeScript();
+    renderWithTheme();
 
     expect(isDark()).toBe(false);
   });

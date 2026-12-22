@@ -1,8 +1,8 @@
 import { Root } from '@shared/features';
 import './globals.css';
 import { type Metadata } from 'next';
+import { ThemeProvider } from 'next-themes';
 import { site } from '@/src/utils/site';
-import { themeScript } from '@/src/utils/theme';
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const metadata: Metadata = {
@@ -31,9 +31,7 @@ const RootLayout = ({
 }>) => {
   return (
     <Root>
-      {/* eslint-disable-next-line react/no-danger, @eslint-react/dom-no-dangerously-set-innerhtml -- constant string, no user input */}
-      <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      {children}
+      <ThemeProvider attribute="class">{children}</ThemeProvider>
     </Root>
   );
 };

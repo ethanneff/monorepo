@@ -1,6 +1,13 @@
-import { toggleTheme } from '@/src/utils/theme';
+import { useTheme } from 'next-themes';
+import { useCallback } from 'react';
 
 export const ThemeToggle = () => {
+  const { resolvedTheme, setTheme } = useTheme();
+
+  const toggleTheme = useCallback(() => {
+    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
+  }, [resolvedTheme, setTheme]);
+
   return (
     <button
       aria-label="Toggle theme"
