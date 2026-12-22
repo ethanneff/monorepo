@@ -19,6 +19,7 @@ const experiences: Experience[] = [
   {
     achievements: [
       'Led a team to launch a new React Native app for providers.',
+      'Built an AI automation factory that intelligently selects models and MCP connections, shares company-wide context, cuts development cycle time, and self-heals deployments.',
       'Consolidated multiple web and mobile codebases into a single monorepo, improving collaboration, code sharing, and release flow.',
       'Directed platform upgrades for feature flags, CI/CD, testing harnesses, and performance optimization.',
       'Delivered major product features including a mobile storefront, AI chatbot, and recommendation engine.',
