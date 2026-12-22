@@ -7,9 +7,10 @@ import { ExperienceSection } from '@/src/components/ExperienceSection';
 import { Footer } from '@/src/components/Footer';
 import { Header } from '@/src/components/Header';
 import { Navigation } from '@/src/components/Navigation';
+import { PersonSchema } from '@/src/components/PersonSchema';
 import { SkillsSection } from '@/src/components/SkillsSection';
 
-const sections = ['intro', 'work', 'thoughts', 'connect'];
+const sections = ['intro', 'work', 'skills', 'connect'];
 
 const Home = () => {
   const [activeSection, setActiveSection] = useState('intro');
@@ -24,7 +25,8 @@ const Home = () => {
           }
         }
       },
-      { rootMargin: '0px 0px -20% 0px', threshold: 0.3 },
+      // Active section is the one crossing a line 60% down the viewport.
+      { rootMargin: '-60% 0px -40% 0px' },
     );
 
     for (const section of sectionsRef.current) {
@@ -47,6 +49,7 @@ const Home = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground relative">
+      <PersonSchema />
       <Navigation
         activeSection={activeSection}
         sections={sections}

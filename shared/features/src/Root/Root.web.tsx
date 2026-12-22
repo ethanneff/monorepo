@@ -23,6 +23,8 @@ export const Root = ({ children }: PropsWithChildren) => {
     <html
       className="dark"
       lang="en"
+      // An app may change the theme class before hydration.
+      suppressHydrationWarning
     >
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}

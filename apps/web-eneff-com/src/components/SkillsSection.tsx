@@ -14,33 +14,33 @@ const skills: Skill[] = [
   {
     category: 'Foundation',
     excerpt: 'Javascript, SQL, Git, REST APIs, mobile and web development',
-    title: 'Core Technologies (10+ years)',
+    title: 'Core Technologies',
   },
   {
     category: 'Specialization',
     excerpt:
       'React Native, React, Redux, Jest, Agile, Lean, AB testing, TypeScript',
-    title: 'Mobile & Frontend (5+ years)',
+    title: 'Mobile & Frontend',
   },
   {
     category: 'Backend & Native',
     excerpt:
       'Swift, Objective-C, GraphQL, Node, Java, Cordova, Ionic, Fastlane, Redis, Rails',
-    title: 'Full Stack (3+ years)',
+    title: 'Full Stack',
   },
   {
     category: 'Infrastructure',
     excerpt:
       'Docker, K8s, Nginx, SEO, WCAG 2.1, Photoshop, Python, Bash, Next.js',
-    title: 'DevOps & Tools (2+ years)',
+    title: 'DevOps & Tools',
   },
 ];
 
 export const SkillsSection = ({ onRefSet }: SkillsSectionProperties) => {
   return (
     <section
-      className="min-h-screen py-20 sm:py-32"
-      id="thoughts"
+      className="lg:min-h-screen py-20 sm:py-32"
+      id="skills"
       ref={onRefSet}
     >
       <div className="space-y-12 sm:space-y-16">

@@ -21,7 +21,7 @@ const socials = [
     url: 'https://x.com/ethanneff',
   },
   {
-    handle: '@eneff.com',
+    handle: 'Send me a message',
     name: 'Email',
     url: 'mailto:ethan.t.neff@gmail.com',
   },

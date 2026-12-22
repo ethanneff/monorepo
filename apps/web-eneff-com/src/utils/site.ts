@@ -1,0 +1,8 @@
+export const site = {
+  description:
+    'Staff Software Engineer with 10+ years experience in React Native, scaling mobile development, building high-performing teams, and driving cross-functional strategic vision.',
+  name: 'Ethan Neff',
+  role: 'Staff Software Engineer',
+  title: 'Ethan Neff - Staff Software Engineer',
+  url: 'https://eneff.com',
+};
