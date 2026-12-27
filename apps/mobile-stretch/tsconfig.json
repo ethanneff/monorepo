@@ -1,5 +1,14 @@
 {
   "extends": "@tooling/tsconfig/react-native",
-  "compilerOptions": { "paths": { "@/*": ["./src/*"] } },
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "exclude": [
+    "android",
+    "ios",
+    "node_modules",
+    "supabase/functions/*/index.ts"
+  ],
   "include": ["**/*.ts", "**/*.tsx"]
 }

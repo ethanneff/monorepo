@@ -1,0 +1,93 @@
+import { describe, expect, it, jest } from '@jest/globals';
+import { handleSendEmail } from '../handler';
+
+const setup = (status = 200) => {
+  const send = jest.fn<(url: string, init: RequestInit) => Promise<Response>>(
+    () =>
+      Promise.resolve(new Response('{"message":"secret detail"}', { status })),
+  );
+  const handle = (body: unknown, user: { email?: string; id: string }) =>
+    handleSendEmail({
+      apiKey: 're_1',
+      body,
+      fetch: send,
+      from: 'Stretch <hello@example.com>',
+      user,
+    });
+  return { handle, send };
+};
+
+const user = { email: 'a@b.c', id: '1' };
+
+describe('handleSendEmail', () => {
+  it('sends to the signed-in user and ignores any recipient in the body', async () => {
+    expect.assertions(3);
+
+    const { handle, send } = setup();
+
+    const response = await handle(
+      { template: 'welcome', to: 'other@x.com' },
+      user,
+    );
+    const [url, request] = send.mock.lastCall ?? [];
+
+    expect(response.status).toBe(200);
+    expect(url).toBe('https://api.resend.com/emails');
+    expect(JSON.parse(request?.body as string)).toMatchObject({
+      from: 'Stretch <hello@example.com>',
+      to: 'a@b.c',
+    });
+  });
+
+  it('sends each template at most once a day per user', async () => {
+    expect.assertions(1);
+
+    const { handle, send } = setup();
+
+    await handle({ template: 'welcome' }, user);
+
+    expect(send.mock.lastCall?.[1]?.headers).toMatchObject({
+      Authorization: 'Bearer re_1',
+      'Idempotency-Key': 'welcome/1',
+    });
+  });
+
+  it.each([
+    null,
+    'welcome',
+    {},
+    { template: 'nope' },
+    { template: 'constructor' },
+  ])('rejects an unknown template: %j', async (body) => {
+    expect.assertions(2);
+
+    const { handle, send } = setup();
+
+    const response = await handle(body, user);
+
+    expect(response.status).toBe(400);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('rejects a user without an email', async () => {
+    expect.assertions(2);
+
+    const { handle, send } = setup();
+
+    const response = await handle({ template: 'welcome' }, { id: '1' });
+
+    expect(response.status).toBe(400);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('returns 502 when resend fails, without leaking its response', async () => {
+    expect.assertions(2);
+
+    const { handle } = setup(422);
+
+    const response = await handle({ template: 'welcome' }, user);
+
+    expect(response.status).toBe(502);
+    await expect(response.text()).resolves.not.toContain('secret detail');
+  });
+});

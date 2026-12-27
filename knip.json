@@ -5,7 +5,8 @@
     "**/eslint.config.mjs",
     "**/jest.*.js",
     "**/babel.config.js",
-    "**/*.web.*"
+    "**/*.web.*",
+    "**/supabase/functions/**"
   ],
   "rules": {
     "binaries": "off",
