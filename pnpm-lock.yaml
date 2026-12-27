@@ -58,9 +58,24 @@ importers:
       '@expo/vector-icons':
         specifier: 15.1.1
         version: 15.1.1(expo-font@58.0.12(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      '@hot-updater/react-native':
+        specifier: 1.2.12
+        version: 1.2.12(@hot-updater/plugin-core@1.2.12)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       '@react-native-community/netinfo':
         specifier: 12.0.1
         version: 12.0.1(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      '@react-native-firebase/analytics':
+        specifier: 27.2.0
+        version: 27.2.0(@react-native-firebase/app@27.2.0(@types/react@19.3.4)(expo@58.1.4)(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.9.1)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(expo@58.1.4)
+      '@react-native-firebase/app':
+        specifier: 27.2.0
+        version: 27.2.0(@types/react@19.3.4)(expo@58.1.4)(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.9.1)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      '@react-native-firebase/crashlytics':
+        specifier: 27.2.0
+        version: 27.2.0(@react-native-firebase/app@27.2.0(@types/react@19.3.4)(expo@58.1.4)(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.9.1)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(expo@58.1.4)
+      '@react-native-firebase/messaging':
+        specifier: 27.2.0
+        version: 27.2.0(@react-native-firebase/app@27.2.0(@types/react@19.3.4)(expo@58.1.4)(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.9.1)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(expo@58.1.4)
       '@react-navigation/bottom-tabs':
         specifier: 7.24.0
         version: 7.24.0(@react-navigation/native@7.5.5(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-safe-area-context@5.11.1(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-screens@4.31.0(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
@@ -70,30 +85,45 @@ importers:
       '@react-navigation/native-stack':
         specifier: 7.22.0
         version: 7.22.0(@react-navigation/native@7.5.5(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-safe-area-context@5.11.1(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-screens@4.31.0(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      '@sentry/react-native':
+        specifier: 8.41.0
+        version: 8.41.0(ec29ac4dc67614cc4715973f4cf8099d)
       '@shared/components':
         specifier: workspace:*
         version: link:../../shared/components
       '@shared/features':
         specifier: workspace:*
         version: link:../../shared/features
+      '@shared/services':
+        specifier: workspace:*
+        version: link:../../shared/services
       '@shared/store':
         specifier: workspace:*
         version: link:../../shared/store
       '@shared/utils':
         specifier: workspace:*
         version: link:../../shared/utils
+      '@supabase/supabase-js':
+        specifier: 2.121.0
+        version: 2.121.0(@opentelemetry/api@1.9.1)
       axios:
         specifier: 1.22.0
         version: 1.22.0
       expo:
         specifier: 58.1.4
         version: 58.1.4(@babel/core@7.29.21)(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native-webview@14.0.1(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@7.1.2)
+      expo-application:
+        specifier: 58.1.2
+        version: 58.1.2(expo@58.1.4)
       expo-asset:
         specifier: 58.0.21
         version: 58.0.21(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@7.1.2)
       expo-blur:
         specifier: 58.0.7
         version: 58.0.7(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      expo-build-properties:
+        specifier: 58.0.12
+        version: 58.0.12(expo@58.1.4)
       expo-constants:
         specifier: 58.0.16
         version: 58.0.16(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(typescript@7.1.2)
@@ -103,6 +133,12 @@ importers:
       expo-dev-client:
         specifier: 58.0.23
         version: 58.0.23(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))
+      expo-device:
+        specifier: 58.0.5
+        version: 58.0.5(expo@58.1.4)
+      expo-file-system:
+        specifier: 58.0.18
+        version: 58.0.18(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))
       expo-font:
         specifier: 58.0.12
         version: 58.0.12(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
@@ -115,6 +151,12 @@ importers:
       expo-linking:
         specifier: 58.0.17
         version: 58.0.17(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@7.1.2)
+      expo-localization:
+        specifier: 58.0.5
+        version: 58.0.5(expo@58.1.4)(react@19.3.0)
+      expo-notifications:
+        specifier: 58.1.12
+        version: 58.1.12(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@7.1.2)
       expo-splash-screen:
         specifier: 58.0.15
         version: 58.0.15(expo@58.1.4)(typescript@7.1.2)
@@ -130,15 +172,15 @@ importers:
       expo-system-ui:
         specifier: 58.0.7
         version: 58.0.7(expo@58.1.4)(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))
-      expo-updates:
-        specifier: 58.0.24
-        version: 58.0.24(expo-dev-client@58.0.23(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0)))(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       expo-web-browser:
         specifier: 58.1.0
         version: 58.1.0(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))
       lottie-react-native:
         specifier: 7.5.2
         version: 7.5.2(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      posthog-react-native:
+        specifier: 5.5.1
+        version: 5.5.1(5d5c038ef46a3941a9f3d16f24c8bf17)
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -154,9 +196,15 @@ importers:
       react-native-gesture-handler:
         specifier: 3.3.0
         version: 3.3.0(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      react-native-mmkv:
+        specifier: 4.3.2
+        version: 4.3.2(react-native-nitro-modules@0.37.2(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       react-native-nitro-modules:
         specifier: 0.37.2
         version: 0.37.2(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      react-native-purchases:
+        specifier: 11.1.1
+        version: 11.1.1(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       react-native-reanimated:
         specifier: 4.7.1
         version: 4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
@@ -176,6 +224,12 @@ importers:
         specifier: 0.13.3
         version: 0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
     devDependencies:
+      '@hot-updater/expo':
+        specifier: 1.2.12
+        version: 1.2.12(expo@58.1.4)(hot-updater@1.2.12(@hot-updater/supabase@1.2.12)(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)(@types/react-dom@19.2.2(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(chokidar@5.0.0)(csstype@3.2.4)(dotenv@17.4.2)(lru-cache@11.6.4)(react-dom@19.3.0(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1)))
+      '@hot-updater/supabase':
+        specifier: 1.2.12
+        version: 1.2.12
       '@tooling/eslint':
         specifier: workspace:*
         version: link:../../tooling/eslint
@@ -185,6 +239,9 @@ importers:
       '@tooling/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
+      hot-updater:
+        specifier: 1.2.12
+        version: 1.2.12(@hot-updater/supabase@1.2.12)(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)(@types/react-dom@19.2.2(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(chokidar@5.0.0)(csstype@3.2.4)(dotenv@17.4.2)(lru-cache@11.6.4)(react-dom@19.3.0(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1))
 
   apps/mobile-mindloop:
     dependencies:
@@ -194,9 +251,24 @@ importers:
       '@expo/vector-icons':
         specifier: 15.1.1
         version: 15.1.1(expo-font@58.0.12(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      '@hot-updater/react-native':
+        specifier: 1.2.12
+        version: 1.2.12(@hot-updater/plugin-core@1.2.12)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       '@react-native-community/netinfo':
         specifier: 12.0.1
         version: 12.0.1(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      '@react-native-firebase/analytics':
+        specifier: 27.2.0
+        version: 27.2.0(@react-native-firebase/app@27.2.0(@types/react@19.3.4)(expo@58.1.4)(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.9.1)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(expo@58.1.4)
+      '@react-native-firebase/app':
+        specifier: 27.2.0
+        version: 27.2.0(@types/react@19.3.4)(expo@58.1.4)(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.9.1)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      '@react-native-firebase/crashlytics':
+        specifier: 27.2.0
+        version: 27.2.0(@react-native-firebase/app@27.2.0(@types/react@19.3.4)(expo@58.1.4)(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.9.1)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(expo@58.1.4)
+      '@react-native-firebase/messaging':
+        specifier: 27.2.0
+        version: 27.2.0(@react-native-firebase/app@27.2.0(@types/react@19.3.4)(expo@58.1.4)(next@16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.9.1)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(expo@58.1.4)
       '@react-navigation/bottom-tabs':
         specifier: 7.24.0
         version: 7.24.0(@react-navigation/native@7.5.5(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-safe-area-context@5.11.1(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-screens@4.31.0(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
@@ -206,27 +278,42 @@ importers:
       '@react-navigation/native-stack':
         specifier: 7.22.0
         version: 7.22.0(@react-navigation/native@7.5.5(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-safe-area-context@5.11.1(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-screens@4.31.0(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      '@sentry/react-native':
+        specifier: 8.41.0
+        version: 8.41.0(ec29ac4dc67614cc4715973f4cf8099d)
       '@shared/components':
         specifier: workspace:*
         version: link:../../shared/components
       '@shared/features':
         specifier: workspace:*
         version: link:../../shared/features
+      '@shared/services':
+        specifier: workspace:*
+        version: link:../../shared/services
       '@shared/utils':
         specifier: workspace:*
         version: link:../../shared/utils
+      '@supabase/supabase-js':
+        specifier: 2.121.0
+        version: 2.121.0(@opentelemetry/api@1.9.1)
       axios:
         specifier: 1.22.0
         version: 1.22.0
       expo:
         specifier: 58.1.4
         version: 58.1.4(@babel/core@7.29.21)(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native-webview@14.0.1(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@7.1.2)
+      expo-application:
+        specifier: 58.1.2
+        version: 58.1.2(expo@58.1.4)
       expo-asset:
         specifier: 58.0.21
         version: 58.0.21(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@7.1.2)
       expo-blur:
         specifier: 58.0.7
         version: 58.0.7(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      expo-build-properties:
+        specifier: 58.0.12
+        version: 58.0.12(expo@58.1.4)
       expo-constants:
         specifier: 58.0.16
         version: 58.0.16(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(typescript@7.1.2)
@@ -236,6 +323,12 @@ importers:
       expo-dev-client:
         specifier: 58.0.23
         version: 58.0.23(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))
+      expo-device:
+        specifier: 58.0.5
+        version: 58.0.5(expo@58.1.4)
+      expo-file-system:
+        specifier: 58.0.18
+        version: 58.0.18(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))
       expo-font:
         specifier: 58.0.12
         version: 58.0.12(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
@@ -248,6 +341,12 @@ importers:
       expo-linking:
         specifier: 58.0.17
         version: 58.0.17(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@7.1.2)
+      expo-localization:
+        specifier: 58.0.5
+        version: 58.0.5(expo@58.1.4)(react@19.3.0)
+      expo-notifications:
+        specifier: 58.1.12
+        version: 58.1.12(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@7.1.2)
       expo-splash-screen:
         specifier: 58.0.15
         version: 58.0.15(expo@58.1.4)(typescript@7.1.2)
@@ -263,15 +362,15 @@ importers:
       expo-system-ui:
         specifier: 58.0.7
         version: 58.0.7(expo@58.1.4)(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))
-      expo-updates:
-        specifier: 58.0.24
-        version: 58.0.24(expo-dev-client@58.0.23(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0)))(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       expo-web-browser:
         specifier: 58.1.0
         version: 58.1.0(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))
       lottie-react-native:
         specifier: 7.5.2
         version: 7.5.2(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      posthog-react-native:
+        specifier: 5.5.1
+        version: 5.5.1(5d5c038ef46a3941a9f3d16f24c8bf17)
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -287,6 +386,15 @@ importers:
       react-native-gesture-handler:
         specifier: 3.3.0
         version: 3.3.0(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      react-native-mmkv:
+        specifier: 4.3.2
+        version: 4.3.2(react-native-nitro-modules@0.37.2(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      react-native-nitro-modules:
+        specifier: 0.37.2
+        version: 0.37.2(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      react-native-purchases:
+        specifier: 11.1.1
+        version: 11.1.1(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       react-native-reanimated:
         specifier: 4.7.1
         version: 4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
@@ -306,6 +414,12 @@ importers:
         specifier: 0.13.3
         version: 0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
     devDependencies:
+      '@hot-updater/expo':
+        specifier: 1.2.12
+        version: 1.2.12(expo@58.1.4)(hot-updater@1.2.12(@hot-updater/supabase@1.2.12)(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)(@types/react-dom@19.2.2(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(chokidar@5.0.0)(csstype@3.2.4)(dotenv@17.4.2)(lru-cache@11.6.4)(react-dom@19.3.0(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
+      '@hot-updater/supabase':
+        specifier: 1.2.12
+        version: 1.2.12
       '@tooling/eslint':
         specifier: workspace:*
         version: link:../../tooling/eslint
@@ -315,6 +429,9 @@ importers:
       '@tooling/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
+      hot-updater:
+        specifier: 1.2.12
+        version: 1.2.12(@hot-updater/supabase@1.2.12)(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)(@types/react-dom@19.2.2(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(chokidar@5.0.0)(csstype@3.2.4)(dotenv@17.4.2)(lru-cache@11.6.4)(react-dom@19.3.0(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
   apps/mobile-stretch:
     dependencies:
@@ -489,7 +606,7 @@ importers:
     devDependencies:
       '@hot-updater/expo':
         specifier: 1.2.12
-        version: 1.2.12(expo@58.1.4)(hot-updater@1.2.12(@hot-updater/supabase@1.2.12)(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)(@types/react-dom@19.2.2(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(chokidar@5.0.0)(csstype@3.2.4)(dotenv@17.4.2)(lru-cache@11.6.4)(react-dom@19.3.0(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1)))
+        version: 1.2.12(expo@58.1.4)(hot-updater@1.2.12(@hot-updater/supabase@1.2.12)(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)(@types/react-dom@19.2.2(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(chokidar@5.0.0)(csstype@3.2.4)(dotenv@17.4.2)(lru-cache@11.6.4)(react-dom@19.3.0(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
       '@hot-updater/supabase':
         specifier: 1.2.12
         version: 1.2.12
@@ -504,7 +621,7 @@ importers:
         version: link:../../tooling/tsconfig
       hot-updater:
         specifier: 1.2.12
-        version: 1.2.12(@hot-updater/supabase@1.2.12)(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)(@types/react-dom@19.2.2(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(chokidar@5.0.0)(csstype@3.2.4)(dotenv@17.4.2)(lru-cache@11.6.4)(react-dom@19.3.0(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1))
+        version: 1.2.12(@hot-updater/supabase@1.2.12)(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)(@types/react-dom@19.2.2(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(chokidar@5.0.0)(csstype@3.2.4)(dotenv@17.4.2)(lru-cache@11.6.4)(react-dom@19.3.0(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
   apps/web-eneff-com:
     dependencies:
@@ -12989,6 +13106,110 @@ snapshots:
       - xml2js
       - zephyr-agent
 
+  '@hot-updater/console@1.2.12(@hot-updater/cli-tools@1.2.12)(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)(@types/react-dom@19.2.2(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(chokidar@5.0.0)(csstype@3.2.4)(dotenv@17.4.2)(jiti@2.6.1)(lru-cache@11.6.4)(react-dom@19.3.0(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+    dependencies:
+      '@base-ui/react': 1.10.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@fontsource-variable/inter': 5.3.2
+      '@hot-updater/bsdiff': 1.2.12
+      '@hot-updater/plugin-core': 1.2.12
+      '@hot-updater/protocol': 1.2.12
+      '@hot-updater/server': 1.2.12
+      '@tailwindcss/vite': 4.3.5(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@tanstack/react-devtools': 0.10.17(@types/react-dom@19.2.2(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@tanstack/react-query': 5.108.10(@types/react@19.3.4)(react@19.3.0)
+      '@tanstack/react-router': 1.172.1(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@tanstack/react-router-devtools': 1.167.7(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@tanstack/router-core@1.173.1)(csstype@3.2.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@tanstack/react-router-ssr-query': 1.167.4(@tanstack/query-core@5.108.10)(@tanstack/react-query@5.108.10(@types/react@19.3.4)(react@19.3.0))(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@tanstack/router-core@1.173.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@tanstack/react-start': 1.170.3(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@vitejs/plugin-react': 6.4.0(babel-plugin-react-compiler@1.0.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      class-variance-authority: 0.7.1
+      clsx: 2.1.1
+      dayjs: 1.11.23
+      lucide-react: 0.577.0(react@19.3.0)
+      next-themes: 0.4.6(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      nitro: 3.0.260610-beta(chokidar@5.0.0)(dotenv@17.4.2)(jiti@2.6.1)(lru-cache@11.6.4)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      react: 19.3.0
+      react-dom: 19.3.0(react@19.3.0)
+      react-grab: 0.1.50(react@19.3.0)
+      recharts: 3.8.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)
+      shadcn: 4.24.1
+      sonner: 2.0.8(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      tailwind-merge: 3.7.3
+      tailwindcss: 4.3.5
+      tw-animate-css: 1.5.0
+      uqr: 0.1.3
+      verkit: 0.4.0
+      vite: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+    optionalDependencies:
+      '@hot-updater/cli-tools': 1.2.12
+    transitivePeerDependencies:
+      - '@azure/app-configuration'
+      - '@azure/cosmos'
+      - '@azure/data-tables'
+      - '@azure/identity'
+      - '@azure/keyvault-secrets'
+      - '@azure/storage-blob'
+      - '@capacitor/preferences'
+      - '@date-fns/tz'
+      - '@deno/kv'
+      - '@electric-sql/pglite'
+      - '@farmfe/core'
+      - '@libsql/client'
+      - '@netlify/blobs'
+      - '@netlify/runtime'
+      - '@planetscale/database'
+      - '@prisma/client'
+      - '@rolldown/plugin-babel'
+      - '@rsbuild/core'
+      - '@rspack/core'
+      - '@tanstack/query-core'
+      - '@tanstack/router-core'
+      - '@types/react'
+      - '@types/react-dom'
+      - '@upstash/redis'
+      - '@vercel/blob'
+      - '@vercel/functions'
+      - '@vercel/kv'
+      - '@vercel/queue'
+      - '@vitejs/plugin-rsc'
+      - aws4fetch
+      - babel-plugin-macros
+      - babel-plugin-react-compiler
+      - better-sqlite3
+      - bufferutil
+      - bun-types-no-globals
+      - chokidar
+      - csstype
+      - date-fns
+      - dotenv
+      - drizzle-orm
+      - esbuild
+      - giget
+      - idb-keyval
+      - ioredis
+      - jiti
+      - kysely
+      - lru-cache
+      - miniflare
+      - mongodb
+      - mysql2
+      - oxc-transform-react
+      - react-is
+      - react-server-dom-rspack
+      - redux
+      - rolldown
+      - rollup
+      - sqlite3
+      - supports-color
+      - unloader
+      - uploadthing
+      - utf-8-validate
+      - vite-plugin-solid
+      - webpack
+      - wrangler
+      - xml2js
+      - zephyr-agent
+
   '@hot-updater/expo@1.2.12(expo@58.1.4)(hot-updater@1.2.12(@hot-updater/supabase@1.2.12)(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)(@types/react-dom@19.2.2(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(chokidar@5.0.0)(csstype@3.2.4)(dotenv@17.4.2)(lru-cache@11.6.4)(react-dom@19.3.0(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1)))':
     dependencies:
       '@babel/core': 7.29.13
@@ -12999,6 +13220,23 @@ snapshots:
     optionalDependencies:
       expo: 58.1.4(@babel/core@7.29.21)(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native-webview@14.0.1(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@7.1.2)
       hot-updater: 1.2.12(@hot-updater/supabase@1.2.12)(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)(@types/react-dom@19.2.2(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(chokidar@5.0.0)(csstype@3.2.4)(dotenv@17.4.2)(lru-cache@11.6.4)(react-dom@19.3.0(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1))
+    transitivePeerDependencies:
+      - '@prisma/client'
+      - drizzle-orm
+      - kysely
+      - mongodb
+      - supports-color
+
+  '@hot-updater/expo@1.2.12(expo@58.1.4)(hot-updater@1.2.12(@hot-updater/supabase@1.2.12)(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)(@types/react-dom@19.2.2(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(chokidar@5.0.0)(csstype@3.2.4)(dotenv@17.4.2)(lru-cache@11.6.4)(react-dom@19.3.0(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))':
+    dependencies:
+      '@babel/core': 7.29.13
+      '@babel/types': 7.26.0
+      '@hot-updater/cli-tools': 1.2.12
+      '@hot-updater/plugin-core': 1.2.12
+      uuidv7: 1.2.1
+    optionalDependencies:
+      expo: 58.1.4(@babel/core@7.29.21)(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native-webview@14.0.1(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@7.1.2)
+      hot-updater: 1.2.12(@hot-updater/supabase@1.2.12)(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)(@types/react-dom@19.2.2(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(chokidar@5.0.0)(csstype@3.2.4)(dotenv@17.4.2)(lru-cache@11.6.4)(react-dom@19.3.0(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@prisma/client'
       - drizzle-orm
@@ -15205,6 +15443,13 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 8.4.6(@types/node@26.6.12)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1)
 
+  '@tailwindcss/vite@4.3.5(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+    dependencies:
+      '@tailwindcss/node': 4.3.5
+      '@tailwindcss/oxide': 4.3.5
+      tailwindcss: 4.3.5
+      vite: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+
   '@tanstack/devtools-client@0.0.8':
     dependencies:
       '@tanstack/devtools-event-client': 0.5.2
@@ -15332,6 +15577,32 @@ snapshots:
       - vite-plugin-solid
       - webpack
 
+  '@tanstack/react-start-rsc@0.1.72(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+    dependencies:
+      '@tanstack/react-router': 1.172.1(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@tanstack/router-core': 1.173.1
+      '@tanstack/router-utils': 1.163.1
+      '@tanstack/start-client-core': 1.170.42
+      '@tanstack/start-fn-stubs': 1.162.1
+      '@tanstack/start-plugin-core': 1.173.3(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@tanstack/start-storage-context': 1.167.44
+      pathe: 2.0.3
+      react: 19.3.0
+      react-dom: 19.3.0(react@19.3.0)
+    transitivePeerDependencies:
+      - '@farmfe/core'
+      - '@rsbuild/core'
+      - '@types/react'
+      - bun-types-no-globals
+      - esbuild
+      - rolldown
+      - rollup
+      - supports-color
+      - unloader
+      - vite
+      - vite-plugin-solid
+      - webpack
+
   '@tanstack/react-start-server@1.167.55(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@tanstack/react-router': 1.172.1(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -15357,6 +15628,35 @@ snapshots:
       react-dom: 19.3.0(react@19.3.0)
     optionalDependencies:
       vite: 8.4.6(@types/node@26.6.12)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1)
+    transitivePeerDependencies:
+      - '@farmfe/core'
+      - '@rspack/core'
+      - '@types/react'
+      - bun-types-no-globals
+      - esbuild
+      - react-server-dom-rspack
+      - rolldown
+      - rollup
+      - supports-color
+      - unloader
+      - vite-plugin-solid
+      - webpack
+
+  '@tanstack/react-start@1.170.3(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+    dependencies:
+      '@tanstack/react-router': 1.172.1(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@tanstack/react-start-client': 1.168.48(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@tanstack/react-start-rsc': 0.1.72(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@tanstack/react-start-server': 1.167.55(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@tanstack/router-utils': 1.163.1
+      '@tanstack/start-client-core': 1.170.42
+      '@tanstack/start-plugin-core': 1.173.3(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@tanstack/start-server-core': 1.170.1
+      pathe: 2.0.3
+      react: 19.3.0
+      react-dom: 19.3.0(react@19.3.0)
+    optionalDependencies:
+      vite: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@rspack/core'
@@ -15431,6 +15731,30 @@ snapshots:
       - supports-color
       - unloader
 
+  '@tanstack/router-plugin@1.170.3(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+    dependencies:
+      '@babel/core': 7.29.21
+      '@babel/template': 7.29.17
+      '@babel/types': 7.29.20
+      '@tanstack/router-core': 1.173.1
+      '@tanstack/router-generator': 1.169.3
+      '@tanstack/router-utils': 1.163.1
+      chokidar: 5.0.0
+      unplugin: 3.8.0(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      zod: 4.6.7
+    optionalDependencies:
+      '@tanstack/react-router': 1.172.1(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      vite: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+    transitivePeerDependencies:
+      - '@farmfe/core'
+      - '@rspack/core'
+      - bun-types-no-globals
+      - esbuild
+      - rolldown
+      - rollup
+      - supports-color
+      - unloader
+
   '@tanstack/router-ssr-query-core@1.169.4(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)':
     dependencies:
       '@tanstack/query-core': 5.108.10
@@ -15483,6 +15807,44 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       vite: 8.4.6(@types/node@26.6.12)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1)
+    transitivePeerDependencies:
+      - '@farmfe/core'
+      - '@rspack/core'
+      - '@tanstack/react-router'
+      - bun-types-no-globals
+      - esbuild
+      - rolldown
+      - rollup
+      - supports-color
+      - unloader
+      - vite-plugin-solid
+      - webpack
+
+  '@tanstack/start-plugin-core@1.173.3(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+    dependencies:
+      '@babel/code-frame': 7.29.7
+      '@babel/core': 7.29.21
+      '@babel/types': 7.29.20
+      '@jridgewell/remapping': 2.3.5
+      '@tanstack/router-core': 1.173.1
+      '@tanstack/router-generator': 1.169.3
+      '@tanstack/router-plugin': 1.170.3(@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@tanstack/router-utils': 1.163.1
+      '@tanstack/start-server-core': 1.170.1
+      exsolve: 1.3.1
+      lightningcss: 1.33.0
+      pathe: 2.0.3
+      picomatch: 4.0.7
+      seroval: 1.9.10
+      source-map: 0.7.6
+      srvx: 1.0.11
+      tinyglobby: 0.2.17
+      ufo: 1.6.4
+      vitefu: 1.1.4(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      xmlbuilder2: 4.1.0
+      zod: 4.6.7
+    optionalDependencies:
+      vite: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@rspack/core'
@@ -16011,6 +16373,13 @@ snapshots:
     optionalDependencies:
       babel-plugin-react-compiler: 1.0.0
 
+  '@vitejs/plugin-react@6.4.0(babel-plugin-react-compiler@1.0.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+    dependencies:
+      '@rolldown/pluginutils': 1.1.2
+      vite: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+    optionalDependencies:
+      babel-plugin-react-compiler: 1.0.0
+
   '@vscode/sudo-prompt@9.3.2':
     optional: true
 
@@ -16175,7 +16544,8 @@ snapshots:
   appdirsjs@1.2.8:
     optional: true
 
-  arg@4.1.3: {}
+  arg@4.1.3:
+    optional: true
 
   arg@5.0.2: {}
 
@@ -18080,7 +18450,8 @@ snapshots:
       expo: 58.1.4(@babel/core@7.29.21)(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native-webview@14.0.1(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@7.1.2)
       ua-parser-js: 0.7.42
 
-  expo-eas-client@58.0.2: {}
+  expo-eas-client@58.0.2:
+    optional: true
 
   expo-file-system@58.0.18(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0)):
     dependencies:
@@ -18209,7 +18580,8 @@ snapshots:
       expo: 58.1.4(@babel/core@7.29.21)(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(react-dom@19.3.0(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native-webview@14.0.1(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@7.1.2)
       react-native: 0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0)
 
-  expo-structured-headers@58.0.1: {}
+  expo-structured-headers@58.0.1:
+    optional: true
 
   expo-symbols@58.0.5(expo-font@58.0.12(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0):
     dependencies:
@@ -18259,6 +18631,7 @@ snapshots:
       expo-dev-client: 58.0.23(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))
     transitivePeerDependencies:
       - supports-color
+    optional: true
 
   expo-web-browser@58.1.0(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0)):
     dependencies:
@@ -18816,6 +19189,90 @@ snapshots:
       '@hot-updater/bsdiff': 1.2.12
       '@hot-updater/cli-tools': 1.2.12
       '@hot-updater/console': 1.2.12(@hot-updater/cli-tools@1.2.12)(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)(@types/react-dom@19.2.2(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(chokidar@5.0.0)(csstype@3.2.4)(dotenv@17.4.2)(jiti@2.6.1)(lru-cache@11.6.4)(react-dom@19.3.0(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1))
+      '@hot-updater/plugin-core': 1.2.12
+      '@hot-updater/protocol': 1.2.12
+      '@hot-updater/server': 1.2.12
+      '@iarna/toml': 2.2.5
+      jiti: 2.6.1
+    optionalDependencies:
+      '@hot-updater/supabase': 1.2.12
+    transitivePeerDependencies:
+      - '@azure/app-configuration'
+      - '@azure/cosmos'
+      - '@azure/data-tables'
+      - '@azure/identity'
+      - '@azure/keyvault-secrets'
+      - '@azure/storage-blob'
+      - '@capacitor/preferences'
+      - '@date-fns/tz'
+      - '@deno/kv'
+      - '@electric-sql/pglite'
+      - '@farmfe/core'
+      - '@libsql/client'
+      - '@netlify/blobs'
+      - '@netlify/runtime'
+      - '@planetscale/database'
+      - '@prisma/client'
+      - '@rolldown/plugin-babel'
+      - '@rsbuild/core'
+      - '@rspack/core'
+      - '@tanstack/query-core'
+      - '@tanstack/router-core'
+      - '@types/react'
+      - '@types/react-dom'
+      - '@upstash/redis'
+      - '@vercel/blob'
+      - '@vercel/functions'
+      - '@vercel/kv'
+      - '@vercel/queue'
+      - '@vitejs/plugin-rsc'
+      - aws4fetch
+      - babel-plugin-macros
+      - babel-plugin-react-compiler
+      - better-sqlite3
+      - bufferutil
+      - bun-types-no-globals
+      - chokidar
+      - csstype
+      - date-fns
+      - dotenv
+      - drizzle-orm
+      - esbuild
+      - giget
+      - idb-keyval
+      - ioredis
+      - kysely
+      - lru-cache
+      - miniflare
+      - mongodb
+      - mysql2
+      - oxc-transform-react
+      - react
+      - react-dom
+      - react-is
+      - react-server-dom-rspack
+      - redux
+      - rolldown
+      - rollup
+      - sqlite3
+      - supports-color
+      - unloader
+      - uploadthing
+      - utf-8-validate
+      - vite
+      - vite-plugin-solid
+      - webpack
+      - wrangler
+      - xml2js
+      - zephyr-agent
+
+  hot-updater@1.2.12(@hot-updater/supabase@1.2.12)(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)(@types/react-dom@19.2.2(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(chokidar@5.0.0)(csstype@3.2.4)(dotenv@17.4.2)(lru-cache@11.6.4)(react-dom@19.3.0(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
+    dependencies:
+      '@hot-updater/android-helper': 1.2.12
+      '@hot-updater/apple-helper': 1.2.12
+      '@hot-updater/bsdiff': 1.2.12
+      '@hot-updater/cli-tools': 1.2.12
+      '@hot-updater/console': 1.2.12(@hot-updater/cli-tools@1.2.12)(@tanstack/query-core@5.108.10)(@tanstack/router-core@1.173.1)(@types/react-dom@19.2.2(@types/react@19.3.4))(@types/react@19.3.4)(babel-plugin-react-compiler@1.0.0)(chokidar@5.0.0)(csstype@3.2.4)(dotenv@17.4.2)(jiti@2.6.1)(lru-cache@11.6.4)(react-dom@19.3.0(react@19.3.0))(react-is@19.3.1)(react@19.3.0)(redux@5.0.1)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@hot-updater/plugin-core': 1.2.12
       '@hot-updater/protocol': 1.2.12
       '@hot-updater/server': 1.2.12
@@ -20518,6 +20975,58 @@ snapshots:
       dotenv: 17.4.2
       jiti: 2.6.1
       vite: 8.4.6(@types/node@26.6.12)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1)
+    transitivePeerDependencies:
+      - '@azure/app-configuration'
+      - '@azure/cosmos'
+      - '@azure/data-tables'
+      - '@azure/identity'
+      - '@azure/keyvault-secrets'
+      - '@azure/storage-blob'
+      - '@capacitor/preferences'
+      - '@deno/kv'
+      - '@electric-sql/pglite'
+      - '@libsql/client'
+      - '@netlify/blobs'
+      - '@netlify/runtime'
+      - '@planetscale/database'
+      - '@upstash/redis'
+      - '@vercel/blob'
+      - '@vercel/functions'
+      - '@vercel/kv'
+      - aws4fetch
+      - better-sqlite3
+      - chokidar
+      - drizzle-orm
+      - idb-keyval
+      - ioredis
+      - lru-cache
+      - miniflare
+      - mongodb
+      - mysql2
+      - sqlite3
+      - uploadthing
+      - wrangler
+
+  nitro@3.0.260610-beta(chokidar@5.0.0)(dotenv@17.4.2)(jiti@2.6.1)(lru-cache@11.6.4)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
+    dependencies:
+      consola: 3.4.2
+      crossws: 0.4.17(srvx@0.11.22)
+      db0: 0.3.4
+      env-runner: 0.1.16
+      h3: 2.0.1-rc.22(crossws@0.4.17(srvx@0.11.22))
+      hookable: 6.1.2
+      nf3: 0.3.24
+      ocache: 0.1.5
+      ofetch: 2.0.0-alpha.3
+      ohash: 2.0.12
+      rolldown: 1.6.0
+      srvx: 0.11.22
+      unenv: 2.0.0-rc.24
+      unstorage: 2.0.0-alpha.7(chokidar@5.0.0)(db0@0.3.4)(lru-cache@11.6.4)(ofetch@2.0.0-alpha.3)
+    optionalDependencies:
+      dotenv: 17.4.2
+      jiti: 2.6.1
+      vite: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'
@@ -22720,6 +23229,16 @@ snapshots:
       rolldown: 1.6.0
       vite: 8.4.6(@types/node@26.6.12)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1)
 
+  unplugin@3.8.0(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
+    dependencies:
+      '@jridgewell/remapping': 2.3.5
+      '@rolldown/pluginutils': 1.1.2
+      picomatch: 4.0.7
+      webpack-virtual-modules: 0.6.2
+    optionalDependencies:
+      rolldown: 1.6.0
+      vite: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+
   unrs-resolver@1.13.0:
     dependencies:
       napi-postinstall: 0.3.8
@@ -22831,9 +23350,28 @@ snapshots:
       terser: 5.51.4
       yaml: 2.9.1
 
+  vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1):
+    dependencies:
+      lightningcss: 1.33.0
+      picomatch: 4.0.7
+      postcss: 8.5.35
+      rolldown: 1.6.0
+      tinyglobby: 0.2.17
+    optionalDependencies:
+      '@types/node': 26.6.12
+      fsevents: 2.3.3
+      jiti: 2.7.0
+      napi-windows-process-start-time: 0.1.0
+      terser: 5.51.4
+      yaml: 2.9.1
+
   vitefu@1.1.4(vite@8.4.6(@types/node@26.6.12)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1)):
     optionalDependencies:
       vite: 8.4.6(@types/node@26.6.12)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1)
+
+  vitefu@1.1.4(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
+    optionalDependencies:
+      vite: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
 
   vlq@1.0.1: {}
 

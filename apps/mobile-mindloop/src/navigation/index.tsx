@@ -1,7 +1,9 @@
 /* eslint-disable perfectionist/sort-imports */
+import { config } from '@/config';
 import { ChallengesScreen } from '@/navigation/screens/Challenges';
 import { MapScreen } from '@/navigation/screens/Map';
 import { ProfileScreen } from '@/navigation/screens/Profile';
+import { ServicesScreen } from '@/navigation/screens/Services';
 import { SocialScreen } from '@/navigation/screens/Social';
 // eslint-disable-next-line no-restricted-imports
 import { Ionicons } from '@expo/vector-icons';
@@ -52,6 +54,7 @@ const TabNavigator = createBottomTabNavigator({
     Map: MapScreen,
     Profile: ProfileScreen,
     Social: SocialScreen,
+    ...(config.environment !== 'production' && { Services: ServicesScreen }),
   },
 });
 

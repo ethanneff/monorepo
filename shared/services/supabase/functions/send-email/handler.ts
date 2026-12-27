@@ -2,6 +2,7 @@ import { templates } from './templates.ts';
 
 type Input = {
   apiKey: string;
+  appName: string;
   body: unknown;
   fetch: (url: string, init: RequestInit) => Promise<Response>;
   from: string;
@@ -22,6 +23,7 @@ const getTemplateName = (body: unknown) =>
 /** Sends a known template to the signed-in user, never to an address in the request. */
 export const handleSendEmail = async ({
   apiKey,
+  appName,
   body,
   fetch: send,
   from,
@@ -33,7 +35,7 @@ export const handleSendEmail = async ({
   if (!user.email) return fail(400, 'This account has no email');
 
   const response = await send('https://api.resend.com/emails', {
-    body: JSON.stringify({ ...template, from, to: user.email }),
+    body: JSON.stringify({ ...template(appName), from, to: user.email }),
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',

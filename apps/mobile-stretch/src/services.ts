@@ -7,10 +7,13 @@ import { messaging } from '@shared/services/messaging';
 import { posthog } from '@shared/services/posthog';
 import { revenuecat } from '@shared/services/revenuecat';
 import { sentry } from '@shared/services/sentry';
-import { supabaseAuth, supabaseEmail } from '@shared/services/supabase';
+import {
+  supabaseAuth,
+  supabaseEmail,
+  supabasePushTokens,
+} from '@shared/services/supabase';
 import { config } from '@/config';
 import { supabase } from '@/data/client';
-import { createPushTokens } from '@/data/pushTokens';
 import { type ServiceNames } from '@/services.types';
 
 const {
@@ -42,7 +45,7 @@ export const services = createServices<ServiceNames>({
           iosKey: revenuecatIosKey,
         })
       : undefined,
-  push: supabase && messaging(createPushTokens(supabase)),
+  push: supabase && messaging(supabasePushTokens(supabase)),
   reminders: expoNotifications(),
   updates:
     hotUpdaterKey && hotUpdaterUrl

@@ -33,16 +33,24 @@ const hasPremium = await services.purchases.hasAccess('premium');
 Use `apps/mobile-stretch` as the example.
 
 1. **Install.** Add `@shared/services` and only the SDKs the app uses to its `dependencies`. Expo builds in every native SDK the app depends on, so never move SDKs out of `devDependencies` in this package.
-2. **Copy the setup files** and change the app name in the email template:
-   - `app.config.ts`, `metro.config.js`, `hot-updater.config.ts`, `.env.example`
-   - `src/config.ts`, `src/services.ts`, `src/services.types.ts`, `src/services.web.ts`
-   - `src/data/client.ts`, `src/data/pushTokens.ts`
-   - `supabase/`
-3. **Update `app.json`** with the service plugins, the two `googleServicesFile` paths and the push entitlement. Update `index.tsx` and `tsconfig.json` to match Stretch.
-4. **Create the vendor projects.** Each app gets its own Firebase and Supabase projects. Save `google-services.json` and `GoogleService-Info.plist` in the app folder.
+2. **Copy the setup files:**
+   - `app.config.ts`, `metro.config.js`, `tsconfig.json`, `.env.example`
+   - `src/config.ts`, `src/services.ts`, `src/services.types.ts`, `src/services.web.ts`, `src/data/client.ts`
+   - `src/navigation/screens/Services.tsx`
+   - `supabase/migrations`
+   - `src/__tests__/appConfig.test.ts`
+3. **Update `app.json`** with the service plugins, the two `googleServicesFile` paths and the push entitlement. Call `services.start()` in `index.tsx`. Show the Services screen only outside production.
+4. **Create the vendor projects.** Each app gets its own Firebase and Supabase projects. Save `google-services.json` and `GoogleService-Info.plist` in the app folder. Native builds fail without them.
 5. **Fill in `.env.local`** from `.env.example`. These values ship inside the app, so use public keys only.
-6. **Set up Supabase:** run the migration, deploy both functions, and set `RESEND_API_KEY` and `EMAIL_FROM` as function secrets. Set Resend as the SMTP provider, and show `{{ .Token }}` in the sign-in email. Turn on asymmetric JWT signing keys, or the functions reject every user.
-7. **Check it on a phone** with a release build and the app's "Check services" button. It is hidden when `EXPO_PUBLIC_ENVIRONMENT` is `production`.
+6. **Set up Supabase:**
+   - Run the app's migrations with `supabase db push`.
+   - Deploy both functions: `supabase functions deploy --workdir shared/services --project-ref <project>`.
+   - Set the `RESEND_API_KEY`, `EMAIL_FROM` and `APP_NAME` function secrets.
+   - Set Resend as the SMTP provider, and show `{{ .Token }}` in the sign-in email.
+   - Turn on asymmetric JWT signing keys, or the functions reject every user.
+7. **Set up Hot Updater.** Remove `expo-updates` first, then run `pnpm exec hot-updater init` in the app folder. Choose Expo, Supabase and the fingerprint strategy.
+8. **Set up purchases.** Add the In-App Purchase capability in Xcode. On Android, RevenueCat recommends the `singleTop` launch mode, because the default can cancel a purchase while someone verifies a payment in another app.
+9. **Check it on a phone** with a release build and the app's "Check services" button. It is hidden when `EXPO_PUBLIC_ENVIRONMENT` is `production`.
 
 ## Replace a vendor
 

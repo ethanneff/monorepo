@@ -9,6 +9,7 @@ const setup = (status = 200) => {
   const handle = (body: unknown, user: { email?: string; id: string }) =>
     handleSendEmail({
       apiKey: 're_1',
+      appName: 'Stretch',
       body,
       fetch: send,
       from: 'Stretch <hello@example.com>',
@@ -35,6 +36,7 @@ describe('handleSendEmail', () => {
     expect(url).toBe('https://api.resend.com/emails');
     expect(JSON.parse(request?.body as string)).toMatchObject({
       from: 'Stretch <hello@example.com>',
+      subject: 'Welcome to Stretch',
       to: 'a@b.c',
     });
   });

@@ -1,7 +1,12 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
-import { createSupabase, supabaseAuth, supabaseEmail } from '../supabase';
+import {
+  createSupabase,
+  supabaseAuth,
+  supabaseEmail,
+  supabasePushTokens,
+} from '../supabase';
 
 jest.mock('@supabase/supabase-js', () => ({ createClient: jest.fn() }));
 
@@ -36,11 +41,12 @@ const fakeClient = () => {
   const functions = {
     invoke: jest.fn(answer),
   };
-  const client = { auth, functions } as unknown as SupabaseClient;
+  const rpc = jest.fn(answer);
+  const client = { auth, functions, rpc } as unknown as SupabaseClient;
   const emit = (session: unknown) => {
     for (const listener of listeners) listener('SIGNED_IN', session);
   };
-  return { auth, client, emit, functions, unsubscribe };
+  return { auth, client, emit, functions, rpc, unsubscribe };
 };
 
 const settle = async () => {
@@ -200,5 +206,33 @@ describe('supabaseEmail', () => {
     functions.invoke.mockResolvedValue({ error: failure });
 
     await expect(supabaseEmail(client).send('welcome')).rejects.toBe(failure);
+  });
+});
+
+describe('supabasePushTokens', () => {
+  it('saves and removes a token through the database functions', async () => {
+    expect.assertions(1);
+
+    const { client, rpc } = fakeClient();
+    const tokens = supabasePushTokens(client);
+
+    await tokens.saveToken('token-1');
+    await tokens.removeToken('token-1');
+
+    expect(rpc.mock.calls).toStrictEqual([
+      ['save_push_token', { new_token: 'token-1' }],
+      ['remove_push_token', { old_token: 'token-1' }],
+    ]);
+  });
+
+  it('throws when the database refuses', async () => {
+    expect.assertions(1);
+
+    const { client, rpc } = fakeClient();
+    rpc.mockResolvedValue({ error: failure });
+
+    await expect(supabasePushTokens(client).saveToken('token-1')).rejects.toBe(
+      failure,
+    );
   });
 });

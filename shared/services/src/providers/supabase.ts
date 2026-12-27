@@ -106,3 +106,17 @@ export const supabaseEmail = (client: SupabaseClient): EmailProvider => ({
     await invoke(client, 'send-email', { body: { template } });
   },
 });
+
+/** Links this phone to the signed-in user. See the push token migration. */
+export const supabasePushTokens = (client: SupabaseClient) => {
+  const call = async (name: string, input: Record<string, string>) => {
+    const { error } = await client.rpc(name, input);
+    if (error) throw error;
+  };
+
+  return {
+    removeToken: (token: string) =>
+      call('remove_push_token', { old_token: token }),
+    saveToken: (token: string) => call('save_push_token', { new_token: token }),
+  };
+};
