@@ -1,6 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
+import { createMMKV } from 'react-native-mmkv';
 import {
   createSupabase,
   supabaseAuth,
@@ -8,7 +9,10 @@ import {
   supabasePushTokens,
 } from '../supabase';
 
-jest.mock('@supabase/supabase-js', () => ({ createClient: jest.fn() }));
+jest.mock('@supabase/supabase-js', () => ({
+  createClient: jest.fn(),
+  isAuthRetryableFetchError: (error: Error) => error.message === 'offline',
+}));
 
 const failure = new Error('supabase said no');
 
@@ -43,8 +47,8 @@ const fakeClient = () => {
   };
   const rpc = jest.fn(answer);
   const client = { auth, functions, rpc } as unknown as SupabaseClient;
-  const emit = (session: unknown) => {
-    for (const listener of listeners) listener('SIGNED_IN', session);
+  const emit = (session: unknown, event = 'SIGNED_IN') => {
+    for (const listener of listeners) listener(event, session);
   };
   return { auth, client, emit, functions, rpc, unsubscribe };
 };
@@ -74,6 +78,7 @@ describe('supabase client', () => {
           autoRefreshToken: true,
           detectSessionInUrl: false,
           persistSession: true,
+          storageKey: 'session',
         }) as object,
       },
     );
@@ -137,7 +142,7 @@ describe('supabaseAuth', () => {
     const stop = supabaseAuth(client).onChange(listener);
 
     emit({ user: { email: 'a@b.c', id: '1', role: 'x' } });
-    emit(null);
+    emit(null, 'SIGNED_OUT');
 
     // Supabase can deadlock when a listener runs inside its own callback.
     expect(listener).not.toHaveBeenCalled();
@@ -152,6 +157,34 @@ describe('supabaseAuth', () => {
     stop();
 
     expect(unsubscribe).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps someone signed in when the app starts offline', async () => {
+    expect.assertions(1);
+
+    const { client, emit } = fakeClient();
+    const listener = jest.fn();
+    const storage = createMMKV({ id: 'supabase-auth' });
+    storage.set(
+      'session',
+      JSON.stringify({ user: { email: 'a@b.c', id: '1' } }),
+    );
+    supabaseAuth(client).onChange(listener);
+
+    emit(null, 'INITIAL_SESSION');
+    await settle();
+    storage.remove('session');
+
+    expect(listener.mock.calls).toStrictEqual([[{ email: 'a@b.c', id: '1' }]]);
+  });
+
+  it('signs out without a network', async () => {
+    expect.assertions(1);
+
+    const { auth, client } = fakeClient();
+    auth.signOut.mockResolvedValue({ error: new Error('offline') });
+
+    await expect(supabaseAuth(client).signOut()).resolves.toBeUndefined();
   });
 
   it('signs out this phone only', async () => {
@@ -229,10 +262,10 @@ describe('supabasePushTokens', () => {
     expect.assertions(1);
 
     const { client, rpc } = fakeClient();
-    rpc.mockResolvedValue({ error: failure });
+    rpc.mockResolvedValue({ error: { code: '42501', message: 'denied' } });
 
-    await expect(supabasePushTokens(client).saveToken('token-1')).rejects.toBe(
-      failure,
-    );
+    await expect(
+      supabasePushTokens(client).saveToken('token-1'),
+    ).rejects.toThrow('denied');
   });
 });

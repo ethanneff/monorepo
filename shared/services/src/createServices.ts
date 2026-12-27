@@ -10,6 +10,7 @@ import {
   type ServicesConfig,
   type UpdatesProvider,
 } from './types';
+import { withTimeout } from './withTimeout';
 
 export class ServiceNotConfiguredError extends Error {
   public constructor(service: string) {
@@ -18,8 +19,16 @@ export class ServiceNotConfiguredError extends Error {
   }
 }
 
-const toError = (value: unknown) =>
-  value instanceof Error ? value : new Error(String(value));
+const toError = (value: unknown) => {
+  if (value instanceof Error) return value;
+  const hasMessage =
+    typeof value === 'object' && value !== null && 'message' in value;
+  return new Error(String(hasMessage ? value.message : value), {
+    cause: value,
+  });
+};
+
+const SIGN_OUT_WAIT = 5000;
 
 const missing = (service: string) => () =>
   Promise.reject(new ServiceNotConfiguredError(service));
@@ -118,17 +127,26 @@ export const createServices = <N extends Names = Names>({
     },
     auth: {
       deleteAccount: async () => {
-        await run(push.unregister);
+        // Deleting the user also deletes their saved push tokens.
         await auth.deleteAccount();
+        identity.change(null);
       },
       onChange: auth.onChange,
       sendCode: auth.sendCode,
       signOut: async () => {
         // The person must still be signed in to remove their push token.
-        await run(push.unregister);
+        await run(() =>
+          withTimeout(push.unregister(), SIGN_OUT_WAIT, 'Turning off push'),
+        );
         await auth.signOut();
+        identity.change(null);
       },
-      verifyCode: auth.verifyCode,
+      verifyCode: async (address, code) => {
+        const user = await auth.verifyCode(address, code);
+        // `onChange` reports this too, but only after the caller continues.
+        identity.change(user);
+        return user;
+      },
     },
     email: { send: email.send },
     errors: {
@@ -140,15 +158,15 @@ export const createServices = <N extends Names = Names>({
     purchases: {
       getPackages: purchases.getPackages,
       hasAccess: async (entitlement) => {
-        await identity.settled();
+        await identity.settled(purchases);
         return purchases.hasAccess(entitlement);
       },
       purchase: async (packageId) => {
-        await identity.settled();
+        await identity.settled(purchases);
         return purchases.purchase(packageId);
       },
       restore: async () => {
-        await identity.settled();
+        await identity.settled(purchases);
         await purchases.restore();
       },
     },

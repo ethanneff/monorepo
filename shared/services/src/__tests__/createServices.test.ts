@@ -3,6 +3,10 @@ import { createServices, ServiceNotConfiguredError } from '../createServices';
 import { fakeProviders } from '../testing/fakeProviders';
 import { type Properties } from '../types';
 
+const never = async () => {
+  await new Promise(jest.fn());
+};
+
 const settle = async () => {
   await new Promise((resolve) => {
     setTimeout(resolve, 0);
@@ -146,18 +150,55 @@ describe('createServices', () => {
     expect(calls).toContain('errorsA.capture:vendor down');
   });
 
-  it.each(['signOut', 'deleteAccount'] as const)(
-    'unregisters push before %s',
-    async (method) => {
-      expect.assertions(1);
+  it('unregisters push before signing out', async () => {
+    expect.assertions(1);
 
-      const { calls, config } = fakeProviders();
+    const { calls, config } = fakeProviders();
 
-      await createServices(config).auth[method]();
+    await createServices(config).auth.signOut();
 
-      expect(calls).toStrictEqual(['push.unregister', `auth.${method}`]);
-    },
-  );
+    expect(calls.slice(0, 2)).toStrictEqual([
+      'push.unregister',
+      'auth.signOut',
+    ]);
+  });
+
+  it('signs out even when push unregister never finishes', async () => {
+    expect.assertions(1);
+
+    jest.useFakeTimers();
+    const { calls, config } = fakeProviders();
+    config.push.unregister = never;
+
+    const signOut = createServices(config).auth.signOut();
+    await jest.advanceTimersByTimeAsync(5000);
+    await signOut;
+    jest.useRealTimers();
+
+    expect(calls).toContain('auth.signOut');
+  });
+
+  it('keeps push working when account deletion fails', async () => {
+    expect.assertions(2);
+
+    const { calls, config } = fakeProviders();
+    config.auth.deleteAccount = () => Promise.reject(failure);
+
+    await expect(createServices(config).auth.deleteAccount()).rejects.toBe(
+      failure,
+    );
+    expect(calls).toStrictEqual([]);
+  });
+
+  it('reads the message from errors that are plain objects', () => {
+    expect.assertions(1);
+
+    const { calls, config } = fakeProviders();
+
+    createServices(config).errors.capture({ code: '42501', message: 'denied' });
+
+    expect(calls).toContain('errorsA.capture:denied');
+  });
 
   it('still signs out when push unregister fails', async () => {
     expect.assertions(1);
@@ -167,22 +208,11 @@ describe('createServices', () => {
 
     await createServices(config).auth.signOut();
 
-    expect(calls).toStrictEqual([
+    expect(calls.slice(0, 3)).toStrictEqual([
       'errorsA.capture:vendor down',
       'errorsB.capture:vendor down',
       'auth.signOut',
     ]);
-  });
-
-  it('reports a failed account deletion to the caller', async () => {
-    expect.assertions(1);
-
-    const { config } = fakeProviders();
-    config.auth.deleteAccount = () => Promise.reject(failure);
-
-    await expect(createServices(config).auth.deleteAccount()).rejects.toBe(
-      failure,
-    );
   });
 
   it('does nothing for passive services that are left out', async () => {

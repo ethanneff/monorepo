@@ -4,9 +4,12 @@ import { posthog } from '../posthog';
 
 const mockClient = {
   capture: jest.fn(),
+  getAnonymousId: jest.fn(() => 'anonymous'),
+  getDistinctId: jest.fn(() => '1'),
   identify: jest.fn(),
   optIn: jest.fn(() => Promise.resolve()),
   optOut: jest.fn(() => Promise.resolve()),
+  ready: jest.fn(() => Promise.resolve()),
   reset: jest.fn<(keep: string[]) => void>(),
   screen: jest.fn<(name: string) => Promise<void>>(() => Promise.resolve()),
 };
@@ -80,5 +83,15 @@ describe('posthog', () => {
     await started().reset?.();
 
     expect(mockClient.reset).toHaveBeenCalledWith(['opted_out']);
+  });
+
+  it('keeps the same anonymous ID on a signed-out launch', async () => {
+    expect.assertions(1);
+
+    mockClient.getDistinctId.mockReturnValueOnce('anonymous');
+
+    await started().reset?.();
+
+    expect(mockClient.reset).not.toHaveBeenCalled();
   });
 });

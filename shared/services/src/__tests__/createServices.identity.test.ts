@@ -1,6 +1,10 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it, jest } from '@jest/globals';
 import { createServices } from '../createServices';
 import { fakeProviders } from '../testing/fakeProviders';
+
+const never = async () => {
+  await new Promise(jest.fn());
+};
 
 const settle = async () => {
   await new Promise((resolve) => {
@@ -21,16 +25,73 @@ const slowIdentify = (calls: string[]) => {
 };
 
 describe('identity', () => {
-  it('does not reset on a signed-out launch', async () => {
+  it('tells providers about a signed-out launch, in case a session expired', async () => {
     expect.assertions(1);
 
     const { calls, config, setUser } = fakeProviders();
     createServices(config).start();
 
     setUser(null);
+    setUser(null);
     await settle();
 
-    expect(calls.filter((call) => call.endsWith('.reset'))).toStrictEqual([]);
+    expect(
+      calls.filter((call) => call.startsWith('purchases.reset')),
+    ).toHaveLength(1);
+  });
+
+  it('knows who signed in as soon as the code is verified', async () => {
+    expect.assertions(1);
+
+    const { calls, config } = fakeProviders();
+    const services = createServices(config);
+    services.start();
+
+    await services.auth.verifyCode('a@b.c', '123456');
+    await services.purchases.hasAccess('premium');
+
+    expect(calls.slice(calls.indexOf('auth.verifyCode:a@b.c'))).toContain(
+      'purchases.identify:1',
+    );
+  });
+
+  it.each(['signOut', 'deleteAccount'] as const)(
+    'resets as soon as %s finishes',
+    async (method) => {
+      expect.assertions(1);
+
+      const { calls, config, setUser } = fakeProviders();
+      const services = createServices(config);
+      services.start();
+      setUser({ id: '1' });
+
+      await services.auth[method]();
+      await services.purchases.hasAccess('premium');
+
+      expect(
+        calls.filter((call) => call.startsWith('purchases.')),
+      ).toStrictEqual([
+        'purchases.start',
+        'purchases.identify:1',
+        'purchases.reset',
+        'purchases.hasAccess:premium',
+      ]);
+    },
+  );
+
+  it('does not let another stalled provider hold up a purchase', async () => {
+    expect.assertions(1);
+
+    const { config, setUser } = fakeProviders();
+    config.push.identify = never;
+    const services = createServices(config);
+    services.start();
+
+    setUser({ id: '1' });
+
+    await expect(services.purchases.purchase('monthly')).resolves.toBe(
+      'purchased',
+    );
   });
 
   it('identifies a user once across token refreshes', async () => {
@@ -76,6 +137,7 @@ describe('identity', () => {
       'analyticsA.reset',
       'analyticsB.reset',
       'purchases.reset',
+      'push.reset',
     ]);
   });
 

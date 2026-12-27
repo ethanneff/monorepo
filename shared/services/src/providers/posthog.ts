@@ -10,9 +10,13 @@ export const posthog = ({ host, key }: Options): AnalyticsProvider => {
     identify: ({ id }) => {
       client?.identify(id);
     },
-    reset: () => {
+    reset: async () => {
+      if (!client) return;
+      await client.ready();
+      // Nobody was signed in, so keep the same anonymous ID.
+      if (client.getDistinctId() === client.getAnonymousId()) return;
       // Without this, signing out would turn tracking back on.
-      client?.reset([PostHogPersistedProperty.OptedOut]);
+      client.reset([PostHogPersistedProperty.OptedOut]);
     },
     screen: async (name) => {
       await client?.screen(name);

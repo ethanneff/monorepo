@@ -60,10 +60,24 @@ export const fakeProviders = () => {
     return Promise.resolve(value);
   };
 
+  const setUser = (user: null | User) => {
+    for (const listener of listeners) listener(user);
+  };
+
+  // Supabase tells listeners after its own calls resolve.
+  const emitLate = (user: null | User) => {
+    setTimeout(() => {
+      setUser(user);
+    }, 0);
+  };
+
   const config = {
     analytics: [analytics('analyticsA'), analytics('analyticsB')],
     auth: {
-      deleteAccount: () => call('auth.deleteAccount'),
+      deleteAccount: () => {
+        emitLate(null);
+        return call('auth.deleteAccount');
+      },
       onChange: (listener) => {
         listeners.add(listener);
         return () => {
@@ -71,9 +85,14 @@ export const fakeProviders = () => {
         };
       },
       sendCode: (email) => call('auth.sendCode', email),
-      signOut: () => call('auth.signOut'),
-      verifyCode: (email) =>
-        answer({ email, id: '1' }, 'auth.verifyCode', email),
+      signOut: () => {
+        emitLate(null);
+        return call('auth.signOut');
+      },
+      verifyCode: (email) => {
+        emitLate({ email, id: '1' });
+        return answer({ email, id: '1' }, 'auth.verifyCode', email);
+      },
     },
     email: { send: (template) => call('email.send', template) },
     errors: [errors('errorsA'), errors('errorsB')],
@@ -89,9 +108,7 @@ export const fakeProviders = () => {
       restore: () => call('purchases.restore'),
     },
     push: {
-      identify: ({ id }) => {
-        record('push.identify', id);
-      },
+      ...linked('push'),
       register: () => answer('granted', 'push.register'),
       unregister: () => call('push.unregister'),
     },
@@ -106,10 +123,6 @@ export const fakeProviders = () => {
         answer<'none' | 'required' | 'staged'>('none', 'updates.check'),
     },
   } satisfies ServicesConfig;
-
-  const setUser = (user: null | User) => {
-    for (const listener of listeners) listener(user);
-  };
 
   return { calls, config, setUser };
 };

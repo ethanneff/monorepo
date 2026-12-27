@@ -1,5 +1,6 @@
 import {
   createClient,
+  isAuthRetryableFetchError,
   type SupabaseClient,
   type User as SupabaseUser,
 } from '@supabase/supabase-js';
@@ -8,6 +9,8 @@ import { createMMKV } from 'react-native-mmkv';
 import { type AuthProvider, type EmailProvider, type User } from '../types';
 
 type Options = { key: string; url: string };
+
+const SESSION_KEY = 'session';
 
 const createStorage = () => {
   const storage = createMMKV({ id: 'supabase-auth' });
@@ -34,6 +37,7 @@ export const createSupabase = <Database = any>({
       detectSessionInUrl: false,
       persistSession: true,
       storage: createStorage(),
+      storageKey: SESSION_KEY,
     },
   });
 
@@ -60,10 +64,19 @@ const invoke = async (
 
 const toUser = ({ email, id }: SupabaseUser): User => ({ email, id });
 
+/** Supabase reports no user when it starts offline, though the session remains. */
+const getStoredUser = () => {
+  const session = createStorage().getItem(SESSION_KEY);
+  if (session === null) return null;
+  const { user } = JSON.parse(session) as { user?: SupabaseUser };
+  return user ? toUser(user) : null;
+};
+
 export const supabaseAuth = (client: SupabaseClient): AuthProvider => {
   const signOut = async () => {
     const { error } = await client.auth.signOut({ scope: 'local' });
-    if (error) throw error;
+    // Without a network the session on this phone is still removed.
+    if (error && !isAuthRetryableFetchError(error)) throw error;
   };
 
   return {
@@ -72,10 +85,11 @@ export const supabaseAuth = (client: SupabaseClient): AuthProvider => {
       await signOut();
     },
     onChange: (listener) => {
-      const { data } = client.auth.onAuthStateChange((_event, session) => {
+      const { data } = client.auth.onAuthStateChange((event, session) => {
         // Supabase can deadlock when a listener runs inside its own callback.
         setTimeout(() => {
-          listener(session ? toUser(session.user) : null);
+          if (session) listener(toUser(session.user));
+          else listener(event === 'SIGNED_OUT' ? null : getStoredUser());
         }, 0);
       });
       return () => {
@@ -111,7 +125,8 @@ export const supabaseEmail = (client: SupabaseClient): EmailProvider => ({
 export const supabasePushTokens = (client: SupabaseClient) => {
   const call = async (name: string, input: Record<string, string>) => {
     const { error } = await client.rpc(name, input);
-    if (error) throw error;
+    // Database errors are plain objects, which would be reported unreadably.
+    if (error) throw new Error(error.message, { cause: error });
   };
 
   return {

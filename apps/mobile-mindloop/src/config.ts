@@ -2,7 +2,10 @@ type Value = string | undefined;
 
 // Expo only replaces `process.env.EXPO_PUBLIC_*` when it is written out in full.
 export const config = {
-  environment: (process.env.EXPO_PUBLIC_ENVIRONMENT as Value) ?? 'development',
+  // A release build that forgets the variable counts as production.
+  environment:
+    (process.env.EXPO_PUBLIC_ENVIRONMENT as Value) ??
+    (__DEV__ ? 'development' : 'production'),
   hotUpdaterKey: process.env.EXPO_PUBLIC_HOT_UPDATER_KEY as Value,
   hotUpdaterUrl: process.env.EXPO_PUBLIC_HOT_UPDATER_URL as Value,
   posthogKey: process.env.EXPO_PUBLIC_POSTHOG_KEY as Value,
