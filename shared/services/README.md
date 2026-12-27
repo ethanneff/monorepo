@@ -39,7 +39,7 @@ Use `apps/mobile-stretch` as the example.
    - `src/navigation/screens/Services.tsx`
    - `supabase/migrations`
    - `src/__tests__/appConfig.test.ts`
-3. **Update `app.json`** with the service plugins, the two `googleServicesFile` paths and the push entitlement. Call `services.start()` in `index.tsx`. Show the Services screen only outside production.
+3. **Update `app.json`** with the service plugins, the two `googleServicesFile` paths and the push entitlement. Call `services.start()` in `index.tsx`. Show the Services screen only outside production. If the app hides its headers, copy the screen from Legacy, which clears the status bar.
 4. **Create the vendor projects.** Each app gets its own Firebase and Supabase projects. Save `google-services.json` and `GoogleService-Info.plist` in the app folder. Native builds fail without them.
 5. **Fill in `.env.local`** from `.env.example`. These values ship inside the app, so use public keys only.
 6. **Set up Supabase:**
