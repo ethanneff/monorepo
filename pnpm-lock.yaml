@@ -658,6 +658,25 @@ importers:
         specifier: workspace:*
         version: link:../../tooling/tsconfig
 
+  shared/services:
+    dependencies:
+      react-native:
+        specifier: 0.88.2
+        version: 0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@5.9.3))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0)
+    devDependencies:
+      '@jest/globals':
+        specifier: 30.5.2
+        version: 30.5.2
+      '@tooling/eslint':
+        specifier: workspace:*
+        version: link:../../tooling/eslint
+      '@tooling/jest':
+        specifier: workspace:*
+        version: link:../../tooling/jest
+      '@tooling/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+
   shared/store:
     dependencies:
       '@shared/utils':

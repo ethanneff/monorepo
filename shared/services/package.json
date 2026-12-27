@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "react-native": "0.88.2"
+  },
+  "devDependencies": {
+    "@jest/globals": "30.5.2",
+    "@tooling/eslint": "workspace:*",
+    "@tooling/jest": "workspace:*",
+    "@tooling/tsconfig": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/fakeProviders.ts"
+  },
+  "name": "@shared/services",
+  "private": true,
+  "scripts": {
+    "lint": "./../../tooling/scripts/lint.sh",
+    "test": "./../../tooling/scripts/test.sh"
+  },
+  "version": "0.0.0"
+}

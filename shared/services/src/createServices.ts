@@ -1,0 +1,163 @@
+import { createIdentity } from './createServices.identity';
+import {
+  type AuthProvider,
+  type EmailProvider,
+  type Names,
+  type PurchasesProvider,
+  type PushProvider,
+  type RemindersProvider,
+  type Services,
+  type ServicesConfig,
+  type UpdatesProvider,
+} from './types';
+
+export class ServiceNotConfiguredError extends Error {
+  public constructor(service: string) {
+    super(`${service} is not configured`);
+    this.name = 'ServiceNotConfiguredError';
+  }
+}
+
+const toError = (value: unknown) =>
+  value instanceof Error ? value : new Error(String(value));
+
+const missing = (service: string) => () =>
+  Promise.reject(new ServiceNotConfiguredError(service));
+
+const noop = () => undefined;
+
+const noAuth: AuthProvider = {
+  deleteAccount: missing('auth'),
+  onChange: () => noop,
+  sendCode: missing('auth'),
+  signOut: missing('auth'),
+  verifyCode: missing('auth'),
+};
+
+const noEmail: EmailProvider = { send: missing('email') };
+
+const noPurchases: PurchasesProvider = {
+  getPackages: missing('purchases'),
+  hasAccess: () => Promise.resolve(false),
+  purchase: missing('purchases'),
+  restore: missing('purchases'),
+};
+
+const noPush: PushProvider = {
+  register: missing('push'),
+  unregister: () => Promise.resolve(),
+};
+
+const noReminders: RemindersProvider = {
+  cancel: missing('reminders'),
+  setDaily: missing('reminders'),
+};
+
+const noUpdates: UpdatesProvider = {
+  apply: () => Promise.resolve(),
+  check: () => Promise.resolve('none'),
+};
+
+/**
+Builds an app's services from the providers it picked. A failing provider is
+reported to `errors` and never breaks the app or another provider. Anything
+left out either does nothing or, when a person is waiting on the result,
+rejects with `ServiceNotConfiguredError`.
+*/
+export const createServices = <N extends Names = Names>({
+  analytics = [],
+  auth = noAuth,
+  email = noEmail,
+  errors = [],
+  purchases = noPurchases,
+  push = noPush,
+  reminders = noReminders,
+  updates = noUpdates,
+}: ServicesConfig): Services<N> => {
+  const captureError: Services['errors']['capture'] = (value, context) => {
+    const error = toError(value);
+    for (const provider of errors) {
+      try {
+        provider.capture(error, context);
+      } catch (providerError) {
+        // eslint-disable-next-line no-console -- there is nowhere else to report it
+        console.warn('An errors provider failed', providerError);
+      }
+    }
+  };
+
+  const run = async (action: () => Promise<void> | void) => {
+    try {
+      await action();
+    } catch (error) {
+      captureError(error);
+    }
+  };
+
+  const runAll = <T>(
+    providers: T[],
+    action: (provider: T) => Promise<void> | void,
+  ) => {
+    for (const provider of providers) void run(() => action(provider));
+  };
+
+  const linked = [...errors, ...analytics, purchases];
+  const identity = createIdentity(linked, run);
+
+  return {
+    analytics: {
+      screen: (name) => {
+        runAll(analytics, (provider) => provider.screen(name));
+      },
+      setEnabled: (enabled) => {
+        runAll(analytics, (provider) => provider.setEnabled(enabled));
+      },
+      track: (event, properties) => {
+        runAll(analytics, (provider) => provider.track(event, properties));
+      },
+    },
+    auth: {
+      deleteAccount: async () => {
+        await run(push.unregister);
+        await auth.deleteAccount();
+      },
+      onChange: auth.onChange,
+      sendCode: auth.sendCode,
+      signOut: async () => {
+        // The person must still be signed in to remove their push token.
+        await run(push.unregister);
+        await auth.signOut();
+      },
+      verifyCode: auth.verifyCode,
+    },
+    email: { send: email.send },
+    errors: {
+      capture: captureError,
+      testCrash: () => {
+        runAll(errors, (provider) => provider.testCrash?.());
+      },
+    },
+    purchases: {
+      getPackages: purchases.getPackages,
+      hasAccess: async (entitlement) => {
+        await identity.settled();
+        return purchases.hasAccess(entitlement);
+      },
+      purchase: async (packageId) => {
+        await identity.settled();
+        return purchases.purchase(packageId);
+      },
+      restore: async () => {
+        await identity.settled();
+        await purchases.restore();
+      },
+    },
+    push,
+    reminders,
+    start: () => {
+      runAll([...linked, updates], (provider) => provider.start?.());
+      return auth.onChange(identity.change);
+    },
+    updates: { apply: updates.apply, check: updates.check },
+  };
+};
