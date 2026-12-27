@@ -24,6 +24,23 @@ const slowIdentify = (calls: string[]) => {
   return { identify, releases };
 };
 
+const signInWithFailures = async (failures: number) => {
+  const { calls, config, setUser } = fakeProviders();
+  const { identify } = config.purchases;
+  let remaining = failures;
+  config.purchases.identify = (user) => {
+    void identify(user);
+    if (remaining === 0) return;
+    remaining -= 1;
+    throw new Error('Login failed');
+  };
+  const services = createServices(config);
+  services.start();
+  setUser({ id: '1' });
+  await settle();
+  return { calls, services, setUser };
+};
+
 describe('identity', () => {
   it('tells providers about a signed-out launch, in case a session expired', async () => {
     expect.assertions(1);
@@ -198,6 +215,56 @@ describe('identity', () => {
     releases[0]?.();
 
     await expect(access).resolves.toBe(true);
+  });
+
+  it('retries a failed login once before checking access', async () => {
+    expect.assertions(2);
+
+    const { calls, services } = await signInWithFailures(1);
+
+    await expect(
+      Promise.all([
+        services.purchases.hasAccess('premium'),
+        services.purchases.hasAccess('premium'),
+      ]),
+    ).resolves.toStrictEqual([true, true]);
+    expect(
+      calls.filter((call) => /^purchases\.(?:hasAccess|identify)/v.test(call)),
+    ).toStrictEqual([
+      'purchases.identify:1',
+      'purchases.identify:1',
+      'purchases.hasAccess:premium',
+      'purchases.hasAccess:premium',
+    ]);
+  });
+
+  it('never buys, restores or checks access when the login keeps failing', async () => {
+    expect.assertions(4);
+
+    const { calls, services } = await signInWithFailures(4);
+    const { hasAccess, purchase, restore } = services.purchases;
+
+    await expect(purchase('monthly')).rejects.toThrow('Login failed');
+    await expect(restore()).rejects.toThrow('Login failed');
+    await expect(hasAccess('premium')).rejects.toThrow('Login failed');
+
+    expect(calls).not.toStrictEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/^purchases\.(?:hasAccess|purchase|restore)/v),
+      ]),
+    );
+  });
+
+  it('forgets a failed login once the user signs out', async () => {
+    expect.assertions(2);
+
+    const { calls, services, setUser } = await signInWithFailures(1);
+    setUser(null);
+
+    await expect(services.purchases.hasAccess('premium')).resolves.toBe(true);
+    expect(
+      calls.filter((call) => call.startsWith('purchases.identify')),
+    ).toHaveLength(1);
   });
 
   it('stops listening after stop', async () => {
