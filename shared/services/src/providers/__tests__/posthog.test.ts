@@ -17,7 +17,12 @@ const mockClient = {
 jest.mock('posthog-react-native', () => ({
   __esModule: true,
   default: jest.fn(() => mockClient),
-  PostHogPersistedProperty: { OptedOut: 'opted_out' },
+  PostHogPersistedProperty: {
+    DeviceId: 'device_id',
+    InstalledAppBuild: 'installed_app_build',
+    InstalledAppVersion: 'installed_app_version',
+    OptedOut: 'opted_out',
+  },
 }));
 
 const started = () => {
@@ -77,12 +82,17 @@ describe('posthog', () => {
     expect(mockClient.optIn).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps an opt-out when the user signs out', async () => {
+  it('keeps an opt-out and the installed version when the user signs out', async () => {
     expect.assertions(1);
 
     await started().reset?.();
 
-    expect(mockClient.reset).toHaveBeenCalledWith(['opted_out']);
+    expect(mockClient.reset).toHaveBeenCalledWith([
+      'opted_out',
+      'installed_app_build',
+      'installed_app_version',
+      'device_id',
+    ]);
   });
 
   it('keeps the same anonymous ID on a signed-out launch', async () => {
