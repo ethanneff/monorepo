@@ -48,6 +48,18 @@ describe('identity', () => {
     ).toHaveLength(1);
   });
 
+  it('tells push who signed in', async () => {
+    expect.assertions(1);
+
+    const { calls, config, setUser } = fakeProviders();
+    createServices(config).start();
+
+    setUser({ id: '1' });
+    await settle();
+
+    expect(calls).toContain('push.identify:1');
+  });
+
   it('resets when a signed-in user signs out', async () => {
     expect.assertions(1);
 

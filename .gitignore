@@ -95,6 +95,7 @@ android/
 .env*
 .env*.local
 !apps/web/environments/.env*
+!.env.example
 
 # Keys / Certificates
 google-key.json

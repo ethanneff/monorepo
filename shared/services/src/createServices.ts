@@ -101,7 +101,7 @@ export const createServices = <N extends Names = Names>({
     for (const provider of providers) void run(() => action(provider));
   };
 
-  const linked = [...errors, ...analytics, purchases];
+  const linked = [...errors, ...analytics, purchases, push];
   const identity = createIdentity(linked, run);
 
   return {
@@ -152,7 +152,7 @@ export const createServices = <N extends Names = Names>({
         await purchases.restore();
       },
     },
-    push,
+    push: { register: push.register, unregister: push.unregister },
     reminders,
     start: () => {
       runAll([...linked, updates], (provider) => provider.start?.());

@@ -89,6 +89,9 @@ export const fakeProviders = () => {
       restore: () => call('purchases.restore'),
     },
     push: {
+      identify: ({ id }) => {
+        record('push.identify', id);
+      },
       register: () => answer('granted', 'push.register'),
       unregister: () => call('push.unregister'),
     },

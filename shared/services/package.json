@@ -1,5 +1,8 @@
 {
   "dependencies": {
+    "@shared/components": "workspace:*",
+    "@shared/utils": "workspace:*",
+    "react": "19.3.0",
     "react-native": "0.88.2"
   },
   "devDependencies": {
@@ -21,10 +24,16 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./check": "./src/check/ServicesCheck.tsx",
     "./crashlytics": "./src/providers/crashlytics.ts",
+    "./expo-notifications": "./src/providers/expoNotifications.ts",
     "./firebase-analytics": "./src/providers/firebaseAnalytics.ts",
+    "./hot-updater": "./src/providers/hotUpdater.ts",
+    "./messaging": "./src/providers/messaging.ts",
     "./posthog": "./src/providers/posthog.ts",
+    "./revenuecat": "./src/providers/revenuecat.ts",
     "./sentry": "./src/providers/sentry.ts",
+    "./supabase": "./src/providers/supabase.ts",
     "./testing": "./src/testing/fakeProviders.ts"
   },
   "name": "@shared/services",

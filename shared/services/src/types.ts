@@ -40,7 +40,7 @@ export type PurchasesProvider = Linked & {
   restore: () => Promise<void>;
 };
 
-export type PushProvider = {
+export type PushProvider = Linked & {
   register: () => Promise<'denied' | 'granted'>;
   unregister: () => Promise<void>;
 };
@@ -73,7 +73,7 @@ export type Services<N extends Names = Names> = {
   purchases: Omit<PurchasesProvider, 'hasAccess' | keyof Linked> & {
     hasAccess: (entitlement: N['entitlement']) => Promise<boolean>;
   };
-  push: PushProvider;
+  push: Omit<PushProvider, keyof Linked>;
   reminders: RemindersProvider;
   /** Starts every provider and returns a function that stops listening. */
   start: () => () => void;

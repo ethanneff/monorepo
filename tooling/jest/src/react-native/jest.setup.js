@@ -35,9 +35,11 @@ jest.mock('react-native-reanimated', () => {
   const View = require('react-native').View;
   return {
     __esModule: true,
-    default: View,
+    default: { View },
+    interpolate: jest.fn(),
     useAnimatedStyle: jest.fn(() => ({})),
     useSharedValue: jest.fn((v) => ({ value: v })),
+    withRepeat: jest.fn((v) => v),
     withSpring: jest.fn((v) => v),
     withTiming: jest.fn((v) => v),
     Easing: {},

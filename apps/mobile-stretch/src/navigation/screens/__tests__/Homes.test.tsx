@@ -14,4 +14,12 @@ describe('homeScreen', () => {
       ),
     ).toBeTruthy();
   });
+
+  it('links to the services check outside production', async () => {
+    expect.assertions(1);
+
+    await render(<HomeScreen />);
+
+    expect(screen.getByText('Check services')).toBeTruthy();
+  });
 });

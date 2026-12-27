@@ -1,0 +1,204 @@
+import { describe, expect, it, jest } from '@jest/globals';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { AppState } from 'react-native';
+import { createSupabase, supabaseAuth, supabaseEmail } from '../supabase';
+
+jest.mock('@supabase/supabase-js', () => ({ createClient: jest.fn() }));
+
+const failure = new Error('supabase said no');
+
+const answer: (...input: unknown[]) => Promise<{ error: unknown }> = () =>
+  Promise.resolve({ error: null });
+
+const verify: (
+  ...input: unknown[]
+) => Promise<{ data: { user: unknown }; error: unknown }> = () =>
+  Promise.resolve({
+    data: { user: { email: 'a@b.c', id: '1', role: 'x' } },
+    error: null,
+  });
+
+const fakeClient = () => {
+  type AuthListener = (event: string, session: unknown) => void;
+  const listeners: AuthListener[] = [];
+  const unsubscribe = jest.fn();
+  const auth = {
+    onAuthStateChange: jest.fn((listener: AuthListener) => {
+      listeners.push(listener);
+      return { data: { subscription: { unsubscribe } } };
+    }),
+    signInWithOtp: jest.fn(answer),
+    signOut: jest.fn(answer),
+    startAutoRefresh: jest.fn(() => Promise.resolve()),
+    stopAutoRefresh: jest.fn(() => Promise.resolve()),
+    verifyOtp: jest.fn(verify),
+  };
+  const functions = {
+    invoke: jest.fn(answer),
+  };
+  const client = { auth, functions } as unknown as SupabaseClient;
+  const emit = (session: unknown) => {
+    for (const listener of listeners) listener('SIGNED_IN', session);
+  };
+  return { auth, client, emit, functions, unsubscribe };
+};
+
+const settle = async () => {
+  await new Promise((resolve) => {
+    setTimeout(resolve, 5);
+  });
+};
+
+describe('supabase client', () => {
+  it('keeps the session on the phone and refreshes only in the foreground', () => {
+    expect.assertions(4);
+
+    const { auth, client } = fakeClient();
+    jest.mocked(createClient).mockReturnValue(client as never);
+    const listen = jest.spyOn(AppState, 'addEventListener');
+
+    createSupabase({ key: 'sb_publishable_1', url: 'https://a.supabase.co' });
+    const handleChange = listen.mock.lastCall?.[1];
+
+    expect(createClient).toHaveBeenCalledWith(
+      'https://a.supabase.co',
+      'sb_publishable_1',
+      {
+        auth: expect.objectContaining({
+          autoRefreshToken: true,
+          detectSessionInUrl: false,
+          persistSession: true,
+        }) as object,
+      },
+    );
+    expect(auth.startAutoRefresh).not.toHaveBeenCalled();
+
+    handleChange?.('active');
+
+    expect(auth.startAutoRefresh).toHaveBeenCalledTimes(1);
+
+    handleChange?.('background');
+
+    expect(auth.stopAutoRefresh).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('supabaseAuth', () => {
+  it('sends a code', async () => {
+    expect.assertions(1);
+
+    const { auth, client } = fakeClient();
+
+    await supabaseAuth(client).sendCode('a@b.c');
+
+    expect(auth.signInWithOtp).toHaveBeenCalledWith({ email: 'a@b.c' });
+  });
+
+  it('verifies an email code', async () => {
+    expect.assertions(2);
+
+    const { auth, client } = fakeClient();
+
+    await expect(
+      supabaseAuth(client).verifyCode('a@b.c', '123456'),
+    ).resolves.toStrictEqual({ email: 'a@b.c', id: '1' });
+    expect(auth.verifyOtp).toHaveBeenCalledWith({
+      email: 'a@b.c',
+      token: '123456',
+      type: 'email',
+    });
+  });
+
+  it('throws when supabase returns an error', async () => {
+    expect.assertions(3);
+
+    const { auth, client } = fakeClient();
+    const provider = supabaseAuth(client);
+    auth.signInWithOtp.mockResolvedValue({ error: failure });
+    auth.verifyOtp.mockResolvedValue({ data: { user: null }, error: failure });
+    auth.signOut.mockResolvedValue({ error: failure });
+
+    await expect(provider.sendCode('a@b.c')).rejects.toBe(failure);
+    await expect(provider.verifyCode('a@b.c', '1')).rejects.toBe(failure);
+    await expect(provider.signOut()).rejects.toBe(failure);
+  });
+
+  it('reports the user and null on auth changes', async () => {
+    expect.assertions(3);
+
+    const { client, emit, unsubscribe } = fakeClient();
+    const listener = jest.fn();
+    const stop = supabaseAuth(client).onChange(listener);
+
+    emit({ user: { email: 'a@b.c', id: '1', role: 'x' } });
+    emit(null);
+
+    // Supabase can deadlock when a listener runs inside its own callback.
+    expect(listener).not.toHaveBeenCalled();
+
+    await settle();
+
+    expect(listener.mock.calls).toStrictEqual([
+      [{ email: 'a@b.c', id: '1' }],
+      [null],
+    ]);
+
+    stop();
+
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
+  });
+
+  it('signs out this phone only', async () => {
+    expect.assertions(1);
+
+    const { auth, client } = fakeClient();
+
+    await supabaseAuth(client).signOut();
+
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+
+  it('clears the local session after deletion', async () => {
+    expect.assertions(2);
+
+    const { auth, client, functions } = fakeClient();
+
+    await supabaseAuth(client).deleteAccount();
+
+    expect(functions.invoke).toHaveBeenCalledWith('delete-account', undefined);
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+
+  it('stays signed in when deletion fails', async () => {
+    expect.assertions(2);
+
+    const { auth, client, functions } = fakeClient();
+    functions.invoke.mockResolvedValue({ error: failure });
+
+    await expect(supabaseAuth(client).deleteAccount()).rejects.toBe(failure);
+    expect(auth.signOut).not.toHaveBeenCalled();
+  });
+});
+
+describe('supabaseEmail', () => {
+  it('sends only the template name', async () => {
+    expect.assertions(1);
+
+    const { client, functions } = fakeClient();
+
+    await supabaseEmail(client).send('welcome');
+
+    expect(functions.invoke).toHaveBeenCalledWith('send-email', {
+      body: { template: 'welcome' },
+    });
+  });
+
+  it('throws when sending fails', async () => {
+    expect.assertions(1);
+
+    const { client, functions } = fakeClient();
+    functions.invoke.mockResolvedValue({ error: failure });
+
+    await expect(supabaseEmail(client).send('welcome')).rejects.toBe(failure);
+  });
+});

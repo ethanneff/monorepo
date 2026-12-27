@@ -6,7 +6,7 @@ module.exports = {
       '<rootDir>/../../tooling/jest/src/react-native/jest.files.js',
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(react-native|@react-native|@react-navigation|react-native-gesture-handler|react-native-reanimated|react-native-worklets|react-native-screens|react-native-safe-area-context|react-native-mmkv|@react-native-community|@testing-library/react-native|immer)/)',
+    'node_modules/(?!(react-native|@react-native|@react-navigation|react-native-gesture-handler|react-native-reanimated|react-native-worklets|react-native-screens|react-native-safe-area-context|react-native-mmkv|expo|@react-native-community|@testing-library/react-native|immer)/)',
     'jest-runner',
   ],
   setupFiles: ['<rootDir>/../../node_modules/jest-offline'],
