@@ -102,7 +102,8 @@ export const fakeProviders = () => {
     updates: {
       ...linked('updates'),
       apply: () => call('updates.apply'),
-      check: () => answer('none', 'updates.check'),
+      check: () =>
+        answer<'none' | 'required' | 'staged'>('none', 'updates.check'),
     },
   } satisfies ServicesConfig;
 

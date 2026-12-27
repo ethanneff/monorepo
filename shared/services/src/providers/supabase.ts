@@ -23,7 +23,8 @@ const createStorage = () => {
 };
 
 /** Creates the client an app shares between `services.ts` and its queries. */
-export const createSupabase = <Database = unknown>({
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Supabase's own default until an app passes its generated types
+export const createSupabase = <Database = any>({
   key,
   url,
 }: Options): SupabaseClient<Database> => {

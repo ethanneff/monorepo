@@ -21,7 +21,7 @@ describe('appConfig', () => {
     process.env.EXPO_PUBLIC_POSTHOG_KEY = 'phc_1';
 
     expect(() => appConfig(context)).toThrow(
-      'Missing keys: EXPO_PUBLIC_SENTRY_DSN',
+      'Missing keys: EXPO_PUBLIC_SENTRY_DSN, EXPO_PUBLIC_SUPABASE_URL',
     );
   });
 

@@ -14,7 +14,7 @@
 
 - Branch `feat/shared-services` from `origin/master`.
 - SDKs are `devDependencies` of `shared/services`, never `dependencies` or `peerDependencies`. Each app lists the SDKs it uses in `dependencies`.
-- Exact versions, no ranges: `@sentry/react-native` 8.41.0, `posthog-react-native` 5.5.1 (already in Stretch), `@react-native-firebase/{app,analytics,crashlytics,messaging}` 27.2.0, `@supabase/supabase-js` 2.121.0, `react-native-purchases` 12.5.1, `hot-updater` and `@hot-updater/{react-native,expo,supabase}` 1.2.12. Install `expo-build-properties` with `pnpm exec expo install`.
+- Exact versions, no ranges: `@sentry/react-native` 8.41.0, `posthog-react-native` 5.5.1 (already in Stretch), `@react-native-firebase/{app,analytics,crashlytics,messaging}` 27.2.0, `@supabase/supabase-js` 2.121.0, `react-native-purchases` 11.1.1 (v12 needs every native library on Swift Package Manager), `hot-updater` and `@hot-updater/{react-native,expo,supabase}` 1.2.12. Install `expo-build-properties` with `pnpm exec expo install`.
 - Only publishable keys in `EXPO_PUBLIC_` variables. Read them as literal `process.env.EXPO_PUBLIC_X`; Expo does not replace dynamic lookups.
 - `type`, not `interface`; arrow functions; named exports; no `export *`.
 - Provider tests mock the SDK with a `jest.mock` factory.

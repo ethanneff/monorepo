@@ -110,6 +110,42 @@ describe('createServices', () => {
     );
   });
 
+  it('applies a required update on launch', async () => {
+    expect.assertions(1);
+
+    const { calls, config } = fakeProviders();
+    config.updates.check = () => Promise.resolve('required');
+
+    createServices(config).start();
+    await settle();
+
+    expect(calls).toContain('updates.apply');
+  });
+
+  it('leaves a staged update for the next launch', async () => {
+    expect.assertions(1);
+
+    const { calls, config } = fakeProviders();
+    config.updates.check = () => Promise.resolve('staged');
+
+    createServices(config).start();
+    await settle();
+
+    expect(calls).not.toContain('updates.apply');
+  });
+
+  it('reports a failed update check', async () => {
+    expect.assertions(1);
+
+    const { calls, config } = fakeProviders();
+    config.updates.check = () => Promise.reject(failure);
+
+    createServices(config).start();
+    await settle();
+
+    expect(calls).toContain('errorsA.capture:vendor down');
+  });
+
   it.each(['signOut', 'deleteAccount'] as const)(
     'unregisters push before %s',
     async (method) => {

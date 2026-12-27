@@ -156,6 +156,10 @@ export const createServices = <N extends Names = Names>({
     reminders,
     start: () => {
       runAll([...linked, updates], (provider) => provider.start?.());
+      void run(async () => {
+        const status = await updates.check();
+        if (status === 'required') await updates.apply();
+      });
       return auth.onChange(identity.change);
     },
     updates: { apply: updates.apply, check: updates.check },
