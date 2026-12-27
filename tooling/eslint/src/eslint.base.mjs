@@ -72,6 +72,7 @@ const rules = {
     'jest/prefer-expect-assertions': 'off', // annoying
     'jest/require-hook': 'off',
     'jest/no-hooks': 'off',
+    'jest/no-untyped-mock-factory': 'off', // its fix requires mocking every export
     'unicorn/no-array-sort': 'off', // not supported in react native
     'unicorn/name-replacements': [
       'error',

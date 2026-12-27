@@ -3,13 +3,28 @@
     "react-native": "0.88.2"
   },
   "devDependencies": {
+    "@hot-updater/react-native": "1.2.12",
     "@jest/globals": "30.5.2",
+    "@react-native-firebase/analytics": "27.2.0",
+    "@react-native-firebase/app": "27.2.0",
+    "@react-native-firebase/crashlytics": "27.2.0",
+    "@react-native-firebase/messaging": "27.2.0",
+    "@sentry/react-native": "8.41.0",
+    "@supabase/supabase-js": "2.121.0",
     "@tooling/eslint": "workspace:*",
     "@tooling/jest": "workspace:*",
-    "@tooling/tsconfig": "workspace:*"
+    "@tooling/tsconfig": "workspace:*",
+    "expo-notifications": "58.1.12",
+    "posthog-react-native": "5.5.1",
+    "react-native-mmkv": "4.3.2",
+    "react-native-purchases": "12.5.1"
   },
   "exports": {
     ".": "./src/index.ts",
+    "./crashlytics": "./src/providers/crashlytics.ts",
+    "./firebase-analytics": "./src/providers/firebaseAnalytics.ts",
+    "./posthog": "./src/providers/posthog.ts",
+    "./sentry": "./src/providers/sentry.ts",
     "./testing": "./src/testing/fakeProviders.ts"
   },
   "name": "@shared/services",
