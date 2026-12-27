@@ -68,6 +68,16 @@ Legacy, MindLoop and Stretch need the same outside services. Set the pattern up 
 - **Deleting an account** removes the Supabase user and every row that references it. It does not cancel a store subscription or erase vendor analytics; the app's screen must say so about the subscription.
 - **Reminders belong to the phone,** so signing out leaves them on. An app can cancel them itself.
 
+## Changed while building
+
+- **RevenueCat stays on version 11.** Version 12 needs every native library on Swift Package Manager, and ours still use CocoaPods.
+- **Server functions live once** in `shared/services/supabase` and deploy to each app's project. Migrations stay in each app.
+- **`start()` also checks for updates,** so each app doesn't repeat it.
+- **Push follows login.** The phone's token is saved again at sign-in when notifications are already allowed.
+- **Signing out affects this phone only.**
+- **Signing out keeps a PostHog opt-out.** PostHog's reset would otherwise turn tracking back on.
+- **`expo-notifications` asks for notification permission** for both push and reminders, because Firebase deprecated its own.
+
 ## Replacing a vendor
 
 Write a new adapter for the job, change one line in each app's `src/services.ts`, and swap the SDK in the app's `package.json`. A swap with native code needs a store release; it cannot go out as an over-the-air update.
