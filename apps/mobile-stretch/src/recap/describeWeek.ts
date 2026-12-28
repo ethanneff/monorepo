@@ -1,0 +1,57 @@
+import { formatCount, lengthWords } from '@/insights/words';
+import { type Recap } from '@/types';
+import { type WeekDay } from './getWeekDays';
+
+const getName = (day: string): string =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
+    timeZone: 'UTC',
+    weekday: 'long',
+  });
+
+const sortCategories = (
+  counts: Recap['categories'],
+): [category: string, count: number][] =>
+  Object.entries(counts)
+    .filter(([, count]) => count > 0)
+    .sort(([, a], [, b]) => b - a);
+
+/** "2 creative, 1 social", most first. */
+export const describeCategories = (counts: Recap['categories']): string =>
+  sortCategories(counts)
+    .map(([category, count]) => `${count} ${category}`)
+    .join(', ');
+
+/** "A creative, social, and mindful week", with the most first. */
+export const describeKinds = (counts: Recap['categories']): string => {
+  const kinds = sortCategories(counts).map(([category]) => category);
+  const text =
+    kinds.length > 2
+      ? `${kinds.slice(0, -1).join(', ')}, and ${kinds.at(-1)}`
+      : kinds.join(' and ');
+
+  return `${kinds.at(0) === 'adventurous' ? 'An' : 'A'} ${text} week`;
+};
+
+/** The bars of a week in words, for a screen reader. */
+export const describeDays = (days: WeekDay[]): string =>
+  days
+    .map(({ day, length }) =>
+      length === undefined
+        ? `${getName(day)}, nothing new.`
+        : `${getName(day)} ${lengthWords[length].toLowerCase()}.`,
+    )
+    .join(' ');
+
+const getWhen = (name: string): string =>
+  name === 'That week' ? 'in one week' : name.toLowerCase();
+
+/** The picture's first line. The name is the week's, such as "Last week". */
+export const getHeadline = (activeDays: number, name: string): string => {
+  if (activeDays === 7) {
+    const when = name === 'That week' ? 'for a week' : getWhen(name);
+
+    return `I did something new every day ${when}`;
+  }
+
+  return `I did something new on ${formatCount(activeDays, 'day')} ${getWhen(name)}`;
+};

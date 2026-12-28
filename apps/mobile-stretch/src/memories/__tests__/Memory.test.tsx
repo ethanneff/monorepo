@@ -1,0 +1,206 @@
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from '@jest/globals';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  userEvent,
+} from '@testing-library/react-native';
+import { File } from 'expo-file-system';
+import {
+  launchCameraAsync,
+  launchImageLibraryAsync,
+  requestCameraPermissionsAsync,
+} from 'expo-image-picker';
+// The shared package has no wrapper for this one.
+// eslint-disable-next-line no-restricted-imports
+import { Alert } from 'react-native';
+import { makeEntry } from '@/rules/testing';
+import { useStretch } from '@/store/store';
+import { at, clearPhotos } from '@/store/testing';
+import { fakeNavigation } from '@/testing/fakeNavigation';
+import { type Entry } from '@/types';
+import { setTextSize } from '@/ui/testing';
+import { MemoryScreen } from '../Memory';
+
+const alert = jest.spyOn(Alert, 'alert');
+const user = userEvent.setup({
+  advanceTimers: (delay) => {
+    jest.advanceTimersByTime(delay);
+  },
+});
+const picked = 'file:///phone/picked.png';
+
+const getEntry = () => useStretch.getState().entries.a;
+
+const press = async (name: string) => {
+  await user.press(screen.getByRole('button', { name }));
+};
+
+/** Taps a button of the question on screen. */
+const choose = async (title: string) => {
+  const buttons = alert.mock.lastCall?.[2] ?? [];
+
+  await act(async () => {
+    buttons.find(({ text }) => text === title)?.onPress?.();
+    await jest.advanceTimersByTimeAsync(0);
+  });
+};
+
+const open = async (changes?: Partial<Entry>) => {
+  useStretch.setState({
+    drafts: {},
+    entries: {
+      a: makeEntry('2026-12-22', {
+        challengeId: 'mindful-010',
+        id: 'a',
+        note: 'Pink sky',
+        ...changes,
+      }),
+    },
+  });
+
+  return render(<MemoryScreen route={{ params: { entryId: 'a' } }} />);
+};
+
+describe('memory', () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: at('2026-12-28', 12) });
+    jest.clearAllMocks();
+    alert.mockReturnValue(undefined);
+    clearPhotos();
+    new File(picked).writeSync('picture');
+    setTextSize(1);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('shows the day, the note, and how it felt', async () => {
+    await open({ longer: 4, note: 'Pink sky' });
+
+    expect(
+      screen.getByRole('header', { name: 'Tuesday, December 22' }),
+    ).toBeTruthy();
+    expect(screen.getByText('Pink sky')).toBeTruthy();
+    expect(screen.getByLabelText('Mindful, Felt a bit longer')).toBeTruthy();
+  });
+
+  it('changes the note', async () => {
+    await open();
+    await press('Edit note');
+    await fireEvent.changeText(
+      screen.getByLabelText('Your note'),
+      'Pink sky, then rain',
+    );
+    await press('Save note');
+
+    expect(getEntry().note).toBe('Pink sky, then rain');
+    expect(screen.getByText('Pink sky, then rain')).toBeTruthy();
+  });
+
+  it('comes back to words that were not saved', async () => {
+    const { unmount } = await open();
+
+    await press('Edit note');
+    await fireEvent.changeText(screen.getByLabelText('Your note'), 'Half a');
+    await unmount();
+    await render(<MemoryScreen route={{ params: { entryId: 'a' } }} />);
+
+    expect(screen.getByDisplayValue('Half a')).toBeTruthy();
+    expect(getEntry().note).toBe('Pink sky');
+  });
+
+  it('asks before it drops changed words, but not unchanged ones', async () => {
+    await open();
+    await press('Edit note');
+    await press('Cancel');
+
+    expect(alert).not.toHaveBeenCalled();
+
+    await press('Edit note');
+    await fireEvent.changeText(screen.getByLabelText('Your note'), 'Other');
+    await press('Cancel');
+
+    expect(alert).toHaveBeenCalledTimes(1);
+
+    await choose('Discard');
+
+    expect(screen.getByText('Pink sky')).toBeTruthy();
+    expect(getEntry().note).toBe('Pink sky');
+  });
+
+  it('adds a photo and removes it after a question', async () => {
+    jest.mocked(launchImageLibraryAsync).mockResolvedValueOnce({
+      assets: [{ height: 3, uri: picked, width: 4 }],
+      canceled: false,
+    });
+    await open();
+    await press('Choose a photo');
+
+    expect(getEntry().photo).toBeDefined();
+
+    await press('Remove photo');
+
+    expect(getEntry().photo).toBeDefined();
+
+    await choose('Remove');
+
+    expect(getEntry().photo).toBeUndefined();
+    expect(screen.getByRole('button', { name: 'Choose a photo' })).toBeTruthy();
+  });
+
+  it('asks for the camera only when it is chosen, and says how to allow it', async () => {
+    await open();
+
+    expect(requestCameraPermissionsAsync).not.toHaveBeenCalled();
+
+    jest.mocked(requestCameraPermissionsAsync).mockResolvedValueOnce({
+      canAskAgain: false,
+      granted: false,
+    } as Awaited<ReturnType<typeof requestCameraPermissionsAsync>>);
+    await press('Take a photo');
+
+    expect(launchCameraAsync).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Open Settings' })).toBeTruthy();
+  });
+
+  it('says when a photo could not be kept', async () => {
+    jest.mocked(launchImageLibraryAsync).mockResolvedValueOnce({
+      assets: [{ height: 3, uri: 'file:///phone/gone.png', width: 4 }],
+      canceled: false,
+    });
+    await open();
+    await press('Choose a photo');
+
+    expect(
+      screen.getByText('That photo could not be kept. Try another one.'),
+    ).toBeTruthy();
+  });
+
+  it('is deleted only after a question', async () => {
+    await open();
+    await press('Delete this memory');
+
+    expect(getEntry().deletedAt).toBeUndefined();
+
+    await choose('Delete');
+
+    expect(getEntry().deletedAt).toBeDefined();
+    expect(fakeNavigation.goBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('says so when the memory is gone', async () => {
+    await open({ deletedAt: 1 });
+
+    expect(screen.getByText('This memory is gone')).toBeTruthy();
+  });
+});

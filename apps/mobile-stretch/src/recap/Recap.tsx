@@ -1,3 +1,84 @@
-import { Placeholder } from '@shared/components';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useRef, useState } from 'react';
+import { track } from '@/analytics';
+import { now } from '@/clock';
+import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
+import { selectRecapDue } from '@/store/selectors';
+import { useStretch } from '@/store/store';
+import { EmptyState } from '@/ui/EmptyState';
+import { Page } from '@/ui/Page';
+import { LookBack } from './LookBack';
+import { PaceQuestion } from './PaceQuestion';
+import { SharePicture } from './SharePicture';
+import { useRecap } from './useRecap';
+import { getLatestWeek } from './weeks';
 
-export const RecapScreen = () => <Placeholder title="Recap" />;
+export const RecapScreen = ({ route }: ScreenProperties<'Recap'>) => {
+  const { step, week } = route.params;
+  const recap = useRecap(week);
+  const { activeDays, answer } = recap;
+  const navigation = useAppNavigation();
+  const isEmpty = activeDays === 0;
+  const isSharing = step === 'share';
+  const isTrackedRef = useRef(false);
+  const [isAsking, setIsAsking] = useState(
+    () => !answer && getLatestWeek(useStretch.getState(), now()) === week,
+  );
+  const isShown = !isEmpty && !isSharing && !isAsking;
+
+  useFocusEffect(
+    useCallback(() => {
+      const state = useStretch.getState();
+
+      if (selectRecapDue(state, now()) === week) state.actions.showRecap(week);
+    }, [week]),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!isShown || isTrackedRef.current) return;
+
+      isTrackedRef.current = true;
+      track('recap_viewed', { active_days: activeDays });
+    }, [activeDays, isShown]),
+  );
+
+  const handleAnswered = useCallback(() => {
+    setIsAsking(false);
+  }, []);
+
+  const handleAskAgain = useCallback(() => {
+    setIsAsking(true);
+  }, []);
+
+  const handleBack = useCallback(() => {
+    navigation.goBack();
+  }, [navigation]);
+
+  if (isEmpty) {
+    return (
+      <Page>
+        <EmptyState
+          action={{ onPress: handleBack, title: 'Go back' }}
+          detail="A week shows up here once it has a challenge in it."
+          icon="calendar-blank-outline"
+          title="Nothing from that week"
+        />
+      </Page>
+    );
+  }
+
+  if (isSharing) return <SharePicture recap={recap} />;
+
+  return isAsking ? (
+    <PaceQuestion
+      onAnswered={handleAnswered}
+      week={week}
+    />
+  ) : (
+    <LookBack
+      onAskAgain={handleAskAgain}
+      recap={recap}
+    />
+  );
+};
