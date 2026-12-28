@@ -1,6 +1,10 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { useCallback, useState } from 'react';
+import Animated, {
+  useAnimatedStyle,
+  withTiming,
+} from 'react-native-reanimated';
 import { type Challenge } from '@/challenges/types';
 import { Announcement } from '@/ui/Announcement';
 import { ChallengeCard } from '@/ui/ChallengeCard';
@@ -26,6 +30,10 @@ export const ChallengePanel = ({ challenge, isOpen = true }: Properties) => {
   const isEasier = easier !== undefined && easierId === id;
   const text = (isEasier ? easier : challenge?.text) ?? '';
 
+  const wordsStyle = useAnimatedStyle(() => ({
+    opacity: withTiming(isOpen ? 1 : 0, { duration: 400 }),
+  }));
+
   const handleSwitch = useCallback(() => {
     setEasierId(isEasier ? undefined : id);
   }, [id, isEasier]);
@@ -33,7 +41,7 @@ export const ChallengePanel = ({ challenge, isOpen = true }: Properties) => {
   return (
     <View
       flexGrow={1}
-      gap={spacing.$8}
+      gap={spacing.$12}
     >
       <ChallengeCard
         category={category}
@@ -43,18 +51,28 @@ export const ChallengePanel = ({ challenge, isOpen = true }: Properties) => {
         text={text}
       />
       {isEasier ? <Announcement text={easier} /> : null}
-      {why && isOpen ? (
-        <Words
-          color="mutedForeground"
-          title={why}
-        />
-      ) : null}
-      {easier && isOpen ? (
-        <TextAction
-          onPress={handleSwitch}
-          title={isEasier ? 'Show the first version' : 'Show an easier version'}
-        />
-      ) : null}
+      {/* It has its place from the start, so the reveal moves nothing below. */}
+      <Animated.View
+        accessibilityElementsHidden={!isOpen}
+        importantForAccessibility={isOpen ? 'auto' : 'no-hide-descendants'}
+        pointerEvents={isOpen ? 'auto' : 'none'}
+        style={wordsStyle}
+      >
+        {why ? (
+          <Words
+            color="mutedForeground"
+            title={why}
+          />
+        ) : null}
+        {easier ? (
+          <TextAction
+            onPress={handleSwitch}
+            title={
+              isEasier ? 'Show the first version' : 'Show an easier version'
+            }
+          />
+        ) : null}
+      </Animated.View>
     </View>
   );
 };
