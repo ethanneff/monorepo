@@ -180,7 +180,7 @@ describe('identity', () => {
     await settle();
 
     expect(
-      calls.filter((call) => /^analyticsA\.(?:identify|reset)/v.test(call)),
+      calls.filter((call) => /^analyticsA\.(?:identify|reset)/u.test(call)),
     ).toStrictEqual([
       'analyticsA.identify:1',
       'analyticsA.reset',
@@ -244,7 +244,7 @@ describe('identity', () => {
       ]),
     ).resolves.toStrictEqual([true, true]);
     expect(
-      calls.filter((call) => /^purchases\.(?:hasAccess|identify)/v.test(call)),
+      calls.filter((call) => /^purchases\.(?:hasAccess|identify)/u.test(call)),
     ).toStrictEqual([
       'purchases.identify:1',
       'purchases.identify:1',

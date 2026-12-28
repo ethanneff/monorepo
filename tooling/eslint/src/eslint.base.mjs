@@ -190,6 +190,9 @@ const rules = {
           'Using `export *` is not allowed. Use explicit named exports instead for better tree shaking.',
       },
     ],
+    // Hermes can't compile the `v` flag, so an app with one never starts.
+    'require-unicode-regexp': ['error', { requireFlag: 'u' }],
+    'regexp/require-unicode-sets-regexp': 'off',
     // re-enable in the future
     'no-continue': 'off',
     'sonarjs/no-misleading-array-reverse': 'off',
