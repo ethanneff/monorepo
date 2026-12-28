@@ -38,6 +38,7 @@ describe('supabase client', () => {
           persistSession: true,
           storageKey: 'session',
         }) as object,
+        global: { fetch: expect.any(Function) as object },
       },
     );
     expect(auth.startAutoRefresh).not.toHaveBeenCalled();
