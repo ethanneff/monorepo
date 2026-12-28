@@ -39,13 +39,13 @@ describe('task 4: start a trial, cancel it, and lapse', () => {
 
     await openApp(phone);
     await openTab('You');
-    await tap('Manage your plan, Trial, then $39.99 on January 11, 2027');
-    see('Manage your plan, Ends on January 11, 2027');
+    await tap('Manage subscription, Trial, then $39.99 on January 11, 2027');
+    see('Manage subscription, Ends on January 11, 2027');
 
     expect(phone.reminders.has('trial')).toBe(false);
 
     await comeBackAt('2027-01-10T09:00');
-    see('Manage your plan, Ends on January 11');
+    see('Manage subscription, Ends on January 11');
     await comeBackAt('2027-01-12T09:00');
     see('Your plan, Free');
     await openTab('Today');
@@ -71,7 +71,7 @@ describe('task 4: start a trial, cancel it, and lapse', () => {
     await tap('Choose an extra challenge');
     await openApp(phone);
     await openTab('You');
-    await tap(/^Manage your plan, Trial/u);
+    await tap(/^Manage subscription, Trial/u);
     await closeApp();
     setStore('offline');
 

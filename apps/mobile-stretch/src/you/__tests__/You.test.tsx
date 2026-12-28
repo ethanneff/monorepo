@@ -9,7 +9,7 @@ import {
 import { useStore } from '@shared/store';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react-native';
 import { Appearance } from 'react-native';
-import { startAnalytics, track } from '@/analytics';
+import { forgetHeld, startAnalytics, track } from '@/analytics';
 import { services } from '@/services';
 import { useStretch } from '@/store/store';
 import { fakeNavigation } from '@/testing/fakeNavigation';
@@ -19,7 +19,7 @@ import { setTextSize } from '@/ui/testing';
 import { AppearanceScreen } from '../Appearance';
 import { ChoicesScreen } from '../Choices';
 import { ReminderScreen } from '../Reminder';
-import { show } from '../testing';
+import { settle, show } from '../testing';
 import { YouScreen } from '../You';
 
 const get = () => useStretch.getState();
@@ -36,6 +36,7 @@ describe('the You tab', () => {
 
   afterEach(async () => {
     await cleanup();
+    forgetHeld();
     standIn.set('free');
   });
 
@@ -78,6 +79,15 @@ describe('the You tab', () => {
     ).resolves.toBeTruthy();
   });
 
+  it('shows what a trial gave so far', async () => {
+    await runScenario('day14', { store: 'trial' });
+    get().actions.finish(get().actions.openToday(true).id, {});
+    await show(<YouScreen />);
+    await press('button', 'Your trial so far, 1 day and 1 memory');
+
+    expect(fakeNavigation.navigate).toHaveBeenCalledWith('TrialGains');
+  });
+
   it('opens the offer for someone free, and the store for a member', async () => {
     const manage = jest.spyOn(services.purchases, 'manage');
 
@@ -90,7 +100,7 @@ describe('the You tab', () => {
 
     await act(() => runScenario('plus'));
     await fireEvent.press(
-      await screen.findByRole('button', { name: /^Manage your plan/u }),
+      await screen.findByRole('button', { name: /^Manage subscription/u }),
     );
 
     expect(manage).toHaveBeenCalledTimes(1);
@@ -112,7 +122,19 @@ describe('the You tab', () => {
     expect(
       screen.getByRole('switch', { name: 'Usage statistics' }),
     ).not.toBeChecked();
-    expect(screen.getByText(/^We don’t count what you do/u)).toBeTruthy();
+    expect(
+      screen.getByText(
+        'We don’t count what you do in Stretch. If it breaks, it sends a report that doesn’t say who you are.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('says what restoring found', async () => {
+    await show(<YouScreen />);
+    await press('button', /^Restore purchases/u);
+    await settle();
+
+    expect(screen.getByText(/has no Stretch\+ for you/u)).toBeTruthy();
   });
 
   it('shows statistics as off until someone turns them on', async () => {
@@ -191,6 +213,38 @@ describe('settings', () => {
       exclusions: ['goingOut'],
       interests: ['creative', 'mindful', 'reflective'],
     });
+  });
+
+  it('learns what someone’s days have, and what suits them', async () => {
+    await show(<ChoicesScreen />);
+    await press('checkbox', 'Needing other people around');
+    await press('checkbox', /^I work with others/u);
+    await press('checkbox', /^I’m up early/u);
+    await press('checkbox', /^Show easier versions first/u);
+
+    expect(get()).toMatchObject({
+      choices: { exclusions: ['company'], hasJob: true, isEarly: true },
+      prefersEasier: true,
+    });
+
+    await press('checkbox', /^I work with others/u);
+    await press('checkbox', /^Show easier versions first/u);
+
+    expect(get()).toMatchObject({
+      choices: { hasJob: false },
+      prefersEasier: false,
+    });
+  });
+
+  it('brings the time back for someone who turned the reminder off', async () => {
+    get().actions.setReminder({ hour: 19, minute: 0 });
+    await show(<ReminderScreen />);
+    await press('switch', 'Remind me every day');
+    await cleanup();
+    await show(<ReminderScreen />);
+    await press('switch', 'Remind me every day');
+
+    expect(get().reminder).toStrictEqual({ hour: 19, minute: 0 });
   });
 
   it('turns the reminder off, on, and to another time', async () => {

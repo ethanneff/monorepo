@@ -29,7 +29,7 @@ const getTwoPhones = async () => {
   await enterCode(ANN);
   await openApp(here);
   await openApp(there);
-  await tap('I already have an account');
+  await tap('Sign in');
   await enterCode(ANN);
   see('Done it');
 

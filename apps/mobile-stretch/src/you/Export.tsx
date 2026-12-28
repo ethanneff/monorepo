@@ -9,16 +9,43 @@ import { Page } from '@/ui/Page';
 import { shareFolder } from './shareFolder';
 import { clearExport, writeExport } from './writeExport';
 
+type Tone = 'error' | 'info';
+
+/** What to say after each end, right above the button that started it. */
+const answers = {
+  cancelled: {
+    text: 'Nothing was saved, because no folder was picked. Your days are still here in Stretch.',
+    tone: 'info',
+  },
+  done: {
+    text: 'Your copy is saved in the folder you picked. It’s named “Stretch” and today’s date.',
+    tone: 'info',
+  },
+  failed: {
+    text: 'The export didn’t work. Check that your phone has free space, then try again.',
+    tone: 'error',
+  },
+  unknown: {
+    text: 'If you picked a place, your copy is there. If you closed the window first, nothing was saved.',
+    tone: 'info',
+  },
+} as const satisfies Record<string, { text: string; tone: Tone }>;
+
 export const ExportScreen = () => {
-  const [state, setState] = useState<'failed' | 'idle' | 'working'>('idle');
+  const [state, setState] = useState<'idle' | 'working' | keyof typeof answers>(
+    'idle',
+  );
+  const answer =
+    state === 'idle' || state === 'working' ? null : answers[state];
 
   const handleExport = useCallback(async () => {
     setState('working');
 
     try {
-      await shareFolder(writeExport());
+      const end = await shareFolder(writeExport());
+
       clearExport();
-      setState('idle');
+      setState(end);
     } catch {
       // The error itself can name a photo.
       services.errors.capture(new Error('Stretch could not export'));
@@ -38,9 +65,16 @@ export const ExportScreen = () => {
       lead="Everything you made in Stretch, in one folder. Save it where you like."
       title="Take your days with you"
     >
+      {answer ? (
+        <Notice
+          isNew
+          text={answer.text}
+          tone={answer.tone}
+        />
+      ) : null}
       <View gap={spacing.$8}>
         <ListRow
-          detail="Every challenge you finished, with your notes. Opens in any browser."
+          detail="Every challenge you finished, your notes, your points, and your days in a row. Opens in any browser."
           icon="book-open-page-variant-outline"
           title="A page to read"
         />
@@ -55,12 +89,6 @@ export const ExportScreen = () => {
           title="A data file"
         />
       </View>
-      {state === 'failed' ? (
-        <Notice
-          text="The export didn’t work. Check that your phone has free space, then try again."
-          tone="error"
-        />
-      ) : null}
     </Page>
   );
 };

@@ -21,16 +21,17 @@ const pickPlace = async (): Promise<Directory | undefined> => {
 };
 
 /**
-Hands a folder to the person. An iPhone's share sheet takes one whole. Android's
-can't, so there they pick where to save it. `cancelled` when they pick nothing.
+Hands a folder to the person. An iPhone's share sheet takes one whole, and doesn't
+tell what they did with it: `unknown`. Android's can't, so there they pick where
+to save it. `cancelled` when they pick nothing.
 */
 export const shareFolder = async (
   uri: string,
-): Promise<'cancelled' | 'done'> => {
+): Promise<'cancelled' | 'done' | 'unknown'> => {
   if (Platform.OS !== 'android') {
     await shareAsync(uri);
 
-    return 'done';
+    return 'unknown';
   }
 
   const folder = new Directory(uri);

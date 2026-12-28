@@ -32,11 +32,12 @@ describe('task 5: buy, delete the app, and restore', () => {
 
     await openApp(phone);
     await openTab('You');
-    see('Manage your plan, Renews on January 28, 2027');
+    see('Manage subscription, Renews on January 28, 2027');
 
     await closeApp();
     deleteApp(phone);
     await openApp(phone);
+    await tap('Get started');
     await answerQuestions();
     see('Stay on the free plan');
     // The one trial is used up.
@@ -47,7 +48,7 @@ describe('task 5: buy, delete the app, and restore', () => {
     await openApp(phone);
     see('Swap it for another');
     await openTab('You');
-    see('Manage your plan, Renews on');
+    see('Manage subscription, Renews on');
 
     expect(sent.errors).toStrictEqual([]);
   });

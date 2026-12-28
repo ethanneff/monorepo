@@ -54,7 +54,7 @@ describe('task 8: delete the account', () => {
     see('Get started');
 
     expect(readBox()).toBe(
-      'Everything is deleted\nNothing of yours is left on this phone or in your account.\nOK',
+      'Everything is deleted\nNothing of yours is left on this phone or in your account. We asked Google, PostHog, and RevenueCat to delete what they hold under it, which can take about two months.\nOK',
     );
     expect(find()).toStrictEqual({
       hasPhotos: false,
@@ -65,7 +65,7 @@ describe('task 8: delete the account', () => {
     await openApp(phone);
     see('Get started');
     await openApp(getPhone());
-    await tap('I already have an account');
+    await tap('Sign in');
     await enterCode(EMAIL);
     see('Nothing is saved in this account yet.');
 

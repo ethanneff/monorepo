@@ -64,7 +64,7 @@ describe('task 7: a full day offline', () => {
     const second = getPhone();
 
     await openApp(second);
-    await tap('I already have an account');
+    await tap('Sign in');
     await enterCode('ann@example.com');
     see('Today is done', NOTE);
 

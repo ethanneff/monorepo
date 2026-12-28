@@ -3,29 +3,23 @@ import { spacing } from '@shared/utils';
 import { useCallback, useState } from 'react';
 import { useAccess } from '@/access';
 import { useAppNavigation } from '@/navigation/routes';
-import { getCancelPlace, storeName } from '@/plus/storeName';
-import { type CheckoutStatus, useCheckout } from '@/plus/useCheckout';
-import { usePlans } from '@/plus/usePlans';
+import { getCancelPlace } from '@/plus/storeName';
+import { useTrial } from '@/plus/useTrial';
 import { services } from '@/services';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { SectionTitle } from '@/ui/SectionTitle';
+import { words } from '@/words';
 import { usePlanLine } from './usePlanLine';
-
-const problems: Partial<Record<CheckoutStatus, string>> = {
-  notFound: `${storeName[0].toUpperCase()}${storeName.slice(1)} has no Stretch+ for you on this account.`,
-  restoreFailed: `We couldn’t reach ${storeName}. Try again in a moment.`,
-};
+import { useRestore } from './useRestore';
 
 export const PlanSection = () => {
   const navigation = useAppNavigation();
   const { isPlus } = useAccess();
   const line = usePlanLine();
-  const { items } = usePlans();
-  const { restore, status } = useCheckout('feature');
-  const [hasRestored, setHasRestored] = useState(false);
+  const trial = useTrial();
+  const { answer, isRestoring, restore } = useRestore();
   const [canManage, setCanManage] = useState(true);
-  const problem = problems[status];
 
   const handlePlan = useCallback(async () => {
     if (!isPlus) {
@@ -43,30 +37,36 @@ export const PlanSection = () => {
     }
   }, [isPlus, navigation]);
 
-  const handleRestore = useCallback(async () => {
-    setHasRestored(false);
-    await restore(items);
-    setHasRestored(true);
-  }, [items, restore]);
+  const handleTrial = useCallback(() => {
+    navigation.navigate('TrialGains');
+  }, [navigation]);
 
   return (
     <View gap={spacing.$4}>
-      <SectionTitle title="Stretch+" />
+      <SectionTitle title={words.plus} />
       <ListRow
         detail={line}
         icon="creation-outline"
         onPress={handlePlan}
-        title={isPlus ? 'Manage your plan' : 'Your plan'}
+        title={isPlus ? words.manage : 'Your plan'}
       />
+      {trial ? (
+        <ListRow
+          detail={trial.line ?? 'See what it opens'}
+          icon="calendar-star"
+          onPress={handleTrial}
+          title="Your trial so far"
+        />
+      ) : null}
       <ListRow
         detail={
-          status === 'restoring'
+          isRestoring
             ? 'Looking for a plan you bought before…'
             : 'If you bought it before, or on another phone'
         }
         icon="restore"
-        onPress={handleRestore}
-        title="Restore Stretch+"
+        onPress={restore}
+        title={words.restore}
       />
       {canManage ? null : (
         <Notice
@@ -74,17 +74,11 @@ export const PlanSection = () => {
           tone="error"
         />
       )}
-      {problem ? (
+      {answer ? (
         <Notice
           isNew
-          text={problem}
-          tone={status === 'restoreFailed' ? 'error' : 'info'}
-        />
-      ) : null}
-      {hasRestored && status === 'idle' && isPlus ? (
-        <Notice
-          isNew
-          text="Stretch+ is on."
+          text={answer.text}
+          tone={answer.tone}
         />
       ) : null}
     </View>

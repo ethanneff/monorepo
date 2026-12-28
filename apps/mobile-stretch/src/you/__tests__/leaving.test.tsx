@@ -17,6 +17,7 @@ import { shareAsync } from 'expo-sharing';
 import { sendCode, signIn } from '@/data/account';
 import { useStatus } from '@/data/status';
 import { syncNow } from '@/data/sync';
+import { privacy } from '@/legal/privacy';
 import { useStretch } from '@/store/store';
 import { supabase } from '@/testing/accountServices';
 import { clearBackend, CODE } from '@/testing/backend';
@@ -26,6 +27,7 @@ import { answer, pressAndGo, setTextSize } from '@/ui/testing';
 import { AccountScreen } from '../Account';
 import { DeleteAccountScreen } from '../DeleteAccount';
 import { ExportScreen } from '../Export';
+import * as sharing from '../shareFolder';
 import { SignOutScreen } from '../SignOut';
 import { settle, show } from '../testing';
 
@@ -76,6 +78,7 @@ describe('leaving', () => {
   });
 
   afterEach(async () => {
+    jest.restoreAllMocks();
     await cleanup();
   });
 
@@ -144,7 +147,7 @@ describe('leaving', () => {
 
     expect(
       screen.getByText(
-        'Nothing of yours is left on this phone or in your account.',
+        'Nothing of yours is left on this phone or in your account. We asked Google, PostHog, and RevenueCat to delete what they hold under it, which can take about two months.',
       ),
     ).toBeTruthy();
 
@@ -176,6 +179,33 @@ describe('leaving', () => {
     expect(fakeNavigation.navigate).toHaveBeenCalledWith('SignIn');
   });
 
+  it('says what stays with others and for how long, as the policy does', async () => {
+    await show(<DeleteAccountScreen />);
+
+    const policy = JSON.stringify(privacy);
+    const facts = [
+      'about two months',
+      'error reports, after about 90 days',
+      'after 14 months at most',
+      'for about 9 months',
+      'Google, PostHog, and RevenueCat',
+    ];
+
+    expect(
+      facts.filter((fact) => !screen.queryByText(new RegExp(fact, 'u'))),
+    ).toStrictEqual([]);
+    expect(facts.filter((fact) => !policy.includes(fact))).toStrictEqual([]);
+  });
+
+  it('says what stays for someone without an account', async () => {
+    get().actions.removeAll();
+    await show(<DeleteAccountScreen />);
+
+    expect(screen.getByText(/after about 90 days/u)).toBeTruthy();
+    expect(screen.getByText(/with the order number/u)).toBeTruthy();
+    expect(screen.queryByText(/about two months/u)).toBeNull();
+  });
+
   it('hands over the export, and says when it fails', async () => {
     await show(<ExportScreen />);
     await press('Export my days');
@@ -183,6 +213,8 @@ describe('leaving', () => {
     expect(shareAsync).toHaveBeenCalledWith(
       expect.stringMatching(/Stretch \d{4}-\d{2}-\d{2}$/u),
     );
+    // An iPhone doesn't tell whether a place was picked.
+    expect(screen.getByText(/^If you picked a place/u)).toBeTruthy();
 
     jest.mocked(shareAsync).mockRejectedValueOnce(new Error('no'));
     await press('Export my days');
@@ -190,5 +222,20 @@ describe('leaving', () => {
     await expect(
       screen.findByText(/^The export didn’t work/u),
     ).resolves.toBeTruthy();
+    expect(screen.queryByText(/^If you picked a place/u)).toBeNull();
   });
+
+  it.each([
+    ['done', /^Your copy is saved in the folder you picked/u],
+    ['cancelled', /^Nothing was saved/u],
+  ] as const)(
+    'says how the export on Android ended: %s',
+    async (end, words) => {
+      jest.spyOn(sharing, 'shareFolder').mockResolvedValue(end);
+      await show(<ExportScreen />);
+      await press('Export my days');
+
+      expect(screen.getByText(words)).toBeTruthy();
+    },
+  );
 });

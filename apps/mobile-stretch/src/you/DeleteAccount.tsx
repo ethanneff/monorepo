@@ -1,6 +1,7 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { type KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 import { now } from '@/clock';
 import { deleteEverything } from '@/data/account';
 import { useAccount } from '@/data/status';
@@ -13,18 +14,19 @@ import { confirm } from '@/ui/confirm';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
+import { words } from '@/words';
+import { describeDeleted } from './deletionText';
 import { explainDeletion } from './signInText';
+import { WhatStays } from './WhatStays';
 import { clearExport } from './writeExport';
 
 export const DeleteAccountScreen = () => {
   const navigation = useAppNavigation();
+  const pageRef = useRef<KeyboardAwareScrollViewRef>(null);
   const { state } = useAccount();
   const [isDeleting, setIsDeleting] = useState(false);
   const [problem, setProblem] = useState<string>();
   const hasAccount = state === 'signedIn';
-  const place = hasAccount
-    ? 'on this phone or in your account'
-    : 'on this phone';
 
   const handleExport = useCallback(() => {
     navigation.navigate('Export');
@@ -62,7 +64,7 @@ export const DeleteAccountScreen = () => {
         action: 'OK',
         detail:
           result === 'done'
-            ? `Nothing of yours is left ${place}.`
+            ? describeDeleted(hasAccount)
             : 'This phone held on to some files. Delete the Stretch app to remove them too.',
         title:
           result === 'done'
@@ -71,9 +73,11 @@ export const DeleteAccountScreen = () => {
       });
     } catch (error) {
       setProblem(explainDeletion(error, now()));
+      // It stands at the top, and the page can be scrolled.
+      pageRef.current?.scrollTo({ animated: true, y: 0 });
       setIsDeleting(false);
     }
-  }, [hasAccount, navigation, place]);
+  }, [hasAccount, navigation]);
 
   const handleDelete = useCallback(async () => {
     const isSure = await confirm({
@@ -93,22 +97,29 @@ export const DeleteAccountScreen = () => {
     <Page
       footer={
         <ActionButton
+          disabled={isDeleting}
+          onPress={handleKeep}
+          title="Keep it"
+        />
+      }
+      lead={`This deletes your notes, photos, points, and choices ${hasAccount ? 'from this phone and from your account' : 'from this phone'}. It can’t be undone.`}
+      scrollRef={pageRef}
+      second={
+        <ActionButton
+          kind="destructive"
           loading={isDeleting}
           onPress={handleDelete}
           title={hasAccount ? 'Delete my account' : 'Delete everything'}
         />
       }
-      lead={`This deletes your notes, photos, points, and choices ${hasAccount ? 'from this phone and from your account' : 'from this phone'}. It can’t be undone.`}
-      second={
-        <ActionButton
-          disabled={isDeleting}
-          kind="quiet"
-          onPress={handleKeep}
-          title="Keep it"
-        />
-      }
       title={hasAccount ? 'Delete your account?' : 'Delete everything?'}
     >
+      {problem ? (
+        <Notice
+          text={problem}
+          tone="error"
+        />
+      ) : null}
       <View gap={spacing.$4}>
         <ListRow
           detail="Keep a copy of your notes and photos"
@@ -120,9 +131,10 @@ export const DeleteAccountScreen = () => {
           detail={`Deleting doesn’t cancel Stretch+. If you pay for it, cancel in ${getCancelPlace()}.`}
           icon="credit-card-outline"
           onPress={handleManage}
-          title="Manage subscription"
+          title={words.manage}
         />
       </View>
+      <WhatStays hasAccount={hasAccount} />
       {hasAccount ? (
         <Notice text="If you use another app we make, your sign-in stays for that app." />
       ) : null}
@@ -130,12 +142,6 @@ export const DeleteAccountScreen = () => {
         <Notice
           action={{ onPress: handleSignIn, title: 'Sign in' }}
           text="You were signed out, so this only deletes what’s on this phone. Sign in to delete your backup too."
-        />
-      ) : null}
-      {problem ? (
-        <Notice
-          text={problem}
-          tone="error"
         />
       ) : null}
     </Page>

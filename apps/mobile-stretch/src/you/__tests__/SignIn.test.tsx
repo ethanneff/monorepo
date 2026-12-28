@@ -195,7 +195,7 @@ describe('signing in', () => {
     );
   });
 
-  it('tells someone new that the account is empty, and starts', async () => {
+  it('tells someone new that the account is empty, and goes on from there', async () => {
     await askForCode();
     await type(CODE);
 
@@ -206,7 +206,10 @@ describe('signing in', () => {
     await press('Let’s start');
 
     expect(fakeNavigation.reset).toHaveBeenCalledWith(
-      expect.objectContaining({ routes: [{ name: 'Welcome' }] }),
+      expect.objectContaining({
+        index: 1,
+        routes: [{ name: 'Welcome' }, { name: 'Interests' }],
+      }),
     );
   });
 

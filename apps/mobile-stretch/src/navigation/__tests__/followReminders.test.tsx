@@ -94,7 +94,7 @@ describe('a tapped reminder', () => {
     expect(isTab('You').selected).toBe(true);
 
     await fireEvent(
-      screen.getByRole('button', { name: /^Manage your plan/u }),
+      screen.getByRole('button', { name: /^Manage subscription/u }),
       'layout',
       { nativeEvent: { layout: { height: 200, width: 327, x: 24, y: 600 } } },
     );

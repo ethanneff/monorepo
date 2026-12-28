@@ -1,49 +1,43 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { Linking } from 'react-native';
-import { turnOnReminders } from '@/reminders';
+import { usePermission } from '@/permission';
 import { TimePicker } from '@/reminders/TimePicker';
 import { useStretch } from '@/store/store';
-import { type StretchState } from '@/store/types';
+import { type Reminder } from '@/store/types';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
-import { usePermission } from './usePermission';
 
-type Time = NonNullable<StretchState['reminder']>;
-
-const NINE: Time = { hour: 9, minute: 0 };
+const NINE: Reminder = { hour: 9, minute: 0 };
 
 const openSettings = () => {
   void Linking.openSettings();
 };
 
-const setTime = (time: Time | undefined) => {
+const handleChange = (time: Reminder) => {
   useStretch.getState().actions.setReminder(time);
 };
 
 export const ReminderScreen = () => {
   const reminder = useStretch((state) => state.reminder);
-  const { check, permission } = usePermission();
-  // The time comes back when someone turns the reminder off and on.
-  const [last, setLast] = useState(reminder ?? NINE);
+  const draft = useStretch((state) => state.reminderDraft);
+  const { permission, turnOn } = usePermission();
   const isBlocked = permission === 'denied';
 
-  const handleChange = useCallback((time: Time) => {
-    setLast(time);
-    setTime(time);
-  }, []);
-
   const handleToggle = useCallback(async () => {
+    const { actions } = useStretch.getState();
+
     if (reminder && !isBlocked) {
-      setTime(undefined);
+      actions.setReminder(undefined);
+      // The time comes back when someone turns the reminder on again.
+      actions.setReminderDraft(reminder);
 
       return;
     }
 
-    setTime(last);
-    await turnOnReminders();
-    await check();
-  }, [check, isBlocked, last, reminder]);
+    actions.setReminder(reminder ?? draft ?? NINE);
+    await turnOn();
+  }, [draft, isBlocked, reminder, turnOn]);
 
   return (
     <Page

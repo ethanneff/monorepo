@@ -7,6 +7,7 @@ import { getLevel } from '@/rules/points';
 import {
   selectCategoryPoints,
   selectMeter,
+  selectNewDays,
   selectStreak,
 } from '@/store/selectors';
 import { useStretch } from '@/store/store';
@@ -26,6 +27,7 @@ export const Progress = () => {
   const today = getDay(now());
   const points = useStretch(selectCategoryPoints);
   const meter = useStretch((state) => selectMeter(state, today));
+  const newDays = useStretch((state) => selectNewDays(state, today));
   const { current, longest, total } = useStretch((state) =>
     selectStreak(state, today),
   );
@@ -53,8 +55,9 @@ export const Progress = () => {
         </View>
         <RingMeter
           isOnGradient
+          newDays={newDays}
           size="small"
-          value={meter ?? 0}
+          value={meter}
         />
       </GradientCard>
       <Row

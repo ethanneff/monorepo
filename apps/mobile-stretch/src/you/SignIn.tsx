@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { track } from '@/analytics';
 import {
   forgetCode,
   getSentCode,
@@ -25,6 +26,14 @@ export const SignInScreen = () => {
   const isFirstVisit = useMemo(() => isNewHere(), []);
 
   const moveOn = useCallback(() => {
+    const { actions, onboarding } = useStretch.getState();
+
+    // Welcome offers to sign in, and that is done.
+    if (isNewHere() && onboarding.step === 'welcome') {
+      track('onboarding_step_finished', { step: 'welcome' });
+      actions.goToStep('interests');
+    }
+
     navigation.reset(getStartState());
   }, [navigation]);
 

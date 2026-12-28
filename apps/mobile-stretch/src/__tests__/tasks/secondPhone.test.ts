@@ -11,7 +11,7 @@ const NEWER = 'Snow on the pier, and a seal';
 const OTHER = 'Lemon cake at Ida’s';
 
 const signInAgain = async (email: string) => {
-  await tap('I already have an account');
+  await tap('Sign in');
   await enterCode(email);
 };
 
@@ -61,6 +61,7 @@ describe('task 6: sign in on a second phone', () => {
     await signInAgain(BO);
     see('Nothing is saved in this account yet.');
     await tap('Let’s start');
+    see('What are you in the mood for?');
     await answerQuestions();
     await tap('Stay on the free plan');
     await finishToday(OTHER);

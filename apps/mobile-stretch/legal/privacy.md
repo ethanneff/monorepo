@@ -25,7 +25,7 @@ An account backs up your progress and brings it to another phone. We then store:
 
 - your email address, which we use to send your sign-in code
 - your challenges and journey, with their dates, your notes, how long each day felt, and whether a day has a photo
-- your interests, comfort level, and what you asked to leave out
+- your interests, comfort level, what you asked to leave out, and what else you chose, such as easier versions first
 - your answers about how fast your weeks went, and your reminder time
 - a code that lets us send notifications to your phone, if you allowed them
 

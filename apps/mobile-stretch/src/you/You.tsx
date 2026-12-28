@@ -17,6 +17,7 @@ import {
   useAppNavigation,
 } from '@/navigation/routes';
 import { testTools } from '@/navigation/testTools';
+import { usePermission } from '@/permission';
 import { formatTime } from '@/reminders/formatTime';
 import { useStretch } from '@/store/store';
 import { ListRow } from '@/ui/ListRow';
@@ -26,7 +27,6 @@ import { Words } from '@/ui/Words';
 import { PlanSection } from './PlanSection';
 import { Progress } from './Progress';
 import { themes } from './themes';
-import { usePermission } from './usePermission';
 
 const accountRows = {
   ended: {
@@ -40,8 +40,7 @@ const accountRows = {
   },
 };
 
-const EITHER_WAY =
-  'If Stretch breaks, or you buy Stretch+, we hear about it either way, but never what you wrote.';
+const REPORTS = 'If it breaks, it sends a report that doesn’t say who you are.';
 
 const handleStatistics = () => {
   const { actions, settings } = useStretch.getState();
@@ -116,7 +115,7 @@ export const YouScreen = ({ route }: Properties) => {
       <View gap={spacing.$4}>
         <SectionTitle title="Your challenges" />
         <ListRow
-          detail="Interests, comfort, and what to leave out"
+          detail="Interests, comfort, easier versions, and what to leave out"
           icon="tune-variant"
           onPress={open('Choices')}
           title="Choices"
@@ -146,8 +145,8 @@ export const YouScreen = ({ route }: Properties) => {
           size="detail"
           title={
             statistics
-              ? `We count things like finished challenges and viewed offers, to make Stretch better. We never count what you write, your photos, or how your days felt. If you leave Stretch+, we count the reason you pick. ${EITHER_WAY}`
-              : `We don’t count what you do in Stretch. ${EITHER_WAY}`
+              ? `We count things like finished challenges and viewed offers, to make Stretch better. We never count what you write, your photos, or how your days felt. If you leave Stretch+, we count the reason you pick.`
+              : `We don’t count what you do in Stretch. ${REPORTS}`
           }
         />
       </View>

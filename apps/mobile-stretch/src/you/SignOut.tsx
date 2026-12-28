@@ -74,6 +74,7 @@ export const SignOutScreen = () => {
     <Page
       footer={
         <ActionButton
+          kind={choice === 'keep' ? 'main' : 'destructive'}
           loading={isLeaving}
           onPress={handleSignOut}
           title={choice === 'keep' ? 'Sign out' : 'Sign out and remove'}
