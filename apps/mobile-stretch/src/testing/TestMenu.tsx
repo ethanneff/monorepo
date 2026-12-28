@@ -55,6 +55,10 @@ export const TestMenuScreen = () => {
     navigation.navigate('Services');
   }, [navigation]);
 
+  const handleGallery = useCallback(() => {
+    navigation.navigate('Gallery');
+  }, [navigation]);
+
   return (
     <ScrollView
       contentContainerStyle={{ gap: spacing.$8, padding: spacing.$16 }}
@@ -80,6 +84,11 @@ export const TestMenuScreen = () => {
           ))}
         </View>
       ))}
+      <Button
+        onPress={handleGallery}
+        title="Gallery of parts"
+        variant="outline"
+      />
       <Button
         onPress={handleServices}
         title="Check services"

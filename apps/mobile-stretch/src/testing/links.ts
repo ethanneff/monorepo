@@ -68,6 +68,7 @@ const screens: {
   [
     Name in Exclude<
       keyof Routes,
+      | 'Gallery'
       | 'Services'
       | 'Tabs'
       | 'TestMenu'
@@ -142,6 +143,13 @@ const getOpenState = (
   };
 };
 
+/** A screen that needs no scenario, over the ones someone comes back to. */
+const openOnTop = (route: LinkState['routes'][number]): LinkState => {
+  const { routes } = getStartState();
+
+  return { index: routes.length, routes: [...routes, route] };
+};
+
 const toNumber = (text = '0'): number => {
   const number = Number(text);
 
@@ -165,12 +173,10 @@ export const getLinkState = async (
   const name = path.slice(PREFIX.length + 1);
 
   if (name === '') {
-    const { routes } = getStartState();
-
-    return { index: routes.length, routes: [...routes, { name: 'TestMenu' }] };
+    return openOnTop({ name: 'TestMenu' });
   }
 
-  const { days, hours, open, store, ...parameters } = Object.fromEntries(
+  const values = Object.fromEntries(
     query
       .split('&')
       .filter((part) => part !== '')
@@ -180,6 +186,12 @@ export const getLinkState = async (
         return [key, decodeURIComponent(value)];
       }),
   ) as Partial<Record<string, string>>;
+
+  if (name === 'gallery') {
+    return openOnTop({ name: 'Gallery', params: values });
+  }
+
+  const { days, hours, open, store, ...parameters } = values;
 
   if (!isName(name)) {
     throw new Error(`No scenario is called ${name}`);

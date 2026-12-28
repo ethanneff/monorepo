@@ -16,6 +16,8 @@ export type Routes = {
   Export: undefined;
   Extras: undefined;
   FirstChallenge: undefined;
+  /** Missing from production builds, like `TestMenu`. */
+  Gallery: undefined | { example?: 'challenge' | 'reward' | 'step' };
   Insights: undefined;
   Interests: undefined;
   Journeys: undefined;

@@ -1,0 +1,25 @@
+import { Touchable } from '@shared/components';
+import { spacing } from '@shared/utils';
+import { Words } from './Words';
+
+export type Action = {
+  readonly onPress: () => void;
+  readonly title: string;
+};
+
+/** A quiet action inside a part. */
+export const TextAction = ({ onPress, title }: Action) => (
+  <Touchable
+    accessibilityLabel={title}
+    accessibilityRole="button"
+    activeOpacity={0.6}
+    onPress={onPress}
+    style={{ justifyContent: 'center', minHeight: spacing.$48 }}
+  >
+    <Words
+      color="primary"
+      size="strong"
+      title={title}
+    />
+  </Touchable>
+);

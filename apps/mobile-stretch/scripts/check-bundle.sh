@@ -29,7 +29,7 @@ for platform in ios android; do
     exit 1
   fi
 
-  found=$(grep -Eo 'standInStore|TestMenu|stretch://test' "$bundle" | sort -u)
+  found=$(grep -Eo 'standInStore|TestMenu|GalleryScreen|stretch://test' "$bundle" | sort -u)
   if [ -n "$found" ]; then
     echo "The $platform bundle has test code in it:" "$found" >&2
     exit 1

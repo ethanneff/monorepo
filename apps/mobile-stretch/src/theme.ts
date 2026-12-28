@@ -62,7 +62,7 @@ export const gradients = {
   dusk: ['#c8472f', '#a8386f', '#6b3fa0'],
   mindful: ['#9a4a72', '#5f4a9e'],
   reflective: ['#7a3b6c', '#46296b'],
-  social: ['#a35a00', '#bc432c'],
+  social: ['#b8500c', '#8f2f5e'],
 };
 
 /** The text color on every gradient, in both themes. */

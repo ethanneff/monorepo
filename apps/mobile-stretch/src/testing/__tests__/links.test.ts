@@ -26,6 +26,18 @@ describe('test links', () => {
     });
   });
 
+  it('opens the gallery, at the part the link names', async () => {
+    await expect(open('gallery')).resolves.toMatchObject({
+      routes: [{ name: 'Welcome' }, { name: 'Gallery' }],
+    });
+    await expect(open('gallery?example=step')).resolves.toMatchObject({
+      routes: [
+        { name: 'Welcome' },
+        { name: 'Gallery', params: { example: 'step' } },
+      ],
+    });
+  });
+
   it('starts where the scenario leaves someone', async () => {
     await expect(open('day30')).resolves.toMatchObject({
       routes: [{ name: 'Tabs' }],
