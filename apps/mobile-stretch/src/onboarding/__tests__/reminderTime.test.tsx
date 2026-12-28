@@ -1,0 +1,93 @@
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from '@jest/globals';
+import { cleanup, screen } from '@testing-library/react-native';
+import { services } from '@/services';
+import { useStretch } from '@/store/store';
+import { setTextSize } from '@/ui/testing';
+import { openOnboarding, press } from '../testing/tools';
+
+const { reminders } = services;
+
+const getReminder = () => useStretch.getState().reminder;
+const hasOffer = () =>
+  screen.queryByText('Offer {"trigger":"onboarding"}') !== null;
+
+describe('the reminder step', () => {
+  beforeEach(async () => {
+    jest.useFakeTimers();
+    jest.spyOn(reminders, 'getPermission').mockResolvedValue('unasked');
+    jest.spyOn(reminders, 'setOnce').mockResolvedValue('granted');
+    setTextSize(1);
+    useStretch.getState().actions.removeAll();
+    await openOnboarding('reminder');
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  it('asks the phone only after the tap', async () => {
+    expect(reminders.setOnce).not.toHaveBeenCalled();
+
+    await press('Remind me at 9:00 AM');
+
+    expect(reminders.setOnce).toHaveBeenCalledTimes(15);
+    expect(getReminder()).toStrictEqual({ hour: 9, minute: 0 });
+    expect(hasOffer()).toBe(true);
+  });
+
+  it('moves by half an hour', async () => {
+    await press('Half an hour later');
+
+    expect(screen.getByText('9:30 AM')).toBeTruthy();
+
+    await press('Half an hour earlier');
+
+    expect(screen.getByText('9:00 AM')).toBeTruthy();
+  });
+
+  it('goes round past midnight', async () => {
+    await cleanup();
+    useStretch.getState().actions.setReminder({ hour: 0, minute: 0 });
+    await openOnboarding('reminder');
+    await press('Half an hour earlier');
+    await press('Remind me at 11:30 PM');
+
+    expect(getReminder()).toStrictEqual({ hour: 23, minute: 30 });
+  });
+
+  it('reaches the offer after a no to notifications', async () => {
+    jest.mocked(reminders.setOnce).mockResolvedValue('denied');
+    await press('Remind me at 9:00 AM');
+
+    expect(hasOffer()).toBe(true);
+  });
+
+  it('says so when the phone already blocks notifications', async () => {
+    jest.mocked(reminders.getPermission).mockResolvedValue('denied');
+    await press('Remind me at 9:00 AM');
+
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(reminders.setOnce).not.toHaveBeenCalled();
+    expect(hasOffer()).toBe(false);
+
+    await press('Continue');
+
+    expect(hasOffer()).toBe(true);
+  });
+
+  it('plans nothing for someone who wants no reminders', async () => {
+    await press('No reminders for now');
+
+    expect(hasOffer()).toBe(true);
+    expect(getReminder()).toBeUndefined();
+    expect(reminders.setOnce).not.toHaveBeenCalled();
+  });
+});
