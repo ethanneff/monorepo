@@ -21,7 +21,11 @@ export type Challenge = {
 export type Choices = {
   comfort: Comfort;
   exclusions: Exclusion[];
+  /** "I work with others." Off when missing, as in what was saved before. */
+  hasJob?: boolean;
   interests: Category[];
+  /** "I'm up early." Off when missing. */
+  isEarly?: boolean;
 };
 
 /**

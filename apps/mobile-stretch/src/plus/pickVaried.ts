@@ -1,4 +1,4 @@
-import { pickExtras } from '@/challenges/pick';
+import { pickExtras } from '@/challenges/pickExtras';
 import { type Challenge } from '@/challenges/types';
 import { type Category } from '@/types';
 import { categories } from '@/ui/categories';

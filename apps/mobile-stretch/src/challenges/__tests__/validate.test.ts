@@ -33,7 +33,13 @@ describe('validate', () => {
     expect(
       validate([
         make({ minutes: 1, text: 'a'.repeat(110), why: 'b'.repeat(90) }),
-        { ...other, minutes: 15 },
+        {
+          ...other,
+          exclusions: ['goingOut'],
+          minutes: 15,
+          needs: ['company', 'early', 'job'],
+          trip: true,
+        },
       ]),
     ).toStrictEqual([]);
   });
@@ -52,6 +58,12 @@ describe('validate', () => {
     ['minutes is 2.5, not 1 to 15', { minutes: 2.5 }],
     ['cost and the spending tag disagree', { cost: 'small' }],
     ['cost and the spending tag disagree', { exclusions: ['spending'] }],
+    [
+      'company belongs in needs, not in exclusions',
+      { exclusions: ['company'] },
+    ],
+    ['unknown need in job, luck', { needs: ['job', 'luck' as 'job'] }],
+    ['a trip has no goingOut tag', { trip: true }],
   ])('reports: %s', (problem, overrides) => {
     expect.assertions(1);
 

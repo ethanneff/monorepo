@@ -20,7 +20,13 @@ const categories: Category[] = [
   'social',
 ];
 const levels: Comfort[] = [1, 2, 3];
-const tags: Exclusion[] = ['goingOut', 'physical', 'spending', 'strangers'];
+const tags: Exclusion[] = [
+  'company',
+  'goingOut',
+  'physical',
+  'spending',
+  'strangers',
+];
 const combinations: Choices[] = levels.flatMap((comfort) =>
   Array.from({ length: 2 ** tags.length }, (_, index) => ({
     comfort,
@@ -31,8 +37,11 @@ const combinations: Choices[] = levels.flatMap((comfort) =>
   })),
 );
 const narrowPool = challenges.filter(
-  ({ comfort, exclusions, season }) =>
-    comfort === 1 && exclusions.length === 0 && season === undefined,
+  ({ comfort, exclusions, needs, season }) =>
+    comfort === 1 &&
+    exclusions.length === 0 &&
+    needs === undefined &&
+    season === undefined,
 );
 const start = '2026-12-27';
 const days = Array.from({ length: 365 }, (_, index) => addDays(start, index));
@@ -56,7 +65,10 @@ const getProblems = (choices: Choices): string[] => {
     const last = lastSeen.get(pick.id) ?? -Infinity;
     const isUnfit =
       pick.comfort > choices.comfort ||
-      pick.exclusions.some((tag) => choices.exclusions.includes(tag));
+      pick.exclusions.some((tag) => choices.exclusions.includes(tag)) ||
+      pick.needs?.some(
+        (need) => need !== 'company' || choices.exclusions.includes(need),
+      );
     const label = `comfort ${choices.comfort}, without ${choices.exclusions.join(' ')}, ${days[index]}: ${pick.id}`;
 
     lastSeen.set(pick.id, index);
@@ -96,10 +108,10 @@ describe('library', () => {
     expect(narrowPool.length).toBeGreaterThanOrEqual(90);
   });
 
-  it('gives a year of fitting, fresh days for all 48 choices', () => {
+  it('gives a year of fitting, fresh days for all 96 choices', () => {
     expect.assertions(2);
 
-    expect(combinations).toHaveLength(48);
+    expect(combinations).toHaveLength(96);
     expect(
       combinations.flatMap((choices) => getProblems(choices)),
     ).toStrictEqual([]);

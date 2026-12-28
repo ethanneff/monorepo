@@ -13,6 +13,8 @@ const categories = new Set<string>([
   'social',
 ]);
 
+const knownNeeds = new Set<string>(['company', 'early', 'job']);
+
 const fillers = new Set(
   'a about after all an and any are as at be been before but by can do does each else for from had has have how if in into is it its just like more most no not of off on once one only or other out over so some than that the their them then there these they this those to until up was what when where which while who whose with without would you your'.split(
     ' ',
@@ -134,7 +136,9 @@ const getOwnProblems = (challenge: Challenge): string[] => {
     exclusions,
     id,
     minutes,
+    needs = [],
     text,
+    trip = false,
     why,
   } = challenge;
   const words = `${text} ${why} ${easier}`;
@@ -157,6 +161,15 @@ const getOwnProblems = (challenge: Challenge): string[] => {
       (cost === 'small') !== exclusions.includes('spending'),
       'cost and the spending tag disagree',
     ],
+    [
+      exclusions.includes('company'),
+      'company belongs in needs, not in exclusions',
+    ],
+    [
+      needs.some((need) => !knownNeeds.has(need)),
+      `unknown need in ${needs.join(', ')}`,
+    ],
+    [trip && !exclusions.includes('goingOut'), 'a trip has no goingOut tag'],
     ...topics.map(({ pattern, topic }): [boolean, string] => [
       pattern.test(words),
       `mentions ${topic}`,

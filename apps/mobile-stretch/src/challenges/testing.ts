@@ -1,5 +1,5 @@
 import { type Category, type Comfort, type Exclusion } from '@/types';
-import { type Challenge, type Choices } from './types';
+import { type Challenge, type Choices, type Need } from './types';
 
 const categories: Category[] = [
   'adventurous',
@@ -9,6 +9,7 @@ const categories: Category[] = [
   'social',
 ];
 const levels: Comfort[] = [1, 2, 3];
+const needs: Need[] = ['company', 'early', 'job'];
 const tags: Exclusion[] = ['goingOut', 'physical', 'spending', 'strangers'];
 
 const make = (
@@ -38,6 +39,8 @@ export const challenges: Challenge[] = categories.flatMap((category) => [
     ),
   ),
   ...tags.map((tag) => make(category, tag, { exclusions: [tag] })),
+  ...needs.map((need) => make(category, need, { needs: [need] })),
+  make(category, 'trip', { exclusions: ['goingOut'], minutes: 1, trip: true }),
   make(category, 'summer', { season: 'summer' }),
   make(category, 'winter', { season: 'winter' }),
 ]);
@@ -53,7 +56,7 @@ export const everything: Choices = {
 
 export const narrowest: Choices = {
   comfort: 1,
-  exclusions: tags,
+  exclusions: ['company', ...tags],
   interests: [],
 };
 

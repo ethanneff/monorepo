@@ -28,10 +28,18 @@ const draw = (
 const getCategoryShare = (picks: Challenge[], category: Category): number =>
   picks.filter((pick) => pick.category === category).length / picks.length;
 
-const getLevelShare = (comfort: Comfort): number => {
-  const picks = draw({ choices: { ...everything, comfort } });
+/** Picks of the days before, each of another category than the day after. */
+const pickBefore = (levels: Comfort[]): Entry[] =>
+  levels.map((comfort, index) =>
+    makeEntry(addDays(today, index - levels.length), {
+      challengeId: `${index % 2 ? 'social' : 'mindful'}-plain-${comfort}-0`,
+    }),
+  );
 
-  return picks.filter((pick) => pick.comfort === comfort).length / picks.length;
+const getGentlerShare = (entries: Entry[]): number => {
+  const picks = draw({ entries });
+
+  return picks.filter(({ comfort }) => comfort < 3).length / picks.length;
 };
 
 const getSeasons = (day: string): string[] => {
@@ -44,10 +52,23 @@ const getSeasons = (day: string): string[] => {
 
 const rateSocial = (longer: Rating): Entry[] =>
   Array.from({ length: 200 }, (_, index) =>
-    makeEntry(addDays(today, -100 - index), {
-      challengeId: 'social-plain-1-0',
-      longer,
+    makeEntry(addDays(today, -2 - (index % 80)), {
+      challengeId: index % 5 ? 'mindful-plain-1-0' : 'social-plain-1-0',
+      longer: index % 5 ? 3 : longer,
     }),
+  );
+
+const swapSocial = (daysAgo: number, count: number): number =>
+  getCategoryShare(
+    draw({
+      entries: Array.from({ length: count }, (_, index) =>
+        makeEntry(addDays(today, -daysAgo), {
+          challengeId: `social-plain-3-${index}`,
+          status: 'swapped',
+        }),
+      ),
+    }),
+    'social',
   );
 
 const breaksChoices = (
@@ -73,7 +94,7 @@ describe('pickDaily', () => {
       }),
     );
 
-    expect(new Set(draw()).size).toBeGreaterThan(100);
+    expect(new Set(draw()).size).toBe(40);
     expect(new Set(days).size).toBeGreaterThan(20);
   });
 
@@ -126,11 +147,46 @@ describe('pickDaily', () => {
     );
   });
 
-  it('picks the chosen comfort level about 6 times in 10', () => {
-    expect.assertions(2);
+  it('starts at the chosen level, and never goes below it twice in four picks', () => {
+    expect.assertions(5);
 
-    expect(getLevelShare(3)).toBeCloseTo(0.6, 1);
-    expect(getLevelShare(2)).toBeCloseTo(0.6, 1);
+    expect(getGentlerShare([])).toBe(0);
+    expect(getGentlerShare(pickBefore([3, 3]))).toBe(0);
+    expect(getGentlerShare(pickBefore([1, 3, 3]))).toBe(0);
+    expect(getGentlerShare(pickBefore([1, 3, 3, 3]))).toBeGreaterThan(0.3);
+    expect(getGentlerShare(pickBefore([1, 3, 3, 3]))).toBeLessThan(0.5);
+  });
+
+  it('goes to the next level down more often than to the last', () => {
+    expect.assertions(1);
+
+    const picks = draw({ entries: pickBefore([3, 3, 3]) });
+    const [gentle, curious] = [1, 2].map(
+      (level) => picks.filter(({ comfort }) => comfort === level).length,
+    );
+
+    expect(curious).toBeGreaterThan(2 * gentle);
+  });
+
+  it('uses what needs company, a job, or an early start only when it is there', () => {
+    expect.assertions(4);
+
+    const getNeeds = (choices: Partial<Choices>): string[] => [
+      ...new Set(
+        draw({ choices: { ...everything, comfort: 1, ...choices } }).flatMap(
+          ({ needs = [] }) => needs,
+        ),
+      ),
+    ];
+
+    expect(getNeeds({})).toStrictEqual(['company']);
+    expect(getNeeds({ exclusions: ['company'] })).toStrictEqual([]);
+    expect(new Set(getNeeds({ hasJob: true }))).toStrictEqual(
+      new Set(['company', 'job']),
+    );
+    expect(new Set(getNeeds({ isEarly: true }))).toStrictEqual(
+      new Set(['company', 'early']),
+    );
   });
 
   it('picks a chosen category about 3 times as often as another', () => {
@@ -158,7 +214,7 @@ describe('pickDaily', () => {
     expect(getSeasons(day)).toStrictEqual(expected);
   });
 
-  it('avoids the category of yesterday, but not of an extra or a swap', () => {
+  it('avoids what came yesterday, done or swapped, but not an extra', () => {
     expect.assertions(3);
 
     const picks = draw({
@@ -176,21 +232,45 @@ describe('pickDaily', () => {
     });
 
     expect(getCategoryShare(picks, 'social')).toBe(0);
-    expect(getCategoryShare(picks, 'mindful')).toBeGreaterThan(0.15);
-    expect(getCategoryShare(picks, 'creative')).toBeGreaterThan(0.15);
+    expect(getCategoryShare(picks, 'mindful')).toBeGreaterThan(0.25);
+    expect(getCategoryShare(picks, 'creative')).toBe(0);
   });
 
-  it('picks loved categories up to twice as often, and disliked ones as before', () => {
+  it('gives another category than the one just swapped', () => {
+    expect.assertions(1);
+
+    const entries = [
+      makeEntry(today, {
+        challengeId: 'social-plain-3-0',
+        status: 'swapped',
+      }),
+    ];
+
+    expect(getCategoryShare(draw({ entries }), 'social')).toBe(0);
+  });
+
+  it('picks a swapped category less for two weeks', () => {
     expect.assertions(3);
 
-    const loved = draw({ entries: rateSocial(5) });
-    const disliked = draw({ entries: rateSocial(1) });
-    const ratio =
-      getCategoryShare(loved, 'social') / getCategoryShare(loved, 'mindful');
+    expect(swapSocial(14, 1)).toBeCloseTo(0.13, 1);
+    expect(swapSocial(14, 5)).toBeLessThan(0.05);
+    expect(swapSocial(15, 5)).toBeCloseTo(0.2, 1);
+  });
 
-    expect(ratio).toBeGreaterThan(1.6);
-    expect(ratio).toBeLessThan(2.4);
-    expect(getCategoryShare(disliked, 'social')).toBeCloseTo(0.2, 1);
+  it('picks loved categories more often, and others as before', () => {
+    expect.assertions(4);
+
+    const loved = draw({ entries: rateSocial(5) });
+    const same = draw({ entries: rateSocial(3) });
+    const ratio =
+      getCategoryShare(loved, 'social') / getCategoryShare(loved, 'creative');
+
+    expect(ratio).toBeGreaterThan(2);
+    expect(ratio).toBeLessThan(3);
+    expect(getCategoryShare(same, 'social')).toBeCloseTo(0.2, 1);
+    expect(
+      getCategoryShare(draw({ entries: rateSocial(1) }), 'social'),
+    ).toBeCloseTo(0.2, 1);
   });
 
   it('ignores entries for challenges that no longer exist', () => {
