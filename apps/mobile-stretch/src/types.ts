@@ -1,0 +1,30 @@
+export type Category =
+  'adventurous' | 'creative' | 'mindful' | 'reflective' | 'social';
+
+export type Comfort = 1 | 2 | 3;
+
+export type Entry = {
+  challengeId: string;
+  day: string;
+  deletedAt?: number;
+  finishedAt?: number;
+  id: string;
+  longer?: Rating;
+  note?: string;
+  photo?: string;
+  source: 'daily' | 'extra' | 'first' | 'journey';
+  status: 'active' | 'done' | 'swapped';
+  updatedAt: number;
+};
+
+export type Exclusion = 'goingOut' | 'physical' | 'spending' | 'strangers';
+
+export type Rating = 1 | 2 | 3 | 4 | 5;
+
+export type Recap = {
+  activeDays: number;
+  bestEntry: Entry | undefined;
+  categories: Record<Category, number>;
+  change: number | undefined;
+  week: string;
+};
