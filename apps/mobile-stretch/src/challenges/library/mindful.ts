@@ -561,12 +561,12 @@ export const mindful: Challenge[] = [
     exclusions: [],
     id: 'mindful-049',
     minutes: 4,
-    text: 'Ask someone you know to trace a word on your palm while you guess it with your eyes shut.',
+    text: 'Have a friend or relative trace a word on your palm while you guess it with your eyes shut.',
     why: 'Palms can read. They are only a little out of practice.',
   },
   {
     category: 'mindful',
-    comfort: 2,
+    comfort: 1,
     cost: 'free',
     easier:
       'Look through one kitchen shelf at home and find the package trying hardest to be quiet.',
@@ -591,12 +591,14 @@ export const mindful: Challenge[] = [
   {
     category: 'mindful',
     comfort: 2,
-    cost: 'small',
-    exclusions: ['goingOut', 'spending'],
+    cost: 'free',
+    easier:
+      'On your next trip out, touch three door handles, and choose the one that feels best made.',
+    exclusions: ['goingOut'],
     id: 'mindful-052',
-    minutes: 15,
-    text: 'Buy a single flower and carry it home in plain sight, smelling it every time you stop.',
-    why: 'One flower gets looked at more than a dozen.',
+    minutes: 6,
+    text: 'On your next trip out, cross three kinds of floor, and choose the one where your steps sound best.',
+    why: 'You have been making this music everywhere you go.',
   },
   {
     category: 'mindful',
@@ -661,11 +663,11 @@ export const mindful: Challenge[] = [
     comfort: 2,
     cost: 'free',
     easier:
-      'Send someone three words for how an object at home feels, and have them guess what it is.',
+      'Text someone three words for how an object at home feels, and ask them to guess what it is.',
     exclusions: [],
     id: 'mindful-058',
     minutes: 4,
-    text: 'Record ten seconds of an odd sound in your home and send it to someone to guess.',
+    text: 'Record ten seconds of an odd sound in your home, and ask someone by text to guess what it is.',
     why: 'A small mystery is a nice thing to find on your phone.',
   },
   {
@@ -731,11 +733,11 @@ export const mindful: Challenge[] = [
     comfort: 2,
     cost: 'free',
     easier:
-      'Listen to someone you know well and find a better word for their voice than high or low.',
+      'Find a better word than high or low for the voice of someone you know well.',
     exclusions: [],
     id: 'mindful-064',
     minutes: 3,
-    text: 'Look at the eyes of someone you know well and find a better word than blue or brown.',
+    text: 'Find a better word than blue or brown for the eyes of someone you know, in person or in a photo.',
     why: 'You can know a person for years and still have this left to learn.',
   },
   {
@@ -803,7 +805,7 @@ export const mindful: Challenge[] = [
     exclusions: [],
     id: 'mindful-070',
     minutes: 3,
-    text: 'Tell someone about one tiny thing you noticed today, in enough detail to fill a whole minute.',
+    text: 'Tell a friend, relative, or coworker about one tiny thing you noticed today, for a full minute.',
     why: 'Small things grow on the way to someone else.',
   },
   {
@@ -811,12 +813,12 @@ export const mindful: Challenge[] = [
     comfort: 2,
     cost: 'free',
     easier:
-      'Pick one smell at home and follow it until you know exactly what makes it.',
+      'Shut your eyes, turn your face toward the brightest light in the room, then look to see if you were right.',
     exclusions: ['goingOut'],
     id: 'mindful-071',
-    minutes: 12,
-    text: 'Pick one good smell outside and follow it along the sidewalk until you know what makes it.',
-    why: 'Your nose has been offering directions for years.',
+    minutes: 3,
+    text: 'Step outside your door, shut your eyes, and point at three sounds. Then look to see how close you were.',
+    why: 'Your ears have been drawing maps all this time.',
   },
   {
     category: 'mindful',
@@ -868,7 +870,7 @@ export const mindful: Challenge[] = [
   },
   {
     category: 'mindful',
-    comfort: 2,
+    comfort: 1,
     cost: 'free',
     easier:
       'Move your cup to your other side and count how many times you reach the wrong way today.',
@@ -892,7 +894,7 @@ export const mindful: Challenge[] = [
   },
   {
     category: 'mindful',
-    comfort: 2,
+    comfort: 1,
     cost: 'free',
     easier:
       'Trace the edge of your hand with your eyes closed, then draw its shape large in the air.',
@@ -904,7 +906,7 @@ export const mindful: Challenge[] = [
   },
   {
     category: 'mindful',
-    comfort: 2,
+    comfort: 1,
     cost: 'free',
     exclusions: [],
     id: 'mindful-079',
@@ -972,11 +974,11 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 3,
     cost: 'free',
-    exclusions: ['goingOut', 'strangers'],
+    exclusions: [],
     id: 'mindful-085',
-    minutes: 5,
-    text: 'Ask someone who works in a shop what time of day the light is best in there.',
-    why: 'They almost certainly know, and it is rarely asked.',
+    minutes: 12,
+    text: 'List ten small things you noticed this month, and read the list aloud to someone who will smile.',
+    why: 'Nobody else on Earth has this exact list.',
   },
   {
     category: 'mindful',
@@ -1003,12 +1005,12 @@ export const mindful: Challenge[] = [
     comfort: 3,
     cost: 'free',
     easier:
-      'Ask a store worker which hour of the day feels the longest in there.',
-    exclusions: ['goingOut', 'strangers'],
+      'Sit down with one ordinary thing from home, and study it for two full minutes.',
+    exclusions: ['goingOut'],
     id: 'mindful-088',
-    minutes: 5,
-    text: 'Ask a store worker which song on the store’s playlist they would never miss.',
-    why: 'They have heard it hundreds of times. Now you will hear it, too.',
+    minutes: 4,
+    text: 'In a store, pick up one ordinary thing and study it for two full minutes before you put it back.',
+    why: 'That can opener has never had this much attention.',
   },
   {
     category: 'mindful',
@@ -1017,7 +1019,7 @@ export const mindful: Challenge[] = [
     exclusions: [],
     id: 'mindful-089',
     minutes: 4,
-    text: 'Ask someone who has visited you what your home smells like, and get at least three words.',
+    text: 'Ask a friend or relative who has visited you for three words about what your home smells like.',
     why: 'Every home has a smell except, somehow, your own.',
   },
   {
@@ -1025,16 +1027,16 @@ export const mindful: Challenge[] = [
     comfort: 3,
     cost: 'free',
     easier:
-      'Ask someone who knows you well to copy the face you make when you are thinking.',
+      'Ask a friend, relative, or coworker to copy the face you make when you are thinking.',
     exclusions: [],
     id: 'mindful-090',
     minutes: 2,
-    text: 'Ask someone who knows you well to say hello exactly the way you say it.',
+    text: 'Ask a friend, relative, or coworker to say hello exactly the way you say it.',
     why: 'You have never met your own hello.',
   },
   {
     category: 'mindful',
-    comfort: 3,
+    comfort: 2,
     cost: 'free',
     easier:
       'Sit down, close your eyes, and let only your hands dance to one whole song.',
@@ -1064,7 +1066,7 @@ export const mindful: Challenge[] = [
     exclusions: ['goingOut'],
     id: 'mindful-093',
     minutes: 3,
-    text: 'On a bench in a busy place, hold your bag in your lap and close your eyes for two minutes.',
+    text: 'Sit in a library or a lobby, hold your bag in your lap, and close your eyes for two minutes.',
     why: 'The whole place keeps going without being watched.',
   },
   {
@@ -1091,7 +1093,7 @@ export const mindful: Challenge[] = [
   },
   {
     category: 'mindful',
-    comfort: 3,
+    comfort: 2,
     cost: 'free',
     easier:
       'Set a timer for ten minutes and sit with empty hands and closed eyes until it rings.',
@@ -1130,11 +1132,11 @@ export const mindful: Challenge[] = [
     comfort: 3,
     cost: 'free',
     easier:
-      'Look out one window beside someone you know for four minutes, with neither of you talking.',
+      'Look out a window with someone you know, in person or on video, for four minutes without talking.',
     exclusions: [],
     id: 'mindful-099',
     minutes: 5,
-    text: 'Listen to one whole song beside someone you know, with neither of you talking or holding a phone.',
+    text: 'Listen to one whole song with someone you know, in person or on a call, with neither of you talking.',
     why: 'One song is a long time to share, in the best way.',
   },
   {
