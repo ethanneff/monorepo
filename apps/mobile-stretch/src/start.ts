@@ -1,6 +1,5 @@
 import { AppState } from 'react-native';
 import { refreshAccess } from '@/access';
-import { startAnalytics } from '@/analytics';
 import { syncNow } from '@/data/sync';
 import { refreshReminders } from '@/reminders';
 import { services } from '@/services';
@@ -27,7 +26,6 @@ export const start = (): (() => void) => {
   });
   refresh();
 
-  const stopAnalytics = startAnalytics();
   const stopPurchases = services.purchases.onChange(() => {
     void refreshAccess();
   });
@@ -38,7 +36,6 @@ export const start = (): (() => void) => {
   });
 
   return () => {
-    stopAnalytics();
     stopPurchases();
     front.remove();
   };

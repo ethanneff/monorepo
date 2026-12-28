@@ -1,24 +1,94 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { startAnalytics, track } from '../analytics';
+import { challenges } from '../challenges/library';
+import { now, setClockOffset } from '../clock';
+import { addDays, getDay } from '../rules/days';
 import { services } from '../services';
+import { type Events } from '../services.types';
 import { useStretch } from '../store/store';
 
 const send = jest.spyOn(services.analytics, 'track');
 const enable = jest.spyOn(services.analytics, 'setEnabled');
 
+const actions = () => useStretch.getState().actions;
+
 const setStatistics = (statistics: boolean) => {
-  useStretch.getState().actions.setStatistics(statistics);
+  actions().setStatistics(statistics);
 };
+
+const [{ category, id }] = challenges;
+const challenge = { category, challenge_id: id };
+
+/** One of each, with everything it can carry. */
+const events: Required<Events> = {
+  challenge_finished: { ...challenge, source: 'journey' },
+  challenge_swapped: challenge,
+  lapse_answered: { reason: 'unused' },
+  offer_closed: { feature: 'search', plan: 'none', trigger: 'feature' },
+  offer_viewed: { feature: 'swaps', plan: 'year', trigger: 'feature' },
+  onboarding_step_finished: { step: 'pace' },
+  purchase_cancelled: { plan: 'month', trigger: 'recap' },
+  purchase_failed: { plan: 'month', trigger: 'recap' },
+  purchase_finished: { plan: 'month', trigger: 'recap' },
+  purchase_started: { plan: 'year', trigger: 'onboarding' },
+  recap_shared: { active_days: 5 },
+  recap_viewed: { active_days: 5 },
+  reflection_answered: challenge,
+  restore_finished: { plan: 'none' },
+  trial_started: { plan: 'year', trigger: 'onboarding' },
+};
+
+const names = Object.keys(events) as (keyof Events)[];
 
 describe('analytics', () => {
   beforeEach(() => {
+    setClockOffset(0);
+    actions().removeAll();
     setStatistics(true);
   });
 
-  it('sends an event with its properties', () => {
-    track('offer_viewed', { trigger: 'recap' });
+  it.each(names)('sends %s once, as it is', (name) => {
+    track(name, events[name]);
 
-    expect(send).toHaveBeenCalledWith('offer_viewed', { trigger: 'recap' });
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith(name, { ...events[name], day_number: 0 });
+  });
+
+  it.each(names)('lets nothing a person wrote into %s', (name) => {
+    const written = Object.fromEntries(
+      Object.keys(events[name]).map((key) => [key, 'marker-word']),
+    ) as Events[typeof name];
+
+    track(name, written);
+
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(send.mock.calls)).not.toContain('marker-word');
+  });
+
+  it('counts the days since the first visit by the calendar', () => {
+    const { id: entryId } = actions().startFirst(id);
+
+    actions().finish(entryId, { longer: 4, note: 'marker-word' });
+    setClockOffset(30 * 86_400_000);
+    actions().openToday(false);
+    track('recap_viewed', { active_days: 4 });
+
+    expect(send).toHaveBeenCalledWith('recap_viewed', {
+      active_days: 4,
+      day_number: 30,
+    });
+  });
+
+  it('never counts below zero when the clock goes back', () => {
+    useStretch.setState({
+      paces: [{ day: addDays(getDay(now()), 3), pace: 3 }],
+    });
+    track('recap_viewed', { active_days: 4 });
+
+    expect(send).toHaveBeenCalledWith('recap_viewed', {
+      active_days: 4,
+      day_number: 0,
+    });
   });
 
   it('sends nothing once statistics are off', () => {
@@ -42,5 +112,15 @@ describe('analytics', () => {
     setStatistics(false);
 
     expect(enable).toHaveBeenCalledTimes(2);
+  });
+
+  it('stays off after everything is deleted', () => {
+    setStatistics(false);
+    const stop = startAnalytics();
+
+    actions().removeAll();
+    stop();
+
+    expect(enable.mock.calls).toStrictEqual([[false]]);
   });
 });
