@@ -23,7 +23,6 @@ type Listed = Exclude<Feature, 'search' | 'swaps'>;
 const DAYS_FREE = 30;
 const MOST_NAMED = 3;
 const WEEK = 7;
-const SWAPS = 'Three swaps a day instead of one';
 const NOTHING_YET = 'There’s more to explore';
 
 const benefits: Record<Listed, Benefit> = {
@@ -66,8 +65,8 @@ const tapped: Record<Feature, { first: Listed; lead: string; title: string }> =
   };
 
 /** The four benefits, with the one that fits best first and in its own words. */
-const list = (first: Listed, text = benefits[first].text): Benefit[] => [
-  { ...benefits[first], text },
+const list = (first: Listed, own: Partial<Benefit> = {}): Benefit[] => [
+  { ...benefits[first], ...own },
   ...Object.values(benefits).filter(({ feature }) => feature !== first),
 ];
 
@@ -76,15 +75,25 @@ const getExtrasText = (interests: Category[]): string =>
     ? 'Up to three more challenges a day, of any kind'
     : `Up to three more ${joinWords(interests, 'or')} challenges a day`;
 
-const getMemoriesText = (
-  first: Listed,
+/** The benefit in words of its own, for what someone tapped. */
+const getOwn = (
+  feature: Feature,
   done: Entry[],
   today: string,
-): string | undefined =>
-  first === 'memories' &&
-  done.some(({ day }) => day <= addDays(today, -DAYS_FREE))
-    ? `All ${done.length} of your memories, with search`
+): Partial<Benefit> | undefined => {
+  if (feature === 'swaps') {
+    return {
+      icon: 'shuffle-variant',
+      text: 'Three swaps a day instead of one',
+    };
+  }
+
+  const hasOlder = done.some(({ day }) => day <= addDays(today, -DAYS_FREE));
+
+  return hasOlder && (feature === 'memories' || feature === 'search')
+    ? { text: `All ${done.length} of your memories, with search` }
     : undefined;
+};
 
 const getWeekName = (week: string, today: string): string => {
   const thisWeek = getWeekStart(today);
@@ -102,12 +111,12 @@ const getWeekTitle = (days: number, when: string): string => {
   }
 
   if (days >= WEEK) {
-    return `Every day ${when} had something new in it`;
+    return `Something new every day ${when}`;
   }
 
   return days === 1
-    ? `One day ${when} had something new in it`
-    : `${days} days ${when} had something new in them`;
+    ? `Something new on one day ${when}`
+    : `Something new on ${days} days ${when}`;
 };
 
 /** What the offer says to this person, for the reason it opened. */
@@ -126,7 +135,7 @@ export const getOfferCopy = ({
     const text = latest && getChallenge(latest.challengeId)?.text;
 
     return {
-      benefits: list('extras', getExtrasText(choices.interests)),
+      benefits: list('extras', { text: getExtrasText(choices.interests) }),
       ...(text === undefined
         ? { title: NOTHING_YET }
         : {
@@ -159,9 +168,6 @@ export const getOfferCopy = ({
 
   return {
     ...words,
-    benefits: list(
-      first,
-      feature === 'swaps' ? SWAPS : getMemoriesText(first, done, today),
-    ),
+    benefits: list(first, getOwn(feature, done, today)),
   };
 };

@@ -6,10 +6,12 @@ import { getJourney, journeys } from '@/challenges/journeys';
 import { now } from '@/clock';
 import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
+import { Announcement } from '@/ui/Announcement';
 import { Notice } from '@/ui/Notice';
 import { OptionTile } from '@/ui/OptionTile';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
+import { Words } from '@/ui/Words';
 import { FactList } from './FactList';
 import { getJourneyView } from './getJourneyView';
 import { Hero } from './Hero';
@@ -42,7 +44,12 @@ export const JourneysScreen = () => {
     <Page
       footer={
         <Fragment>
-          {warning === undefined ? null : <Notice text={warning} />}
+          {warning === undefined ? null : (
+            <View paddingBottom={spacing.$8}>
+              <Announcement text={warning} />
+              <Notice text={warning} />
+            </View>
+          )}
           <JourneyAction
             id={chosen.id}
             isPlus={isPlus}
@@ -73,14 +80,15 @@ export const JourneysScreen = () => {
         ))}
       </View>
       <View gap={spacing.$16}>
-        <SectionTitle
-          title={isCurrent ? `${done} of ${length} days done` : 'How it goes'}
-        />
+        <SectionTitle title={isCurrent ? 'Your days' : 'How it goes'} />
         {isCurrent ? (
-          <JourneyDays
-            done={done}
-            length={length}
-          />
+          <Fragment>
+            <Words title={`${done} of ${length} days done`} />
+            <JourneyDays
+              done={done}
+              length={length}
+            />
+          </Fragment>
         ) : null}
         <FactList facts={facts} />
       </View>

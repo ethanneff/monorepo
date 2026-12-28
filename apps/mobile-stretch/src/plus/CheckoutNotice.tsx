@@ -1,4 +1,5 @@
 import { View } from '@shared/components';
+import { spacing } from '@shared/utils';
 import { Announcement } from '@/ui/Announcement';
 import { Notice } from '@/ui/Notice';
 import { storeName } from './storeName';
@@ -12,7 +13,7 @@ const messages: Partial<
     tone: 'info',
   },
   failed: {
-    text: `That didn’t go through, so Stretch+ is not on. You can try again. If ${storeName} says you paid, tap Restore purchases.`,
+    text: 'That didn’t go through, so Stretch+ isn’t on. Try again, or tap Restore purchases if you were charged.',
     tone: 'error',
   },
   notFound: {
@@ -39,7 +40,7 @@ export const CheckoutNotice = ({
   const message = messages[status];
 
   return message ? (
-    <View paddingBottom={8}>
+    <View paddingBottom={spacing.$8}>
       {message.tone === 'info' ? <Announcement text={message.text} /> : null}
       <Notice
         text={message.text}

@@ -94,7 +94,7 @@ describe('journeys', () => {
 
     expect(useStretch.getState().journey?.id).toBe('courage');
     expect(
-      screen.getByText(/30 Days of Courage starts again from day 1/v),
+      screen.getByText(/Switching starts 30 Days of Courage over/v),
     ).toBeTruthy();
 
     await press('Switch to this journey');

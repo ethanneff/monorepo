@@ -10,12 +10,12 @@ import { ActionButton } from '@/ui/ActionButton';
 import { Page } from '@/ui/Page';
 import { TextAction } from '@/ui/TextAction';
 import { useTextSize } from '@/ui/useTextSize';
-import { Words } from '@/ui/Words';
 import { BenefitList } from './BenefitList';
 import { CheckoutNotice } from './CheckoutNotice';
 import { Hero } from './Hero';
 import { getOfferCopy } from './offerCopy';
 import { PlanList } from './PlanList';
+import { PlanTerms } from './PlanTerms';
 import { getPlanCopy } from './priceCopy';
 import { TrialSteps } from './TrialSteps';
 import { useCheckout } from './useCheckout';
@@ -33,6 +33,7 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
   const handleRetry = plans.retry;
   const { permission } = useReminderPermission();
   const { buy, check, restore, status } = useCheckout(trigger);
+  const isUnconfirmed = status === 'unconfirmed';
   const [picked, setPicked] = useState<Package>();
   const chosen =
     plans.items.find(({ id }) => id === picked?.id) ?? plans.items.at(0);
@@ -71,8 +72,8 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
     navigation.navigate('Legal', { page: 'terms' });
   }, [navigation]);
 
-  const getFooter = () => {
-    if (status === 'unconfirmed') {
+  const getMain = () => {
+    if (isUnconfirmed) {
       return (
         <ActionButton
           onPress={handleCheck}
@@ -90,30 +91,19 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
       );
     }
 
-    const { action = 'Getting the prices', terms } = chosen
-      ? getPlanCopy(chosen)
-      : {};
-
     return (
-      <Fragment>
-        <ActionButton
-          disabled={status === 'restoring'}
-          loading={!chosen || status === 'buying'}
-          onPress={handleBuy}
-          title={action}
-        />
-        {terms === undefined ? null : (
-          <Words
-            size="detail"
-            textAlign="center"
-            title={terms.replace('. ', '.\n')}
-          />
-        )}
-      </Fragment>
+      <ActionButton
+        disabled={status === 'restoring'}
+        loading={!chosen || status === 'buying'}
+        onPress={handleBuy}
+        title={chosen ? getPlanCopy(chosen).action : 'Getting the prices'}
+      />
     );
   };
 
-  const freePlan = (
+  // At the largest text these would fill the screen, so they scroll with it.
+  const terms = chosen && !isUnconfirmed ? <PlanTerms item={chosen} /> : null;
+  const freePlan = isUnconfirmed ? null : (
     <ActionButton
       kind="quiet"
       onPress={onClose}
@@ -126,7 +116,8 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
       footer={
         <Fragment>
           <CheckoutNotice status={status} />
-          {getFooter()}
+          {getMain()}
+          {isLarge ? null : terms}
           {isLarge ? null : freePlan}
         </Fragment>
       }
@@ -137,12 +128,15 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
       >
         <BenefitList benefits={copy.benefits} />
       </Hero>
-      <PlanList
-        chosen={chosen}
-        onChoose={setPicked}
-        plans={plans}
-      />
-      {chosen ? (
+      {isUnconfirmed ? null : (
+        <PlanList
+          chosen={chosen}
+          onChoose={setPicked}
+          plans={plans}
+        />
+      )}
+      {isLarge ? terms : null}
+      {chosen && !isUnconfirmed ? (
         <TrialSteps
           canRemind={permission === 'granted'}
           item={chosen}

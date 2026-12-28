@@ -116,7 +116,7 @@ export const getJourneyCopy = (view: JourneyView, context: Context): Copy => {
     facts: getFacts(view, context),
     ...(status === 'open' &&
       other && {
-        warning: `If you switch, ${other} starts again from day 1 when you go back to it. Your memories stay.`,
+        warning: `Switching starts ${other} over. Your memories stay.`,
       }),
   };
 };

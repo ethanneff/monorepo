@@ -18,7 +18,7 @@ import { FactList } from './FactList';
 import { getLapse } from './getLapse';
 import { getLapseCopy, reasons } from './lapseCopy';
 
-const THANKS = 'Thank you. That helps us make Stretch better.';
+const THANKS = 'Thank you for telling us.';
 
 /** After Stretch+ ended: what stays, one question, and the way back. */
 export const LapseScreen = () => {

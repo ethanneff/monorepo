@@ -64,6 +64,7 @@ export const PlanTile = ({ checked, item, onChoose }: Properties) => {
         />
       </View>
       <View
+        alignContent="center"
         alignItems="center"
         columnGap={spacing.$8}
         flexDirection="row"

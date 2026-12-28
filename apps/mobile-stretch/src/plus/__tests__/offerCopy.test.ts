@@ -99,14 +99,14 @@ describe('getOfferCopy', () => {
   });
 
   it.each([
-    [['2026-12-21'], 'One day last week had something new in it'],
+    [['2026-12-21'], 'Something new on one day last week'],
     [
       ['2026-12-21', '2026-12-23', '2026-12-27'],
-      '3 days last week had something new in them',
+      'Something new on 3 days last week',
     ],
     [
       [21, 22, 23, 24, 25, 26, 27].map((date) => `2026-12-${date}`),
-      'Every day last week had something new in it',
+      'Something new every day last week',
     ],
   ])('uses their own week after a recap', (days, title) => {
     const copy = getOfferCopy({
@@ -126,6 +126,6 @@ describe('getOfferCopy', () => {
       trigger: 'recap',
     });
 
-    expect(copy.title).toBe('One day this week had something new in it');
+    expect(copy.title).toBe('Something new on one day this week');
   });
 });
