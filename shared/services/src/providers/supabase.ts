@@ -113,6 +113,26 @@ const callDatabase = async (
   return result.data as unknown;
 };
 
+type Code = { app: string; code: string; email: string };
+
+/**
+A wrong code may be the fixed one of the account that app stores review with.
+Only the server knows that address and code. See the function `demo-sign-in`.
+*/
+const checkCode = async (
+  { auth, functions }: SupabaseClient,
+  { app, code, email }: Code,
+) => {
+  const answer = await auth.verifyOtp({ email, token: code, type: 'email' });
+  if (answer.error?.code !== 'otp_expired') return answer;
+
+  const demo = await functions.invoke<{ token?: string }>('demo-sign-in', {
+    body: { app, code, email },
+  });
+  const token = demo.data?.token;
+  return token ? auth.verifyOtp({ token_hash: token, type: 'email' }) : answer;
+};
+
 /** One login works in every app, but each app grants its own access. */
 export const supabaseAuth = (
   client: SupabaseClient,
@@ -178,11 +198,7 @@ export const supabaseAuth = (
     verifyCode: async (email, code) => {
       isJoining = true;
       try {
-        const { data, error } = await client.auth.verifyOtp({
-          email,
-          token: code,
-          type: 'email',
-        });
+        const { data, error } = await checkCode(client, { app, code, email });
         if (error) throw error;
         if (!data.user) throw new Error('Supabase returned no user');
         await join();
