@@ -6,12 +6,13 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier: 'Sit still and name three sounds coming from behind you.',
+    easier:
+      'Look around until you find the faintest shadow near you. Then find one even fainter.',
     exclusions: [],
     id: 'mindful-001',
     minutes: 1,
-    text: 'Lock your phone, then tilt its black screen like a mirror until you spot three things behind you.',
-    why: 'There was a whole scene at your back the entire time.',
+    text: 'Find the quietest sound around you. Then listen until you find an even quieter one behind it.',
+    why: 'It was there the whole time, waiting for its turn.',
   },
   {
     category: 'mindful',

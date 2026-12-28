@@ -59,11 +59,8 @@ const written: [challengeId: string, note?: string][] = [
   ['reflective-003', 'Paprika, from the week we moved in.'],
   ['creative-001', '“Lamp, Listening.”'],
   ['mindful-013'],
-  ['social-001', 'She wrote back in four seconds.'],
-  [
-    'adventurous-001',
-    'A red roof, nothing else for miles. Someone made coffee there today.',
-  ],
+  ['social-001', 'Priya, on the ladder: “Nobody panic, but I live here now.”'],
+  ['adventurous-001', 'The bakery, the river, then a lot of somebody’s corn.'],
 ];
 
 /** These fit any challenge, for the memories further back. */

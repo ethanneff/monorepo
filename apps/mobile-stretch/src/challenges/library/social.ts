@@ -9,8 +9,8 @@ export const social: Challenge[] = [
     exclusions: [],
     id: 'social-001',
     minutes: 1,
-    text: 'Flick far back in your photos, stop at a friend’s face, and send it to them with just three words.',
-    why: 'A small surprise for them, and a small trip back for you.',
+    text: 'Remember the last person who made you laugh out loud, and say their line again in their voice.',
+    why: 'They have no idea they just got a second laugh.',
   },
   {
     category: 'social',

@@ -6,13 +6,11 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Ask your phone how the town of Boring, Oregon, came to be paired with Dull in Scotland.',
     exclusions: [],
     id: 'adventurous-001',
     minutes: 1,
-    text: 'Open a map in satellite view, swipe somewhere far away, and zoom in on one lone house.',
-    why: 'Somebody calls that roof home, and a minute ago you had never seen it.',
+    text: 'Pick a wall, imagine going straight through it until you reach the sea, and name three things you’d pass.',
+    why: 'The sea has been on the other side of that wall all along.',
   },
   {
     category: 'adventurous',
