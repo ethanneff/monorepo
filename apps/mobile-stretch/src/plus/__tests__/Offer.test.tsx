@@ -128,8 +128,12 @@ describe('the offer', () => {
   });
 
   it('is calm when the store is offline', async () => {
+    const capture = jest.spyOn(services.errors, 'capture');
+
     await setStore('offline');
     await openOffer();
+
+    expect(capture).not.toHaveBeenCalled();
 
     expect(screen.getByText(/there are no prices to show/v)).toBeTruthy();
     expect(screen.queryByRole('radio')).toBeNull();

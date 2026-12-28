@@ -25,7 +25,8 @@ export type Routes = {
   Insights: undefined;
   Interests: undefined;
   Journeys: undefined;
-  Lapse: undefined;
+  /** `useLapseQuestion` opens it, and knows if a free trial ended. */
+  Lapse: undefined | { wasTrial?: boolean };
   Legal: { page: 'privacy' | 'terms' };
   Memory: { entryId: string };
   Offer: { feature?: Feature; trigger: 'feature' | 'onboarding' | 'recap' };

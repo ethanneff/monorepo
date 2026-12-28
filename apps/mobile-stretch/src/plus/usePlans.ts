@@ -1,6 +1,7 @@
 import { type Package } from '@shared/services';
 import { useCallback, useEffect, useState } from 'react';
 import { services } from '@/services';
+import { reportStore } from './reportStore';
 
 export type Plans = {
   items: Package[];
@@ -48,7 +49,7 @@ export const usePlans = (): Plans => {
       try {
         found = pickPlans(await services.purchases.getPackages());
       } catch (error) {
-        services.errors.capture(error);
+        reportStore(error);
       }
 
       if (!isCurrent) {

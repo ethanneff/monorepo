@@ -7,6 +7,9 @@ import {
   jest,
 } from '@jest/globals';
 import { act, render } from '@testing-library/react-native';
+import { refreshAccess } from '@/access';
+import { setClockOffset } from '@/clock';
+import { services } from '@/services';
 import { useStretch } from '@/store/store';
 import { fakeNavigation } from '@/testing/fakeNavigation';
 import { setStore, startOver } from '../testing';
@@ -22,6 +25,7 @@ describe('useLapseQuestion', () => {
   beforeEach(startOver);
 
   afterEach(() => {
+    setClockOffset(0);
     jest.useRealTimers();
   });
 
@@ -41,7 +45,9 @@ describe('useLapseQuestion', () => {
       await render(<Asker />);
       await act(() => setStore(state));
 
-      expect(fakeNavigation.navigate).toHaveBeenCalledWith('Lapse');
+      expect(fakeNavigation.navigate).toHaveBeenCalledWith('Lapse', {
+        wasTrial: false,
+      });
 
       await act(() => {
         useStretch.getState().actions.answerLapse(undefined);
@@ -51,4 +57,18 @@ describe('useLapseQuestion', () => {
       expect(fakeNavigation.navigate).toHaveBeenCalledTimes(1);
     },
   );
+
+  it('knows that it was a trial that ended', async () => {
+    await setStore('trial');
+    await render(<Asker />);
+    await act(async () => {
+      await services.purchases.manage();
+      setClockOffset(15 * 24 * 60 * 60 * 1000);
+      await refreshAccess();
+    });
+
+    expect(fakeNavigation.navigate).toHaveBeenCalledWith('Lapse', {
+      wasTrial: true,
+    });
+  });
 });

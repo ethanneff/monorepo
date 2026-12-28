@@ -34,24 +34,25 @@ const getKept = (memories: number): Fact[] => [
 ];
 
 /** An ended trial and an ended plan read differently. */
-export const getLapseCopy = (
-  lapse: Lapse | undefined,
-  memories: number,
-): Copy => {
-  const shared = { kept: getKept(memories) };
+export const getLapseCopy = ({
+  endedOn,
+  memories,
+  wasTrial,
+}: Lapse & { memories: number; wasTrial: boolean }): Copy => {
+  const kept = getKept(memories);
 
-  if (lapse?.wasTrial) {
+  if (wasTrial) {
     return {
-      ...shared,
+      kept,
       lead: 'You haven’t paid anything, and nothing will be charged. You’re on the free plan now.',
       title: 'Your free trial has ended',
     };
   }
 
   return {
-    ...shared,
-    lead: lapse?.endedOn
-      ? `It ended on ${formatDay(lapse.endedOn)}. You’re on the free plan now.`
+    kept,
+    lead: endedOn
+      ? `It ended on ${formatDay(endedOn)}. You’re on the free plan now.`
       : 'You’re on the free plan now.',
     title: 'Your Stretch+ plan has ended',
   };

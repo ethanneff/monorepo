@@ -92,19 +92,20 @@ describe('lapse', () => {
     expect(getPath()).toStrictEqual(['Tabs']);
   });
 
-  it('reads differently after a trial', () => {
-    const trial = getLapseCopy({ wasTrial: true }, 5);
-    const plan = getLapseCopy({ endedOn: '2026-12-27', wasTrial: false }, 5);
+  it('reads differently after a trial', async () => {
+    await openScreens([
+      { name: 'Tabs' },
+      { name: 'Lapse', params: { wasTrial: true } },
+    ]);
 
-    expect(trial.title).toBe('Your free trial has ended');
-    expect(trial.lead).toContain('You haven’t paid anything');
-    expect(plan.lead).toContain('December 27');
+    expect(screen.getByText('Your free trial has ended')).toBeTruthy();
+    expect(screen.getByText(/You haven’t paid anything/v)).toBeTruthy();
   });
 
   it('never pushes', () => {
     const words = JSON.stringify([
-      getLapseCopy({ wasTrial: true }, 5),
-      getLapseCopy(undefined, 0),
+      getLapseCopy({ memories: 5, wasTrial: true }),
+      getLapseCopy({ memories: 0, wasTrial: false }),
       reasons,
     ]);
 

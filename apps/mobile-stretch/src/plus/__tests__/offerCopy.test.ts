@@ -38,10 +38,10 @@ describe('getOfferCopy', () => {
       trigger: 'onboarding',
     });
 
-    expect(copy.title).toBe('Want more moments like that?');
+    expect(copy.title).toBe('Want more like that?');
     expect(copy.lead).toContain(getChallenge('social-002')?.text);
     expect(copy.benefits[0].text).toBe(
-      'Up to three more creative, mindful, or social challenges a day',
+      'Up to three creative, mindful, or social extras a day',
     );
   });
 
@@ -54,9 +54,7 @@ describe('getOfferCopy', () => {
 
     expect(copy.title).toBe('There’s more to explore');
     expect(copy.lead).toBeUndefined();
-    expect(copy.benefits[0].text).toBe(
-      'Up to three more challenges a day, of any kind',
-    );
+    expect(copy.benefits[0].text).toBe('Up to three extras a day, of any kind');
   });
 
   it.each([

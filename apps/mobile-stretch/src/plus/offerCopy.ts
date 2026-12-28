@@ -72,8 +72,8 @@ const list = (first: Listed, own: Partial<Benefit> = {}): Benefit[] => [
 
 const getExtrasText = (interests: Category[]): string =>
   interests.length === 0 || interests.length > MOST_NAMED
-    ? 'Up to three more challenges a day, of any kind'
-    : `Up to three more ${joinWords(interests, 'or')} challenges a day`;
+    ? 'Up to three extras a day, of any kind'
+    : `Up to three ${joinWords(interests, 'or')} extras a day`;
 
 /** The benefit in words of its own, for what someone tapped. */
 const getOwn = (
@@ -139,8 +139,8 @@ export const getOfferCopy = ({
       ...(text === undefined
         ? { title: NOTHING_YET }
         : {
-            lead: `You just did “${text}”`,
-            title: 'Want more moments like that?',
+            lead: `You just did: ${text}`,
+            title: 'Want more like that?',
           }),
     };
   }

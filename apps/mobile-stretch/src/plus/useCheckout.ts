@@ -5,6 +5,7 @@ import { track } from '@/analytics';
 import { type Routes } from '@/navigation/routes';
 import { services } from '@/services';
 import { getPlan } from './getPlan';
+import { reportStore } from './reportStore';
 
 export type CheckoutStatus =
   | 'buying'
@@ -34,7 +35,7 @@ const buyItem = async (
       return 'cancelled';
     }
   } catch (error) {
-    services.errors.capture(error);
+    reportStore(error);
     track('purchase_failed', sale);
     // The store can fail after it took the payment.
     await refreshAccess();
@@ -52,7 +53,7 @@ const restorePlan = async (items: Package[]): Promise<CheckoutStatus> => {
   try {
     await services.purchases.restore();
   } catch (error) {
-    services.errors.capture(error);
+    reportStore(error);
 
     return 'restoreFailed';
   }

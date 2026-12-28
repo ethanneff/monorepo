@@ -1,23 +1,36 @@
 import { useFocusEffect } from '@react-navigation/native';
-import { useCallback } from 'react';
-import { useAccess } from '@/access';
+import { useCallback, useEffect, useRef } from 'react';
 import { now } from '@/clock';
 import { useAppNavigation } from '@/navigation/routes';
 import { useStretch } from '@/store/store';
 import { getLapse } from './getLapse';
 
-/** Opens the lapse screen once, over the first screen someone sees after Stretch+ ended. */
+/**
+Opens the lapse screen once, over the first screen someone sees after Stretch+
+ended. The store doesn't say whether a trial ended, but the phone still has its
+earlier answer when the new one arrives.
+*/
 export const useLapseQuestion = (): void => {
   const navigation = useAppNavigation();
-  const { subscription } = useAccess();
+  const access = useStretch((state) => state.access);
   const wasAsked = useStretch(({ offers }) => offers.lapseAsked);
-  const isDue = !wasAsked && getLapse(subscription, now()) !== undefined;
+  const trialEndRef = useRef<number>(undefined);
+  const isDue = !wasAsked && getLapse(access, now()) !== undefined;
+  const endsAt = access?.subscription.endsAt;
+
+  useEffect(() => {
+    if (access?.subscription.isTrial) {
+      trialEndRef.current = access.subscription.endsAt;
+    }
+  }, [access]);
 
   useFocusEffect(
     useCallback(() => {
       if (isDue) {
-        navigation.navigate('Lapse');
+        navigation.navigate('Lapse', {
+          wasTrial: endsAt !== undefined && trialEndRef.current === endsAt,
+        });
       }
-    }, [isDue, navigation]),
+    }, [endsAt, isDue, navigation]),
   );
 };
