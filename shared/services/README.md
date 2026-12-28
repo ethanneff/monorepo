@@ -11,7 +11,7 @@ Errors, analytics, login, purchases, updates, push, email and reminders for the 
 | `purchases` | `revenuecat`                                | `getPackages`, `purchase`, `restore`, `hasAccess`, `getSubscription`, `manage`, `onChange` |
 | `updates`   | `hot-updater`                               | `check`, `apply`                                                                           |
 | `push`      | `messaging` (Firebase Cloud Messaging)      | `register`, `unregister`                                                                   |
-| `reminders` | `expo-notifications`                        | `setDaily`, `setOnce`, `cancel`, `cancelAll`, `getPermission`                              |
+| `reminders` | `expo-notifications`                        | `setDaily`, `setOnce`, `cancel`, `cancelAll`, `getPermission`, `onOpen`                    |
 
 ## Call a service
 
@@ -34,6 +34,7 @@ const hasPremium = await services.purchases.hasAccess('premium');
 - Purchases are linked to the person in PostHog, with or without an account, until they opt out. RevenueCat's PostHog connection uses the link, which each app's RevenueCat project needs once. See `apps/mobile-stretch/docs/measuring.md`.
 - `reminders.setOnce()` rejects a time that has passed. Start related reminder IDs with the same prefix, such as `trial:`, so `cancelAll('trial:')` removes them together.
 - `reminders.getPermission()` never shows the phone's prompt. `unasked` means the prompt can still appear, which on Android includes people who said no once.
+- `reminders.onOpen()` reports each tapped reminder's ID once, including the tap that started the app. Listen as soon as the app can show the page. Tapped pushes are not reported.
 - Database queries are not here. Put them in the app's `src/data`, using the client from `src/data/client.ts`.
 - The apps share one Supabase project, so a person has one login for all of them. Access is per app: see [Access to each app](#access-to-each-app).
 - `auth.verifyCode()` rejects with `AccessDeniedError` when someone is blocked from this app.

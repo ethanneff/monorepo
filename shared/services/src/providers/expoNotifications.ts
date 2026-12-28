@@ -6,6 +6,7 @@ import {
   scheduleNotificationAsync,
 } from 'expo-notifications';
 import { type RemindersProvider } from '../types';
+import { createTaps } from './expoNotifications.taps';
 import {
   askNotificationPermission,
   getNotificationPermission,
@@ -41,6 +42,7 @@ export const expoNotifications = (): RemindersProvider => ({
     );
   },
   getPermission: getNotificationPermission,
+  onOpen: createTaps(),
   setDaily: ({ hour, minute, ...reminder }) =>
     schedule(reminder, {
       channelId: CHANNEL_ID,

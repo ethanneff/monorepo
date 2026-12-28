@@ -90,6 +90,11 @@ export type RemindersProvider = {
   cancelAll: (prefix: string) => Promise<void>;
   /** `unasked` means the phone will still show its prompt. Never prompts. */
   getPermission: () => Promise<'denied' | 'granted' | 'unasked'>;
+  /**
+  Calls back once with the ID of each reminder the person taps, including the
+  tap that started the app. Returns a function that stops.
+  */
+  onOpen: (listener: (id: string) => void) => () => void;
   setDaily: (reminder: Reminder) => Promise<'denied' | 'granted'>;
   setOnce: (reminder: OneTimeReminder) => Promise<'denied' | 'granted'>;
 };

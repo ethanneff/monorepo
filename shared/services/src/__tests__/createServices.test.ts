@@ -233,7 +233,7 @@ describe('createServices', () => {
   });
 
   it('has no subscription or reminders when they are left out', async () => {
-    expect.assertions(3);
+    expect.assertions(4);
 
     await expect(
       empty.purchases.getSubscription('premium'),
@@ -244,6 +244,7 @@ describe('createServices', () => {
     });
     await expect(empty.reminders.getPermission()).resolves.toBe('denied');
     expect(empty.purchases.onChange(jest.fn())).not.toThrow();
+    expect(empty.reminders.onOpen(jest.fn())).not.toThrow();
   });
 
   it.each([
