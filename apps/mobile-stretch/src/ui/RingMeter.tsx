@@ -24,7 +24,7 @@ type Properties = {
 };
 
 const getRing = (isSmall: boolean, isLarge: boolean) => {
-  if (!isSmall) return { size: 184, thickness: 16 };
+  if (!isSmall) return { size: 152, thickness: 14 };
 
   return { size: isLarge ? 104 : 72, thickness: 7 };
 };

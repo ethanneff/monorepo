@@ -8,10 +8,10 @@ const STEP = 20;
 /** The answers to "Did today feel longer?", about the average of several. */
 const feelings: Record<Rating, string> = {
   1: 'flew by',
-  2: 'felt a bit shorter than usual',
+  2: 'felt a bit shorter',
   3: 'felt as long as usual',
-  4: 'felt a bit longer than usual',
-  5: 'felt much longer than usual',
+  4: 'felt a bit longer',
+  5: 'felt much longer',
 };
 
 const describeFeeling = (newDays: number, value?: number): string => {
@@ -30,7 +30,7 @@ const describeChange = (previous?: number, value?: number): string[] => {
   }
 
   if (previous === value) {
-    return ['This day kept it where it was'];
+    return ['The same as before this day'];
   }
 
   return [

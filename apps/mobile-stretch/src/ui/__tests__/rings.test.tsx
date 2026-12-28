@@ -74,11 +74,11 @@ describe('ringMeter', () => {
   it.each([
     [20, 'They flew by'],
     [29, 'They flew by'],
-    [40, 'They felt a bit shorter than usual'],
+    [40, 'They felt a bit shorter'],
     [60, 'They felt as long as usual'],
-    [80, 'They felt a bit longer than usual'],
-    [90, 'They felt much longer than usual'],
-    [100, 'They felt much longer than usual'],
+    [80, 'They felt a bit longer'],
+    [90, 'They felt much longer'],
+    [100, 'They felt much longer'],
   ])('says how the days behind %s felt', async (value, words) => {
     await render(
       <RingMeter
@@ -105,7 +105,7 @@ describe('ringMeter', () => {
     );
 
     expect(getMeter(80).props.accessibilityLabel).toContain(
-      '1 day with something new. It felt a bit longer than usual.',
+      '1 day with something new. It felt a bit longer.',
     );
   });
 
@@ -128,7 +128,7 @@ describe('ringMeter', () => {
   it.each([
     [40, 60, 'Up 20 with this day'],
     [60, 40, 'Down 20 with this day'],
-    [60, 60, 'This day kept it where it was'],
+    [60, 60, 'The same as before this day'],
   ])('says how it went from %s to %s', async (previous, value, words) => {
     await render(
       <RingMeter
