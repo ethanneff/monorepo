@@ -1,0 +1,148 @@
+# Review notes
+
+1. [Notes to paste](#notes-to-paste) for the people who review the app
+2. [Apple's rules](#apples-rules), one by one
+3. [Google's rules](#googles-rules), one by one
+4. [Missing](#missing) before the first submission
+
+Checked on December 28, 2026, against Apple's [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) (last updated October 16, 2026) and Google's [Developer Program Policies](https://play.google/developer-content-policy/). **Met** means the code or the texts do it now. **Check** means a screen being built must do it. **Missing** means it still has to be done.
+
+## Notes to paste
+
+For App Review Information in App Store Connect, and App access in Play Console. Check every step on the build you send.
+
+```text
+Stretch gives an adult one small, new thing to do each day, and keeps what they did as a memory. No account is needed, and everything except sign-in and buying works offline.
+
+FIRST VISIT (about 2 minutes)
+1. Tap "Get started". Pick some interests, a comfort level, and how fast last week went.
+2. Do the one-minute challenge, tap "Done it", and answer.
+3. Pick a reminder time. Declining notifications is fine.
+4. The Stretch+ offer opens. "Stay on the free plan" closes it.
+
+STRETCH+ (auto-renewable subscription, monthly or yearly)
+The yearly plan has a free trial for new subscribers. To see the offer again, tap any paid feature. The offer also has "Restore purchases", "Terms", and "Privacy".
+
+HOW TO REACH EACH PAID FEATURE after subscribing in the sandbox
+- Extra challenges: Today tab, "Extra challenges", under "If you want more".
+- Three swaps a day: Today tab, "Swap it for another".
+- All journeys: Today tab, "Journeys". Free: the first three days of one.
+- Search: Memories tab, the search field at the top.
+- Insights: Memories tab, "Insights". It fills in as days are rated.
+- Memories older than 30 days: Memories tab. A new install has none, so please use the demo account.
+
+DEMO ACCOUNT (has 60 days of memories)
+You tab, "Sign in". Email: {demo email}. We send a 6-digit code to that address. Read it at {mailbox address} with the password in the sign-in fields.
+
+ACCOUNT DELETION
+You tab, "Delete account". It removes the account's data from our server and the phone. It does not cancel a subscription, and the app says so.
+
+PERMISSIONS
+Camera and photos: only when adding a photo to a memory. Photos never leave the phone unless the person shares them. Notifications: a daily reminder and a notice before a trial ends, both scheduled on the phone.
+
+OTHER
+- The challenges are written in advance and ship inside the app. Nothing is generated while it runs.
+- Nobody can see what someone else writes. There is no feed, chat, or profile.
+- The app is not for health or medical use, and says so in its terms.
+- Small fixes to the app's JavaScript can arrive over the air. They never change what the app is for or add paid features.
+```
+
+## Apple's rules
+
+| Rule                                          | Applies because               | How Stretch meets it                                                                                                      | State                                                          |
+| --------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| 1.1 Objectionable content                     | 500 challenges                | Written to rules against danger, crime, pressure, alcohol, drugs, and dieting. Two sets of checks                         | Met                                                            |
+| 1.2 User-generated content                    | People write notes            | Private to each person, with no way to publish them in the app, so moderation doesn't apply                               | Met                                                            |
+| 1.4.1 Medical apps                            | It talks about how time feels | No health measurements or claims. The terms and description say it is not a medical device                                | Met                                                            |
+| 1.4.5 Challenges that risk harm               | Challenges are the product    | No dangerous ones. People can leave out physical activity, strangers, or going out. The terms say to skip anything unsafe | Met                                                            |
+| 1.5 Contact information                       | Every app                     | The terms and privacy policy have a "Write to" button                                                                     | Met in the app. Support web page **missing**                   |
+| 1.6 Data security                             | Accounts                      | Encrypted connections, rows locked to their owner, no secret key in the app                                               | Check, after the database change is live                       |
+| 2.1(a) Complete                               | Every app                     | No placeholder screens or text                                                                                            | Check. The terms still have one blank                          |
+| 2.1(a) Demo account                           | Sign-in                       | A code by email needs a mailbox the reviewer can open                                                                     | **Missing**                                                    |
+| 2.1(b) Purchases work in review               | Stretch+                      | Products must be ready to review and sent with the first version                                                          | **Missing**                                                    |
+| 2.3 Accurate listing                          | Every app                     | Every sentence in the listing is something the app does                                                                   | Met, check again on the final build                            |
+| 2.3.2 Say what costs extra                    | Stretch+                      | The description has a Stretch+ part, and picture 5 says it                                                                | Met                                                            |
+| 2.3.3 Real screenshots                        | Every app                     | The plan uses real screens only                                                                                           | **Missing**: the pictures                                      |
+| 2.3.6 Age rating                              | Every app                     | Answers in the [listing](./listing.md#age-rating), raised to 18+                                                          | Met                                                            |
+| 2.3.7 Unique name, no prices                  | Every app                     | No price or other app in the texts                                                                                        | The name is the **risk**. See the [listing](./listing.md#name) |
+| 2.3.8 Listing fit for everyone                | Rated 18+                     | Nothing adult in it                                                                                                       | Met                                                            |
+| 2.4.1 iPad                                    | iPhone app                    | Runs on an iPad in iPhone size. Apple encourages more but doesn't demand it                                               | Check once on an iPad                                          |
+| 2.5.1 Current system                          | Every app                     | Built with the current tools, public APIs only                                                                            | Met                                                            |
+| 2.5.2 No code that changes features           | Over-the-air updates          | Only fixes may go over the air. New features go through review                                                            | Met, by our own rule                                           |
+| 2.5.4 Background use                          | Reminders                     | Local notifications only                                                                                                  | Met                                                            |
+| 2.5.14 Recording activity                     | Usage statistics              | No screen or touch recording. PostHog's replay is not turned on                                                           | Met                                                            |
+| 2.5.19 Hidden features                        | Test menu                     | Absent from production builds. `pnpm check:bundle` proves it                                                              | Met                                                            |
+| 3.1.1 In-app purchase                         | Stretch+                      | Only through the store, with restore                                                                                      | Met                                                            |
+| 3.1.2(a) Ongoing value, all devices           | Stretch+                      | New extras every day. Restore works on another phone                                                                      | Met                                                            |
+| 3.1.2(b) No double subscriptions              | Two plans                     | One group, same level                                                                                                     | Met once set up as written                                     |
+| 3.1.2(c) Clear terms before buying            | Stretch+                      | Name, length, what it adds, full price as the largest price, trial length, what happens after, terms, and privacy         | Met                                                            |
+| 3.2.2(x) No forced ratings                    | Every app                     | Nothing asks for a rating to unlock something                                                                             | Met                                                            |
+| 4.1 Copycats, 4.3 Spam                        | Many habit apps               | Its own idea, texts, and look                                                                                             | Met, apart from the name                                       |
+| 4.2 Enough to do                              | Every app                     | 500 challenges, journeys, memories, recap                                                                                 | Met                                                            |
+| 4.5.4 Notifications                           | Reminders                     | Optional, and no promotions                                                                                               | Met                                                            |
+| 4.8 Login services                            | Sign-in                       | Only our own email code, so no other login is needed                                                                      | Met                                                            |
+| 5.1.1(i) Privacy policy                       | Every app                     | In the app. Says what is collected, who gets it, how long, and how to delete it                                           | Met in the app. Web address **missing**                        |
+| 5.1.1(ii) Consent for usage data              | Usage statistics              | People can turn them off. They start **on**, and nobody is asked. Apple wants consent even for anonymous data             | **Missing**                                                    |
+| 5.1.1(iii), (iv) Least data                   | Camera, photos                | The phone's own picker. Everything works without them                                                                     | Met                                                            |
+| 5.1.1(v) Use without login, delete in the app | Accounts                      | Optional sign-in, and deletion under You                                                                                  | Met                                                            |
+| 5.1.2(i) Say who gets data                    | Six vendors                   | Named in the policy. No tracking, so no tracking prompt                                                                   | Met                                                            |
+| 5.1.3 Health data                             | None is used                  |                                                                                                                           | Not used                                                       |
+| 5.2.1 Others' rights                          | Fonts, texts                  | Syne and Figtree have open licenses. The texts and icon are our own                                                       | Met                                                            |
+| 5.6 Honest selling                            | Stretch+                      | No countdown, fake discount, or guilt                                                                                     | Met                                                            |
+
+Apple also requires [these details on the offer](https://developer.apple.com/app-store/subscriptions/): the plan's name and length, what it includes, the full renewal price shown most prominently, restore, and links to the terms and privacy policy. The listing needs the same two links. Rules not in the table, such as those for kids, games, VPNs, and crypto, don't apply.
+
+**The terms** follow Apple's [minimum terms](https://www.apple.com/legal/internet-services/itunes/dev/minterms/), except for the address and phone number.
+
+## Google's rules
+
+| Rule                                                                                                                             | How Stretch meets it                                                                                                       | State                                                |
+| -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| [Subscriptions](https://support.google.com/googleplay/android-developer/answer/9900533): clear offer                             | Cost, billing period, automatic renewal, and that the app works without a subscription are on the offer, with no extra tap | Renewal with a trial is **missing** a plain sentence |
+| Subscriptions: yearly price not shown mostly as a monthly one                                                                    | The yearly price is the largest                                                                                            | Met                                                  |
+| Subscriptions: free trials                                                                                                       | Says how long it lasts, when it becomes paid, the price, and how to cancel                                                 | Met. "Settings" is the wrong place on Android        |
+| Subscriptions: a close button, and no taps in the same spot that end in buying                                                   | "Stay on the free plan" and a close button                                                                                 | Met                                                  |
+| Subscriptions: honest product names                                                                                              | "Stretch+ Yearly" and "Stretch+ Monthly", not "Free trial"                                                                 | Met                                                  |
+| Subscriptions: a way to cancel in the account settings                                                                           | "Manage your plan" under You opens Google's page                                                                           | Met                                                  |
+| Subscriptions: lasting value                                                                                                     | Extras every day, and journeys, memories, and insights throughout                                                          | Met                                                  |
+| Subscriptions: price and terms in the same language                                                                              | The app is in English only. Prices come from the store in the local currency                                               | Met where the listing is in English                  |
+| [Payments](https://support.google.com/googleplay/android-developer/answer/9858738)                                               | Google Play billing only                                                                                                   | Met                                                  |
+| [Health](https://support.google.com/googleplay/android-developer/answer/16679511): declaration                                   | Every app must fill it in. Answer in the [listing](./listing.md#other-store-questions)                                     | Ready to enter                                       |
+| Health: no misleading claims                                                                                                     | None. The description says it is not a medical device and to ask a professional                                            | Met                                                  |
+| Health: organization account                                                                                                     | Needed for medical and research apps, which Stretch is not                                                                 | Met, if Google agrees with the declaration           |
+| [User data](https://support.google.com/googleplay/android-developer/answer/10144311): privacy policy                             | In the app, with a contact, named "Privacy policy", and naming the developer                                               | Met in the app. Web address **missing**              |
+| User data: prominent disclosure and consent                                                                                      | Needed when people wouldn't expect the collection. Asking about statistics on the first visit settles it                   | **Missing**                                          |
+| User data: Data safety                                                                                                           | [Answers](./privacy-labels.md) match the policy                                                                            | Ready to enter                                       |
+| User data: no selling, encrypted                                                                                                 | No selling. HTTPS only                                                                                                     | Met                                                  |
+| User data: [account deletion](https://support.google.com/googleplay/android-developer/answer/13327111) in the app and on the web | In the app. The policy says how to ask without the app                                                                     | Met in the app. Web page **missing**                 |
+| [Photos](https://support.google.com/googleplay/android-developer/answer/14115180)                                                | The phone's own picker, without the broad photo permission                                                                 | Met                                                  |
+| Advertising ID                                                                                                                   | Permission removed and collection off                                                                                      | Met                                                  |
+| [Updates outside Google Play](https://support.google.com/googleplay/android-developer/answer/9888379)                            | JavaScript only, which the policy allows, and never native code                                                            | Met                                                  |
+| [Listing](https://support.google.com/googleplay/android-developer/answer/9898842)                                                | No rankings, prices, or calls to install                                                                                   | Met                                                  |
+| [Target age](https://support.google.com/googleplay/android-developer/answer/9867159)                                             | 18 and over, minors restricted                                                                                             | Ready to enter                                       |
+| [Target Android version](https://support.google.com/googleplay/android-developer/answer/11926878)                                | Android 16 (API 36) or later has been required since August 31, 2026                                                       | Met                                                  |
+| [AI-generated content](https://support.google.com/googleplay/android-developer/answer/13985936)                                  | It covers apps that generate content while they run. Stretch's texts are fixed                                             | Doesn't apply                                        |
+| [Closed test](https://support.google.com/googleplay/android-developer/answer/14151465)                                           | A personal account made after November 13, 2023 needs 12 testers for 14 days in a row before launch                        | **Missing**                                          |
+
+## Missing
+
+**In the app**
+
+1. **Ask about usage statistics.** On the first visit, two equal choices: share or don't. Until someone answers, count nothing. Without this, Apple can reject the app, and it likely breaks European privacy law.
+2. **Fill in the address and phone number** in `src/legal/contact.ts` and `legal/terms.md`.
+3. **Check everything marked "Check"** on the final build.
+4. **Decide how Android handles a payment check in a bank's app.** RevenueCat recommends the `singleTop` launch mode. Expo builds `singleTask`, which can cancel the purchase.
+5. **Say on the offer that a plan renews by itself,** also when it starts with a trial. Google asks for it, and the text under the button says it only for plans without one. On Android, "Cancel anytime in Settings" should say Google Play.
+
+**Only Ethan can do**
+
+1. Choose the name, and have it checked for trademarks.
+2. Approve the price, the terms, and the privacy policy, and have a lawyer look at both texts. Ask about: the law that applies and where disputes go, the limit on responsibility, legal reasons for using data in Europe, and California's privacy law.
+3. Open the Apple and Google developer accounts. Apple shows an individual's own name as the seller. Sign the paid apps agreement, and add bank and tax details. In the EU, Apple and Google also publish a seller's address and phone number.
+4. Put four pages on the web: terms, privacy policy, support, and how to delete an account. `eneff.com` could hold them.
+5. Create the products as in the [listing](./listing.md#subscriptions), and connect them to RevenueCat.
+6. Make a mailbox and a demo account with 60 days of memories.
+7. Set the vendor settings and accept the agreements under ["True only if"](./privacy-labels.md#true-only-if).
+8. Find 12 people for Google's closed test.
+
+**If Europe can wait:** launching in the United States first removes the seller address rule and most of the lawyer's list, but not the consent that Apple asks for.

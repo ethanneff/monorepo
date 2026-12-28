@@ -44,7 +44,7 @@ Stretch is free to use. Stretch+ is an optional subscription, by the month or by
 - Apple or Google charges you through your store account when you confirm. If you start a free trial, the charge comes when the trial ends.
 - It renews by itself for the same length of time until you cancel. Cancel at least 24 hours before the trial or the current period ends, or you may be charged for the next one.
 - A free trial is for people who haven’t had one before. The store decides whether you can get it.
-- You can cancel at any time in your store account. In Stretch, open You, then Manage subscription.
+- You can cancel at any time in your store account. In Stretch, open You, then Manage your plan.
 - After you cancel, Stretch+ stays on until the time you paid for ends.
 - Deleting the app or your account does not cancel the subscription.
 
@@ -75,6 +75,7 @@ If you got Stretch from the App Store, these points apply too:
 - We look after and support Stretch. Apple has no duty to.
 - If Stretch fails a guarantee that the law gives you, you can tell Apple, which may refund what you paid for the app. Apple has no other duty about guarantees.
 - We, not Apple, answer claims about Stretch, including claims about safety, consumer rights, privacy, or someone else’s rights to an idea or a design.
+- You also follow other agreements that apply when you use Stretch, such as the one with your phone company.
 - You confirm that you are not in a country under a United States embargo, or on a United States list of restricted people.
 - Apple and its subsidiaries may enforce these terms with you.
 
@@ -87,3 +88,5 @@ If we change these terms in a way that matters to you, we’ll tell you in the a
 ## Contact
 
 Questions or complaints go to Ethan Neff at ethan.t.neff@gmail.com.
+
+[TO FILL IN: postal address and phone number]

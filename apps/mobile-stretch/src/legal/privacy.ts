@@ -28,7 +28,7 @@ export const privacy: LegalPage = {
         'An account backs up your progress and brings it to another phone. We then store:',
         [
           'your email address, which we use to send your sign-in code',
-          'your challenges, with their dates, your notes, and how long each day felt',
+          'your challenges and journey, with their dates, your notes, how long each day felt, and whether a day has a photo',
           'your interests, comfort level, and what you asked to leave out',
           'your answers about how fast your weeks went, and your reminder time',
           'a code that lets us send notifications to your phone, if you allowed them',
@@ -40,9 +40,9 @@ export const privacy: LegalPage = {
     },
     {
       blocks: [
-        'Unless you turn it off, Stretch counts things like opening the app, finishing or swapping a challenge, viewing your weekly recap, and viewing or buying Stretch+. It never includes your notes, photos, or answers.',
+        'Unless you turn it off, Stretch counts things like opening the app, finishing or swapping a challenge, viewing your weekly recap, and viewing, buying, renewing, or ending Stretch+. If you tell us why you left Stretch+, it includes the reason you pick. It never includes your notes, your photos, or how your days and weeks felt.',
         'Each count comes with a random number for this copy of the app, the type of phone, its system and language, the app’s version, and your rough location, such as your city, worked out from your internet address. If you’re signed in, it also comes with your account’s number, not your email.',
-        'To stop it, open You and turn off usage statistics. PostHog’s software may still ask its server for settings when the app opens, using that random number.',
+        'To stop it, open You and turn off usage statistics. Nothing more is counted from then on.',
       ],
       title: 'What we count',
     },
@@ -101,16 +101,17 @@ export const privacy: LegalPage = {
     },
     {
       blocks: [
-        'You can delete your account in the app: open You, then Account, then Delete account. This removes your account’s saved progress from our server and everything Stretch keeps on this phone. If you use another app we make, your sign-in stays for that app.',
+        'You can delete your account in the app: open You, then Delete account. This removes your account’s saved progress from our server and everything Stretch keeps on this phone. If you use another app we make, your sign-in stays for that app.',
         `If you no longer have the app, write to ${contact.email} from the email address of your account. We’ll delete it within 30 days.`,
         'Usage statistics, error reports, and purchase records are kept apart from your account. Ask us at the same address to delete those that we don’t have to keep.',
         'Deleting your account does not cancel a subscription. Cancel that in your store account.',
+        'When you delete one memory, its note and photo are gone. We keep its date and challenge, so your other phones know to remove it and you don’t get the same challenge again soon.',
       ],
       title: 'Delete your account and data',
     },
     {
       blocks: [
-        'You can export what you wrote from the app at any time. You can also ask us what we hold about you, and to correct it, delete it, or stop using it. We answer within 30 days, and never treat you differently for asking.',
+        'You can export what you wrote at any time: open You, then Export. You can also ask us what we hold about you, and to correct it, delete it, or stop using it. We answer within 30 days, and never treat you differently for asking.',
         'If you’re not happy with our answer, you can complain to the privacy authority where you live.',
       ],
       title: 'Your rights',
