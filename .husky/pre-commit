@@ -5,5 +5,8 @@ if [ "$CI" = "true" ]; then
   exit 0
 fi
 
-# remove empty directories that are not tracked by git
-find . -type d -empty -delete
+# Remove empty directories, which git does not track, except where a running
+# build may need them. `rmdir` keeps any that are not empty. Deepest go first.
+find . -mindepth 1 \( -name node_modules -o -name ios -o -name android \
+  -o -name .git -o -name .superpowers \) -prune -o -type d -print |
+  sort -r | tr '\n' '\0' | xargs -0 rmdir 2>/dev/null || true
