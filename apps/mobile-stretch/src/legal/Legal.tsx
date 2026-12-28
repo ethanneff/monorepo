@@ -20,7 +20,7 @@ const others = {
 export const LegalScreen = ({ route }: ScreenProperties<'Legal'>) => {
   const { page } = route.params;
   const navigation = useAppNavigation();
-  const [hasNoEmail, setHasNoEmail] = useState(false);
+  const [problem, setProblem] = useState<string>();
   const { sections, title, updated } = pages[page];
   const other = others[page];
 
@@ -28,11 +28,23 @@ export const LegalScreen = ({ route }: ScreenProperties<'Legal'>) => {
     navigation.push('Legal', { page: other.page });
   }, [navigation, other.page]);
 
+  const handleWeb = useCallback(async () => {
+    const address = `${contact.web}/${page}`;
+
+    try {
+      await Linking.openURL(address);
+    } catch {
+      setProblem(`This phone can’t open it. The address is ${address}.`);
+    }
+  }, [page]);
+
   const handleWrite = useCallback(async () => {
     try {
       await Linking.openURL(`mailto:${contact.email}?subject=Stretch`);
     } catch {
-      setHasNoEmail(true);
+      setProblem(
+        `This phone has no email app. The address is ${contact.email}.`,
+      );
     }
   }, []);
 
@@ -52,16 +64,20 @@ export const LegalScreen = ({ route }: ScreenProperties<'Legal'>) => {
           onPress={handleWrite}
           title={`Write to ${contact.name}`}
         />
-        {hasNoEmail ? (
-          <Words
-            size="detail"
-            title={`This phone has no email app. The address is ${contact.email}.`}
-          />
-        ) : null}
         <TextAction
           onPress={handleOther}
           title={other.title}
         />
+        <TextAction
+          onPress={handleWeb}
+          title="Open this page on eneff.com"
+        />
+        {problem ? (
+          <Words
+            size="detail"
+            title={problem}
+          />
+        ) : null}
       </View>
     </Page>
   );

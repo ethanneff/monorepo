@@ -68,6 +68,39 @@ describe('legal screen', () => {
     );
   });
 
+  it.each(['terms', 'privacy'] as const)(
+    'opens the same %s on the web',
+    async (page) => {
+      expect.assertions(1);
+
+      const openLink = jest.spyOn(Linking, 'openURL').mockResolvedValue();
+      await open(page);
+      await fireEvent.press(
+        screen.getByRole('button', { name: 'Open this page on eneff.com' }),
+      );
+
+      expect(openLink).toHaveBeenCalledWith(
+        `https://eneff.com/stretch/${page}`,
+      );
+    },
+  );
+
+  it('shows the web address when the phone can’t open it', async () => {
+    expect.assertions(1);
+
+    jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('No browser'));
+    await open('terms');
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Open this page on eneff.com' }),
+    );
+
+    await expect(
+      screen.findByText(
+        'This phone can’t open it. The address is https://eneff.com/stretch/terms.',
+      ),
+    ).resolves.toBeTruthy();
+  });
+
   it('still shows where to write when the phone has no email app', async () => {
     expect.assertions(1);
 

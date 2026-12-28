@@ -1,11 +1,11 @@
-import { contact } from './contact';
+// Made from legal/terms.md by generate.ts. Change that file instead.
 import { type LegalPage } from './types';
 
 export const terms: LegalPage = {
   sections: [
     {
       blocks: [
-        `These terms are an agreement between you and ${contact.name}, who makes Stretch. “We” and “us” mean ${contact.name}. By using Stretch, you agree to them.`,
+        'These terms are an agreement between you and Ethan Neff, who makes Stretch. “We” and “us” mean Ethan Neff. By using Stretch, you agree to them.',
         'You must be 18 or older to use Stretch.',
       ],
       title: 'Who this is between',
@@ -100,8 +100,8 @@ export const terms: LegalPage = {
     },
     {
       blocks: [
-        `Questions or complaints go to ${contact.name} at ${contact.email}.`,
-        contact.address,
+        'Questions or complaints go to Ethan Neff at ethan.t.neff@gmail.com.',
+        '[TO FILL IN: postal address and phone number]',
       ],
       title: 'Contact',
     },

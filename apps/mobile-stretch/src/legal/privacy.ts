@@ -1,4 +1,4 @@
-import { contact } from './contact';
+// Made from legal/privacy.md by generate.ts. Change that file instead.
 import { type LegalPage } from './types';
 
 export const privacy: LegalPage = {
@@ -11,7 +11,7 @@ export const privacy: LegalPage = {
           'There are no ads. We don’t sell your data or follow you across other apps.',
           'We count how Stretch is used only if you say yes, and you can change your mind at any time.',
         ],
-        `Stretch is made by ${contact.name}. “We” and “us” in this policy mean ${contact.name}.`,
+        'Stretch is made by Ethan Neff. “We” and “us” in this policy mean Ethan Neff.',
       ],
       title: 'The short version',
     },
@@ -104,7 +104,7 @@ export const privacy: LegalPage = {
     {
       blocks: [
         'You can delete your account in the app: open You, then Delete account. This removes your account’s saved progress from our server and everything Stretch keeps on this phone. If you use another app we make, your sign-in stays for that app.',
-        `If you no longer have the app, write to ${contact.email} from the email address of your account. We’ll delete it within 30 days.`,
+        'If you no longer have the app, write to ethan.t.neff@gmail.com from the email address of your account. We’ll delete it within 30 days.',
         'Usage statistics, error reports, and purchase records are kept apart from your account. Ask us at the same address to delete those that we don’t have to keep.',
         'Deleting your account does not cancel a subscription. Cancel that in your store account.',
         'When you delete one memory, its note and photo are gone. We keep its date and challenge, so your other phones know to remove it and you don’t get the same challenge again soon.',
@@ -132,7 +132,7 @@ export const privacy: LegalPage = {
     },
     {
       blocks: [
-        `Questions about privacy go to ${contact.name} at ${contact.email}.`,
+        'Questions about privacy go to Ethan Neff at ethan.t.neff@gmail.com.',
       ],
       title: 'Contact',
     },

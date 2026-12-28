@@ -1,7 +1,7 @@
-/** Who makes Stretch, and where people write to. Also in the legal texts. */
+/** Who makes Stretch, and where people find help. The legal texts name them too. */
 export const contact = {
-  // Apple requires both in the terms. Only Ethan can fill this in.
-  address: '[TO FILL IN: postal address and phone number]',
   email: 'ethan.t.neff@gmail.com',
   name: 'Ethan Neff',
+  /** Also has `/privacy`, `/terms`, and `/delete-account`. */
+  web: 'https://eneff.com/stretch',
 };
