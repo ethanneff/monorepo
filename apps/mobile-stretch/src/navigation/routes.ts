@@ -5,6 +5,10 @@ import {
 } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 
+/** What Stretch+ opens, for an offer that names the one someone tapped. */
+export type Feature =
+  'extras' | 'insights' | 'journeys' | 'memories' | 'search' | 'swaps';
+
 /** Every screen, with what it needs to open. */
 export type Routes = {
   Account: undefined;
@@ -24,7 +28,7 @@ export type Routes = {
   Lapse: undefined;
   Legal: { page: 'privacy' | 'terms' };
   Memory: { entryId: string };
-  Offer: { trigger: 'feature' | 'onboarding' | 'recap' };
+  Offer: { feature?: Feature; trigger: 'feature' | 'onboarding' | 'recap' };
   Pace: undefined;
   /** The week is its Monday. */
   Recap: { week: string };
