@@ -180,8 +180,8 @@ export const revenuecat = ({
       };
     });
   },
-  getSubscription: async (entitlement) => {
-    const found = await getEntitlement(entitlement);
+  getSubscription: async (entitlement, options) => {
+    const found = await getEntitlement(entitlement, options);
     if (!found) return { isActive: false, isTrial: false, willRenew: false };
     const { answeredAt, info, isActive } = found;
     const packageId = await findPackageId(info);

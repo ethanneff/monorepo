@@ -191,6 +191,18 @@ describe('revenuecat renewal', () => {
     });
   });
 
+  it('can be told to ask the server at once', async () => {
+    expect.assertions(1);
+
+    setSavedCustomer(customerInfo({}, { requestedAt: now }), () =>
+      Promise.resolve(renewed),
+    );
+
+    await expect(
+      revenuecat(keys).getSubscription('premium', { skipSaved: true }),
+    ).resolves.toHaveProperty('endsAt', later);
+  });
+
   it('asks again when saved data ends in a grace period', async () => {
     expect.assertions(1);
 

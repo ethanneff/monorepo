@@ -41,11 +41,17 @@ saved end with the phone's clock, so a renewal since then looks like an end.
 With a clock behind the answer, it would never end. In both cases, ask the
 server, and reject if that fails.
 */
-export const getEntitlement = async (name: string) => {
-  const saved = findEntitlement(await reach(Purchases.getCustomerInfo()), name);
-  if (!saved) return saved;
-  const isClockBehind = saved.answeredAt - Date.now() > CLOCK_SLACK;
-  if (!isClockBehind && !saved.isUnsure) return saved;
+export const getEntitlement = async (
+  name: string,
+  { skipSaved = false } = {},
+) => {
+  if (!skipSaved) {
+    const info = await reach(Purchases.getCustomerInfo());
+    const saved = findEntitlement(info, name);
+    if (!saved) return saved;
+    const isClockBehind = saved.answeredAt - Date.now() > CLOCK_SLACK;
+    if (!isClockBehind && !saved.isUnsure) return saved;
+  }
   await Purchases.invalidateCustomerInfoCache();
   const fresh = findEntitlement(await reach(Purchases.getCustomerInfo()), name);
   if (!fresh?.isUnsure) return fresh;

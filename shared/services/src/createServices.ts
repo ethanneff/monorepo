@@ -190,9 +190,9 @@ export const createServices = <N extends Names = Names>({
         await identity.settled(purchases);
         return purchases.getPackages();
       },
-      getSubscription: async (entitlement) => {
+      getSubscription: async (entitlement, options) => {
         await identity.settled(purchases);
-        return purchases.getSubscription(entitlement);
+        return purchases.getSubscription(entitlement, options);
       },
       hasAccess: async (entitlement) => {
         await identity.settled(purchases);

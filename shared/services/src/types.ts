@@ -55,7 +55,11 @@ export type Properties = Record<string, boolean | number | string>;
 
 export type PurchasesProvider = Linked & {
   getPackages: () => Promise<Package[]>;
-  getSubscription: (entitlement: string) => Promise<Subscription>;
+  /** `skipSaved` asks the server even when the phone has a recent copy. */
+  getSubscription: (
+    entitlement: string,
+    options?: { skipSaved?: boolean },
+  ) => Promise<Subscription>;
   hasAccess: (entitlement: string) => Promise<boolean>;
   /** Opens the store's own page, where people change or cancel. */
   manage: () => Promise<void>;
@@ -106,7 +110,10 @@ export type Services<N extends Names = Names> = {
     PurchasesProvider,
     'getSubscription' | 'hasAccess' | 'setAnalyticsId' | keyof Linked
   > & {
-    getSubscription: (entitlement: N['entitlement']) => Promise<Subscription>;
+    getSubscription: (
+      entitlement: N['entitlement'],
+      options?: { skipSaved?: boolean },
+    ) => Promise<Subscription>;
     hasAccess: (entitlement: N['entitlement']) => Promise<boolean>;
   };
   push: Omit<PushProvider, keyof Linked>;
