@@ -58,14 +58,12 @@ describe('useLapseQuestion', () => {
     },
   );
 
-  it('knows that it was a trial that ended', async () => {
+  it('knows that a trial ended while another screen was open', async () => {
     await setStore('trial');
+    await services.purchases.manage();
+    setClockOffset(15 * 24 * 60 * 60 * 1000);
+    await refreshAccess();
     await render(<Asker />);
-    await act(async () => {
-      await services.purchases.manage();
-      setClockOffset(15 * 24 * 60 * 60 * 1000);
-      await refreshAccess();
-    });
 
     expect(fakeNavigation.navigate).toHaveBeenCalledWith('Lapse', {
       wasTrial: true,
