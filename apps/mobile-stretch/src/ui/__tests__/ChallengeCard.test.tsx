@@ -48,6 +48,21 @@ describe('challengeCard', () => {
     expect(screen.getByLabelText(`${text} Creative, 5 minutes`)).toBeTruthy();
   });
 
+  it('can say something else on its cover', async () => {
+    await render(
+      <ChallengeCard
+        category="creative"
+        closedTitle="Your first challenge is ready"
+        isOpen={false}
+        minutes={1}
+        text={text}
+      />,
+    );
+
+    expect(screen.getByLabelText('Your first challenge is ready')).toBeTruthy();
+    expect(screen.queryByText('Today’s challenge is ready')).toBeNull();
+  });
+
   it('says one minute, not one minutes', async () => {
     await render(
       <ChallengeCard

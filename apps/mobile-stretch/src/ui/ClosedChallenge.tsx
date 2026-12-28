@@ -4,15 +4,13 @@ import { gradientForeground, gradients } from '@/theme';
 import { closedRings } from './rings';
 import { Words } from './Words';
 
-type Properties = { readonly isHidden: boolean };
-
-const TITLE = 'Today’s challenge is ready';
+type Properties = { readonly isHidden: boolean; readonly title: string };
 
 /** The cover of a challenge nobody has seen yet. */
-export const ClosedChallenge = ({ isHidden }: Properties) => (
+export const ClosedChallenge = ({ isHidden, title }: Properties) => (
   <Gradient
     accessibilityElementsHidden={isHidden}
-    accessibilityLabel={TITLE}
+    accessibilityLabel={title}
     accessible
     alignItems="center"
     flex={1}
@@ -50,7 +48,7 @@ export const ClosedChallenge = ({ isHidden }: Properties) => (
         isOnGradient
         size="section"
         textAlign="center"
-        title={TITLE}
+        title={title}
       />
     </View>
   </Gradient>

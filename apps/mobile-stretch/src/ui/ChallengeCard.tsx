@@ -18,6 +18,8 @@ import { Words } from './Words';
 
 type Properties = {
   readonly category: Category;
+  /** What the cover says before the reveal. */
+  readonly closedTitle?: string;
   /** Grows into the room its parent has. */
   readonly fills?: boolean;
   /** Changing it to true reveals the challenge. */
@@ -36,6 +38,7 @@ const getSize = ({ length }: string) => {
 
 export const ChallengeCard = ({
   category,
+  closedTitle = 'Today’s challenge is ready',
   fills = false,
   isOpen = true,
   minutes,
@@ -123,7 +126,10 @@ export const ChallengeCard = ({
           closedStyle,
         ]}
       >
-        <ClosedChallenge isHidden={isOpen} />
+        <ClosedChallenge
+          isHidden={isOpen}
+          title={closedTitle}
+        />
       </Animated.View>
       {isOpen && wasClosed ? <OpeningRings /> : null}
     </Gradient>
