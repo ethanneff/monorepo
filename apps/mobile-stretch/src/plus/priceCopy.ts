@@ -3,19 +3,22 @@ import { type Package } from '@shared/services';
 import { planTrialReminder } from '@/reminders/plan';
 import { addDays, getDay } from '@/rules/days';
 import { formatDay } from '@/ui/formatDay';
+import { getCancelPlace, getCancelTime } from './storeName';
 
 type PlanCopy = {
   action: string;
   /** A yearly price by the month. Shown small, beside the full price. */
   perMonth?: string;
-  /** What it costs, and when. `CANCEL` follows it. */
+  /** When it renews, and where to cancel. */
+  renewal: string;
+  /** All of it in one sentence, for where `renewal` stands further away. */
+  short: string;
+  /** What it costs. `renewal` follows it. */
   terms: string;
   title: string;
 };
 
 type Step = { detail: string; icon: IconName; title: string };
-
-export const CANCEL = 'Cancel anytime in Settings.';
 
 const MONTHS = 12;
 
@@ -30,23 +33,18 @@ const getPerMonth = ({ amount, currency }: Package): string => {
   return `about ${format.format(share / unit)}/month`;
 };
 
-const getTitle = ({ period, trialDays }: Package): string => {
-  const name = period === 'year' ? 'Yearly' : 'Monthly';
-
-  return trialDays ? `${name}, after ${trialDays} free days` : name;
-};
-
 /** Every price comes from the store. */
 export const getPlanCopy = (item: Package): PlanCopy => {
   const { period, price, trialDays } = item;
+  const free = trialDays ? `${trialDays} days free, then ` : '';
 
   return {
     action: trialDays ? `Try ${trialDays} days free` : 'Subscribe',
     ...(period === 'year' && { perMonth: getPerMonth(item) }),
-    terms: trialDays
-      ? `${trialDays} days free, then ${price} a ${period}.`
-      : `${price} a ${period}, renewed every ${period}.`,
-    title: getTitle(item),
+    renewal: `Renews every ${period} until you cancel in ${getCancelPlace()}.`,
+    short: `${free}${price} every ${period} until you cancel.`,
+    terms: `${free}${price} a ${period}.`,
+    title: period === 'year' ? 'Yearly' : 'Monthly',
   };
 };
 
@@ -97,7 +95,7 @@ export const getTrialSteps = ({
         ]
       : []),
     {
-      detail: `You pay ${price} for the ${period}, unless you cancelled at least a day before.`,
+      detail: `You pay ${price} for the ${period}, unless you cancel ${getCancelTime()}.`,
       icon: 'credit-card-outline',
       title: formatDay(addDays(getDay(now), trialDays)),
     },

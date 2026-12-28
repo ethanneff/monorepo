@@ -8,16 +8,17 @@ import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
 import { Page } from '@/ui/Page';
+import { SectionTitle } from '@/ui/SectionTitle';
 import { TextAction } from '@/ui/TextAction';
 import { useTextSize } from '@/ui/useTextSize';
 import { Words } from '@/ui/Words';
-import { BenefitList } from './BenefitList';
 import { CheckoutNotice } from './CheckoutNotice';
+import { FactList } from './FactList';
 import { Hero } from './Hero';
 import { getOfferCopy } from './offerCopy';
 import { PlanList } from './PlanList';
 import { PlanTerms } from './PlanTerms';
-import { CANCEL, getPlanCopy } from './priceCopy';
+import { getPlanCopy } from './priceCopy';
 import { TrialSteps } from './TrialSteps';
 import { useCheckout } from './useCheckout';
 import { useOfferCount } from './useOfferCount';
@@ -130,9 +131,7 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
       <Hero
         lead={copy.lead}
         title={copy.title}
-      >
-        <BenefitList benefits={copy.benefits} />
-      </Hero>
+      />
       {isUnconfirmed ? null : (
         <PlanList
           chosen={chosen}
@@ -140,7 +139,13 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
           plans={plans}
         />
       )}
-      {isLarge && chosen && !isUnconfirmed ? <Words title={CANCEL} /> : null}
+      {isLarge && chosen && !isUnconfirmed ? (
+        <Words title={getPlanCopy(chosen).renewal} />
+      ) : null}
+      <View gap={spacing.$12}>
+        <SectionTitle title="What Stretch+ opens" />
+        <FactList facts={copy.benefits} />
+      </View>
       {chosen && !isUnconfirmed ? (
         <TrialSteps
           canRemind={permission === 'granted'}

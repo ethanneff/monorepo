@@ -1,5 +1,6 @@
 import { type OneTimeReminder, type Subscription } from '@shared/services';
 import { getChallenge } from '@/challenges/library';
+import { getCancelTime } from '@/plus/storeName';
 import { addDays, getDay } from '@/rules/days';
 import { isFinished } from '@/rules/entries';
 import { type StretchState } from '@/store/types';
@@ -119,7 +120,7 @@ export const planTrialReminder = ({
   return date.getTime() > now
     ? {
         at: date.getTime(),
-        body: 'Then your paid plan starts. To keep it, do nothing. To cancel, open You in Stretch before that day.',
+        body: `Then your paid plan starts. To keep it, do nothing. To cancel, open You in Stretch ${getCancelTime()}.`,
         id: TRIAL,
         title: `Your free trial ends ${day}`,
       }

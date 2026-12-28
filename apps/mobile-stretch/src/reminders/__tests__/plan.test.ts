@@ -171,6 +171,7 @@ describe('planTrialReminder', () => {
 
     expect(planned?.at).toBe(at('2027-01-06', 15));
     expect(planned?.title).toBe('Your free trial ends Friday, January 8');
+    expect(planned?.body).toContain('at least 24 hours before the trial ends');
   });
 
   it('does not wake anyone, and is never later than two days before', () => {

@@ -3,6 +3,7 @@ import { type Package } from '@shared/services';
 import { spacing } from '@shared/utils';
 import { Announcement } from '@/ui/Announcement';
 import { Notice } from '@/ui/Notice';
+import { useTextSize } from '@/ui/useTextSize';
 import { PlansWaiting } from './PlansWaiting';
 import { PlanTile } from './PlanTile';
 import { storeName } from './storeName';
@@ -14,19 +15,30 @@ type Properties = {
   readonly plans: Plans;
 };
 
+/** A longer price, as some currencies have, needs the full width. */
+const LONGEST_BESIDE = 7;
+
 /** The plans to choose from, or why there are none yet. */
 export const PlanList = ({ chosen, onChoose, plans }: Properties) => {
+  const { isLarge } = useTextSize();
+
   switch (plans.status) {
     case 'ready': {
+      const isBeside =
+        !isLarge &&
+        plans.items.every(({ price }) => price.length <= LONGEST_BESIDE);
+
       return (
         <View
           accessibilityLabel="Plan"
           accessibilityRole="radiogroup"
+          flexDirection={isBeside ? 'row' : 'column'}
           gap={spacing.$12}
         >
           {plans.items.map((item) => (
             <PlanTile
               checked={item === chosen}
+              isBeside={isBeside}
               item={item}
               key={item.id}
               onChoose={onChoose}

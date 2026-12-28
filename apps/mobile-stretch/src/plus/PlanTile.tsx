@@ -8,17 +8,23 @@ import { getPlanCopy } from './priceCopy';
 
 type Properties = {
   readonly checked: boolean;
+  /** Whether it shares its row with the other plan. */
+  readonly isBeside: boolean;
   readonly item: Package;
   readonly onChoose: (item: Package) => void;
 };
 
 /** A plan to choose. The chosen one has the largest price on the screen. */
-export const PlanTile = ({ checked, item, onChoose }: Properties) => {
+export const PlanTile = ({ checked, isBeside, item, onChoose }: Properties) => {
   const { borderRadius, colors, spacing } = useTheme();
   const { fit, fontScale } = useTextSize();
-  const { period, price } = item;
+  const { period, price, trialDays } = item;
   const { perMonth, title } = getPlanCopy(item);
   const color = checked ? 'accentForeground' : 'cardForeground';
+  const details = [
+    trialDays ? `after ${trialDays} free days` : undefined,
+    perMonth,
+  ].filter((detail) => detail !== undefined);
   // The room a chosen price takes, so choosing moves nothing.
   const room = fit(34, 40, 1.6).lineHeight * fontScale;
 
@@ -28,8 +34,7 @@ export const PlanTile = ({ checked, item, onChoose }: Properties) => {
 
   return (
     <Touchable
-      accessibilityLabel={[title, `${price} a ${period}`, perMonth]
-        .filter((part) => part !== undefined)
+      accessibilityLabel={[title, `${price} a ${period}`, ...details]
         .join(', ')
         .replace('/', ' a ')}
       accessibilityRole="radio"
@@ -41,14 +46,14 @@ export const PlanTile = ({ checked, item, onChoose }: Properties) => {
         borderColor: checked ? colors.primary : colors.border,
         borderRadius: borderRadius.$16,
         borderWidth: 1.5,
-        paddingHorizontal: spacing.$16,
-        paddingVertical: spacing.$12,
+        flex: isBeside ? 1 : undefined,
+        padding: spacing.$12,
       }}
     >
       <View
         alignItems="center"
         flexDirection="row"
-        gap={spacing.$12}
+        gap={spacing.$8}
       >
         <View flex={1}>
           <Words
@@ -64,11 +69,7 @@ export const PlanTile = ({ checked, item, onChoose }: Properties) => {
         />
       </View>
       <View
-        alignContent="center"
-        alignItems="center"
-        columnGap={spacing.$8}
-        flexDirection="row"
-        flexWrap="wrap"
+        justifyContent="center"
         minHeight={room}
       >
         <Words
@@ -76,18 +77,19 @@ export const PlanTile = ({ checked, item, onChoose }: Properties) => {
           size={checked ? 'number' : 'meterSmall'}
           title={price}
         />
-        <Words
-          color={color}
-          title={`a ${period}`}
-        />
-        {perMonth === undefined ? null : (
-          <Words
-            color={checked ? 'accentForeground' : 'mutedForeground'}
-            size="detail"
-            title={perMonth}
-          />
-        )}
       </View>
+      <Words
+        color={color}
+        title={`a ${period}`}
+      />
+      {details.map((detail) => (
+        <Words
+          color={checked ? 'accentForeground' : 'mutedForeground'}
+          key={detail}
+          size="detail"
+          title={detail}
+        />
+      ))}
     </Touchable>
   );
 };

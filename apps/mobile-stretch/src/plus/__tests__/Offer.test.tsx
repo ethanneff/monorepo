@@ -41,7 +41,7 @@ describe('the offer', () => {
     expect(screen.getByText('$39.99')).toBeTruthy();
     expect(
       screen.getByText(
-        '14 days free, then $39.99 a year.\nCancel anytime in Settings.',
+        '14 days free, then $39.99 a year.\nRenews every year until you cancel in Settings.',
       ),
     ).toBeTruthy();
     expect(screen.getByText('How the free days work')).toBeTruthy();
@@ -57,7 +57,7 @@ describe('the offer', () => {
     expect(screen.queryByText('How the free days work')).toBeNull();
     expect(
       screen.getByText(
-        '$9.99 a month, renewed every month.\nCancel anytime in Settings.',
+        '$9.99 a month.\nRenews every month until you cancel in Settings.',
       ),
     ).toBeTruthy();
   });
@@ -77,8 +77,14 @@ describe('the offer', () => {
     setTextSize(LARGEST_TEXT);
     await openOffer();
 
-    expect(screen.getByText('14 days free, then $39.99 a year.')).toBeTruthy();
-    expect(screen.getByText('Cancel anytime in Settings.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        '14 days free, then $39.99 every year until you cancel.',
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText('Renews every year until you cancel in Settings.'),
+    ).toBeTruthy();
   });
 
   it('remembers that it was shown', async () => {

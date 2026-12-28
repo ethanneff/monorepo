@@ -132,14 +132,14 @@ export const getOfferCopy = ({
     const latest = [...done].sort(
       (a, b) => (b.finishedAt ?? 0) - (a.finishedAt ?? 0),
     )[0] as Entry | undefined;
-    const text = latest && getChallenge(latest.challengeId)?.text;
+    const category = latest && getChallenge(latest.challengeId)?.category;
 
     return {
       benefits: list('extras', { text: getExtrasText(choices.interests) }),
-      ...(text === undefined
+      ...(category === undefined
         ? { title: NOTHING_YET }
         : {
-            lead: `You just did: ${text}`,
+            lead: `You started with something ${category}.`,
             title: 'Want more like that?',
           }),
     };

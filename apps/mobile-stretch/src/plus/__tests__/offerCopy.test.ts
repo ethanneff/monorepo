@@ -1,5 +1,4 @@
 import { describe, expect, it } from '@jest/globals';
-import { getChallenge } from '@/challenges/library';
 import { type StretchState } from '@/store/types';
 import { type Category, type Entry } from '@/types';
 import { getOfferCopy } from '../offerCopy';
@@ -39,7 +38,7 @@ describe('getOfferCopy', () => {
     });
 
     expect(copy.title).toBe('Want more like that?');
-    expect(copy.lead).toContain(getChallenge('social-002')?.text);
+    expect(copy.lead).toBe('You started with something social.');
     expect(copy.benefits[0].text).toBe(
       'Up to three creative, mindful, or social extras a day',
     );

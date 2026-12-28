@@ -9,7 +9,7 @@ import { deleteEverything } from '@/data/account';
 import { useAccount } from '@/data/status';
 import { getStartState } from '@/navigation/getStartState';
 import { useAppNavigation } from '@/navigation/routes';
-import { storeName } from '@/plus/storeName';
+import { getCancelPlace } from '@/plus/storeName';
 import { services } from '@/services';
 import { ActionButton } from '@/ui/ActionButton';
 import { ask } from '@/ui/ask';
@@ -47,7 +47,7 @@ export const DeleteAccountScreen = () => {
     } catch (error) {
       services.errors.capture(error);
       setProblem(
-        `We couldn’t open your plan. You can cancel it in ${storeName}.`,
+        `We couldn’t open your plan. You can cancel it in ${getCancelPlace()}.`,
       );
     }
   }, []);
@@ -115,7 +115,7 @@ export const DeleteAccountScreen = () => {
           title="Export first"
         />
         <ListRow
-          detail={`Deleting doesn’t cancel Stretch+. If you pay for it, cancel in ${storeName}.`}
+          detail={`Deleting doesn’t cancel Stretch+. If you pay for it, cancel in ${getCancelPlace()}.`}
           icon="credit-card-outline"
           onPress={handleManage}
           title="Manage subscription"

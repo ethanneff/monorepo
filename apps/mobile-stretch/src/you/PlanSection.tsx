@@ -3,7 +3,7 @@ import { spacing } from '@shared/utils';
 import { useCallback, useState } from 'react';
 import { useAccess } from '@/access';
 import { useAppNavigation } from '@/navigation/routes';
-import { storeName } from '@/plus/storeName';
+import { getCancelPlace, storeName } from '@/plus/storeName';
 import { type CheckoutStatus, useCheckout } from '@/plus/useCheckout';
 import { usePlans } from '@/plus/usePlans';
 import { services } from '@/services';
@@ -70,7 +70,7 @@ export const PlanSection = () => {
       />
       {canManage ? null : (
         <Notice
-          text={`We couldn’t open your plan. You can change or cancel it in ${storeName}.`}
+          text={`We couldn’t open your plan. You can change or cancel it in ${getCancelPlace()}.`}
           tone="error"
         />
       )}
