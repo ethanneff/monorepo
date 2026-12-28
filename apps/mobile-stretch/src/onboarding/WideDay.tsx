@@ -15,7 +15,7 @@ import { GradientCard } from '@/ui/GradientCard';
 import { useTextSize } from '@/ui/useTextSize';
 import { Words } from '@/ui/Words';
 
-const CAPTION = 'Seven days, one with something new';
+const CAPTION = 'A week with one new thing in it';
 const MEMORY = 'Drew our front door from memory';
 /** Stands on the white day in both themes. */
 const [, INK] = gradients.creative;
@@ -80,6 +80,7 @@ export const WideDay = () => {
               <Animated.View
                 style={[
                   {
+                    alignItems: isLarge ? 'center' : 'flex-start',
                     flex: 1,
                     gap: spacing.$8,
                     justifyContent: 'space-between',
