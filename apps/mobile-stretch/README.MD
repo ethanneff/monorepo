@@ -60,7 +60,7 @@ On Android: `adb shell am start -a android.intent.action.VIEW -d 'stretch://test
 pnpm test                       # all tests
 pnpm exec jest src/today        # one folder
 CI=true pnpm lint               # types and lint, without fixing
-pnpm check:bundle               # no test tools in a production build
+pnpm check:bundle               # no test tools in a production build, and Hermes accepts it
 ```
 
 ## Find your way around
