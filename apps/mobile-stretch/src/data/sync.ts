@@ -153,7 +153,6 @@ const watch = (): void => {
 
   work.isWatching = true;
   services.auth.onChange((user) => {
-    process.stderr.write(`user ${String(user?.id)}\n`);
     useStatus.setState({ user });
     void syncLater();
   });
@@ -177,9 +176,6 @@ const watch = (): void => {
     }
 
     clearTimeout(work.timer);
-    process.stderr.write(
-      `change owner=${String(getSyncOwner())} unsent=${String(hasUnsent())}\n`,
-    );
 
     if (getSyncOwner() === undefined || !hasUnsent()) {
       return;

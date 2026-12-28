@@ -31,8 +31,8 @@ export type Routes = {
   Memory: { entryId: string };
   Offer: { feature?: Feature; trigger: 'feature' | 'onboarding' | 'recap' };
   Pace: undefined;
-  /** The week is its Monday. */
-  Recap: { week: string };
+  /** The week is its Monday. With `share` it opens the picture to send. */
+  Recap: { step?: 'share'; week: string };
   Reflect: { entryId: string };
   Reminder: undefined;
   ReminderTime: undefined;
@@ -41,6 +41,7 @@ export type Routes = {
   /** Missing from production builds, like `TestMenu`. */
   Services: undefined;
   SignIn: undefined;
+  SignOut: undefined;
   Tabs: NavigatorScreenParams<TabRoutes> | undefined;
   TestMenu: undefined;
   Welcome: undefined;
