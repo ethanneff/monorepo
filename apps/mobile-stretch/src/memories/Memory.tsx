@@ -15,6 +15,7 @@ import { Page } from '@/ui/Page';
 import { Words } from '@/ui/Words';
 import { ask } from './ask';
 import { deleteMemory } from './editMemory';
+import { joinDate } from './joinDate';
 import { MemoryFacts } from './MemoryFacts';
 import { MemoryPhoto } from './MemoryPhoto';
 import { NoteEditor } from './NoteEditor';
@@ -97,7 +98,7 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
           title={note ? 'Edit note' : 'Add a note'}
         />
       }
-      title={formatDay(day)}
+      title={joinDate(formatDay(day))}
     >
       {photo ? <MemoryPhoto name={photo} /> : null}
       <View gap={spacing.$12}>

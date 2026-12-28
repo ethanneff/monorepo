@@ -24,6 +24,7 @@ import { ActionButton } from '@/ui/ActionButton';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
+import { useTextSize } from '@/ui/useTextSize';
 import { getHeadline } from './describeWeek';
 import { ShareCard } from './ShareCard';
 import { type RecapWeek } from './useRecap';
@@ -43,7 +44,9 @@ export const SharePicture = ({ recap }: { readonly recap: RecapWeek }) => {
   const [hasNote, setHasNote] = useState(false);
   const [hasPhoto, setHasPhoto] = useState(false);
   const [state, setState] = useState<'failed' | 'idle' | 'sharing'>('idle');
-  const previewWidth = (width - 2 * spacing.$24) * PREVIEW_SHARE;
+  const { isLarge } = useTextSize();
+  const previewWidth =
+    (width - 2 * spacing.$24) * (isLarge ? 1 : PREVIEW_SHARE);
 
   const handleNote = useCallback(() => {
     setHasNote((isOn) => !isOn);

@@ -88,7 +88,7 @@ describe('memory', () => {
     await open({ longer: 4, note: 'Pink sky' });
 
     expect(
-      screen.getByRole('header', { name: 'Tuesday, December 22' }),
+      screen.getByRole('header', { name: /^Tuesday, December\s22$/v }),
     ).toBeTruthy();
     expect(screen.getByText('Pink sky')).toBeTruthy();
     expect(screen.getByLabelText('Mindful, Felt a bit longer')).toBeTruthy();

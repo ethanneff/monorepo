@@ -1,9 +1,7 @@
 import { formatCount, lengthWords } from '@/insights/words';
+import { JOIN } from '@/memories/joinDate';
 import { type Recap } from '@/types';
 import { type WeekDay } from './getWeekDays';
-
-/** A space that never ends a line. */
-const JOIN = String.fromCodePoint(160);
 
 const getName = (day: string): string =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
