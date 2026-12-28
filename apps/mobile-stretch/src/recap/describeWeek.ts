@@ -2,6 +2,9 @@ import { formatCount, lengthWords } from '@/insights/words';
 import { type Recap } from '@/types';
 import { type WeekDay } from './getWeekDays';
 
+/** A space that never ends a line. */
+const JOIN = String.fromCodePoint(160);
+
 const getName = (day: string): string =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
     timeZone: 'UTC',
@@ -15,10 +18,10 @@ const sortCategories = (
     .filter(([, count]) => count > 0)
     .sort(([, a], [, b]) => b - a);
 
-/** "2 creative, 1 social", most first. */
+/** "2 creative, 1 social", most first. A number stays with its word. */
 export const describeCategories = (counts: Recap['categories']): string =>
   sortCategories(counts)
-    .map(([category, count]) => `${count} ${category}`)
+    .map(([category, count]) => `${count}${JOIN}${category}`)
     .join(', ');
 
 /** "A creative, social, and mindful week", with the most first. */

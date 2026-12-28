@@ -1,7 +1,13 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { shareAsync } from 'expo-sharing';
-import { type ComponentRef, useCallback, useRef, useState } from 'react';
+import {
+  type ComponentRef,
+  Fragment,
+  useCallback,
+  useRef,
+  useState,
+} from 'react';
 import {
   // eslint-disable-next-line no-restricted-imports
   View as NativeView,
@@ -101,39 +107,23 @@ export const SharePicture = ({ recap }: { readonly recap: RecapWeek }) => {
       </View>
       <Page
         footer={
-          <ActionButton
-            loading={state === 'sharing'}
-            onPress={handleShare}
-            title="Share this picture"
-          />
+          <Fragment>
+            {state === 'failed' ? (
+              <Notice
+                text="The picture could not be made. Try again."
+                tone="error"
+              />
+            ) : null}
+            <ActionButton
+              loading={state === 'sharing'}
+              onPress={handleShare}
+              title="Share this picture"
+            />
+          </Fragment>
         }
         lead="People see this picture and nothing else."
         title="Share your week"
       >
-        {state === 'failed' ? (
-          <Notice
-            text="The picture could not be made. Try again."
-            tone="error"
-          />
-        ) : null}
-        <View
-          accessibilityLabel={[
-            `Your picture. ${getHeadline(activeDays, name)}.`,
-            challenge?.text,
-            hasNote ? note : undefined,
-            hasPhoto ? 'With your photo.' : undefined,
-          ]
-            .filter((part) => part !== undefined)
-            .join(' ')}
-          accessibilityRole="image"
-          accessible
-          alignSelf="center"
-          borderCurve="continuous"
-          borderRadius={RADIUS}
-          overflow="hidden"
-        >
-          {renderCard(previewWidth)}
-        </View>
         {photo || note ? (
           <View>
             {photo ? (
@@ -156,6 +146,24 @@ export const SharePicture = ({ recap }: { readonly recap: RecapWeek }) => {
             ) : null}
           </View>
         ) : null}
+        <View
+          accessibilityLabel={[
+            `Your picture. ${getHeadline(activeDays, name)}.`,
+            challenge?.text,
+            hasNote ? note : undefined,
+            hasPhoto ? 'With your photo.' : undefined,
+          ]
+            .filter((part) => part !== undefined)
+            .join(' ')}
+          accessibilityRole="image"
+          accessible
+          alignSelf="center"
+          borderCurve="continuous"
+          borderRadius={RADIUS}
+          overflow="hidden"
+        >
+          {renderCard(previewWidth)}
+        </View>
       </Page>
     </View>
   );

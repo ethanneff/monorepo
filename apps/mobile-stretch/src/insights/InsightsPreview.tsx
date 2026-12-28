@@ -24,7 +24,7 @@ export const InsightsPreview = ({ insights, today }: Properties) => {
   const navigation = useAppNavigation();
   const [most] = [...categories].sort((a, b) => b.count - a.count);
   const { detail, title } = describeOne(most);
-  const kinds = categories.length - 1;
+  const kinds = categories.length;
   const older = weeks.length - FREE_WEEKS;
 
   const handleOffer = useCallback(() => {
@@ -65,8 +65,8 @@ export const InsightsPreview = ({ insights, today }: Properties) => {
         <SectionTitle title="With Stretch+" />
         <ListRow
           detail={
-            kinds > 0
-              ? `Your ${formatCount(answers, 'answer')} compared across ${formatCount(kinds, 'more kind')} of challenge`
+            kinds > 1
+              ? `Your ${formatCount(answers, 'answer')} compared across the ${kinds} kinds you’ve tried`
               : 'Every kind of challenge compared, as you try them'
           }
           icon="format-list-bulleted-type"

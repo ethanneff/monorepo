@@ -34,6 +34,7 @@ export const LookBack = ({ onAskAgain, recap }: Properties) => {
   const { activeDays, answer, bestEntry, categories, change, days } = recap;
   const { name, start, week } = recap;
   const navigation = useAppNavigation();
+  const kinds = describeCategories(categories);
   const { lead, title } = describeRecap({ activeDays, change, name });
 
   const handleShare = useCallback(() => {
@@ -81,15 +82,22 @@ export const LookBack = ({ onAskAgain, recap }: Properties) => {
         stops={gradients.dusk}
       >
         <View
-          accessibilityLabel={`${describeDays(days)} ${describeCategories(categories)}.`}
+          accessibilityLabel={`${describeDays(days)} ${kinds}`}
           accessible
           gap={spacing.$20}
         >
           <WeekBars days={days} />
-          <Words
-            isOnGradient
-            title={`The taller the day, the longer it felt. ${describeCategories(categories)}.`}
-          />
+          <View gap={spacing.$4}>
+            <Words
+              isOnGradient
+              size="strong"
+              title="The taller the day, the longer it felt"
+            />
+            <Words
+              isOnGradient
+              title={kinds}
+            />
+          </View>
         </View>
         <OpeningRings />
       </Gradient>

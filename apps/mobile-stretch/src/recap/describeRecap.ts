@@ -13,7 +13,7 @@ const getTitle = ({ activeDays, change, name }: Input): string => {
     return `${name} had ${formatCount(activeDays, 'day')} with something new`;
   }
 
-  if (change === 0) return `${name} went by as fast as when you started`;
+  if (change === 0) return `${name} felt about the same as when you started`;
 
   const little = Math.abs(change) === 1 ? 'a little ' : '';
 
@@ -24,7 +24,7 @@ const getTitle = ({ activeDays, change, name }: Input): string => {
 
 const getLead = ({ activeDays, change }: Input): string => {
   if (change === undefined) return 'Here is what you made of it.';
-  if (change > 0) return 'This is what gave it more room.';
+  if (change > 0) return 'Here is what was in it.';
 
   const kept =
     activeDays === 1

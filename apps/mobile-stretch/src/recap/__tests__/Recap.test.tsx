@@ -76,7 +76,7 @@ describe('recap', () => {
 
   it.each([
     [5, 'Last week felt a little longer than when you started'],
-    [4, 'Last week went by as fast as when you started'],
+    [4, 'Last week felt about the same as when you started'],
     [2, 'Last week went by faster than when you started'],
   ])(
     'compares an answer of %i with the starting point',

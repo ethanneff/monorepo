@@ -8,7 +8,7 @@ describe('describeRecap', () => {
   it.each([
     [2, 'Last week felt longer than when you started'],
     [1, 'Last week felt a little longer than when you started'],
-    [0, 'Last week went by as fast as when you started'],
+    [0, 'Last week felt about the same as when you started'],
     [-1, 'Last week went by a little faster than when you started'],
     [-3, 'Last week went by faster than when you started'],
     [undefined, 'Last week had 5 days with something new'],
