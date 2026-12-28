@@ -49,7 +49,7 @@ const setEligibility = (statuses: Record<string, number>) => {
 
 const setPurchased = (allPurchasedProductIdentifiers: string[]) => {
   jest.mocked(Purchases.getCustomerInfo).mockResolvedValue({
-    ...customerInfo(),
+    ...customerInfo(null),
     allPurchasedProductIdentifiers,
   } as never);
 };

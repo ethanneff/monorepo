@@ -7,7 +7,7 @@ const product = {
   productCategory: 'SUBSCRIPTION',
 };
 
-const day = 24 * 60 * 60 * 1000;
+export const day = 24 * 60 * 60 * 1000;
 
 export const iosTrial = {
   cycles: 1,
@@ -153,21 +153,39 @@ export const iosEntitlement = {
   willRenew: true,
 };
 
+type Answer = {
+  requestedAt?: number;
+  subscription?: { gracePeriodExpiresDate?: string; refundedAt?: string };
+};
+
 type Entitlement = Partial<Record<keyof typeof iosEntitlement, unknown>>;
 
-/** RevenueCat writes the time its server answered without milliseconds. */
+/** RevenueCat writes dates without milliseconds. */
+export const toDate = (time: number) =>
+  new Date(time).toISOString().replace('.000Z', 'Z');
+
 export const customerInfo = (
-  entitlement?: Entitlement,
-  requestedAt = trialEnd - day,
+  entitlement: Entitlement | null,
+  { requestedAt = trialEnd - day, subscription }: Answer = {},
 ) => {
   const premium = { ...iosEntitlement, ...entitlement };
   const all = entitlement ? { premium } : {};
+  const isSubscription = entitlement && premium.expirationDateMillis !== null;
   return {
     allPurchasedProductIdentifiers: entitlement
       ? [premium.productIdentifier]
       : [],
     entitlements: { active: premium.isActive ? all : {}, all },
     managementURL: null,
-    requestDate: new Date(requestedAt).toISOString().replace('.000Z', 'Z'),
+    requestDate: toDate(requestedAt),
+    subscriptionsByProductIdentifier: isSubscription
+      ? {
+          [String(premium.productIdentifier)]: {
+            gracePeriodExpiresDate: null,
+            refundedAt: null,
+            ...subscription,
+          },
+        }
+      : {},
   };
 };

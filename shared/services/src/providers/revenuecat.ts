@@ -13,6 +13,9 @@ type Options = { androidKey: string; iosKey: string };
 const APP_STORE_URL = 'https://apps.apple.com/account/subscriptions';
 const PLAY_STORE_URL = 'https://play.google.com/store/account/subscriptions';
 
+/** RevenueCat trusts the phone's clock over data older than this. */
+const CLOCK_LIMIT = 3 * 24 * 60 * 60 * 1000;
+
 const OFFERINGS_WAIT = 1000;
 
 const PERIODS = new Map<string, Package['period']>([
@@ -122,18 +125,30 @@ const getTrials = async (available: PurchasesPackage[]) => {
 };
 
 const findEntitlement = (
-  { entitlements, requestDate }: CustomerInfo,
+  { entitlements, requestDate, subscriptionsByProductIdentifier }: CustomerInfo,
   name: string,
 ) => {
   if (!Object.hasOwn(entitlements.all, name)) return undefined;
   const info = entitlements.all[name];
   const isActive = Object.hasOwn(entitlements.active, name);
-  const endsAt = info.expirationDateMillis;
+  const answeredAt = Date.parse(requestDate);
+  const subscription = Object.hasOwn(
+    subscriptionsByProductIdentifier,
+    info.productIdentifier,
+  )
+    ? subscriptionsByProductIdentifier[info.productIdentifier]
+    : undefined;
+  const graceEnd = subscription?.gracePeriodExpiresDate;
+  const endsAt = Math.max(
+    info.expirationDateMillis ?? 0,
+    graceEnd ? Date.parse(graceEnd) : 0,
+  );
   return {
+    answeredAt,
     info,
     isActive,
-    /** The server last saw it active, and only the phone's clock ended it. */
-    isUnsure: !isActive && endsAt !== null && endsAt > Date.parse(requestDate),
+    /** It had time left when the server answered, and no refund explains it. */
+    isUnsure: !isActive && !subscription?.refundedAt && endsAt > answeredAt,
   };
 };
 
@@ -147,8 +162,10 @@ const getEntitlement = async (name: string) => {
   if (!saved?.isUnsure) return saved;
   await Purchases.invalidateCustomerInfoCache();
   const fresh = findEntitlement(await Purchases.getCustomerInfo(), name);
-  // The server just answered, so if they still disagree the clock is wrong.
-  return fresh && { ...fresh, isActive: fresh.isActive || fresh.isUnsure };
+  if (!fresh?.isUnsure) return fresh;
+  // Only a clock this far ahead makes RevenueCat end what the server did not.
+  const isClockAhead = Date.now() - fresh.answeredAt > CLOCK_LIMIT;
+  return { ...fresh, isActive: isClockAhead };
 };
 
 const findPackageId = async ({
