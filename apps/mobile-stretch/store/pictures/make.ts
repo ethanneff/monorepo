@@ -108,10 +108,10 @@ const toFrame = (
     ${small ? `<p style="font-size: 3.7vw; padding-top: 1.5vw">${small}</p>` : ''}
   </div>
   <div style="background: #160b1c; border-radius: ${radius + 1.5}vw; box-shadow: 0 2vw 8vw #1d102499; margin: 0 auto; padding: 1.5vw; width: ${width + 3}vw">
-    <div style="border-radius: ${radius}vw; overflow: hidden; position: relative">
-      <img alt="" src="${toUrl(here, 'screens', store, `${name}.jpg`)}" style="display: block; width: 100%">
+    <div style="background: ${colors.background}; border-radius: ${radius}vw; overflow: hidden; position: relative">
+      <img alt="" src="${toUrl(here, 'screens', store, `${name}.jpg`)}" style="clip-path: inset(${inPoints(bar)} 0 0); display: block; width: 100%">
       <!-- Both stores want a full battery and signal, and no notifications. -->
-      <div style="align-items: center; background: ${colors.background}; color: ${colors.text}; display: flex; font: 600 ${inPoints(text)} system-ui; height: ${inPoints(bar)}; inset: 0 0 auto; justify-content: space-between; padding: ${padding
+      <div style="align-items: center; color: ${colors.text}; display: flex; font: 600 ${inPoints(text)} system-ui; height: ${inPoints(bar)}; inset: 0 0 auto; justify-content: space-between; padding: ${padding
         .split(' ')
         .map((part) => inPoints(Number(part)))
         .join(' ')}; position: absolute">
