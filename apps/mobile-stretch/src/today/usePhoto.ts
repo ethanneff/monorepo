@@ -1,65 +1,45 @@
-import {
-  type ImagePickerOptions,
-  type ImagePickerResult,
-  launchCameraAsync,
-  launchImageLibraryAsync,
-  requestCameraPermissionsAsync,
-} from 'expo-image-picker';
 import { useCallback, useRef, useState } from 'react';
+import { type PhotoSource, pickPhoto } from '@/memories/pickPhoto';
 
-const options: ImagePickerOptions = { mediaTypes: ['images'], quality: 0.8 };
-
-/** A photo from the camera or the library. Only the camera asks, once chosen. */
+/** A photo to save with the day. */
 export const usePhoto = () => {
-  type Problem = 'camera' | 'cameraDenied' | 'library';
   const [uri, setUri] = useState<string>();
-  const [problem, setProblem] = useState<Problem>();
-  const busyRef = useRef(false);
+  const [problem, setProblem] = useState<'cameraDenied' | PhotoSource>();
+  const isPickingRef = useRef(false);
 
   const finish = useCallback(() => {
-    busyRef.current = false;
+    isPickingRef.current = false;
   }, []);
 
   const pick = useCallback(
-    async (
-      source: 'camera' | 'library',
-      launch: () => Promise<ImagePickerResult | undefined>,
-    ) => {
+    async (source: PhotoSource) => {
       // A second quick tap would open the picker twice.
-      if (busyRef.current) {
+      if (isPickingRef.current) {
         return;
       }
 
-      busyRef.current = true;
+      isPickingRef.current = true;
       setProblem(undefined);
 
-      try {
-        const result = await launch();
+      const picked = await pickPhoto(source);
 
-        if (!result) {
-          setProblem('cameraDenied');
-        } else if (!result.canceled) {
-          setUri(result.assets[0].uri);
-        }
-      } catch {
-        setProblem(source);
-      } finally {
-        finish();
+      finish();
+
+      if (picked.status === 'done') {
+        setUri(picked.uri);
+      } else if (picked.status !== 'cancelled') {
+        setProblem(picked.status);
       }
     },
     [finish],
   );
 
   const take = useCallback(() => {
-    void pick('camera', async () => {
-      const { granted } = await requestCameraPermissionsAsync();
-
-      return granted ? launchCameraAsync(options) : undefined;
-    });
+    void pick('camera');
   }, [pick]);
 
   const choose = useCallback(() => {
-    void pick('library', () => launchImageLibraryAsync(options));
+    void pick('library');
   }, [pick]);
 
   const remove = useCallback(() => {

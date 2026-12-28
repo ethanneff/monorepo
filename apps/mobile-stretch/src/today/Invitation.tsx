@@ -33,7 +33,7 @@ export const Invitation = ({ time }: { readonly time: number }) => {
 
   return week ? (
     <ListRow
-      detail="See its days side by side"
+      detail="Look back at what you saved"
       icon="calendar-week"
       onPress={handleRecap}
       title="Your week is ready"

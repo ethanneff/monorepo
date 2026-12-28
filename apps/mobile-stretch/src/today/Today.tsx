@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useAccess } from '@/access';
+import { useLapseQuestion } from '@/plus/useLapseQuestion';
 import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { DoneDay } from './DoneDay';
@@ -9,6 +10,8 @@ import { useNow } from './useNow';
 import { useOpenChallenge } from './useOpenChallenge';
 
 export const TodayScreen = () => {
+  useLapseQuestion();
+
   const time = useNow();
   const day = getDay(time);
   const { isPlus } = useAccess();

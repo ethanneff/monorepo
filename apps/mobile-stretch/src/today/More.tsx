@@ -1,4 +1,5 @@
 import { View } from '@shared/components';
+import { spacing } from '@shared/utils';
 import { useCallback } from 'react';
 import { useAppNavigation } from '@/navigation/routes';
 import { ListRow } from '@/ui/ListRow';
@@ -18,35 +19,38 @@ export const More = ({ isPlus }: { readonly isPlus: boolean }) => {
   }, [navigation]);
 
   const handleOffer = useCallback(() => {
-    navigation.navigate('Offer', { trigger: 'feature' });
+    navigation.navigate('Offer', { feature: 'extras', trigger: 'feature' });
   }, [navigation]);
 
-  if (!isPlus) {
-    return (
-      <PlusRow
-        detail="Add up to three extra challenges a day, and take any 30-day journey."
-        icon="plus-circle-outline"
-        onPress={handleOffer}
-        title="Want another today?"
-      />
-    );
-  }
-
   return (
-    <View>
+    <View gap={spacing.$8}>
       <SectionTitle title="If you want more" />
+      {isPlus ? (
+        <ListRow
+          detail="Up to three a day, by kind or by time"
+          icon="plus-circle-outline"
+          onPress={handleExtras}
+          title="Extra challenges"
+        />
+      ) : null}
       <ListRow
-        detail="Up to three a day, by kind or by time"
-        icon="plus-circle-outline"
-        onPress={handleExtras}
-        title="Extra challenges"
-      />
-      <ListRow
-        detail="30 days that build on each other"
+        detail={
+          isPlus
+            ? '30 days that build on each other'
+            : 'Try the first three days of one'
+        }
         icon="map-marker-path"
         onPress={handleJourneys}
         title="Journeys"
       />
+      {isPlus ? null : (
+        <PlusRow
+          detail="Up to three more challenges a day, by kind or by time"
+          icon="plus-circle-outline"
+          onPress={handleOffer}
+          title="Extra challenges"
+        />
+      )}
     </View>
   );
 };

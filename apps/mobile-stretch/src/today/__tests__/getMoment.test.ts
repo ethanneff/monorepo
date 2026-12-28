@@ -103,6 +103,16 @@ describe('getMoment', () => {
     expect(getMoment(entries, today)).toMatchObject({ kind: 'week' });
   });
 
+  it('does not come again after a visit without a finished challenge', () => {
+    const visit = daysAgo(1, { status: 'active' });
+
+    expect(getMoment([daysAgo(2), visit], today)).toBeUndefined();
+    expect(getMoment([daysAgo(9), visit], today)).toBeUndefined();
+    expect(
+      getMoment([daysAgo(9), daysAgo(4, { status: 'active' })], today),
+    ).toMatchObject({ kind: 'return' });
+  });
+
   it('comes once', () => {
     expect(getMoment(everyDay(7), today)).toBeUndefined();
     expect(getMoment(everyDay(30), today)).toBeUndefined();
@@ -124,7 +134,7 @@ describe('getMoment', () => {
     const entries = [
       first,
       daysAgo(9, { deletedAt: 1 }),
-      daysAgo(9, { id: 'open', status: 'active' }),
+      daysAgo(1, { id: 'open', status: 'swapped' }),
       daysAgo(-1),
     ];
 

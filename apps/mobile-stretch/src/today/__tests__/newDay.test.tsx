@@ -20,11 +20,9 @@ jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
 
 jest.mock('../askBeforeLosing', () => ({ askBeforeLosing: jest.fn() }));
 
-const ask = jest.mocked(askBeforeLosing);
-
 const lose = async () => {
   await act(() => {
-    ask.mock.lastCall?.[0].onLose();
+    jest.mocked(askBeforeLosing).mock.lastCall?.[0].onLose();
   });
   await settle();
 };
@@ -139,9 +137,7 @@ describe('a new day', () => {
     it('can be finished, with its note', async () => {
       const id = await openWithDraft();
 
-      expect(
-        screen.getByText('You started a note on Monday, December 28'),
-      ).toBeTruthy();
+      expect(screen.getByText('A note from Monday, December 28')).toBeTruthy();
 
       await press('Finish it');
 
@@ -165,7 +161,7 @@ describe('a new day', () => {
       await lose();
 
       expect(useStretch.getState().drafts[id].trim()).toBe('');
-      expect(screen.queryByText(/^You started a note/v)).toBeNull();
+      expect(screen.queryByText(/^A note from/v)).toBeNull();
     });
   });
 });

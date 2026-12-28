@@ -18,6 +18,9 @@ const states: Partial<Record<WeekDay['state'], string>> = {
   today: 'today, still open',
 };
 
+const FIRST_WORDS =
+  'Each day you finish leaves a line, as long as the day felt. Two rest days a week are fine.';
+
 const describe = (days: WeekDay[]): string =>
   days
     .flatMap(({ state }, index) => {
@@ -60,7 +63,7 @@ export const ThisWeek = ({ day }: { readonly day: string }) => {
       </View>
       <Words
         color="mutedForeground"
-        title={line}
+        title={total > 1 ? line : FIRST_WORDS}
       />
       <RingMeter
         size="small"

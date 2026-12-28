@@ -34,11 +34,9 @@ jest.mock('../../reminders', () => ({
 
 jest.mock('../askBeforeLosing', () => ({ askBeforeLosing: jest.fn() }));
 
-const ask = jest.mocked(askBeforeLosing);
-
 const lose = async () => {
   await act(() => {
-    ask.mock.lastCall?.[0].onLose();
+    jest.mocked(askBeforeLosing).mock.lastCall?.[0].onLose();
   });
   await settle();
 };

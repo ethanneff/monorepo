@@ -54,6 +54,14 @@ describe('what else today shows', () => {
       expect(screen.getByRole('header', { name: title })).toBeTruthy();
     });
 
+    it('explains the week to someone new', async () => {
+      await openApp('day1');
+
+      expect(
+        screen.getByText(/Two rest days a week are fine\.$/v),
+      ).toBeTruthy();
+    });
+
     it('keeps the total after a missed week', async () => {
       await openApp('missedWeek');
 
@@ -68,6 +76,12 @@ describe('what else today shows', () => {
         screen.getByRole('header', { name: 'Where you left off' }),
       ).toBeTruthy();
     });
+  });
+
+  it('asks once why Stretch+ ended', async () => {
+    await openApp('day14', { store: 'expired' });
+
+    expect(screen.queryByRole('button', { name: 'Done it' })).toBeNull();
   });
 
   it('invites to a recap that is due', async () => {
@@ -93,13 +107,17 @@ describe('what else today shows', () => {
       );
     });
 
-    it('shows a free person one row about Stretch+', async () => {
+    it('shows a free person one row about Stretch+, and the free journey', async () => {
       await finishToday('free');
 
       expect(
         screen.getAllByRole('button', { name: /part of Stretch\+/v }),
       ).toHaveLength(1);
-      expect(screen.queryByRole('button', { name: /^Journeys/v })).toBeNull();
+      expect(
+        screen.getByRole('button', {
+          name: 'Journeys, Try the first three days of one',
+        }),
+      ).toBeTruthy();
     });
 
     it('links to extras and journeys with Stretch+', async () => {

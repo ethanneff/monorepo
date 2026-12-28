@@ -52,18 +52,20 @@ export const LeftOpenCard = ({ entry, hasDraft, onLetGo }: Properties) => {
       paddingHorizontal={spacing.$16}
       paddingTop={spacing.$16}
     >
-      <Words
-        size="strong"
-        title={
-          hasDraft
-            ? `You started a note on ${formatDay(day)}`
-            : 'Yesterday’s is still open'
-        }
-      />
-      <Words
-        color="mutedForeground"
-        title={getChallenge(challengeId)?.text ?? ''}
-      />
+      <View gap={spacing.$4}>
+        <Words
+          size="strong"
+          title={
+            hasDraft
+              ? `A note from ${formatDay(day)}`
+              : 'Yesterday’s is still open'
+          }
+        />
+        <Words
+          color="mutedForeground"
+          title={getChallenge(challengeId)?.text ?? ''}
+        />
+      </View>
       <View
         columnGap={spacing.$24}
         flexDirection="row"

@@ -1,3 +1,5 @@
+import { View } from '@shared/components';
+import { spacing } from '@shared/utils';
 import { Fragment, useCallback, useState } from 'react';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { track } from '@/analytics';
@@ -102,7 +104,7 @@ export const OpenDay = ({
   }, [challenge, day, id, isPlus, onSwapped]);
 
   const handleOffer = useCallback(() => {
-    navigation.navigate('Offer', { trigger: 'feature' });
+    navigation.navigate('Offer', { feature: 'swaps', trigger: 'feature' });
   }, [navigation]);
 
   const swapPart = (() => {
@@ -117,11 +119,16 @@ export const OpenDay = ({
     }
 
     return isPlus ? (
-      <Words
-        size="detail"
-        textAlign="center"
-        title="That was the last swap for today"
-      />
+      <View
+        justifyContent="center"
+        minHeight={spacing.$48}
+      >
+        <Words
+          size="detail"
+          textAlign="center"
+          title="That was the last swap for today"
+        />
+      </View>
     ) : (
       <ActionButton
         kind="quiet"

@@ -64,7 +64,7 @@ const getLongestCategory = (entries: Entry[]): Category | undefined => {
 
 /**
 Each comes on the first visit on or after its day, so a rest day never costs
-someone one. It stays all day, also after today is finished.
+someone one, and it stays until that day ends.
 */
 export const getMoment = (
   entries: Entry[],
@@ -80,7 +80,15 @@ export const getMoment = (
     return { kind: 'first' };
   }
 
-  if (countDays(last.day, today) >= AWAY_DAYS) {
+  // An entry is made on every visit, so it also says when someone was here.
+  const [lastVisit = last.day] = entries
+    .map((entry) => entry.day)
+    .filter((day) => day < today)
+    .sort((a, b) => b.localeCompare(a));
+  const isAway = (day: string): boolean =>
+    countDays(last.day, day) >= AWAY_DAYS;
+
+  if (isAway(today) && !isAway(lastVisit)) {
     return {
       entry: last,
       kind: 'return',
@@ -89,7 +97,7 @@ export const getMoment = (
   }
 
   const day = countDays(first.day, today) + 1;
-  const lastDay = countDays(first.day, last.day) + 1;
+  const lastDay = countDays(first.day, lastVisit) + 1;
   const [, kind] =
     kinds.find(([start]) => start <= day && start > lastDay) ?? [];
 

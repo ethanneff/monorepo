@@ -57,6 +57,19 @@ export const PhotoField = ({
 
   return (
     <View>
+      {problem ? (
+        <View paddingBottom={spacing.$8}>
+          <Notice
+            action={
+              problem === 'cameraDenied'
+                ? { onPress: handleSettings, title: 'Open Settings' }
+                : undefined
+            }
+            text={problems[problem]}
+            tone="error"
+          />
+        </View>
+      ) : null}
       <ListRow
         icon="camera-outline"
         onPress={take}
@@ -71,19 +84,6 @@ export const PhotoField = ({
         size="detail"
         title="Photos stay on this phone."
       />
-      {problem ? (
-        <View paddingTop={spacing.$16}>
-          <Notice
-            action={
-              problem === 'cameraDenied'
-                ? { onPress: handleSettings, title: 'Open Settings' }
-                : undefined
-            }
-            text={problems[problem]}
-            tone="error"
-          />
-        </View>
-      ) : null}
     </View>
   );
 };
