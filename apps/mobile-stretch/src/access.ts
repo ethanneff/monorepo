@@ -8,6 +8,7 @@ import {
   isStillOn,
   type SavedAccess,
 } from '@/rules/access';
+import { isSettled } from '@/rules/payment';
 import { services } from '@/services';
 import { useStretch } from '@/store/store';
 
@@ -63,7 +64,7 @@ export const refreshAccess = async (): Promise<void> => {
 
     turns.answered = turn;
 
-    const { access } = useStretch.getState();
+    const { access, payment } = useStretch.getState();
     const subscription = keepTrial(access, answer);
 
     useStretch.setState({
@@ -71,6 +72,8 @@ export const refreshAccess = async (): Promise<void> => {
         access && isCopy(access, subscription)
           ? { ...access, seenAt: getLatestTime(access, now()), subscription }
           : { checkedAt: now(), seenAt: now(), subscription },
+      payment:
+        payment && isSettled(payment, subscription) ? undefined : payment,
     });
   } catch (error) {
     const { access } = useStretch.getState();

@@ -45,6 +45,9 @@ export const createProfileActions: Creator<ProfileActions> = (set) => ({
       state.onboarding.step = step;
     });
   },
+  rememberPayment: (payment) => {
+    set({ payment });
+  },
   setChoices: (choices) => {
     set((state) => {
       state.choices = choices;

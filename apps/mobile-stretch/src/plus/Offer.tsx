@@ -3,13 +3,18 @@ import { getAccess, useAccess } from '@/access';
 import { type ScreenProperties } from '@/navigation/routes';
 import { Page } from '@/ui/Page';
 import { OfferPage } from './OfferPage';
+import { PendingPayment } from './PendingPayment';
 import { PlusWelcome } from './PlusWelcome';
 import { useLeaveOffer } from './useLeaveOffer';
+import { getPayment, usePayment } from './usePayment';
 
 export const OfferScreen = ({ route }: ScreenProperties<'Offer'>) => {
   const { feature, trigger } = route.params;
   const { isPlus } = useAccess();
   const hadPlus = useMemo(() => getAccess().isPlus, []);
+  const payment = usePayment();
+  // Nothing is offered then, so it is not counted as an offer either.
+  const wasWaiting = useMemo(() => getPayment() !== undefined, []);
   const { close, openFeature } = useLeaveOffer(trigger);
 
   // Someone who already has Stretch+ gets what they tapped, and no offer.
@@ -27,6 +32,15 @@ export const OfferScreen = ({ route }: ScreenProperties<'Offer'>) => {
 
   if (hadPlus) {
     return <Page />;
+  }
+
+  if (payment && wasWaiting) {
+    return (
+      <PendingPayment
+        onClose={close}
+        payment={payment}
+      />
+    );
   }
 
   return isPlus ? (

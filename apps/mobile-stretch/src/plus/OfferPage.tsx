@@ -25,6 +25,7 @@ import { getPlanCopy } from './priceCopy';
 import { TrialSteps } from './TrialSteps';
 import { useCheckout } from './useCheckout';
 import { useOfferCount } from './useOfferCount';
+import { usePayment } from './usePayment';
 import { usePlans } from './usePlans';
 
 type Properties = Routes['Offer'] & { readonly onClose: () => void };
@@ -37,8 +38,8 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
   const plans = usePlans();
   const handleRetry = plans.retry;
   const { permission } = usePermission();
-  const { buy, check, restore, status } = useCheckout(trigger);
-  const isUnconfirmed = status === 'unconfirmed';
+  const { buy, restore, status } = useCheckout(trigger);
+  const payment = usePayment();
   const [picked, setPicked] = useState<Package>();
   const chosen =
     plans.items.find(({ id }) => id === picked?.id) ?? plans.items.at(0);
@@ -61,10 +62,6 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
     }
   }, [buy, chosen]);
 
-  const handleCheck = useCallback(() => {
-    void check();
-  }, [check]);
-
   const handleRestore = useCallback(() => {
     void restore(plans.items);
   }, [plans.items, restore]);
@@ -77,20 +74,16 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
     navigation.navigate('Legal', { page: 'terms' });
   }, [navigation]);
 
-  if (status === 'pending') {
-    return <PendingPayment onClose={onClose} />;
+  if (payment && status !== 'buying') {
+    return (
+      <PendingPayment
+        onClose={onClose}
+        payment={payment}
+      />
+    );
   }
 
   const getMain = () => {
-    if (isUnconfirmed) {
-      return (
-        <ActionButton
-          onPress={handleCheck}
-          title="Check again"
-        />
-      );
-    }
-
     if (plans.status === 'slow' || plans.status === 'unreachable') {
       return (
         <ActionButton
@@ -111,7 +104,7 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
   };
 
   // At the largest text this would fill the screen, so it scrolls with it.
-  const freePlan = isUnconfirmed ? null : (
+  const freePlan = (
     <ActionButton
       kind="quiet"
       onPress={onClose}
@@ -128,7 +121,7 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
             status={status}
           />
           {getMain()}
-          {chosen && !isUnconfirmed ? (
+          {chosen ? (
             <PlanTerms
               isShort={isLarge}
               item={chosen}
@@ -150,18 +143,14 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
             isCompact={isCompact}
           />
         </Hero>
-        {isUnconfirmed ? null : (
-          <PlanList
-            chosen={chosen}
-            onChoose={setPicked}
-            plans={plans}
-          />
-        )}
+        <PlanList
+          chosen={chosen}
+          onChoose={setPicked}
+          plans={plans}
+        />
       </View>
-      {isLarge && chosen && !isUnconfirmed ? (
-        <Words title={getPlanCopy(chosen).renewal} />
-      ) : null}
-      {chosen && !isUnconfirmed ? (
+      {isLarge && chosen ? <Words title={getPlanCopy(chosen).renewal} /> : null}
+      {chosen ? (
         <TrialSteps
           canRemind={permission === 'granted'}
           item={chosen}

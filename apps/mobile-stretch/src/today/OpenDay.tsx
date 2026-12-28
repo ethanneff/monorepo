@@ -14,6 +14,7 @@ import { type Moment } from './getMoment';
 import { Greeting } from './Greeting';
 import { Invitation } from './Invitation';
 import { MomentPart } from './MomentPart';
+import { PaymentRow } from './PaymentRow';
 import { SwapActions } from './SwapActions';
 import { ThisWeek } from './ThisWeek';
 import { TrialNote } from './TrialNote';
@@ -59,9 +60,13 @@ export const OpenDay = ({
   });
 
   const handleDone = useCallback(() => {
-    if (id) {
-      navigation.navigate('Reflect', { entryId: id });
+    if (!id) {
+      return;
     }
+
+    // Having begun keeps it open here if another phone swaps it now.
+    useStretch.getState().actions.saveDraft(id, {});
+    navigation.navigate('Reflect', { entryId: id });
   }, [id, navigation]);
 
   return (
@@ -86,6 +91,7 @@ export const OpenDay = ({
         lines={lines}
         moment={moment}
       />
+      <PaymentRow />
       {trial ? <TrialNote trial={trial} /> : <Invitation time={time} />}
       {entry && !challenge ? (
         <Notice text="This challenge needs a newer version of Stretch. Update the app to see it." />

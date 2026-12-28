@@ -1,24 +1,59 @@
+import { Fragment, useCallback, useState } from 'react';
+import { refreshAccess } from '@/access';
+import { type Payment } from '@/rules/payment';
 import { ActionButton } from '@/ui/ActionButton';
 import { Page } from '@/ui/Page';
+import { Words } from '@/ui/Words';
 import { Hero } from './Hero';
-import { storeName } from './storeName';
+import { getPaymentCopy, PAYMENT_TITLE } from './paymentCopy';
 
-type Properties = { readonly onClose: () => void };
+type Properties = {
+  readonly onClose: () => void;
+  readonly payment: Payment;
+};
 
-/** After paying in a way that takes time. The store says when it is through. */
-export const PendingPayment = ({ onClose }: Properties) => (
-  <Page
-    footer={
-      <ActionButton
-        onPress={onClose}
-        title="Carry on with the free plan"
+/** After paying, until the store says that Stretch+ is on. */
+export const PendingPayment = ({ onClose, payment }: Properties) => {
+  const [isChecking, setIsChecking] = useState(false);
+  const { isPaid = false } = payment;
+  const { lead, otherwise } = getPaymentCopy(payment);
+
+  const handleCheck = useCallback(async () => {
+    setIsChecking(true);
+    await refreshAccess();
+    setIsChecking(false);
+  }, []);
+
+  return (
+    <Page
+      footer={
+        <Fragment>
+          {isPaid ? (
+            <ActionButton
+              loading={isChecking}
+              onPress={handleCheck}
+              title="Check again"
+            />
+          ) : null}
+          <ActionButton
+            kind={isPaid ? 'quiet' : 'main'}
+            onPress={onClose}
+            title="Carry on with the free plan"
+          />
+        </Fragment>
+      }
+    >
+      <Hero
+        isNew
+        lead={lead}
+        title={PAYMENT_TITLE}
       />
-    }
-  >
-    <Hero
-      isNew
-      lead={`It’s waiting to be approved, by your bank or a parent for example. Once ${storeName} has it, Stretch+ opens by itself. There’s no need to pay again.`}
-      title="Your payment is on its way"
-    />
-  </Page>
-);
+      {otherwise === undefined ? null : (
+        <Words
+          color="mutedForeground"
+          title={otherwise}
+        />
+      )}
+    </Page>
+  );
+};

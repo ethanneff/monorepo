@@ -3,7 +3,9 @@ import { spacing } from '@shared/utils';
 import { useCallback, useState } from 'react';
 import { useAccess } from '@/access';
 import { useAppNavigation } from '@/navigation/routes';
+import { getPaymentCopy } from '@/plus/paymentCopy';
 import { getCancelPlace } from '@/plus/storeName';
+import { usePayment } from '@/plus/usePayment';
 import { useTrial } from '@/plus/useTrial';
 import { services } from '@/services';
 import { ListRow } from '@/ui/ListRow';
@@ -17,6 +19,7 @@ export const PlanSection = () => {
   const navigation = useAppNavigation();
   const { isPlus } = useAccess();
   const line = usePlanLine();
+  const payment = usePayment();
   const trial = useTrial();
   const { answer, isRestoring, restore } = useRestore();
   const [canManage, setCanManage] = useState(true);
@@ -45,7 +48,7 @@ export const PlanSection = () => {
     <View gap={spacing.$4}>
       <SectionTitle title={words.plus} />
       <ListRow
-        detail={line}
+        detail={payment ? getPaymentCopy(payment).plan : line}
         icon="creation-outline"
         onPress={handlePlan}
         title={isPlus ? words.manage : 'Your plan'}

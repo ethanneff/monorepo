@@ -98,6 +98,27 @@ describe('one phone, more than one person', () => {
     expect(phone.files.has('stretch-kept/ann')).toBe(false);
   });
 
+  it('keeps a waiting payment in mind, whoever signs in or out', () => {
+    expect.assertions(3);
+
+    const payment = { startedAt: at(today) };
+
+    get().actions.rememberPayment(payment);
+    get().actions.openAccount('ann');
+    get().actions.closeAccount();
+    store = phone.open();
+
+    expect(get().payment).toStrictEqual(payment);
+
+    get().actions.openAccount('bob');
+
+    expect(get().payment).toStrictEqual(payment);
+
+    get().actions.removeAll();
+
+    expect(get().payment).toBeUndefined();
+  });
+
   it('puts data away on signing out, and leaves none of it in view', () => {
     expect.assertions(5);
 

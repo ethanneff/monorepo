@@ -1,6 +1,7 @@
 import { type StateCreator } from 'zustand';
 import { type Choices } from '@/challenges/types';
 import { type SavedAccess } from '@/rules/access';
+import { type Payment } from '@/rules/payment';
 import { type Entry, type Rating } from '@/types';
 
 export type Actions = DraftActions &
@@ -36,7 +37,8 @@ export type DraftActions = {
   Changes the parts of a draft that are given, and removes those given as
   `undefined`. A photo is where the picked one is now: the app keeps a copy, and
   the draft its name. An empty change starts a draft, so a screen can tell that
-  someone began.
+  someone began. From then on it can be finished here, also when another phone
+  swaps it.
   */
   saveDraft: (id: string, change: Draft) => 'done' | 'missing' | 'photoFailed';
 };
@@ -63,7 +65,8 @@ export type FinishAction = {
   Finishes a challenge. What is not given comes from the draft. After `notSaved`
   or `photoFailed` it is still open, with the answer as its draft.
 
-  Another phone can finish the same day first. What was written here is then added
+  One that another phone swapped or put back can still be finished while it has a
+  draft here. Another phone can finish the same day first. What was written here is then added
   to it, and the result is `joined`. `again` means there was nothing to add.
   */
   finish: (
@@ -111,6 +114,8 @@ export type ProfileActions = {
   answerRecap: (week: string, pace: Rating) => void;
   finishOnboarding: () => void;
   goToStep: (step: OnboardingStep) => void;
+  /** Keeps a payment for Stretch+ in mind until the store opens it. */
+  rememberPayment: (payment: Payment) => void;
   setChoices: (choices: Choices) => void;
   /** Shows the easier version of every challenge that has one, on all phones. */
   setPrefersEasier: (prefersEasier: boolean) => void;
@@ -182,6 +187,8 @@ export type StretchState = {
   owner?: string;
   /** The first is the starting point. The rest answer a weekly recap. */
   paces: Pace[];
+  /** A payment for Stretch+ that the store did not confirm yet. */
+  payment?: Payment;
   /** Whether the easier version of a challenge shows first. */
   prefersEasier: boolean;
   /** When something in the profile last changed. */

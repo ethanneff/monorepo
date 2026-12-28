@@ -37,6 +37,7 @@ const values: Shape = {
   ),
   lapse: isMaybe(isText),
   owner: isMaybe(isText),
+  payment: isMaybe(isShaped({ isPaid: isMaybe(isFlag), startedAt: isTime })),
   prefersEasier: isFlag,
   profileUpdatedAt: isTime,
   recapWeek: isMaybe(isDay),

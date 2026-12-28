@@ -10,6 +10,7 @@ import { type Moment } from './getMoment';
 import { Invitation } from './Invitation';
 import { MomentPart } from './MomentPart';
 import { More } from './More';
+import { PaymentRow } from './PaymentRow';
 import { ThisWeek } from './ThisWeek';
 import { TomorrowCard } from './TomorrowCard';
 import { TrialNote } from './TrialNote';
@@ -34,6 +35,7 @@ export const DoneDay = ({ day, entry, isPlus, moment, time }: Properties) => {
       lead={getJourneyLine({ entries, journey }, entry)}
       title="Today is done"
     >
+      <PaymentRow />
       {trial ? <TrialNote trial={trial} /> : null}
       <Invitation time={time} />
       <TomorrowCard

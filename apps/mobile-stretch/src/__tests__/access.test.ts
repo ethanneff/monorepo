@@ -65,6 +65,20 @@ describe('access', () => {
     expect(getAccess().isPlus).toBe(false);
   });
 
+  it.each([
+    ['opens Stretch+', { endsIn: 14, isActive: true }, false],
+    ['says it came and was taken back', { endsIn: 1, isActive: false }, false],
+    ['only knows an older plan', { endsIn: -1, isActive: false }, true],
+  ])('has a payment waiting, and the store %s', async (_, plan, waits) => {
+    const startedAt = now();
+    const { endsIn, isActive } = plan;
+
+    useStretch.getState().actions.rememberPayment({ startedAt });
+    await answer(make({ endsAt: startedAt + endsIn * DAY, isActive }));
+
+    expect(useStretch.getState().payment !== undefined).toBe(waits);
+  });
+
   it('keeps Stretch+ offline until it ends, and 3 days more', async () => {
     await answer(make());
 

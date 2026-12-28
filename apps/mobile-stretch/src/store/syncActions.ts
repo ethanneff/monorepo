@@ -41,9 +41,10 @@ export const createSyncActions =
   }: Input): Creator<SyncActions> =>
   (set, get) => {
     const show = (state: Partial<StretchState>): void => {
-      const { actions } = get();
+      const { actions, payment } = get();
 
-      set({ ...makeState(), ...state, actions }, true);
+      // It is made with the phone's own store account, whoever is signed in.
+      set({ ...makeState(), ...state, actions, payment }, true);
     };
 
     /** Puts the owner's data away, so the phone can show someone else's. */
@@ -109,11 +110,14 @@ export const createSyncActions =
         const next = Object.fromEntries(
           all.filter(([, entry]) => !isFromLater(entry)),
         );
-        // Words about a memory that was deleted elsewhere go with it.
+        // Words about a memory that was deleted elsewhere go with it. Those
+        // about a day that was only let go there can still be saved here.
         const drafts = Object.fromEntries(
           Object.entries(state.drafts).filter(
             ([id]) =>
-              !Object.hasOwn(next, id) || next[id].deletedAt === undefined,
+              !Object.hasOwn(next, id) ||
+              next[id].status !== 'done' ||
+              next[id].deletedAt === undefined,
           ),
         );
 

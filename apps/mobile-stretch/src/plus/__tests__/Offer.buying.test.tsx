@@ -122,6 +122,21 @@ describe('buying from the offer', () => {
     expect(getPath()).toStrictEqual(['Tabs']);
   });
 
+  it('does not offer or count it again while the payment waits', async () => {
+    await setStore('pending');
+    await openOffer();
+    await press(TRY);
+    await press('Carry on with the free plan');
+    await screen.unmount();
+    jest.clearAllMocks();
+    await openOffer({ feature: 'search', trigger: 'feature' });
+
+    expect(screen.getByText('Your payment is on its way')).toBeTruthy();
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(screen.queryByRole('button', { name: TRY })).toBeNull();
+    expect(track).not.toHaveBeenCalled();
+  });
+
   it('opens Stretch+ by itself once the payment is approved', async () => {
     await setStore('pending');
     await openOffer();

@@ -96,3 +96,59 @@ describe('task 4: start a trial, cancel it, and lapse', () => {
     expect(sent.errors).toStrictEqual([]);
   });
 });
+
+describe('a payment that has to be approved first', () => {
+  afterEach(endWalk);
+
+  const WAITING = 'Your payment is on its way';
+
+  const pay = async () => {
+    const phone = startWalk('2026-12-28T09:00');
+
+    await openApp(phone, 'day14');
+    await closeApp();
+    setStore('pending');
+    await openApp(phone);
+    await openTab('You');
+    await tap('Your plan, Free', 'Try 14 days free');
+    see(WAITING, 'after January 4, 2027');
+    await tap('Carry on with the free plan');
+
+    return phone;
+  };
+
+  it('is remembered after a restart, until Stretch+ opens', async () => {
+    const phone = await pay();
+
+    await openApp(phone);
+    see(WAITING, 'Done it');
+    await openTab('You');
+    await tap('Your plan, Free until your payment is approved');
+    see(WAITING);
+    seeNo('Try 14 days free', '$39.99');
+
+    await closeApp();
+    setStore('trial');
+    await openApp(phone);
+    seeNo(WAITING);
+    await openTab('You');
+    see(/^Manage subscription, Trial/mu);
+
+    expect(sent.errors).toStrictEqual([]);
+  });
+
+  it('is forgotten after 7 days, and the offer is back', async () => {
+    const phone = await pay();
+
+    setTime('2027-01-04T08:00');
+    await openApp(phone);
+    see(WAITING);
+    await comeBackAt('2027-01-05T08:00');
+    seeNo(WAITING);
+    await openTab('You');
+    await tap('Your plan, Free');
+    see('Try 14 days free');
+
+    expect(sent.errors).toStrictEqual([]);
+  });
+});

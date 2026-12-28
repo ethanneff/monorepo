@@ -8,6 +8,7 @@ import { BarRow } from '@/insights/BarRow';
 import { MemoryItem } from '@/memories/MemoryItem';
 import { useAppNavigation } from '@/navigation/routes';
 import { canShowOffer } from '@/plus/canShowOffer';
+import { getPayment } from '@/plus/usePayment';
 import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
@@ -44,6 +45,7 @@ export const LookBack = ({ onAskAgain, recap }: Properties) => {
 
     if (
       !getAccess().isPlus &&
+      !getPayment() &&
       canShowOffer({ offers, today: getDay(now()), trigger })
     ) {
       navigation.replace('Offer', { trigger });

@@ -2,10 +2,13 @@ import { type Package } from '@shared/services';
 import { useCallback, useRef, useState } from 'react';
 import { getAccess, refreshAccess } from '@/access';
 import { track } from '@/analytics';
+import { now } from '@/clock';
 import { type Routes } from '@/navigation/routes';
 import { services } from '@/services';
+import { useStretch } from '@/store/store';
 import { getPlan } from './getPlan';
 import { reportStore } from './reportStore';
+import { getPayment } from './usePayment';
 
 export type CheckoutStatus =
   | 'buying'
@@ -13,19 +16,26 @@ export type CheckoutStatus =
   | 'failed'
   | 'idle'
   | 'notFound'
-  /** Paid, and waiting for a bank, a parent, or cash. */
-  | 'pending'
   | 'restoreFailed'
-  | 'restoring'
-  /** Bought, but the store can't say yet that Stretch+ is on. */
-  | 'unconfirmed';
+  | 'restoring';
 
 type Trigger = Routes['Offer']['trigger'];
+
+/** Outlives this screen, because the store can take days. */
+const remember = (payment: { isPaid?: boolean } = {}): void => {
+  useStretch
+    .getState()
+    .actions.rememberPayment({ ...payment, startedAt: now() });
+};
 
 const buyItem = async (
   item: Package,
   trigger: Trigger,
 ): Promise<CheckoutStatus> => {
+  if (getPayment()) {
+    return 'idle';
+  }
+
   const sale = { plan: getPlan(item), trigger };
 
   track('purchase_started', sale);
@@ -36,7 +46,14 @@ const buyItem = async (
     if (result !== 'purchased') {
       track(`purchase_${result}`, sale);
 
-      return result;
+      if (result === 'cancelled') {
+        return result;
+      }
+
+      // Waits for a bank, a parent, or cash.
+      remember();
+
+      return 'idle';
     }
   } catch (error) {
     reportStore(error);
@@ -48,9 +65,11 @@ const buyItem = async (
   }
 
   track(item.trialDays ? 'trial_started' : 'purchase_finished', sale);
+  // The store can't always say at once that Stretch+ is on.
+  remember({ isPaid: true });
   await refreshAccess();
 
-  return getAccess().isPlus ? 'idle' : 'unconfirmed';
+  return 'idle';
 };
 
 const restorePlan = async (items: Package[]): Promise<CheckoutStatus> => {
@@ -109,16 +128,5 @@ export const useCheckout = (trigger: Trigger) => {
     [run],
   );
 
-  /** Asks the store whether a finished purchase is on by now. */
-  const check = useCallback(
-    () =>
-      run('buying', async () => {
-        await refreshAccess();
-
-        return getAccess().isPlus ? 'idle' : 'unconfirmed';
-      }),
-    [run],
-  );
-
-  return { buy, check, restore, status };
+  return { buy, restore, status };
 };

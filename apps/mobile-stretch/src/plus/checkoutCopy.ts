@@ -27,8 +27,4 @@ export const checkoutCopy: Partial<
     tone: 'error',
   },
   restoring: { text: 'Looking for a plan you already have', tone: 'info' },
-  unconfirmed: {
-    text: `Thank you. Your purchase went through, and ${storeName} still has to confirm it. There’s no need to buy again.`,
-    tone: 'info',
-  },
 };
