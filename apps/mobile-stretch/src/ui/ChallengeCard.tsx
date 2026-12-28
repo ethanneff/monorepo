@@ -9,6 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { gradientForeground } from '@/theme';
 import { type Category } from '@/types';
+import { describeMinutes } from '@/words';
 import { categories } from './categories';
 import { ClosedChallenge } from './ClosedChallenge';
 import { Glyph } from './Glyph';
@@ -27,6 +28,8 @@ type Properties = {
   readonly isOpen?: boolean;
   readonly minutes: number;
   readonly text: string;
+  /** Most people would go there specially, which takes more time. */
+  readonly trip?: true;
 };
 
 const getSize = ({ length }: string) => {
@@ -42,10 +45,11 @@ export const ChallengeCard = ({
   isOpen = true,
   minutes,
   text,
+  trip,
 }: Properties) => {
   const { icon, title } = categories[category];
   const { isLarge } = useTextSize();
-  const duration = minutes === 1 ? '1 minute' : `${minutes} minutes`;
+  const duration = describeMinutes({ minutes, trip });
   const [wasClosed, setWasClosed] = useState(!isOpen);
   const openness = useSharedValue(isOpen ? 1 : 0);
 
