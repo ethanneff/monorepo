@@ -41,6 +41,13 @@ const sections: {
   },
   {
     items: [
+      { link: 'minor', title: 'Under 18' },
+      { link: 'unverified', title: 'Google Play has to check it first' },
+    ],
+    title: 'Age, until you check again',
+  },
+  {
+    items: [
       { link: 'clock?hours=1', title: 'An hour later' },
       { link: 'clock?days=1', title: 'A day later' },
       { link: 'clock?days=7', title: 'A week later' },

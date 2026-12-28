@@ -5,9 +5,11 @@ export type ScenarioName =
   | 'day7'
   | 'day14'
   | 'day30'
+  | 'minor'
   | 'missedWeek'
   | 'new'
   | 'realStore'
+  | 'unverified'
   | 'year'
   | StandIn;
 

@@ -1,9 +1,11 @@
 import { refreshAccess } from '@/access';
+import { forgetAge, refreshAge } from '@/age/age';
 import { now } from '@/clock';
 import { addDays, getDay, getWeekStart } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { type StretchState } from '@/store/types';
 import { type Rating } from '@/types';
+import { setStandInAge } from './age';
 import { makeMemories } from './memories';
 import { forgetStore, moveClock, resetClock } from './memory';
 import { standIn } from './purchases';
@@ -159,6 +161,13 @@ export const runScenario = async (
       startOver();
       writeDay(scenarios[name]);
       standIn.set(store ?? scenarios[name].store);
+      break;
+    }
+    case 'minor':
+    case 'unverified': {
+      forgetAge();
+      setStandInAge(name);
+      await refreshAge();
       break;
     }
     case 'new': {

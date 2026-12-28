@@ -25,7 +25,7 @@
       "supportsTablet": false,
       "googleServicesFile": "./GoogleService-Info.plist",
       "entitlements": {
-        "aps-environment": "production"
+        "com.apple.developer.declared-age-range": true
       },
       "icon": {
         "light": "src/assets/images/icon.png",
@@ -195,8 +195,8 @@
         }
       ],
       "@react-native-firebase/crashlytics",
-      "@react-native-firebase/messaging",
       "@shared/services",
+      "./plugins/withSingleTop",
       "@sentry/react-native",
       [
         "expo-build-properties",

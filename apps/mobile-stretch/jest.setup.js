@@ -51,6 +51,14 @@ jest.mock('expo-localization', () => ({
     { timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone },
   ]),
 }));
+// Nobody lives where the law asks for an age, unless a test says so.
+jest.mock('expo', () => ({ requireOptionalNativeModule: () => null }));
+jest.mock('expo-age-range', () => ({
+  getRequiredRegulatoryFeaturesAsync: jest.fn(() => Promise.resolve([])),
+  isEligibleForAgeFeaturesAsync: jest.fn(() => Promise.resolve(false)),
+  requestAgeRangeAsync: jest.fn(),
+  requestAgeSignalsAccessAsync: jest.fn(),
+}));
 jest.mock('expo-image', () => {
   const { createElement } = require('react');
   const Image = (properties) => createElement('Image', properties);

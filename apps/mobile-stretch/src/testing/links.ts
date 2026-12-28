@@ -42,9 +42,11 @@ const names: Record<ScenarioName, true> = {
   day7: true,
   day14: true,
   day30: true,
+  minor: true,
   missedWeek: true,
   new: true,
   realStore: true,
+  unverified: true,
   year: true,
 };
 
