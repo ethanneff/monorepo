@@ -137,7 +137,8 @@ export type StretchState = {
   reminder?: { hour: number; minute: number };
   /** Makes this person's daily challenges their own. */
   seed: string;
-  settings: { statistics: boolean };
+  /** Statistics are undecided, and off, until the person answers. */
+  settings: { statistics?: boolean };
   /** What the account already has, so only changes are sent. */
   synced: Synced;
   /** The newest version of the app that saved this. */

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { startAnalytics, track } from '../analytics';
+import { forgetHeld, startAnalytics, track } from '../analytics';
 import { challenges } from '../challenges/library';
 import { now, setClockOffset } from '../clock';
 import { addDays, getDay } from '../rules/days';
@@ -38,10 +38,18 @@ const events: Required<Events> = {
   trial_started: { plan: 'year', trigger: 'onboarding' },
 };
 
+/** Starts the way the app does for someone who has not answered. */
+const waitForAnswer = () => {
+  useStretch.setState({ settings: {} });
+
+  return startAnalytics();
+};
+
 const names = Object.keys(events) as (keyof Events)[];
 
 describe('analytics', () => {
   beforeEach(() => {
+    forgetHeld();
     setClockOffset(0);
     actions().removeAll();
     setStatistics(true);
@@ -96,6 +104,59 @@ describe('analytics', () => {
     track('recap_viewed', { active_days: 4 });
 
     expect(send).not.toHaveBeenCalled();
+  });
+
+  describe('before someone answers', () => {
+    it('sends nothing, and leaves the services off', () => {
+      const stop = waitForAnswer();
+
+      track('recap_viewed', { active_days: 4 });
+      stop();
+
+      expect(enable.mock.calls).toStrictEqual([[false]]);
+      expect(send).not.toHaveBeenCalled();
+    });
+
+    it('sends what happened once they say yes, in order and only once', () => {
+      const stop = waitForAnswer();
+
+      track('onboarding_step_finished', { step: 'welcome' });
+      track('challenge_swapped', challenge);
+      setStatistics(true);
+      setStatistics(false);
+      setStatistics(true);
+      stop();
+
+      expect(send.mock.calls).toStrictEqual([
+        ['onboarding_step_finished', { day_number: 0, step: 'welcome' }],
+        ['challenge_swapped', { ...challenge, day_number: 0 }],
+      ]);
+      expect(enable.mock.invocationCallOrder[1]).toBeLessThan(
+        send.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('drops what happened once they say no', () => {
+      const stop = waitForAnswer();
+
+      track('recap_viewed', { active_days: 4 });
+      setStatistics(false);
+      setStatistics(true);
+      stop();
+
+      expect(send).not.toHaveBeenCalled();
+    });
+
+    it('drops what happened when everything is deleted', () => {
+      const stop = waitForAnswer();
+
+      track('recap_viewed', { active_days: 4 });
+      forgetHeld();
+      setStatistics(true);
+      stop();
+
+      expect(send).not.toHaveBeenCalled();
+    });
   });
 
   it('turns the services on and off with the setting', () => {

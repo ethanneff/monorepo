@@ -1,0 +1,77 @@
+import { useTheme, View } from '@shared/components';
+import { spacing } from '@shared/utils';
+import { Fragment, useMemo } from 'react';
+import { useStretch } from '@/store/store';
+import { ActionButton } from '@/ui/ActionButton';
+import { Announcement } from '@/ui/Announcement';
+import { useTextSize } from '@/ui/useTextSize';
+import { Words } from '@/ui/Words';
+
+const answer = (statistics: boolean) => () => {
+  useStretch.getState().actions.setStatistics(statistics);
+};
+
+const handleYes = answer(true);
+const handleNo = answer(false);
+
+/** Asks once whether usage may be counted. Moving on without an answer is a no. */
+export const CountQuestion = () => {
+  const { borderRadius, colors } = useTheme();
+  const { isLarge } = useTextSize();
+  const statistics = useStretch(({ settings }) => settings.statistics);
+  const wasAnswered = useMemo(
+    () => useStretch.getState().settings.statistics !== undefined,
+    [],
+  );
+
+  if (wasAnswered) {
+    return null;
+  }
+
+  if (statistics !== undefined) {
+    const thanks = statistics
+      ? 'Thank you. You can change this in You.'
+      : 'Then we won’t. You can change this in You.';
+
+    return (
+      <Fragment>
+        <Announcement text={thanks} />
+        <Words
+          size="detail"
+          textAlign="center"
+          title={thanks}
+        />
+      </Fragment>
+    );
+  }
+
+  return (
+    <View
+      backgroundColor={colors.muted}
+      borderRadius={borderRadius.$16}
+      gap={spacing.$12}
+      padding={spacing.$16}
+    >
+      <Words title="Help make Stretch better? We count taps, never words." />
+      <View
+        flexDirection={isLarge ? 'column' : 'row'}
+        gap={spacing.$8}
+      >
+        <View flex={isLarge ? undefined : 1}>
+          <ActionButton
+            kind="choice"
+            onPress={handleYes}
+            title="Yes, count mine"
+          />
+        </View>
+        <View flex={isLarge ? undefined : 1}>
+          <ActionButton
+            kind="choice"
+            onPress={handleNo}
+            title="No thanks"
+          />
+        </View>
+      </View>
+    </View>
+  );
+};

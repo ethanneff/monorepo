@@ -65,6 +65,7 @@ describe('paths through the app, with a marker word in every note', () => {
     jest.useFakeTimers();
     jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(null);
     useStretch.getState().actions.removeAll();
+    useStretch.getState().actions.setStatistics(true);
   });
 
   afterEach(() => {

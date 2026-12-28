@@ -58,6 +58,7 @@ describe('recap', () => {
     jest.clearAllMocks();
     setTextSize(1);
     await runScenario('day7');
+    useStretch.getState().actions.setStatistics(true);
   });
 
   afterEach(() => {

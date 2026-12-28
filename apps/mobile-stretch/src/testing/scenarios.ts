@@ -156,6 +156,7 @@ export const runScenario = async (
     }
     case 'new': {
       startOver();
+      useStretch.setState({ settings: {} });
       standIn.set(store ?? 'free');
       break;
     }

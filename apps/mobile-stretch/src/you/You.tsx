@@ -28,6 +28,9 @@ const accountRows = {
   },
 };
 
+const EITHER_WAY =
+  'If Stretch breaks, or you buy Stretch+, we hear about it either way, but never what you wrote.';
+
 const handleStatistics = () => {
   const { actions, settings } = useStretch.getState();
 
@@ -40,7 +43,7 @@ export const YouScreen = () => {
   const { permission } = usePermission();
   const preference = useStore(({ application }) => application.themePreference);
   const reminder = useStretch((stretch) => stretch.reminder);
-  const statistics = useStretch(({ settings }) => settings.statistics);
+  const statistics = useStretch(({ settings }) => settings.statistics === true);
   const isReminding = reminder && permission !== 'denied';
 
   const open = useCallback(
@@ -106,8 +109,8 @@ export const YouScreen = () => {
           size="detail"
           title={
             statistics
-              ? 'We count things like finished challenges and viewed offers, to make Stretch better. Your notes, photos, and answers are never sent.'
-              : 'We count nothing. If Stretch breaks, we still get a report, without anything you wrote.'
+              ? `We count things like finished challenges and viewed offers, to make Stretch better. We never count what you write, your photos, or how your days felt. If you leave Stretch+, we count the reason you pick. ${EITHER_WAY}`
+              : `We don’t count what you do in Stretch. ${EITHER_WAY}`
           }
         />
       </View>

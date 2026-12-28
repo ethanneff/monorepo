@@ -53,6 +53,14 @@ const words: string extends Word ? never : Record<Word, true> = {
   year: true,
 };
 
+type Count = {
+  event: keyof Events;
+  properties: Record<string, number | string>;
+};
+
+/** What happened before the person said whether it may be counted. Never saved. */
+const held: Count[] = [];
+
 const DAY = 24 * 60 * 60 * 1000;
 
 const clean = (value: unknown): number | string =>
@@ -77,37 +85,63 @@ const getDayNumber = (): number => {
 };
 
 /**
-Counts something, unless the person turned usage statistics off. A word that is
-not one of the fixed ones is sent as `unknown`, so nothing written can leave.
+Counts something once the person said yes to usage statistics. Until they answer
+it waits in memory, and after a no it is dropped. A word that is not one of the
+fixed ones is sent as `unknown`, so nothing written can leave.
 */
 export const track = <Name extends keyof Events>(
   event: Name,
   properties: Events[Name],
 ): void => {
-  if (!useStretch.getState().settings.statistics) {
+  const { statistics } = useStretch.getState().settings;
+
+  if (statistics === false) {
     return;
   }
 
-  services.analytics.track(event, {
+  const count = {
     ...Object.fromEntries(
       Object.entries(properties)
         .filter(([, value]) => value !== undefined)
         .map(([key, value]) => [key, clean(value)]),
     ),
     day_number: getDayNumber(),
-  });
+  };
+
+  if (statistics) {
+    services.analytics.track(event, count);
+  } else {
+    held.push({ event, properties: count });
+  }
+};
+
+/** Forgets what waits for an answer. Call it when everything is deleted. */
+export const forgetHeld = (): void => {
+  held.length = 0;
 };
 
 /**
 Turns the services' own counting on and off with the person's setting. Call it
-before the services start, so an opt-out counts from the first moment.
+before the services start, so nothing is counted before a yes.
 */
 export const startAnalytics = (): (() => void) => {
-  services.analytics.setEnabled(useStretch.getState().settings.statistics);
+  services.analytics.setEnabled(
+    useStretch.getState().settings.statistics === true,
+  );
 
   return useStretch.subscribe(({ settings }, previous) => {
-    if (settings.statistics !== previous.settings.statistics) {
-      services.analytics.setEnabled(settings.statistics);
+    const { statistics } = settings;
+
+    if (statistics === previous.settings.statistics) {
+      return;
+    }
+
+    services.analytics.setEnabled(statistics === true);
+
+    for (const { event, properties } of held.splice(0)) {
+      if (statistics) {
+        services.analytics.track(event, properties);
+      }
     }
   });
 };

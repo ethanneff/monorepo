@@ -64,7 +64,7 @@ const shapes: Record<string, Shape> = {
     ),
   },
   reminder: { hour: isTime, minute: isTime },
-  settings: { statistics: isFlag },
+  settings: { statistics: isMaybe(isFlag) },
   synced: {
     after: isMaybe(isShaped({ id: isText, time: isText })),
     entries: (value) =>
@@ -178,7 +178,7 @@ type Opened = { isDamaged: boolean; state: StretchState };
 
 /**
 Checks what was saved. What is missing or damaged starts at its default, except
-that statistics are then off: someone may have turned them off.
+that statistics are then off: someone may have said no.
 */
 export const openSaved = (
   { state, version }: Pick<Save, 'state' | 'version'>,

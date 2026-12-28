@@ -1,5 +1,6 @@
 import { Gradient, View } from '@shared/components';
 import { spacing } from '@shared/utils';
+import { Fragment } from 'react';
 import { getChallenge } from '@/challenges/library';
 import { getPoints } from '@/rules/points';
 import { useStretch } from '@/store/store';
@@ -8,7 +9,9 @@ import { type Entry } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
 import { OpeningRings } from '@/ui/OpeningRings';
 import { Page } from '@/ui/Page';
+import { useTextSize } from '@/ui/useTextSize';
 import { Words } from '@/ui/Words';
+import { CountQuestion } from './CountQuestion';
 import { describeChoices } from './firsts';
 import { FocusedTitle } from './FocusedTitle';
 import { useStep } from './useStep';
@@ -20,6 +23,7 @@ type Properties = { readonly entry: Entry };
 /** What the first challenge gave: a memory, points, and what comes next. */
 export const FirstMemory = ({ entry }: Properties) => {
   const choices = useStretch((state) => state.choices);
+  const { isLarge } = useTextSize();
   const moveOn = useStep('challenge');
   const challenge = getChallenge(entry.challengeId);
   const points = `+${getPoints(entry)} points`;
@@ -27,10 +31,17 @@ export const FirstMemory = ({ entry }: Properties) => {
   return (
     <Page
       footer={
-        <ActionButton
-          onPress={moveOn}
-          title="Continue"
-        />
+        <Fragment>
+          {isLarge ? null : (
+            <View paddingBottom={spacing.$8}>
+              <CountQuestion />
+            </View>
+          )}
+          <ActionButton
+            onPress={moveOn}
+            title="Continue"
+          />
+        </Fragment>
       }
     >
       <FocusedTitle
@@ -81,6 +92,7 @@ export const FirstMemory = ({ entry }: Properties) => {
         <OpeningRings />
       </Gradient>
       <Words title={describeChoices(choices)} />
+      {isLarge ? <CountQuestion /> : null}
     </Page>
   );
 };

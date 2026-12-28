@@ -1,5 +1,6 @@
 import { createMMKV } from 'react-native-mmkv';
 import { refreshAccess } from '@/access';
+import { forgetHeld } from '@/analytics';
 import { now } from '@/clock';
 import { services } from '@/services';
 import { useStretch } from '@/store/store';
@@ -102,6 +103,7 @@ export const deleteEverything = async (
 
   const result = useStretch.getState().actions.removeAll();
 
+  forgetHeld();
   leave();
 
   return result;

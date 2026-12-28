@@ -52,6 +52,7 @@ export const startOver = async (): Promise<void> => {
   jest.clearAllMocks();
   setTextSize(1);
   useStretch.getState().actions.removeAll();
+  useStretch.getState().actions.setStatistics(true);
   await setStore('free');
 };
 

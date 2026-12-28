@@ -6,8 +6,11 @@ import { Words } from './Words';
 
 type Properties = {
   readonly disabled?: boolean;
-  /** One `main` action on a screen. `quiet` goes under it. */
-  readonly kind?: 'main' | 'quiet';
+  /**
+  One `main` action on a screen. `quiet` goes under it. `choice` is one of a few
+  answers that weigh the same.
+  */
+  readonly kind?: 'choice' | 'main' | 'quiet';
   readonly loading?: boolean;
   readonly onPress: () => void;
   /** What happens, such as "Save this day". */
@@ -23,6 +26,7 @@ export const ActionButton = ({
 }: Properties) => {
   const { borderRadius, colors, spacing } = useTheme();
   const isMain = kind === 'main';
+  const isChoice = kind === 'choice';
   const color = isMain ? 'primaryForeground' : 'primary';
 
   return (
@@ -36,7 +40,9 @@ export const ActionButton = ({
       style={{
         alignItems: 'center',
         backgroundColor: isMain ? colors.primary : undefined,
+        borderColor: isChoice ? colors.primary : undefined,
         borderRadius: borderRadius.$9999,
+        borderWidth: isChoice ? 1.5 : 0,
         justifyContent: 'center',
         minHeight: isMain ? spacing.$56 : spacing.$48,
         opacity: disabled ? 0.5 : 1,
@@ -52,7 +58,7 @@ export const ActionButton = ({
       ) : null}
       <Words
         color={color}
-        size="action"
+        size={isChoice ? 'strong' : 'action'}
         style={{ opacity: loading ? 0 : 1 }}
         textAlign="center"
         title={title}

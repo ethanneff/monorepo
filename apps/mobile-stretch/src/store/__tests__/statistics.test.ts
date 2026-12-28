@@ -5,7 +5,7 @@ const turnOff = (phone: ReturnType<typeof makePhone>) => {
   phone.open().getState().actions.setStatistics(false);
 };
 
-const isOn = (phone: ReturnType<typeof makePhone>): boolean =>
+const isOn = (phone: ReturnType<typeof makePhone>): boolean | undefined =>
   phone.open().getState().settings.statistics;
 
 /** Changes the saved text the way damage would. */
@@ -19,8 +19,13 @@ const damage = (
 };
 
 describe('statistics', () => {
-  it('are on for someone new', () => {
-    expect(isOn(makePhone())).toBe(true);
+  it('are undecided for someone new, also after a restart', () => {
+    const phone = makePhone();
+
+    phone.open().getState().actions.goToStep('pace');
+
+    expect(isOn(phone)).toBeUndefined();
+    expect(phone.reports).toStrictEqual([]);
   });
 
   it.each([true, false])('stay %s after everything is deleted', (choice) => {
@@ -35,7 +40,6 @@ describe('statistics', () => {
 
   it.each([
     ['is damaged', '"settings":{"statistics":"no"}'],
-    ['is not there', '"settings":{}'],
     ['lost everything around it', '"settings":null'],
   ])('are off when the choice %s', (_name, settings) => {
     const phone = makePhone();

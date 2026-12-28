@@ -25,7 +25,7 @@ const makeState = (): StretchState => ({
   paces: [],
   profileUpdatedAt: 0,
   seed: randomUUID(),
-  settings: { statistics: true },
+  settings: {},
   synced: { entries: {} },
   version: 1,
 });

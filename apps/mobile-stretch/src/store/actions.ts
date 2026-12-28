@@ -30,7 +30,7 @@ export const createActions =
 
       const { actions, settings } = get();
 
-      // Deleting everything must not turn statistics back on.
+      // Deleting everything must not change the answer about statistics.
       set({ ...makeState(), actions, settings }, true);
 
       if (hasFailed) {

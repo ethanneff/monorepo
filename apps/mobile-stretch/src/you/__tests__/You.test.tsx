@@ -36,7 +36,6 @@ describe('the You tab', () => {
 
   afterEach(async () => {
     await cleanup();
-    get().actions.setStatistics(true);
     standIn.set('free');
   });
 
@@ -102,6 +101,7 @@ describe('the You tab', () => {
     const send = jest.spyOn(services.analytics, 'track');
     const stop = startAnalytics();
 
+    get().actions.setStatistics(true);
     await show(<YouScreen />);
     await press('switch', 'Usage statistics');
     track('recap_viewed', { active_days: 1 });
@@ -112,7 +112,20 @@ describe('the You tab', () => {
     expect(
       screen.getByRole('switch', { name: 'Usage statistics' }),
     ).not.toBeChecked();
-    expect(screen.getByText(/^We count nothing/v)).toBeTruthy();
+    expect(screen.getByText(/^We don’t count what you do/u)).toBeTruthy();
+  });
+
+  it('shows statistics as off until someone turns them on', async () => {
+    useStretch.setState({ settings: {} });
+    await show(<YouScreen />);
+
+    expect(
+      screen.getByRole('switch', { name: 'Usage statistics' }),
+    ).not.toBeChecked();
+
+    await press('switch', 'Usage statistics');
+
+    expect(get().settings.statistics).toBe(true);
   });
 
   it('shows the reminder as off when the phone blocks it', async () => {
