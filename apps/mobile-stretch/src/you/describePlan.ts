@@ -10,7 +10,7 @@ type Input = {
 };
 
 /** "January 11", or "January 11, 2027" in another year. */
-export const formatDate = (time: number, now: number): string =>
+const formatDate = (time: number, now: number): string =>
   new Date(time).toLocaleDateString('en-US', {
     day: 'numeric',
     month: 'long',
