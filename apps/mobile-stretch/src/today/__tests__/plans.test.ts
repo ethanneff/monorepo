@@ -1,0 +1,167 @@
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from '@jest/globals';
+import { at, makePhone } from '@/store/testing';
+import { getJourneyLine } from '../getJourneyLine';
+import { getLeftOpen } from '../getLeftOpen';
+import { getSwapsLeft } from '../getSwapsLeft';
+import { getTomorrow } from '../getTomorrow';
+
+jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
+
+const today = '2026-12-28';
+const tomorrow = '2026-12-29';
+const phone = { store: makePhone().open() };
+
+const getState = () => phone.store.getState();
+const actions = () => getState().actions;
+const leftOpen = () => getLeftOpen(getState(), Date.now());
+const getPromised = () => getTomorrow(getState(), today, false)?.id;
+
+const getSwaps = (isPlus: boolean) =>
+  getSwapsLeft(Object.values(getState().entries), today, isPlus);
+
+const finishToday = () => {
+  const { id } = actions().openToday(false);
+
+  actions().finish(id, { longer: 4 });
+
+  return getState().entries[id];
+};
+
+const openTomorrow = () => {
+  jest.setSystemTime(at(tomorrow));
+
+  return actions().openToday(false);
+};
+
+describe('plans', () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: at(today) });
+    phone.store = makePhone().open();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  describe('getTomorrow', () => {
+    it('is the challenge that really comes', () => {
+      finishToday();
+
+      const promised = getPromised();
+
+      expect(openTomorrow().challengeId).toBe(promised);
+    });
+
+    it('knows the next day of a journey', () => {
+      actions().startJourney('noticing', false);
+      finishToday();
+
+      expect(getPromised()).toBe('creative-002');
+      expect(openTomorrow().challengeId).toBe('creative-002');
+    });
+
+    it('knows a journey that starts tomorrow', () => {
+      finishToday();
+      actions().startJourney('courage', false);
+
+      expect(getPromised()).toBe('social-002');
+      expect(openTomorrow().challengeId).toBe('social-002');
+    });
+  });
+
+  describe('getJourneyLine', () => {
+    it('counts the days of a journey, before and after each is done', () => {
+      actions().startJourney('noticing', false);
+
+      const open = actions().openToday(false);
+
+      expect(getJourneyLine(getState(), open)).toBe(
+        'Day 1 of 30 Days of Noticing',
+      );
+      expect(getJourneyLine(getState(), finishToday())).toBe(
+        'Day 1 of 30 Days of Noticing',
+      );
+      expect(getJourneyLine(getState(), openTomorrow())).toBe(
+        'Day 2 of 30 Days of Noticing',
+      );
+    });
+
+    it('says when a journey is finished', () => {
+      actions().startJourney('noticing', false);
+
+      const last = finishToday();
+
+      expect(
+        getJourneyLine(
+          { entries: getState().entries, journey: undefined },
+          last,
+        ),
+      ).toBe('You finished 30 Days of Noticing');
+    });
+
+    it('has nothing to say about other challenges', () => {
+      expect(getJourneyLine(getState(), finishToday())).toBeUndefined();
+    });
+  });
+
+  describe('getSwapsLeft', () => {
+    it.each([
+      { count: 1, isPlus: false, last: 'needsPlus' },
+      { count: 3, isPlus: true, last: 'limit' },
+    ])('agrees with the store on $count', ({ count, isPlus, last }) => {
+      const swap = () => actions().swap(actions().openToday(isPlus).id, isPlus);
+
+      for (let left = count; left > 0; left -= 1) {
+        expect(getSwaps(isPlus)).toBe(left);
+        expect(swap()).toBe('done');
+      }
+
+      expect(getSwaps(isPlus)).toBe(0);
+      expect(swap()).toBe(last);
+    });
+  });
+
+  describe('getLeftOpen', () => {
+    it('has nothing on a new day in the morning', () => {
+      actions().openToday(false);
+      jest.setSystemTime(at(tomorrow));
+
+      expect(leftOpen()).toBeUndefined();
+    });
+
+    it('finds a draft from an earlier day at any time', () => {
+      const entry = actions().openToday(false);
+
+      actions().saveDraft(entry.id, 'Half a thought');
+      jest.setSystemTime(at('2027-01-04'));
+
+      expect(leftOpen()).toStrictEqual({ entry, hasDraft: true });
+    });
+
+    it('keeps the open challenge for a few hours after midnight', () => {
+      const entry = actions().openToday(false);
+
+      jest.setSystemTime(at(tomorrow, 0));
+
+      expect(leftOpen()).toStrictEqual({ entry, hasDraft: false });
+
+      jest.setSystemTime(at(tomorrow, 4));
+
+      expect(leftOpen()).toBeUndefined();
+    });
+
+    it('has nothing after a finished day', () => {
+      finishToday();
+      jest.setSystemTime(at(tomorrow, 0));
+
+      expect(leftOpen()).toBeUndefined();
+    });
+  });
+});

@@ -1,0 +1,125 @@
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { now } from '@/clock';
+import { getDay } from '@/rules/days';
+import { selectExtras } from '@/store/selectors';
+import { useStretch } from '@/store/store';
+import { fakeNavigation } from '@/testing/fakeNavigation';
+import { runScenario } from '@/testing/scenarios';
+import { type Rating } from '@/types';
+import { setTextSize } from '@/ui/testing';
+import { ChallengeScreen } from '../Challenge';
+import { RewardScreen } from '../Reward';
+
+jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
+
+const actions = () => useStretch.getState().actions;
+
+const finish = async (longer?: Rating) => {
+  const { id } = actions().openToday(false);
+
+  actions().finish(id, { longer, note: 'Cardamom' });
+  await render(<RewardScreen route={{ params: { entryId: id } }} />);
+
+  return id;
+};
+
+describe('reward', () => {
+  beforeEach(async () => {
+    setTextSize(1);
+    await runScenario('day2');
+  });
+
+  it('shows what changed', async () => {
+    await finish(5);
+
+    expect(
+      screen.getByRole('header', { name: 'That day just got wider' }),
+    ).toBeTruthy();
+    expect(screen.getByLabelText('+20 points')).toBeTruthy();
+    expect(screen.getByLabelText('2 days in a row')).toBeTruthy();
+    expect(screen.getByLabelText(/rest days? left$/v)).toBeTruthy();
+    expect(
+      screen.getByLabelText(/level 1, \d+ points to level 2$/v),
+    ).toBeTruthy();
+  });
+
+  it('shows the meter, and the new memory, which opens', async () => {
+    const id = await finish(5);
+
+    expect(
+      screen.getByRole('progressbar', { name: /^Time Expansion Meter/v }),
+    ).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: /Cardamom/v }));
+
+    expect(fakeNavigation.navigate).toHaveBeenCalledWith('Memory', {
+      entryId: id,
+    });
+  });
+
+  it('stays honest about a day that flew by', async () => {
+    await finish(1);
+
+    expect(screen.queryByText('That day just got wider')).toBeNull();
+    expect(
+      screen.getByRole('header', { name: 'You kept a piece of today' }),
+    ).toBeTruthy();
+  });
+
+  it('leads to today’s challenge when another day was finished', async () => {
+    const [last] = Object.values(useStretch.getState().entries);
+
+    actions().openToday(false);
+    await render(<RewardScreen route={{ params: { entryId: last.id } }} />);
+
+    expect(last.day).not.toBe(getDay(now()));
+    expect(
+      screen.getByRole('button', { name: 'Show me today’s' }),
+    ).toBeTruthy();
+  });
+
+  it('survives an entry that is gone', async () => {
+    await render(<RewardScreen route={{ params: { entryId: 'gone' } }} />);
+
+    expect(screen.getByRole('button', { name: 'Back to today' })).toBeTruthy();
+  });
+});
+
+describe('challenge', () => {
+  beforeEach(async () => {
+    setTextSize(1);
+    await runScenario('day2', { store: 'plus' });
+  });
+
+  it('opens an extra and leads to its reflection', async () => {
+    actions().startExtra('social-001', true);
+
+    const [{ id: entryId }] = selectExtras(
+      useStretch.getState(),
+      getDay(now()),
+    );
+
+    await render(<ChallengeScreen route={{ params: { entryId } }} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Done it' }));
+
+    expect(fakeNavigation.navigate).toHaveBeenCalledWith('Reflect', {
+      entryId,
+    });
+  });
+
+  it('shows the memory of one that is finished', async () => {
+    const { id } = actions().openToday(true);
+
+    actions().finish(id, {});
+    await render(<ChallengeScreen route={{ params: { entryId: id } }} />);
+
+    expect(screen.queryByRole('button', { name: 'Done it' })).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'See this day' }));
+
+    expect(fakeNavigation.navigate).toHaveBeenCalledWith('Memory', {
+      entryId: id,
+    });
+  });
+});

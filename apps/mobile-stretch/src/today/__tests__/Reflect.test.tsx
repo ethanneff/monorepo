@@ -1,0 +1,194 @@
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from '@jest/globals';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import {
+  launchCameraAsync,
+  launchImageLibraryAsync,
+  requestCameraPermissionsAsync,
+} from 'expo-image-picker';
+import { useStretch } from '@/store/store';
+import { fakeNavigation } from '@/testing/fakeNavigation';
+import { setTextSize } from '@/ui/testing';
+import { ReflectScreen } from '../Reflect';
+
+jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
+
+const finish =
+  jest.fn<ReturnType<typeof useStretch.getState>['actions']['finish']>();
+const actions = () => useStretch.getState().actions;
+const real = actions().finish;
+
+const camera = jest.mocked(launchCameraAsync);
+const library = jest.mocked(launchImageLibraryAsync);
+const permission = jest.mocked(requestCameraPermissionsAsync);
+
+const picked = {
+  assets: [{ height: 10, uri: 'file:///phone/picked.jpg', width: 10 }],
+  canceled: false,
+} as Awaited<ReturnType<typeof launchImageLibraryAsync>>;
+
+const open = async () => {
+  const { id } = actions().openToday(false);
+
+  await render(<ReflectScreen route={{ params: { entryId: id } }} />);
+
+  return id;
+};
+
+const press = async (name: string) => {
+  await fireEvent.press(screen.getByRole('button', { name }));
+};
+
+const write = async () => {
+  await fireEvent.changeText(
+    screen.getByLabelText('Add a note, if you like'),
+    'The kitchen',
+  );
+};
+
+const stopSaving = () => {
+  useStretch.setState((state) => ({ actions: { ...state.actions, finish } }));
+};
+
+const failOnce = async () => {
+  const id = await open();
+
+  await write();
+  await fireEvent.press(screen.getByRole('radio', { name: /^4 of 5/v }));
+  stopSaving();
+  finish.mockReturnValueOnce('notSaved').mockImplementation(real);
+  await press('Save this day');
+
+  return id;
+};
+
+describe('reflect', () => {
+  beforeEach(() => {
+    setTextSize(1);
+    actions().removeAll();
+    useStretch.setState((state) => ({
+      actions: { ...state.actions, finish: real },
+    }));
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('saves the draft with every change', async () => {
+    const id = await open();
+
+    await write();
+
+    expect(useStretch.getState().drafts[id]).toBe('The kitchen');
+
+    await screen.unmount();
+    await open();
+
+    expect(screen.getByDisplayValue('The kitchen')).toBeTruthy();
+  });
+
+  describe('when the phone can’t save', () => {
+    it('says so and keeps everything', async () => {
+      await failOnce();
+
+      expect(screen.getByRole('alert')).toBeTruthy();
+      expect(screen.getByDisplayValue('The kitchen')).toBeTruthy();
+      expect(
+        screen.getByRole('radio', { checked: true, name: /^4 of 5/v }),
+      ).toBeTruthy();
+      expect(fakeNavigation.dispatch).not.toHaveBeenCalled();
+    });
+
+    it('tries again with the same answer', async () => {
+      const id = await failOnce();
+
+      await press('Try again');
+
+      expect(useStretch.getState().entries[id]).toMatchObject({
+        longer: 4,
+        note: 'The kitchen',
+        status: 'done',
+      });
+      expect(fakeNavigation.dispatch).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('can save without a photo that could not be kept', async () => {
+    await open();
+    library.mockResolvedValueOnce(picked);
+    await press('Choose a photo');
+    stopSaving();
+    finish.mockReturnValueOnce('photoFailed').mockReturnValue('done');
+    await press('Save this day');
+    await press('Save it without the photo');
+
+    expect(finish).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ photo: undefined }),
+    );
+    expect(fakeNavigation.dispatch).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for the camera only when it is chosen', async () => {
+    await open();
+
+    expect(permission).not.toHaveBeenCalled();
+
+    camera.mockResolvedValueOnce(picked);
+    await press('Take a photo');
+
+    expect(permission).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText('Your photo')).toBeTruthy();
+
+    await press('Remove the photo');
+
+    expect(screen.queryByLabelText('Your photo')).toBeNull();
+  });
+
+  it('says how to allow the camera after a no', async () => {
+    await open();
+    permission.mockResolvedValueOnce({
+      canAskAgain: false,
+      granted: false,
+    } as Awaited<ReturnType<typeof requestCameraPermissionsAsync>>);
+    await press('Take a photo');
+
+    expect(camera).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Open Settings' })).toBeTruthy();
+  });
+
+  it('says so when the camera doesn’t open', async () => {
+    await open();
+    camera.mockRejectedValueOnce(new Error('No camera'));
+    await press('Take a photo');
+
+    expect(screen.getByRole('alert')).toBeTruthy();
+  });
+
+  it('leads back from a challenge that is no longer open', async () => {
+    const id = await open();
+
+    await screen.unmount();
+    await act(() => {
+      actions().finish(id, {});
+    });
+    await render(<ReflectScreen route={{ params: { entryId: id } }} />);
+
+    expect(screen.queryByRole('button', { name: 'Save this day' })).toBeNull();
+
+    await press('Back to today');
+
+    expect(fakeNavigation.navigate).toHaveBeenCalledWith(
+      'Tabs',
+      { screen: 'Today' },
+      { pop: true },
+    );
+  });
+});

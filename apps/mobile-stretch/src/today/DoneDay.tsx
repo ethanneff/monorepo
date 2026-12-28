@@ -1,0 +1,55 @@
+import { View } from '@shared/components';
+import { spacing } from '@shared/utils';
+import { useStretch } from '@/store/store';
+import { type Entry } from '@/types';
+import { Page } from '@/ui/Page';
+import { SectionTitle } from '@/ui/SectionTitle';
+import { EntryRow } from './EntryRow';
+import { getJourneyLine } from './getJourneyLine';
+import { type Moment } from './getMoment';
+import { Invitation } from './Invitation';
+import { MomentPart } from './MomentPart';
+import { More } from './More';
+import { ThisWeek } from './ThisWeek';
+import { TomorrowCard } from './TomorrowCard';
+
+type Properties = {
+  readonly day: string;
+  readonly entry: Entry;
+  readonly isPlus: boolean;
+  readonly moment?: Moment;
+  readonly time: number;
+};
+
+/** Today, once its challenge is done. Nothing here asks for more. */
+export const DoneDay = ({ day, entry, isPlus, moment, time }: Properties) => {
+  const entries = useStretch((state) => state.entries);
+  const journey = useStretch((state) => state.journey);
+
+  return (
+    <Page
+      lead={getJourneyLine({ entries, journey }, entry)}
+      title="Today is done"
+    >
+      <Invitation time={time} />
+      <TomorrowCard
+        day={day}
+        isPlus={isPlus}
+      />
+      {entry.deletedAt === undefined ? (
+        <View gap={spacing.$4}>
+          <SectionTitle title="Today’s memory" />
+          <EntryRow entry={entry} />
+        </View>
+      ) : null}
+      {moment ? (
+        <MomentPart
+          day={day}
+          moment={moment}
+        />
+      ) : null}
+      <ThisWeek day={day} />
+      <More isPlus={isPlus} />
+    </Page>
+  );
+};

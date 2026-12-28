@@ -4,7 +4,7 @@ import { RewardScreen } from '@/today/Reward';
 
 export const todayScreens = {
   Challenge: {
-    options: { title: 'Today’s challenge' },
+    options: { title: 'Challenge' },
     screen: ChallengeScreen,
   },
   Reflect: { options: { title: 'Reflect' }, screen: ReflectScreen },

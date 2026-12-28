@@ -1,3 +1,42 @@
-import { Placeholder } from '@shared/components';
+import { useMemo } from 'react';
+import { useAccess } from '@/access';
+import { getDay } from '@/rules/days';
+import { useStretch } from '@/store/store';
+import { DoneDay } from './DoneDay';
+import { getMoment } from './getMoment';
+import { OpenDay } from './OpenDay';
+import { useNow } from './useNow';
+import { useOpenChallenge } from './useOpenChallenge';
 
-export const TodayScreen = () => <Placeholder title="Today" />;
+export const TodayScreen = () => {
+  const time = useNow();
+  const day = getDay(time);
+  const { isPlus } = useAccess();
+  const { entry, isOpen, open } = useOpenChallenge(day, isPlus);
+  const entries = useStretch((state) => state.entries);
+  const moment = useMemo(
+    () => getMoment(Object.values(entries), day),
+    [day, entries],
+  );
+
+  return entry?.status === 'done' ? (
+    <DoneDay
+      day={day}
+      entry={entry}
+      isPlus={isPlus}
+      moment={moment}
+      time={time}
+    />
+  ) : (
+    <OpenDay
+      day={day}
+      entry={entry}
+      isOpen={isOpen}
+      isPlus={isPlus}
+      key={day}
+      moment={moment}
+      onSwapped={open}
+      time={time}
+    />
+  );
+};
