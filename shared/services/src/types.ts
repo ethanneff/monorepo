@@ -127,6 +127,10 @@ export type Subscription = {
   /** When the trial or paid time ends or ended. Left out for lifetime access. */
   endsAt?: number;
   isActive: boolean;
+  /**
+  Can stay true for up to 3 days after `endsAt`, until the phone learns whether
+  the trial became a paid plan. Check `endsAt` before saying how much is left.
+  */
   isTrial: boolean;
   /** Left out when the package is no longer offered or can't be loaded. */
   packageId?: string;

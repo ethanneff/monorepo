@@ -4,8 +4,10 @@ import Purchases from 'react-native-purchases';
 import { revenuecat } from '../revenuecat';
 import {
   androidBasePlan,
+  androidPlan,
   androidTrial,
   androidYearly,
+  customerInfo,
   iosMonthly,
   iosTrial,
   iosYearly,
@@ -16,6 +18,7 @@ jest.mock('react-native-purchases', () => ({
   __esModule: true,
   default: {
     checkTrialOrIntroductoryPriceEligibility: jest.fn(),
+    getCustomerInfo: jest.fn(),
     getOfferings: jest.fn(),
     INTRO_ELIGIBILITY_STATUS: { INTRO_ELIGIBILITY_STATUS_ELIGIBLE: 2 },
     PRODUCT_CATEGORY: { NON_SUBSCRIPTION: 'NON_SUBSCRIPTION' },
@@ -44,6 +47,13 @@ const setEligibility = (statuses: Record<string, number>) => {
     );
 };
 
+const setPurchased = (allPurchasedProductIdentifiers: string[]) => {
+  jest.mocked(Purchases.getCustomerInfo).mockResolvedValue({
+    ...customerInfo(),
+    allPurchasedProductIdentifiers,
+  } as never);
+};
+
 describe('revenuecat packages', () => {
   it.each([
     ['P1W', 'week'],
@@ -62,6 +72,27 @@ describe('revenuecat packages', () => {
 
     await expect(revenuecat(keys).getPackages()).resolves.toStrictEqual([
       expect.objectContaining({ period }),
+    ]);
+  });
+
+  it.each([
+    ['weekly', { iso8601: 'P1W', unit: 'WEEK', value: 1 }, 'week'],
+    ['monthly', { iso8601: 'P1M', unit: 'MONTH', value: 1 }, 'month'],
+  ])('reads an android %s plan', async (id, billingPeriod, period) => {
+    expect.assertions(1);
+
+    jest.replaceProperty(Platform, 'OS', 'android');
+    offer([androidPlan(id, billingPeriod)]);
+
+    await expect(revenuecat(keys).getPackages()).resolves.toStrictEqual([
+      {
+        amount: 39.99,
+        currency: 'USD',
+        id,
+        period,
+        price: '$39.99',
+        title: id,
+      },
     ]);
   });
 
@@ -172,6 +203,7 @@ describe('revenuecat packages', () => {
       jest.replaceProperty(Platform, 'OS', 'android');
       // RevenueCat always answers "unknown" on Android.
       setEligibility({ 'stretch_plus:yearly': 0 });
+      setPurchased([]);
     });
 
     it('offers the trial google returns for this person', async () => {
@@ -199,6 +231,56 @@ describe('revenuecat packages', () => {
 
       const [yearly] = await revenuecat(keys).getPackages();
 
+      expect(yearly).not.toHaveProperty('trialDays');
+    });
+
+    it('leaves the trial out after a purchase, even if the offer is stale', async () => {
+      expect.assertions(2);
+
+      offer([androidYearly(androidTrial, [androidTrial, androidBasePlan])]);
+      const [before] = await revenuecat(keys).getPackages();
+
+      expect(before).toHaveProperty('trialDays', 14);
+
+      setPurchased(['stretch_plus:yearly']);
+      const [after] = await revenuecat(keys).getPackages();
+
+      expect(after).not.toHaveProperty('trialDays');
+    });
+
+    it('counts any plan of the same subscription as bought', async () => {
+      expect.assertions(1);
+
+      offer([androidYearly(androidTrial)]);
+      setPurchased(['stretch_plus:monthly']);
+
+      const [yearly] = await revenuecat(keys).getPackages();
+
+      expect(yearly).not.toHaveProperty('trialDays');
+    });
+
+    it('still offers the trial to someone who bought something else', async () => {
+      expect.assertions(1);
+
+      offer([androidYearly(androidTrial)]);
+      setPurchased(['stretch_plus_old:yearly', 'stretch_lifetime']);
+
+      const [yearly] = await revenuecat(keys).getPackages();
+
+      expect(yearly).toHaveProperty('trialDays', 14);
+    });
+
+    it('still lists packages when it cannot check past purchases', async () => {
+      expect.assertions(2);
+
+      offer([androidYearly(androidTrial)]);
+      jest
+        .mocked(Purchases.getCustomerInfo)
+        .mockRejectedValue(new Error('offline'));
+
+      const [yearly] = await revenuecat(keys).getPackages();
+
+      expect(yearly).toHaveProperty('price', '$39.99');
       expect(yearly).not.toHaveProperty('trialDays');
     });
 

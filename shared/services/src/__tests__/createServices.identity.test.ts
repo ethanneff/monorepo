@@ -1,6 +1,17 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { createServices } from '../createServices';
 import { fakeProviders } from '../testing/fakeProviders';
+import { type Services } from '../types';
+
+type Purchases = Services['purchases'];
+
+const purchaseCalls: [string, (purchases: Purchases) => Promise<unknown>][] = [
+  ['getPackages', (purchases) => purchases.getPackages()],
+  ['getSubscription', (purchases) => purchases.getSubscription('premium')],
+  ['hasAccess', (purchases) => purchases.hasAccess('premium')],
+  ['purchase', (purchases) => purchases.purchase('monthly')],
+  ['restore', (purchases) => purchases.restore()],
+];
 
 const never = async () => {
   await new Promise(jest.fn());
@@ -197,25 +208,29 @@ describe('identity', () => {
     expect(calls.indexOf('end:1')).toBeLessThan(calls.indexOf('begin:2'));
   });
 
-  it('waits for a pending identity change before checking access', async () => {
-    expect.assertions(2);
+  it.each(purchaseCalls)(
+    'waits for a pending identity change before %s',
+    async (method, use) => {
+      expect.assertions(2);
 
-    const { calls, config, setUser } = fakeProviders();
-    const { identify, releases } = slowIdentify(calls);
-    config.purchases.identify = identify;
-    const services = createServices(config);
-    services.start();
+      const { calls, config, setUser } = fakeProviders();
+      const { identify, releases } = slowIdentify(calls);
+      config.purchases.identify = identify;
+      const services = createServices(config);
+      services.start();
 
-    setUser({ id: '1' });
-    const access = services.purchases.hasAccess('premium');
-    await settle();
+      setUser({ id: '1' });
+      const result = use(services.purchases);
+      await settle();
 
-    expect(calls).not.toContain('purchases.hasAccess:premium');
+      expect(calls.join(' ')).not.toContain(`purchases.${method}`);
 
-    releases[0]?.();
+      releases[0]?.();
+      await result;
 
-    await expect(access).resolves.toBe(true);
-  });
+      expect(calls.join(' ')).toContain(`purchases.${method}`);
+    },
+  );
 
   it('retries a failed login once before checking access', async () => {
     expect.assertions(2);
@@ -238,26 +253,17 @@ describe('identity', () => {
     ]);
   });
 
-  it('never buys, restores or checks access when the login keeps failing', async () => {
-    expect.assertions(5);
+  it.each(purchaseCalls)(
+    'rejects %s while the login keeps failing',
+    async (method, use) => {
+      expect.assertions(2);
 
-    const { calls, services } = await signInWithFailures(5);
-    const { getSubscription, hasAccess, purchase, restore } =
-      services.purchases;
+      const { calls, services } = await signInWithFailures(2);
 
-    await expect(purchase('monthly')).rejects.toThrow('Login failed');
-    await expect(restore()).rejects.toThrow('Login failed');
-    await expect(hasAccess('premium')).rejects.toThrow('Login failed');
-    await expect(getSubscription('premium')).rejects.toThrow('Login failed');
-
-    expect(calls).not.toStrictEqual(
-      expect.arrayContaining([
-        expect.stringMatching(
-          /^purchases\.(?:getSubscription|hasAccess|purchase|restore)/v,
-        ),
-      ]),
-    );
-  });
+      await expect(use(services.purchases)).rejects.toThrow('Login failed');
+      expect(calls.join(' ')).not.toContain(`purchases.${method}`);
+    },
+  );
 
   it('forgets a failed login once the user signs out', async () => {
     expect.assertions(2);

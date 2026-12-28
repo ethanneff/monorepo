@@ -28,6 +28,7 @@ const hasPremium = await services.purchases.hasAccess('premium');
 - Show a trial only when a package has `trialDays`. It is left out when the person has used the trial or the store can't say. A trial counted in months shows 28 days for each, so it never promises too many.
 - Take the price from `price`, which the store formats. Use `amount` only for sums, such as the price per month.
 - After someone cancels, `getSubscription()` stays `isActive` with `willRenew: false` until `endsAt`. A failed payment also turns `willRenew` off.
+- `hasAccess()` and `getSubscription()` reject when the phone is offline and its saved data can't tell whether a plan renewed. Never treat a rejection as "not subscribed".
 - `reminders.setOnce()` rejects a time that has passed. Start related reminder IDs with the same prefix, such as `trial:`, so `cancelAll('trial:')` removes them together.
 - `reminders.getPermission()` never shows the phone's prompt. `unasked` means the prompt can still appear, which on Android includes people who said no once.
 - Database queries are not here. Put them in the app's `src/data`, using the client from `src/data/client.ts`.

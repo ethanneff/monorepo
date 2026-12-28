@@ -111,6 +111,33 @@ export const androidYearly = (
   },
 });
 
+/** Another base plan of the same Google subscription. */
+export const androidPlan = (
+  id: string,
+  billingPeriod: { iso8601: string; unit: string; value: number },
+) => {
+  const phase = { ...fullPricePhase, billingPeriod };
+  const option = {
+    ...androidBasePlan,
+    fullPricePhase: phase,
+    id,
+    pricingPhases: [phase],
+  };
+  return {
+    identifier: id,
+    product: {
+      ...product,
+      defaultOption: option,
+      identifier: `stretch_plus:${id}`,
+      price: 39.99,
+      priceString: '$39.99',
+      subscriptionOptions: [option],
+      subscriptionPeriod: billingPeriod.iso8601,
+      title: id,
+    },
+  };
+};
+
 export const trialEnd = Date.UTC(2027, 0, 10);
 
 export const iosEntitlement = {
@@ -124,4 +151,23 @@ export const iosEntitlement = {
   store: 'APP_STORE',
   unsubscribeDetectedAtMillis: null,
   willRenew: true,
+};
+
+type Entitlement = Partial<Record<keyof typeof iosEntitlement, unknown>>;
+
+/** RevenueCat writes the time its server answered without milliseconds. */
+export const customerInfo = (
+  entitlement?: Entitlement,
+  requestedAt = trialEnd - day,
+) => {
+  const premium = { ...iosEntitlement, ...entitlement };
+  const all = entitlement ? { premium } : {};
+  return {
+    allPurchasedProductIdentifiers: entitlement
+      ? [premium.productIdentifier]
+      : [],
+    entitlements: { active: premium.isActive ? all : {}, all },
+    managementURL: null,
+    requestDate: new Date(requestedAt).toISOString().replace('.000Z', 'Z'),
+  };
 };

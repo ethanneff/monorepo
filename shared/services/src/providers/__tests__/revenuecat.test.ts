@@ -2,16 +2,14 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { Linking, Platform } from 'react-native';
 import Purchases from 'react-native-purchases';
 import { revenuecat } from '../revenuecat';
-import { iosMonthly } from '../testing/revenuecatShapes';
+import { customerInfo, iosMonthly } from '../testing/revenuecatShapes';
 
 jest.mock('react-native-purchases', () => ({
   __esModule: true,
   default: {
     addCustomerInfoUpdateListener: jest.fn(),
     configure: jest.fn(),
-    getCustomerInfo: jest.fn(() =>
-      Promise.resolve({ entitlements: { active: { premium: {} } } }),
-    ),
+    getCustomerInfo: jest.fn(),
     getOfferings: jest.fn(),
     isAnonymous: jest.fn(() => Promise.resolve(false)),
     logIn: jest.fn(() => Promise.resolve()),
@@ -60,6 +58,9 @@ describe('revenuecat', () => {
     expect.assertions(2);
 
     const provider = revenuecat(keys);
+    jest
+      .mocked(Purchases.getCustomerInfo)
+      .mockResolvedValue(customerInfo({}) as never);
 
     await expect(provider.hasAccess('premium')).resolves.toBe(true);
     await expect(provider.hasAccess('gold')).resolves.toBe(false);

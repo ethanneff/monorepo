@@ -1,15 +1,19 @@
 import { Linking, Platform } from 'react-native';
 import Purchases, {
+  type CustomerInfo,
   type PurchasesEntitlementInfo,
   type PurchasesPackage,
   type PurchasesStoreProduct,
 } from 'react-native-purchases';
 import { type Package, type PurchasesProvider } from '../types';
+import { withTimeout } from '../withTimeout';
 
 type Options = { androidKey: string; iosKey: string };
 
 const APP_STORE_URL = 'https://apps.apple.com/account/subscriptions';
 const PLAY_STORE_URL = 'https://play.google.com/store/account/subscriptions';
+
+const OFFERINGS_WAIT = 1000;
 
 const PERIODS = new Map<string, Package['period']>([
   ['P1M', 'month'],
@@ -84,11 +88,67 @@ const getAndroidTrialDays = ({ defaultOption }: PurchasesStoreProduct) => {
   return period && toDays(period.unit, period.value);
 };
 
+/** Google product IDs are `<subscription>:<base plan>`. */
+const getSubscriptionId = (productId: string) => productId.split(':', 1)[0];
+
+/**
+RevenueCat keeps Google's options in memory, so a trial can still be listed
+after it was used. Buying any plan of a subscription can use up its trial.
+*/
+const getAndroidTrials = async (available: PurchasesPackage[]) => {
+  const ids = available
+    .filter(({ product }) => getAndroidTrialDays(product))
+    .map(({ product }) => product.identifier);
+  if (ids.length === 0) return new Set<string>();
+  try {
+    const { allPurchasedProductIdentifiers } =
+      await Purchases.getCustomerInfo();
+    const bought = new Set(
+      allPurchasedProductIdentifiers.map((id) => getSubscriptionId(id)),
+    );
+    return new Set(ids.filter((id) => !bought.has(getSubscriptionId(id))));
+  } catch {
+    // Without an answer the offer shows no trial, and can still be bought.
+    return new Set<string>();
+  }
+};
+
 const getTrials = async (available: PurchasesPackage[]) => {
-  if (Platform.OS !== 'ios') return getAndroidTrialDays;
-  const trials = await getIosTrials(available);
+  const isIos = Platform.OS === 'ios';
+  const getDays = isIos ? getIosTrialDays : getAndroidTrialDays;
+  const trials = await (isIos ? getIosTrials : getAndroidTrials)(available);
   return (product: PurchasesStoreProduct) =>
-    trials.has(product.identifier) ? getIosTrialDays(product) : undefined;
+    trials.has(product.identifier) ? getDays(product) : undefined;
+};
+
+const findEntitlement = (
+  { entitlements, requestDate }: CustomerInfo,
+  name: string,
+) => {
+  if (!Object.hasOwn(entitlements.all, name)) return undefined;
+  const info = entitlements.all[name];
+  const isActive = Object.hasOwn(entitlements.active, name);
+  const endsAt = info.expirationDateMillis;
+  return {
+    info,
+    isActive,
+    /** The server last saw it active, and only the phone's clock ended it. */
+    isUnsure: !isActive && endsAt !== null && endsAt > Date.parse(requestDate),
+  };
+};
+
+/**
+RevenueCat answers with saved data of any age. After 3 days it compares the
+saved end with the phone's clock, so a renewal since then looks like an end.
+Without the saved data it must ask the server, and rejects if it can't.
+*/
+const getEntitlement = async (name: string) => {
+  const saved = findEntitlement(await Purchases.getCustomerInfo(), name);
+  if (!saved?.isUnsure) return saved;
+  await Purchases.invalidateCustomerInfoCache();
+  const fresh = findEntitlement(await Purchases.getCustomerInfo(), name);
+  // The server just answered, so if they still disagree the clock is wrong.
+  return fresh && { ...fresh, isActive: fresh.isActive || fresh.isUnsure };
 };
 
 const findPackageId = async ({
@@ -100,7 +160,11 @@ const findPackageId = async ({
     ? `${productIdentifier}:${productPlanIdentifier}`
     : productIdentifier;
   try {
-    const available = await getAvailable();
+    const available = await withTimeout(
+      getAvailable(),
+      OFFERINGS_WAIT,
+      'Loading packages',
+    );
     return available.find(({ product }) => product.identifier === productId)
       ?.identifier;
   } catch {
@@ -146,12 +210,9 @@ export const revenuecat = ({
     });
   },
   getSubscription: async (entitlement) => {
-    const { entitlements } = await Purchases.getCustomerInfo();
-    if (!Object.hasOwn(entitlements.all, entitlement)) {
-      return { isActive: false, isTrial: false, willRenew: false };
-    }
-    const info = entitlements.all[entitlement];
-    const isActive = Object.hasOwn(entitlements.active, entitlement);
+    const found = await getEntitlement(entitlement);
+    if (!found) return { isActive: false, isTrial: false, willRenew: false };
+    const { info, isActive } = found;
     const packageId = await findPackageId(info);
     return {
       isActive,
@@ -164,8 +225,8 @@ export const revenuecat = ({
     };
   },
   hasAccess: async (entitlement) => {
-    const { entitlements } = await Purchases.getCustomerInfo();
-    return Object.hasOwn(entitlements.active, entitlement);
+    const found = await getEntitlement(entitlement);
+    return found?.isActive ?? false;
   },
   identify: async ({ id }) => {
     await Purchases.logIn(id);
