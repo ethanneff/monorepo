@@ -93,11 +93,11 @@ cd ios && xcodebuild -workspace Stretch.xcworkspace -scheme Stretch -configurati
   -derivedDataPath build ARCHS=arm64 -quiet build
 # ios/build/Build/Products/Release-iphonesimulator/Stretch.app
 
-cd ../android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+cd ../android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a -x uploadCrashlyticsMappingFileRelease
 # android/app/build/outputs/apk/release/app-release.apk
 ```
 
-RevenueCat's test key crashes release builds on purpose, so those two keys stay empty.
+RevenueCat's test key crashes release builds on purpose, so those two keys stay empty. The last part of the Android command keeps a test build from sending its code map to Firebase.
 
 Don't commit while a build runs. The commit hook deletes empty folders in the whole repo, and a build that needs one stops with "no such file or directory". Run it again, or commit with `CI=true git commit`.
 
