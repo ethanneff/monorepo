@@ -239,18 +239,22 @@ describe('identity', () => {
   });
 
   it('never buys, restores or checks access when the login keeps failing', async () => {
-    expect.assertions(4);
+    expect.assertions(5);
 
-    const { calls, services } = await signInWithFailures(4);
-    const { hasAccess, purchase, restore } = services.purchases;
+    const { calls, services } = await signInWithFailures(5);
+    const { getSubscription, hasAccess, purchase, restore } =
+      services.purchases;
 
     await expect(purchase('monthly')).rejects.toThrow('Login failed');
     await expect(restore()).rejects.toThrow('Login failed');
     await expect(hasAccess('premium')).rejects.toThrow('Login failed');
+    await expect(getSubscription('premium')).rejects.toThrow('Login failed');
 
     expect(calls).not.toStrictEqual(
       expect.arrayContaining([
-        expect.stringMatching(/^purchases\.(?:hasAccess|purchase|restore)/v),
+        expect.stringMatching(
+          /^purchases\.(?:getSubscription|hasAccess|purchase|restore)/v,
+        ),
       ]),
     );
   });

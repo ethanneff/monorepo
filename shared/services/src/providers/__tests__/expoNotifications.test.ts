@@ -1,6 +1,8 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import {
   cancelScheduledNotificationAsync,
+  getAllScheduledNotificationsAsync,
+  getPermissionsAsync,
   requestPermissionsAsync,
   SchedulableTriggerInputTypes,
   scheduleNotificationAsync,
@@ -11,8 +13,10 @@ import { expoNotifications } from '../expoNotifications';
 jest.mock('expo-notifications', () => ({
   AndroidImportance: { DEFAULT: 5 },
   cancelScheduledNotificationAsync: jest.fn(() => Promise.resolve()),
+  getAllScheduledNotificationsAsync: jest.fn(),
+  getPermissionsAsync: jest.fn(),
   requestPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
-  SchedulableTriggerInputTypes: { DAILY: 'daily' },
+  SchedulableTriggerInputTypes: { DAILY: 'daily', DATE: 'date' },
   scheduleNotificationAsync: jest.fn(() => Promise.resolve('daily')),
   setNotificationChannelAsync: jest.fn(() => Promise.resolve(null)),
 }));
@@ -24,6 +28,13 @@ const reminder = {
   minute: 0,
   title: 'Stretch',
 };
+
+const once = (at: number) => ({
+  at,
+  body: 'Your trial ends in two days',
+  id: 'trial:end',
+  title: 'Stretch',
+});
 
 describe('expoNotifications', () => {
   it('schedules a daily reminder under its own id', async () => {
@@ -81,5 +92,84 @@ describe('expoNotifications', () => {
     await expoNotifications().cancel('daily');
 
     expect(cancelScheduledNotificationAsync).toHaveBeenCalledWith('daily');
+  });
+
+  it('schedules a reminder for one moment', async () => {
+    expect.assertions(2);
+
+    const at = Date.now() + 60_000;
+
+    await expect(expoNotifications().setOnce(once(at))).resolves.toBe(
+      'granted',
+    );
+    expect(scheduleNotificationAsync).toHaveBeenCalledWith({
+      content: { body: 'Your trial ends in two days', title: 'Stretch' },
+      identifier: 'trial:end',
+      trigger: {
+        channelId: 'reminders',
+        date: at,
+        type: SchedulableTriggerInputTypes.DATE,
+      },
+    });
+  });
+
+  it.each([
+    ['in the past', () => Date.now() - 1],
+    ['not a time', () => NaN],
+  ])('refuses a moment that is %s without asking', async (_name, getAt) => {
+    expect.assertions(3);
+
+    await expect(expoNotifications().setOnce(once(getAt()))).rejects.toThrow(
+      'Reminder trial:end is not in the future',
+    );
+    expect(requestPermissionsAsync).not.toHaveBeenCalled();
+    expect(scheduleNotificationAsync).not.toHaveBeenCalled();
+  });
+
+  it('does not schedule a dated reminder when denied', async () => {
+    expect.assertions(2);
+
+    jest
+      .mocked(requestPermissionsAsync)
+      .mockResolvedValueOnce({ granted: false } as never);
+
+    await expect(
+      expoNotifications().setOnce(once(Date.now() + 60_000)),
+    ).resolves.toBe('denied');
+    expect(scheduleNotificationAsync).not.toHaveBeenCalled();
+  });
+
+  it('cancels only the reminders that share a prefix', async () => {
+    expect.assertions(1);
+
+    jest
+      .mocked(getAllScheduledNotificationsAsync)
+      .mockResolvedValueOnce([
+        { identifier: 'trial:end' },
+        { identifier: 'daily' },
+        { identifier: 'trial:recap' },
+        { identifier: 'my-trial:end' },
+      ] as never);
+
+    await expoNotifications().cancelAll('trial:');
+
+    expect(
+      jest.mocked(cancelScheduledNotificationAsync).mock.calls,
+    ).toStrictEqual([['trial:end'], ['trial:recap']]);
+  });
+
+  it.each([
+    ['granted', { canAskAgain: true, granted: true, status: 'granted' }],
+    ['unasked', { canAskAgain: true, granted: false, status: 'undetermined' }],
+    // Android 13 says denied before anyone has been asked.
+    ['unasked', { canAskAgain: true, granted: false, status: 'denied' }],
+    ['denied', { canAskAgain: false, granted: false, status: 'denied' }],
+  ])('reports permission as %s for %j', async (permission, response) => {
+    expect.assertions(2);
+
+    jest.mocked(getPermissionsAsync).mockResolvedValueOnce(response as never);
+
+    await expect(expoNotifications().getPermission()).resolves.toBe(permission);
+    expect(requestPermissionsAsync).not.toHaveBeenCalled();
   });
 });

@@ -47,7 +47,11 @@ const noEmail: EmailProvider = { send: missing('email') };
 
 const noPurchases: PurchasesProvider = {
   getPackages: missing('purchases'),
+  getSubscription: () =>
+    Promise.resolve({ isActive: false, isTrial: false, willRenew: false }),
   hasAccess: () => Promise.resolve(false),
+  manage: missing('purchases'),
+  onChange: () => noop,
   purchase: missing('purchases'),
   restore: missing('purchases'),
 };
@@ -59,7 +63,10 @@ const noPush: PushProvider = {
 
 const noReminders: RemindersProvider = {
   cancel: missing('reminders'),
+  cancelAll: missing('reminders'),
+  getPermission: () => Promise.resolve('denied'),
   setDaily: missing('reminders'),
+  setOnce: missing('reminders'),
 };
 
 const noUpdates: UpdatesProvider = {
@@ -157,10 +164,16 @@ export const createServices = <N extends Names = Names>({
     },
     purchases: {
       getPackages: purchases.getPackages,
+      getSubscription: async (entitlement) => {
+        await identity.settled(purchases);
+        return purchases.getSubscription(entitlement);
+      },
       hasAccess: async (entitlement) => {
         await identity.settled(purchases);
         return purchases.hasAccess(entitlement);
       },
+      manage: purchases.manage,
+      onChange: purchases.onChange,
       purchase: async (packageId) => {
         await identity.settled(purchases);
         return purchases.purchase(packageId);

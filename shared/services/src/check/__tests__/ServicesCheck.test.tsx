@@ -47,6 +47,18 @@ describe('servicesCheck', () => {
     ).resolves.toBeTruthy();
   });
 
+  it('sets a dated reminder and cancels every test reminder', async () => {
+    expect.assertions(2);
+
+    const { calls } = await setup();
+
+    await press('Remind me once in 2 minutes');
+    await press('Cancel reminders');
+
+    expect(calls).toContain('reminders.setOnce:services-check-once');
+    expect(calls).toContain('reminders.cancelAll:services-check');
+  });
+
   it('shows the message when an action fails', async () => {
     expect.assertions(1);
 

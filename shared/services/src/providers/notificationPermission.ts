@@ -10,6 +10,13 @@ export const hasNotificationPermission = async () => {
   return granted;
 };
 
+export const getNotificationPermission = async () => {
+  const { canAskAgain, granted } = await getPermissionsAsync();
+  if (granted) return 'granted';
+  // Android 13 says "denied" before anyone is asked, so `status` can't tell.
+  return canAskAgain ? 'unasked' : 'denied';
+};
+
 export const askNotificationPermission = async (
   channelId: string,
   channelName: string,

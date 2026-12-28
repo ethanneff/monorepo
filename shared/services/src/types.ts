@@ -29,13 +29,36 @@ export type Linked = {
 /** The names an app allows, so a typo fails type checking. */
 export type Names = { email: string; entitlement: string; event: string };
 
-export type Package = { id: string; price: string; title: string };
+export type OneTimeReminder = {
+  /** The moment to show it, in milliseconds. Rejects unless it is in the future. */
+  at: number;
+  body: string;
+  id: string;
+  title: string;
+};
+
+export type Package = {
+  /** The full price as a number. Show people `price`, which the store formats. */
+  amount: number;
+  currency: string;
+  id: string;
+  period: 'lifetime' | 'month' | 'other' | 'week' | 'year';
+  price: string;
+  title: string;
+  /** Left out unless this person can surely still have the trial. */
+  trialDays?: number;
+};
 
 export type Properties = Record<string, boolean | number | string>;
 
 export type PurchasesProvider = Linked & {
   getPackages: () => Promise<Package[]>;
+  getSubscription: (entitlement: string) => Promise<Subscription>;
   hasAccess: (entitlement: string) => Promise<boolean>;
+  /** Opens the store's own page, where people change or cancel. */
+  manage: () => Promise<void>;
+  /** Calls back when purchases may have changed. Returns a function that stops. */
+  onChange: (listener: () => void) => () => void;
   purchase: (packageId: string) => Promise<'cancelled' | 'purchased'>;
   restore: () => Promise<void>;
 };
@@ -55,7 +78,12 @@ export type Reminder = {
 
 export type RemindersProvider = {
   cancel: (id: string) => Promise<void>;
+  /** Cancels every reminder whose ID starts with the prefix. */
+  cancelAll: (prefix: string) => Promise<void>;
+  /** `unasked` means the phone will still show its prompt. Never prompts. */
+  getPermission: () => Promise<'denied' | 'granted' | 'unasked'>;
   setDaily: (reminder: Reminder) => Promise<'denied' | 'granted'>;
+  setOnce: (reminder: OneTimeReminder) => Promise<'denied' | 'granted'>;
 };
 
 export type Services<N extends Names = Names> = {
@@ -70,7 +98,11 @@ export type Services<N extends Names = Names> = {
     capture: (error: unknown, context?: Properties) => void;
     testCrash: () => void;
   };
-  purchases: Omit<PurchasesProvider, 'hasAccess' | keyof Linked> & {
+  purchases: Omit<
+    PurchasesProvider,
+    'getSubscription' | 'hasAccess' | keyof Linked
+  > & {
+    getSubscription: (entitlement: N['entitlement']) => Promise<Subscription>;
     hasAccess: (entitlement: N['entitlement']) => Promise<boolean>;
   };
   push: Omit<PushProvider, keyof Linked>;
@@ -89,6 +121,16 @@ export type ServicesConfig = {
   push?: PushProvider;
   reminders?: RemindersProvider;
   updates?: UpdatesProvider;
+};
+
+export type Subscription = {
+  /** When the trial or paid time ends or ended. Left out for lifetime access. */
+  endsAt?: number;
+  isActive: boolean;
+  isTrial: boolean;
+  /** Left out when the package is no longer offered or can't be loaded. */
+  packageId?: string;
+  willRenew: boolean;
 };
 
 export type UpdatesProvider = Linked & {

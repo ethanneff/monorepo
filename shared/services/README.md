@@ -2,16 +2,16 @@
 
 Errors, analytics, login, purchases, updates, push, email and reminders for the mobile apps. App code uses `services.*` and never names a vendor. Each app picks its vendors and keys in `src/services.ts`.
 
-| Job         | Vendor adapters                             |
-| ----------- | ------------------------------------------- |
-| `errors`    | `crashlytics`, `sentry`                     |
-| `analytics` | `firebase-analytics`, `posthog`             |
-| `auth`      | `supabase`                                  |
-| `email`     | `supabase` (a server function calls Resend) |
-| `purchases` | `revenuecat`                                |
-| `updates`   | `hot-updater`                               |
-| `push`      | `messaging` (Firebase Cloud Messaging)      |
-| `reminders` | `expo-notifications`                        |
+| Job         | Vendor adapters                             | Calls                                                                                      |
+| ----------- | ------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `errors`    | `crashlytics`, `sentry`                     | `capture`, `testCrash`                                                                     |
+| `analytics` | `firebase-analytics`, `posthog`             | `track`, `screen`, `setEnabled`                                                            |
+| `auth`      | `supabase`                                  | `sendCode`, `verifyCode`, `onChange`, `signOut`, `deleteAccount`                           |
+| `email`     | `supabase` (a server function calls Resend) | `send`                                                                                     |
+| `purchases` | `revenuecat`                                | `getPackages`, `purchase`, `restore`, `hasAccess`, `getSubscription`, `manage`, `onChange` |
+| `updates`   | `hot-updater`                               | `check`, `apply`                                                                           |
+| `push`      | `messaging` (Firebase Cloud Messaging)      | `register`, `unregister`                                                                   |
+| `reminders` | `expo-notifications`                        | `setDaily`, `setOnce`, `cancel`, `cancelAll`, `getPermission`                              |
 
 ## Call a service
 
@@ -25,6 +25,11 @@ const hasPremium = await services.purchases.hasAccess('premium');
 
 - Add new event, entitlement and email names to the app's `src/services.types.ts`.
 - Analytics and errors never throw. Handle rejections from `auth`, `purchases`, `push`, `email`, `reminders` and `updates`.
+- Show a trial only when a package has `trialDays`. It is left out when the person has used the trial or the store can't say. A trial counted in months shows 28 days for each, so it never promises too many.
+- Take the price from `price`, which the store formats. Use `amount` only for sums, such as the price per month.
+- After someone cancels, `getSubscription()` stays `isActive` with `willRenew: false` until `endsAt`. A failed payment also turns `willRenew` off.
+- `reminders.setOnce()` rejects a time that has passed. Start related reminder IDs with the same prefix, such as `trial:`, so `cancelAll('trial:')` removes them together.
+- `reminders.getPermission()` never shows the phone's prompt. `unasked` means the prompt can still appear, which on Android includes people who said no once.
 - Database queries are not here. Put them in the app's `src/data`, using the client from `src/data/client.ts`.
 - The apps share one Supabase project, so a person has one login for all of them. Access is per app: see [Access to each app](#access-to-each-app).
 - `auth.verifyCode()` rejects with `AccessDeniedError` when someone is blocked from this app.

@@ -1,11 +1,13 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import Purchases from 'react-native-purchases';
 import { revenuecat } from '../revenuecat';
+import { iosMonthly } from '../testing/revenuecatShapes';
 
 jest.mock('react-native-purchases', () => ({
   __esModule: true,
   default: {
+    addCustomerInfoUpdateListener: jest.fn(),
     configure: jest.fn(),
     getCustomerInfo: jest.fn(() =>
       Promise.resolve({ entitlements: { active: { premium: {} } } }),
@@ -15,22 +17,29 @@ jest.mock('react-native-purchases', () => ({
     logIn: jest.fn(() => Promise.resolve()),
     logOut: jest.fn(() => Promise.resolve()),
     purchasePackage: jest.fn(() => Promise.resolve()),
+    removeCustomerInfoUpdateListener: jest.fn(),
     restorePurchases: jest.fn(() => Promise.resolve()),
   },
 }));
 
 const keys = { androidKey: 'goog_1', iosKey: 'appl_1' };
 
-const monthly = {
-  identifier: 'monthly',
-  product: { priceString: '$4.99', title: 'Monthly' },
-};
+const monthly = { ...iosMonthly, identifier: 'monthly' };
 
 const offer = (availablePackages: null | unknown[]) => {
   jest.mocked(Purchases.getOfferings).mockResolvedValue({
     all: {},
     current: availablePackages ? { availablePackages } : null,
   } as never);
+};
+
+const spyOnOpen = () =>
+  jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+
+const setManagementUrl = (managementURL: null | string) => {
+  jest
+    .mocked(Purchases.getCustomerInfo)
+    .mockResolvedValueOnce({ managementURL } as never);
 };
 
 describe('revenuecat', () => {
@@ -63,7 +72,14 @@ describe('revenuecat', () => {
     offer([monthly]);
 
     await expect(provider.getPackages()).resolves.toStrictEqual([
-      { id: 'monthly', price: '$4.99', title: 'Monthly' },
+      {
+        amount: 9.99,
+        currency: 'USD',
+        id: 'monthly',
+        period: 'month',
+        price: '$9.99',
+        title: 'Monthly',
+      },
     ]);
 
     offer(null);
@@ -135,5 +151,82 @@ describe('revenuecat', () => {
     await provider.reset?.();
 
     expect(Purchases.logOut).toHaveBeenCalledTimes(1);
+  });
+
+  describe('manage', () => {
+    it('opens the page of the store that sold the subscription', async () => {
+      expect.assertions(1);
+
+      const open = spyOnOpen();
+      jest.replaceProperty(Platform, 'OS', 'ios');
+      setManagementUrl(
+        'https://play.google.com/store/account/subscriptions?x=1',
+      );
+
+      await revenuecat(keys).manage();
+
+      expect(open).toHaveBeenCalledWith(
+        'https://play.google.com/store/account/subscriptions?x=1',
+      );
+    });
+
+    it.each([
+      ['ios', 'https://apps.apple.com/account/subscriptions'],
+      ['android', 'https://play.google.com/store/account/subscriptions'],
+    ] as const)('falls back to the store page on %s', async (os, url) => {
+      expect.assertions(2);
+
+      const open = spyOnOpen();
+      jest.replaceProperty(Platform, 'OS', os);
+      setManagementUrl(null);
+
+      await revenuecat(keys).manage();
+
+      expect(open).toHaveBeenLastCalledWith(url);
+
+      jest
+        .mocked(Purchases.getCustomerInfo)
+        .mockRejectedValueOnce(new Error('offline'));
+      open.mockClear();
+
+      await revenuecat(keys).manage();
+
+      expect(open).toHaveBeenLastCalledWith(url);
+    });
+  });
+
+  it('listens for changes until it is told to stop', () => {
+    expect.assertions(3);
+
+    const listeners = new Set<unknown>();
+    jest
+      .mocked(Purchases.addCustomerInfoUpdateListener)
+      .mockImplementation((listener) => {
+        listeners.add(listener);
+      });
+    jest
+      .mocked(Purchases.removeCustomerInfoUpdateListener)
+      .mockImplementation((listener) => listeners.delete(listener));
+    const emit = () => {
+      for (const listener of listeners) (listener as () => void)();
+    };
+    const listener = jest.fn();
+    const provider = revenuecat(keys);
+
+    const stopFirst = provider.onChange(listener);
+    const stopSecond = provider.onChange(listener);
+    emit();
+
+    expect(listener).toHaveBeenCalledTimes(2);
+
+    stopFirst();
+    emit();
+
+    expect(listener).toHaveBeenCalledTimes(3);
+
+    stopSecond();
+    emit();
+
+    expect(listener).toHaveBeenCalledTimes(3);
   });
 });

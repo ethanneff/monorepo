@@ -5,6 +5,7 @@ export type {
   AuthProvider,
   EmailProvider,
   ErrorsProvider,
+  OneTimeReminder,
   Package,
   Properties,
   PurchasesProvider,
@@ -13,6 +14,7 @@ export type {
   RemindersProvider,
   Services,
   ServicesConfig,
+  Subscription,
   UpdatesProvider,
   User,
 } from './types';

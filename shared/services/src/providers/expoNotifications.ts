@@ -1,31 +1,62 @@
 import {
   cancelScheduledNotificationAsync,
+  getAllScheduledNotificationsAsync,
+  type SchedulableNotificationTriggerInput,
   SchedulableTriggerInputTypes,
   scheduleNotificationAsync,
 } from 'expo-notifications';
 import { type RemindersProvider } from '../types';
-import { askNotificationPermission } from './notificationPermission';
+import {
+  askNotificationPermission,
+  getNotificationPermission,
+} from './notificationPermission';
 
 const CHANNEL_ID = 'reminders';
+
+const schedule = async (
+  { body, id, title }: { body: string; id: string; title: string },
+  trigger: SchedulableNotificationTriggerInput,
+) => {
+  const isGranted = await askNotificationPermission(CHANNEL_ID, 'Reminders');
+  if (!isGranted) return 'denied';
+  // Reusing an ID replaces the earlier reminder.
+  await scheduleNotificationAsync({
+    content: { body, title },
+    identifier: id,
+    trigger,
+  });
+  return 'granted';
+};
 
 export const expoNotifications = (): RemindersProvider => ({
   cancel: async (id) => {
     await cancelScheduledNotificationAsync(id);
   },
-  setDaily: async ({ body, hour, id, minute, title }) => {
-    const isGranted = await askNotificationPermission(CHANNEL_ID, 'Reminders');
-    if (!isGranted) return 'denied';
-    // Reusing an ID replaces the earlier reminder.
-    await scheduleNotificationAsync({
-      content: { body, title },
-      identifier: id,
-      trigger: {
-        channelId: CHANNEL_ID,
-        hour,
-        minute,
-        type: SchedulableTriggerInputTypes.DAILY,
-      },
+  cancelAll: async (prefix) => {
+    const scheduled = await getAllScheduledNotificationsAsync();
+    await Promise.all(
+      scheduled
+        .filter(({ identifier }) => identifier.startsWith(prefix))
+        .map(({ identifier }) => cancelScheduledNotificationAsync(identifier)),
+    );
+  },
+  getPermission: getNotificationPermission,
+  setDaily: ({ hour, minute, ...reminder }) =>
+    schedule(reminder, {
+      channelId: CHANNEL_ID,
+      hour,
+      minute,
+      type: SchedulableTriggerInputTypes.DAILY,
+    }),
+  setOnce: async ({ at, ...reminder }) => {
+    const isFuture = at > Date.now();
+    if (!isFuture) {
+      throw new Error(`Reminder ${reminder.id} is not in the future`);
+    }
+    return schedule(reminder, {
+      channelId: CHANNEL_ID,
+      date: at,
+      type: SchedulableTriggerInputTypes.DATE,
     });
-    return 'granted';
   },
 });
