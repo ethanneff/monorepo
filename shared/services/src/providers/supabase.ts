@@ -6,6 +6,7 @@ import {
 } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
+import { AccessDeniedError } from '../errors';
 import { type AuthProvider, type EmailProvider, type User } from '../types';
 
 type Options = { key: string; url: string };
@@ -72,27 +73,73 @@ const getStoredUser = () => {
   return user ? toUser(user) : null;
 };
 
-export const supabaseAuth = (client: SupabaseClient): AuthProvider => {
+const callDatabase = async (
+  client: SupabaseClient,
+  name: string,
+  input: Record<string, string>,
+) => {
+  const result = await client.rpc(name, input);
+  // Database errors are plain objects, which would be reported unreadably.
+  if (result.error) {
+    throw new Error(result.error.message, { cause: result.error });
+  }
+  return result.data as unknown;
+};
+
+/** One login works in every app, but each app grants its own access. */
+export const supabaseAuth = (
+  client: SupabaseClient,
+  app: string,
+): AuthProvider => {
+  const listeners = new Set<(user: null | User) => void>();
+  let isJoining = false;
+
   const signOut = async () => {
     const { error } = await client.auth.signOut({ scope: 'local' });
     // Without a network the session on this phone is still removed.
     if (error && !isAuthRetryableFetchError(error)) throw error;
   };
 
+  const join = async () => {
+    try {
+      const isAllowed = await callDatabase(client, 'join_app', { app_id: app });
+      if (isAllowed !== true) throw new AccessDeniedError();
+    } catch (error) {
+      await signOut();
+      throw error;
+    }
+  };
+
+  /** Signs out a saved session whose access was revoked or deleted elsewhere. */
+  const checkAccess = async () => {
+    try {
+      const input = { app_id: app };
+      const hasAccess = await callDatabase(client, 'has_app_access', input);
+      if (hasAccess === false && !isJoining) await signOut();
+    } catch {
+      // Offline. The database still refuses anyone without access.
+    }
+  };
+
   return {
     deleteAccount: async () => {
-      await invoke(client, 'delete-account');
+      await invoke(client, 'delete-account', { body: { app } });
       await signOut();
     },
     onChange: (listener) => {
+      listeners.add(listener);
       const { data } = client.auth.onAuthStateChange((event, session) => {
+        // `verifyCode` reports the user once this app lets them in.
+        if (session && isJoining) return;
         // Supabase can deadlock when a listener runs inside its own callback.
         setTimeout(() => {
           if (session) listener(toUser(session.user));
           else listener(event === 'SIGNED_OUT' ? null : getStoredUser());
+          if (session && event === 'INITIAL_SESSION') void checkAccess();
         }, 0);
       });
       return () => {
+        listeners.delete(listener);
         data.subscription.unsubscribe();
       };
     },
@@ -102,14 +149,22 @@ export const supabaseAuth = (client: SupabaseClient): AuthProvider => {
     },
     signOut,
     verifyCode: async (email, code) => {
-      const { data, error } = await client.auth.verifyOtp({
-        email,
-        token: code,
-        type: 'email',
-      });
-      if (error) throw error;
-      if (!data.user) throw new Error('Supabase returned no user');
-      return toUser(data.user);
+      isJoining = true;
+      try {
+        const { data, error } = await client.auth.verifyOtp({
+          email,
+          token: code,
+          type: 'email',
+        });
+        if (error) throw error;
+        if (!data.user) throw new Error('Supabase returned no user');
+        await join();
+        const user = toUser(data.user);
+        for (const listener of listeners) listener(user);
+        return user;
+      } finally {
+        isJoining = false;
+      }
     },
   };
 };
@@ -125,17 +180,14 @@ export const supabaseEmail = (
 });
 
 /** Links this phone to the signed-in user. See the push token migration. */
-export const supabasePushTokens = (client: SupabaseClient, app: string) => {
-  const call = async (name: string, input: Record<string, string>) => {
-    const { error } = await client.rpc(name, input);
-    // Database errors are plain objects, which would be reported unreadably.
-    if (error) throw new Error(error.message, { cause: error });
-  };
-
-  return {
-    removeToken: (token: string) =>
-      call('remove_push_token', { old_token: token }),
-    saveToken: (token: string) =>
-      call('save_push_token', { app_id: app, new_token: token }),
-  };
-};
+export const supabasePushTokens = (client: SupabaseClient, app: string) => ({
+  removeToken: async (token: string) => {
+    await callDatabase(client, 'remove_push_token', { old_token: token });
+  },
+  saveToken: async (token: string) => {
+    await callDatabase(client, 'save_push_token', {
+      app_id: app,
+      new_token: token,
+    });
+  },
+});

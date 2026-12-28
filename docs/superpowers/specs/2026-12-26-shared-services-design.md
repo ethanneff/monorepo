@@ -65,7 +65,7 @@ Legacy, MindLoop and Stretch need the same outside services. Set the pattern up 
 - **One Supabase project for every app; one Firebase project per app.** See "One backend" below.
 - **Updates** download on launch and apply on the next launch, unless marked required.
 
-- **Deleting an account** removes the Supabase user and every row that references it, in every app. It does not cancel a store subscription or erase vendor analytics; the app's screen must say so about the subscription.
+- **Deleting an account** removes the person's data in that app, and the Supabase user once no app uses it. It does not cancel a store subscription or erase vendor analytics; the app's screen must say so about the subscription.
 - **Reminders belong to the phone,** so signing out leaves them on. An app can cancel them itself.
 
 ## Changed while building
@@ -82,7 +82,7 @@ Legacy, MindLoop and Stretch need the same outside services. Set the pattern up 
 
 Ethan chose one Supabase project for all apps, on free plans. What that means:
 
-- **One login.** The same email is the same user in every app, and deleting the account deletes it everywhere. Deleting only one app's data would need a list of which apps each person uses. Nothing needs that yet.
+- **One login, with access per app.** The same email is the same user in every app. `app_access` records which apps they can use, and database rules check it. Signing in to an app grants access to it. Access can be revoked for one app without affecting the others.
 - **Push tokens** record their app, because each app sends through its own Firebase project.
 - **Emails** name the app that asked for them, such as `Stretch <stretch@apps.eneff.com>`. The sign-in code email is shared and names no app.
 - **Updates** use one Hot Updater setup, with a separate channel for each app.

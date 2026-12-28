@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
 import {
@@ -8,6 +8,7 @@ import {
   supabaseEmail,
   supabasePushTokens,
 } from '../supabase';
+import { fakeClient, settle } from '../testing/fakeSupabase';
 
 jest.mock('@supabase/supabase-js', () => ({
   createClient: jest.fn(),
@@ -15,49 +16,6 @@ jest.mock('@supabase/supabase-js', () => ({
 }));
 
 const failure = new Error('supabase said no');
-
-const answer: (...input: unknown[]) => Promise<{ error: unknown }> = () =>
-  Promise.resolve({ error: null });
-
-const verify: (
-  ...input: unknown[]
-) => Promise<{ data: { user: unknown }; error: unknown }> = () =>
-  Promise.resolve({
-    data: { user: { email: 'a@b.c', id: '1', role: 'x' } },
-    error: null,
-  });
-
-const fakeClient = () => {
-  type AuthListener = (event: string, session: unknown) => void;
-  const listeners: AuthListener[] = [];
-  const unsubscribe = jest.fn();
-  const auth = {
-    onAuthStateChange: jest.fn((listener: AuthListener) => {
-      listeners.push(listener);
-      return { data: { subscription: { unsubscribe } } };
-    }),
-    signInWithOtp: jest.fn(answer),
-    signOut: jest.fn(answer),
-    startAutoRefresh: jest.fn(() => Promise.resolve()),
-    stopAutoRefresh: jest.fn(() => Promise.resolve()),
-    verifyOtp: jest.fn(verify),
-  };
-  const functions = {
-    invoke: jest.fn(answer),
-  };
-  const rpc = jest.fn(answer);
-  const client = { auth, functions, rpc } as unknown as SupabaseClient;
-  const emit = (session: unknown, event = 'SIGNED_IN') => {
-    for (const listener of listeners) listener(event, session);
-  };
-  return { auth, client, emit, functions, rpc, unsubscribe };
-};
-
-const settle = async () => {
-  await new Promise((resolve) => {
-    setTimeout(resolve, 5);
-  });
-};
 
 describe('supabase client', () => {
   it('keeps the session on the phone and refreshes only in the foreground', () => {
@@ -100,7 +58,7 @@ describe('supabaseAuth', () => {
 
     const { auth, client } = fakeClient();
 
-    await supabaseAuth(client).sendCode('a@b.c');
+    await supabaseAuth(client, 'stretch').sendCode('a@b.c');
 
     expect(auth.signInWithOtp).toHaveBeenCalledWith({ email: 'a@b.c' });
   });
@@ -111,7 +69,7 @@ describe('supabaseAuth', () => {
     const { auth, client } = fakeClient();
 
     await expect(
-      supabaseAuth(client).verifyCode('a@b.c', '123456'),
+      supabaseAuth(client, 'stretch').verifyCode('a@b.c', '123456'),
     ).resolves.toStrictEqual({ email: 'a@b.c', id: '1' });
     expect(auth.verifyOtp).toHaveBeenCalledWith({
       email: 'a@b.c',
@@ -124,7 +82,7 @@ describe('supabaseAuth', () => {
     expect.assertions(3);
 
     const { auth, client } = fakeClient();
-    const provider = supabaseAuth(client);
+    const provider = supabaseAuth(client, 'stretch');
     auth.signInWithOtp.mockResolvedValue({ error: failure });
     auth.verifyOtp.mockResolvedValue({ data: { user: null }, error: failure });
     auth.signOut.mockResolvedValue({ error: failure });
@@ -139,7 +97,7 @@ describe('supabaseAuth', () => {
 
     const { client, emit, unsubscribe } = fakeClient();
     const listener = jest.fn();
-    const stop = supabaseAuth(client).onChange(listener);
+    const stop = supabaseAuth(client, 'stretch').onChange(listener);
 
     emit({ user: { email: 'a@b.c', id: '1', role: 'x' } });
     emit(null, 'SIGNED_OUT');
@@ -169,7 +127,7 @@ describe('supabaseAuth', () => {
       'session',
       JSON.stringify({ user: { email: 'a@b.c', id: '1' } }),
     );
-    supabaseAuth(client).onChange(listener);
+    supabaseAuth(client, 'stretch').onChange(listener);
 
     emit(null, 'INITIAL_SESSION');
     await settle();
@@ -184,7 +142,9 @@ describe('supabaseAuth', () => {
     const { auth, client } = fakeClient();
     auth.signOut.mockResolvedValue({ error: new Error('offline') });
 
-    await expect(supabaseAuth(client).signOut()).resolves.toBeUndefined();
+    await expect(
+      supabaseAuth(client, 'stretch').signOut(),
+    ).resolves.toBeUndefined();
   });
 
   it('signs out this phone only', async () => {
@@ -192,7 +152,7 @@ describe('supabaseAuth', () => {
 
     const { auth, client } = fakeClient();
 
-    await supabaseAuth(client).signOut();
+    await supabaseAuth(client, 'stretch').signOut();
 
     expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
   });
@@ -202,9 +162,11 @@ describe('supabaseAuth', () => {
 
     const { auth, client, functions } = fakeClient();
 
-    await supabaseAuth(client).deleteAccount();
+    await supabaseAuth(client, 'stretch').deleteAccount();
 
-    expect(functions.invoke).toHaveBeenCalledWith('delete-account', undefined);
+    expect(functions.invoke).toHaveBeenCalledWith('delete-account', {
+      body: { app: 'stretch' },
+    });
     expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
   });
 
@@ -214,7 +176,9 @@ describe('supabaseAuth', () => {
     const { auth, client, functions } = fakeClient();
     functions.invoke.mockResolvedValue({ error: failure });
 
-    await expect(supabaseAuth(client).deleteAccount()).rejects.toBe(failure);
+    await expect(supabaseAuth(client, 'stretch').deleteAccount()).rejects.toBe(
+      failure,
+    );
     expect(auth.signOut).not.toHaveBeenCalled();
   });
 });
@@ -264,7 +228,10 @@ describe('supabasePushTokens', () => {
     expect.assertions(1);
 
     const { client, rpc } = fakeClient();
-    rpc.mockResolvedValue({ error: { code: '42501', message: 'denied' } });
+    rpc.mockResolvedValue({
+      data: null,
+      error: { code: '42501', message: 'denied' },
+    });
 
     await expect(
       supabasePushTokens(client, 'stretch').saveToken('token-1'),

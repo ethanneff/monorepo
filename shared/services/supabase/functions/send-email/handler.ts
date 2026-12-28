@@ -1,4 +1,5 @@
-import { apps } from './apps.ts';
+import { apps } from '../_shared/apps.ts';
+import { fail, getText } from '../_shared/http.ts';
 import { templates } from './templates.ts';
 
 type Input = {
@@ -7,16 +8,8 @@ type Input = {
   /** The verified domain that every app sends from. */
   domain: string;
   fetch: (url: string, init: RequestInit) => Promise<Response>;
+  hasAccess: (app: string) => Promise<boolean>;
   user: { email?: string; id: string };
-};
-
-const fail = (status: number, error: string) =>
-  Response.json({ error }, { status });
-
-const getText = (body: unknown, key: string) => {
-  if (typeof body !== 'object' || body === null) return '';
-  const value = new Map<string, unknown>(Object.entries(body)).get(key);
-  return typeof value === 'string' ? value : '';
 };
 
 /** Sends a known template to the signed-in user, never to an address in the request. */
@@ -25,6 +18,7 @@ export const handleSendEmail = async ({
   body,
   domain,
   fetch: send,
+  hasAccess,
   user,
 }: Input) => {
   const app = getText(body, 'app');
@@ -34,6 +28,7 @@ export const handleSendEmail = async ({
   const template = templates.get(name);
   if (!template) return fail(400, 'Unknown template');
   if (!user.email) return fail(400, 'This account has no email');
+  if (!(await hasAccess(app))) return fail(403, 'No access to this app');
 
   const response = await send('https://api.resend.com/emails', {
     body: JSON.stringify({

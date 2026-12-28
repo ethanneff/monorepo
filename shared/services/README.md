@@ -26,7 +26,9 @@ const hasPremium = await services.purchases.hasAccess('premium');
 - Add new event, entitlement and email names to the app's `src/services.types.ts`.
 - Analytics and errors never throw. Handle rejections from `auth`, `purchases`, `push`, `email`, `reminders` and `updates`.
 - Database queries are not here. Put them in the app's `src/data`, using the client from `src/data/client.ts`.
-- The apps share one Supabase project, so a person has one login for all of them. `auth.deleteAccount()` deletes that login and its data in **every** app. The app's screen must say so.
+- The apps share one Supabase project, so a person has one login for all of them. Access is per app: see [Access to each app](#access-to-each-app).
+- `auth.verifyCode()` rejects with `AccessDeniedError` when someone is blocked from this app.
+- `auth.deleteAccount()` deletes this app's data. The login goes too once no app uses it, so the app's screen should say that other apps are not affected.
 - Start an app's own table names with the app's name, such as `stretch_challenges`.
 - Never put private content, such as a journal entry, in event properties or error context.
 
@@ -40,7 +42,7 @@ Use `apps/mobile-stretch` as the example.
    - `src/config.ts`, `src/services.ts`, `src/services.types.ts`, `src/services.web.ts`, `src/data/client.ts`
    - `src/navigation/screens/Services.tsx`
    - `src/__tests__/appConfig.test.ts`
-3. **Name the app.** Set `APP` in `src/services.ts` and add it to `supabase/functions/send-email/apps.ts` in this package. In `app.json`, set the Hot Updater channel to `<app>-production`. The channel is what keeps one app's updates away from another.
+3. **Name the app.** Set `APP` in `src/services.ts` and add it to `supabase/functions/_shared/apps.ts` in this package, and to the `apps` table with a new migration. In `app.json`, set the Hot Updater channel to `<app>-production`. The channel is what keeps one app's updates away from another.
 4. **Update `app.json`** with the service plugins, the two `googleServicesFile` paths and the push entitlement. Call `services.start()` in `index.tsx`. Show the Services screen only outside production. If the app hides its headers, copy the screen from Legacy, which clears the status bar.
 5. **Create the vendor projects.** Each app gets its own Firebase, Sentry and RevenueCat projects. Every app uses the same Supabase, PostHog, Hot Updater and Resend. Save `google-services.json` and `GoogleService-Info.plist` in the app folder. Native builds fail without them.
 6. **Fill in `.env.local`** from `.env.example`. Copy the PostHog, Supabase and Hot Updater values from another app. These values ship inside the app, so use public keys only.
@@ -60,6 +62,29 @@ Run these from the repo root:
 - **JWT signing keys:** use asymmetric keys, or the functions reject every user.
 
 In PostHog, filter by the `App namespace` property to see one app.
+
+### Access to each app
+
+The `app_access` table lists which apps each person can use. Signing in to an app adds its row. The database, not the app, enforces this.
+
+- **Block someone from one app:** set `revoked_at` on their row in the Supabase dashboard. Their other apps keep working. Clear it to let them back in.
+- **Protect every app table** like this, so it checks access and is emptied when someone deletes their account in that app:
+
+```sql
+create table public.stretch_challenges (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid(),
+  app text not null generated always as ('stretch') stored,
+  foreign key (user_id, app) references public.app_access (user_id, app) on delete cascade
+);
+alter table public.stretch_challenges enable row level security;
+grant select, insert, update, delete on public.stretch_challenges to authenticated;
+create policy "own rows" on public.stretch_challenges to authenticated
+  using (user_id = (select auth.uid()) and (select public.has_app_access('stretch')));
+```
+
+- **When sending pushes,** skip people whose `revoked_at` is set.
+- **Anyone who can sign in can join any app** they aren't blocked from. For an invite-only app, stop `join_app` from adding rows for it and add them yourself. For paid features, check `purchases.hasAccess()`.
 
 ## Replace a vendor
 

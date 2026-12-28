@@ -170,11 +170,7 @@ export const ServicesCheck = ({ services }: Properties) => {
         ))}
         <Button
           onPress={handleDelete}
-          title={
-            isDeleting
-              ? 'Really delete my account in every app'
-              : 'Delete account'
-          }
+          title={isDeleting ? 'Really delete my account' : 'Delete account'}
           variant="destructive"
         />
       </ScrollView>

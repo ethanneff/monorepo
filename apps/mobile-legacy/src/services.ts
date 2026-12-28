@@ -35,7 +35,7 @@ export const services = createServices<ServiceNames>({
     firebaseAnalytics(),
     ...(posthogKey ? [posthog({ key: posthogKey })] : []),
   ],
-  auth: supabase && supabaseAuth(supabase),
+  auth: supabase && supabaseAuth(supabase, APP),
   email: supabase && supabaseEmail(supabase, APP),
   errors: [
     crashlytics(),

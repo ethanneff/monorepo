@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { handleSendEmail } from '../handler';
 
-const setup = (status = 200) => {
+const setup = (status = 200, isAllowed = true) => {
   const send = jest.fn<(url: string, init: RequestInit) => Promise<Response>>(
     () =>
       Promise.resolve(new Response('{"message":"secret detail"}', { status })),
@@ -12,6 +12,7 @@ const setup = (status = 200) => {
       body,
       domain: 'apps.example.com',
       fetch: send,
+      hasAccess: () => Promise.resolve(isAllowed),
       user,
     });
   return { handle, send };
@@ -83,6 +84,20 @@ describe('handleSendEmail', () => {
     );
 
     expect(response.status).toBe(400);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('refuses someone without access to the app', async () => {
+    expect.assertions(2);
+
+    const { handle, send } = setup(200, false);
+
+    const response = await handle(
+      { app: 'stretch', template: 'welcome' },
+      user,
+    );
+
+    expect(response.status).toBe(403);
     expect(send).not.toHaveBeenCalled();
   });
 

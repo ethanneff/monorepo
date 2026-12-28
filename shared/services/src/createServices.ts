@@ -127,7 +127,7 @@ export const createServices = <N extends Names = Names>({
     },
     auth: {
       deleteAccount: async () => {
-        // Deleting the user also deletes their saved push tokens.
+        // This also deletes the push tokens saved for this app.
         await auth.deleteAccount();
         identity.change(null);
       },
