@@ -88,6 +88,7 @@ export const MemoriesScreen = () => {
         contentContainerStyle={{
           paddingBottom: spacing.$32,
           paddingHorizontal: spacing.$24,
+          paddingTop: spacing.$24,
         }}
         data={rows}
         getItemType={getType}
@@ -133,7 +134,8 @@ export const MemoriesScreen = () => {
           </View>
         }
         renderItem={renderRow}
-        style={{ marginHorizontal: -spacing.$24 }}
+        // The page's own space, so rows slide under the edges of the screen.
+        style={{ marginHorizontal: -spacing.$24, marginTop: -spacing.$24 }}
       />
     </Page>
   );
