@@ -21,7 +21,8 @@ export type Entry = {
   updatedAt: number;
 };
 
-export type Exclusion = 'goingOut' | 'physical' | 'spending' | 'strangers';
+export type Exclusion =
+  'company' | 'goingOut' | 'physical' | 'spending' | 'strangers';
 
 export type Rating = 1 | 2 | 3 | 4 | 5;
 

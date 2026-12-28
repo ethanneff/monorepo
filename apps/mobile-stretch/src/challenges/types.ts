@@ -4,13 +4,17 @@ export type Challenge = {
   category: Category;
   comfort: Comfort;
   cost: 'free' | 'small';
-  /** A version for someone with limited mobility. */
+  /** The same idea with less to do: less walking, standing, sight, or hearing. */
   easier?: string;
   exclusions: Exclusion[];
   id: string;
+  /** The doing alone, without the trip there. */
   minutes: number;
+  needs?: Need[];
   season?: 'summer' | 'winter';
   text: string;
+  /** Most people would go there specially. */
+  trip?: true;
   why: string;
 };
 
@@ -19,3 +23,9 @@ export type Choices = {
   exclusions: Exclusion[];
   interests: Category[];
 };
+
+/**
+What a day may not have. `company`, other people in the same place, is left
+out by the exclusion of that name; `early` and `job` until switched on.
+*/
+export type Need = 'company' | 'early' | 'job';
