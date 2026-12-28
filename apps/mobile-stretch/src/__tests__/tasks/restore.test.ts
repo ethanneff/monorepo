@@ -24,7 +24,7 @@ describe('task 5: buy, delete the app, and restore', () => {
       'Your plan, Free',
       /^Monthly, \$9\.99 a month/u,
     );
-    see('Renews every month until you cancel');
+    see('Renews monthly until you cancel');
     await tapTwice('Subscribe');
     see('Welcome to Stretch+');
 

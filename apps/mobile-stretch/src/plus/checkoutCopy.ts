@@ -14,7 +14,7 @@ export const checkoutCopy: Partial<
   },
   failed: {
     canRestore: true,
-    text: 'That didn’t go through, so Stretch+ isn’t on. Try again, or restore it if you were charged.',
+    text: 'That didn’t go through. If you were charged anyway, restore it here.',
     tone: 'error',
   },
   notFound: {

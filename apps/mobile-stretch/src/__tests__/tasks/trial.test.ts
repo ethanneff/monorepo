@@ -90,7 +90,7 @@ describe('task 4: start a trial, cancel it, and lapse', () => {
     setStore('cancelled');
     await openApp(phone);
     see('Your free trial has ended', 'You haven’t paid anything');
-    await tap('Skip');
+    await tap('Carry on with the free plan');
     see('Swap again with Stretch+');
 
     expect(sent.errors).toStrictEqual([]);

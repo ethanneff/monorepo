@@ -28,6 +28,7 @@ export const TrialSummary = ({ trial }: Properties) => {
   const { items } = usePlans();
   const [canManage, setCanManage] = useState(true);
   const { endsOn, gains, packageId, willRenew } = trial;
+  // Three fit a line of a small phone, and four make two lines of two.
   const stats = getStats(gains);
   const next = getNext(
     trial,
@@ -82,7 +83,7 @@ export const TrialSummary = ({ trial }: Properties) => {
         title={stats.length === 0 ? 'Your free trial' : 'Your trial so far'}
       >
         {stats.length === 0 ? null : (
-          <Row gap={spacing.$12}>
+          <Row gap={stats.length === 3 ? spacing.$4 : spacing.$12}>
             {stats.map(({ label, value }) => (
               <Stat
                 isOnGradient
