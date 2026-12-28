@@ -40,16 +40,16 @@ export const ClosedChallenge = ({ isHidden, title }: Properties) => (
             />
           ))}
     </View>
-    <View
-      flex={1}
-      paddingTop={spacing.$24}
-    >
-      <Words
-        isOnGradient
-        size="section"
-        textAlign="center"
-        title={title}
-      />
+    <View flex={1}>
+      {/* Its own room, because padding would make this part taller than the first. */}
+      <View paddingTop={spacing.$24}>
+        <Words
+          isOnGradient
+          size="section"
+          textAlign="center"
+          title={title}
+        />
+      </View>
     </View>
   </Gradient>
 );
