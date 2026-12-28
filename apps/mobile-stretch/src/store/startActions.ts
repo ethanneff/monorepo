@@ -1,0 +1,196 @@
+import { randomUUID } from 'expo-crypto';
+import { getJourney } from '@/challenges/journeys';
+import { getChallenge } from '@/challenges/library';
+import { pickDaily } from '@/challenges/pick';
+import { now } from '@/clock';
+import { addDays, getDay } from '@/rules/days';
+import { type Entry } from '@/types';
+import { findDraft, findEntry } from './entries';
+import { getProgress } from './journey';
+import { selectExtras, selectToday } from './selectors';
+import { type Creator, type StartActions, type StretchState } from './types';
+
+const SWAPS_FREE = 1;
+const SWAPS_PLUS = 3;
+const EXTRAS_PLUS = 3;
+
+const makeEntry = (
+  entry: Pick<Entry, 'challengeId' | 'day' | 'source'>,
+): Entry => ({
+  ...entry,
+  id: randomUUID(),
+  status: 'active',
+  updatedAt: now(),
+});
+
+const pick = (
+  { choices, entries, seed }: StretchState,
+  today: string,
+): string => {
+  // The picker skips what was swapped today. Extras and the first challenge of
+  // today must not come back either.
+  const history = Object.values(entries).map((entry): Entry =>
+    entry.day === today ? { ...entry, status: 'swapped' } : entry,
+  );
+
+  return pickDaily({ choices, entries: history, seed, today }).id;
+};
+
+export const createStartActions: Creator<StartActions> = (set, get) => {
+  const add = (entry: Entry): Entry => {
+    set((state) => {
+      state.entries[entry.id] = entry;
+    });
+
+    return entry;
+  };
+
+  const isInUse = ({ id, status }: Entry): boolean =>
+    status === 'done' || Boolean(findDraft(get(), id));
+
+  return {
+    openToday: (isPlus) => {
+      const state = get();
+      const today = getDay(now());
+      const entry = selectToday(state, today);
+
+      if (entry) {
+        return entry;
+      }
+
+      const { journey } = state;
+      const next =
+        journey && today >= journey.startedOn
+          ? getProgress(state, isPlus).challengeId
+          : undefined;
+
+      return add(
+        makeEntry({
+          challengeId: next ?? pick(state, today),
+          day: today,
+          source: next === undefined ? 'daily' : 'journey',
+        }),
+      );
+    },
+    startExtra: (challengeId, isPlus) => {
+      if (!isPlus) {
+        return 'needsPlus';
+      }
+
+      if (!getChallenge(challengeId)) {
+        return 'missing';
+      }
+
+      const day = getDay(now());
+      const extras = selectExtras(get(), day);
+
+      if (extras.some((extra) => extra.challengeId === challengeId)) {
+        return 'done';
+      }
+
+      if (extras.length >= EXTRAS_PLUS) {
+        return 'limit';
+      }
+
+      add(makeEntry({ challengeId, day, source: 'extra' }));
+
+      return 'done';
+    },
+    startFirst: (challengeId) => {
+      const first = Object.values(get().entries).find(
+        ({ source }) => source === 'first',
+      );
+
+      if (!first) {
+        return add(
+          makeEntry({ challengeId, day: getDay(now()), source: 'first' }),
+        );
+      }
+
+      return first.challengeId === challengeId || isInUse(first)
+        ? first
+        : add({ ...first, challengeId, updatedAt: now() });
+    },
+    startJourney: (id, isPlus) => {
+      if (!getJourney(id)) {
+        return 'missing';
+      }
+
+      const state = get();
+
+      if (
+        state.journey?.id === id &&
+        getProgress(state, isPlus).challengeId !== undefined
+      ) {
+        return 'done';
+      }
+
+      if (
+        !isPlus &&
+        Object.values(state.entries).some(
+          ({ source, status }) => source === 'journey' && status === 'done',
+        )
+      ) {
+        return 'needsPlus';
+      }
+
+      const today = getDay(now());
+      const entry = selectToday(state, today);
+      const isWaiting = entry !== undefined && isInUse(entry);
+
+      set((draft) => {
+        draft.journey = {
+          id,
+          startedOn: isWaiting ? addDays(today, 1) : today,
+        };
+
+        const { challengeId } = getProgress(draft, isPlus);
+
+        if (entry && !isWaiting) {
+          Object.assign(draft.entries[entry.id], {
+            challengeId,
+            source: 'journey',
+            updatedAt: now(),
+          });
+        }
+      });
+
+      return 'done';
+    },
+    swap: (id, isPlus) => {
+      const old = findEntry(get(), id);
+
+      if (
+        old?.status !== 'active' ||
+        (old.source !== 'daily' && old.source !== 'journey')
+      ) {
+        return 'missing';
+      }
+
+      const { day, source } = old;
+      const swaps = Object.values(get().entries).filter(
+        (entry) => entry.day === day && entry.status === 'swapped',
+      ).length;
+
+      if (swaps >= SWAPS_PLUS) {
+        return 'limit';
+      }
+
+      if (!isPlus && swaps >= SWAPS_FREE) {
+        return 'needsPlus';
+      }
+
+      const fresh = makeEntry({ challengeId: pick(get(), day), day, source });
+
+      set((state) => {
+        Object.assign(state.entries[id], {
+          status: 'swapped',
+          updatedAt: fresh.updatedAt,
+        });
+        state.entries[fresh.id] = fresh;
+      });
+
+      return 'done';
+    },
+  };
+};
