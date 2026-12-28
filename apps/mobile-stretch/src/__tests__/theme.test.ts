@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { useStore } from '@shared/store';
 import { type ColorName, type Theme } from '@shared/utils';
 import { Appearance } from 'react-native';
+import app from '../../app.json';
 import {
   followPhoneOnFirstLaunch,
+  fonts,
   gradientForeground,
   gradients,
   palette,
@@ -105,6 +107,35 @@ describe('gradients', () => {
       expect(Math.min(...contrasts)).toBeGreaterThanOrEqual(4.5);
     },
   );
+});
+
+describe('fonts', () => {
+  const embedded = app.expo.plugins.flatMap((plugin) =>
+    typeof plugin !== 'string' &&
+    typeof plugin[1] === 'object' &&
+    'android' in plugin[1]
+      ? [plugin[1]]
+      : [],
+  );
+  const families = embedded.flatMap(({ android }) => android.fonts);
+  const files = families.flatMap(({ fontDefinitions }) =>
+    fontDefinitions.map((definition) => definition.path),
+  );
+
+  it('are all built into the app', () => {
+    const used = Object.values(fonts).flatMap((weights) =>
+      Object.values(weights),
+    );
+
+    expect(new Set(used)).toStrictEqual(
+      new Set(families.map(({ fontFamily }) => fontFamily)),
+    );
+  });
+
+  it('come from the same files on both phones', () => {
+    expect(files).toHaveLength(4);
+    expect(embedded.flatMap(({ ios }) => ios.fonts)).toStrictEqual(files);
+  });
 });
 
 describe('followPhoneOnFirstLaunch', () => {

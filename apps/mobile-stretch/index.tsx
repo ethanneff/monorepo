@@ -4,11 +4,11 @@ import { registerRootComponent } from 'expo';
 import { enableFreeze } from 'react-native-screens';
 import { App } from './src/App';
 import { services } from './src/services';
-import { followPhoneOnFirstLaunch, palette } from './src/theme';
+import { followPhoneOnFirstLaunch, fonts, palette } from './src/theme';
 
 enableFreeze(true);
 gestureHandler();
-configureTheme(palette);
+configureTheme(palette, { fonts });
 followPhoneOnFirstLaunch();
 services.start();
 registerRootComponent(App);

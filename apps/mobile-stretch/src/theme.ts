@@ -1,3 +1,4 @@
+import { type Fonts } from '@shared/components';
 import { useStore } from '@shared/store';
 import { type ColorName, type Theme } from '@shared/utils';
 
@@ -66,6 +67,14 @@ export const gradients = {
 
 /** The text color on every gradient, in both themes. */
 export const gradientForeground = '#ffffff';
+
+// Syne's extrabold is too wide for long words on a phone. Phones use the nearest
+// weight a family has, so the largest headings show its bold.
+/** Built into the app by the `expo-font` plugin in app.json. */
+export const fonts = {
+  body: { medium: 'Figtree', regular: 'Figtree' },
+  headings: { extrabold: 'Syne', semibold: 'Syne' },
+} satisfies Fonts;
 
 /** Uses the phone's light or dark setting until the person picks one. */
 export const followPhoneOnFirstLaunch = () => {

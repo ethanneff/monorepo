@@ -25,6 +25,49 @@
     "plugins": [
       "expo-asset",
       [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              {
+                "fontFamily": "Figtree",
+                "fontDefinitions": [
+                  {
+                    "path": "../../node_modules/@expo-google-fonts/figtree/400Regular/Figtree_400Regular.ttf",
+                    "weight": 400
+                  },
+                  {
+                    "path": "../../node_modules/@expo-google-fonts/figtree/500Medium/Figtree_500Medium.ttf",
+                    "weight": 500
+                  }
+                ]
+              },
+              {
+                "fontFamily": "Syne",
+                "fontDefinitions": [
+                  {
+                    "path": "../../node_modules/@expo-google-fonts/syne/600SemiBold/Syne_600SemiBold.ttf",
+                    "weight": 600
+                  },
+                  {
+                    "path": "../../node_modules/@expo-google-fonts/syne/700Bold/Syne_700Bold.ttf",
+                    "weight": 700
+                  }
+                ]
+              }
+            ]
+          },
+          "ios": {
+            "fonts": [
+              "../../node_modules/@expo-google-fonts/figtree/400Regular/Figtree_400Regular.ttf",
+              "../../node_modules/@expo-google-fonts/figtree/500Medium/Figtree_500Medium.ttf",
+              "../../node_modules/@expo-google-fonts/syne/600SemiBold/Syne_600SemiBold.ttf",
+              "../../node_modules/@expo-google-fonts/syne/700Bold/Syne_700Bold.ttf"
+            ]
+          }
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#ffffff",
