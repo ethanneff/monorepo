@@ -9,11 +9,10 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { gradientForeground, gradients } from '@/theme';
-import { categories } from '@/ui/categories';
-import { Glyph } from '@/ui/Glyph';
 import { GradientCard } from '@/ui/GradientCard';
 import { useTextSize } from '@/ui/useTextSize';
 import { Words } from '@/ui/Words';
+import { DrawnDoor } from './DrawnDoor';
 
 const CAPTION = 'A week with one new thing in it';
 const MEMORY = 'Drew our front door from memory';
@@ -55,12 +54,12 @@ export const WideDay = () => {
     <GradientCard
       accessibilityLabel={`${CAPTION}: ${MEMORY}`}
       fills
-      minHeight={200}
     >
       <View
         flexDirection="row"
         flexGrow={1}
         gap={spacing.$8}
+        minHeight={160}
       >
         {days.map((day) => (
           <Animated.View
@@ -89,11 +88,7 @@ export const WideDay = () => {
                   memoryStyle,
                 ]}
               >
-                <Glyph
-                  color={INK}
-                  name={categories.creative.icon}
-                  size={28}
-                />
+                <DrawnDoor color={INK} />
                 {/* Large words would not fit in a day. */}
                 {isLarge ? null : (
                   <Words

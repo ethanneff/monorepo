@@ -14,6 +14,7 @@ import { confirm } from '@/ui/confirm';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
+import { useTextSize } from '@/ui/useTextSize';
 import { words } from '@/words';
 import { describeDeleted } from './deletionText';
 import { explainDeletion } from './signInText';
@@ -24,6 +25,7 @@ export const DeleteAccountScreen = () => {
   const navigation = useAppNavigation();
   const pageRef = useRef<KeyboardAwareScrollViewRef>(null);
   const { state } = useAccount();
+  const { isShort } = useTextSize();
   const [isDeleting, setIsDeleting] = useState(false);
   const [problem, setProblem] = useState<string>();
   const hasAccount = state === 'signedIn';
@@ -105,12 +107,14 @@ export const DeleteAccountScreen = () => {
       lead={`This deletes your notes, photos, points, and choices ${hasAccount ? 'from this phone and from your account' : 'from this phone'}. It can’t be undone.`}
       scrollRef={pageRef}
       second={
-        <ActionButton
-          kind="destructive"
-          loading={isDeleting}
-          onPress={handleDelete}
-          title={hasAccount ? 'Delete my account' : 'Delete everything'}
-        />
+        <View paddingTop={isShort ? 0 : spacing.$8}>
+          <ActionButton
+            kind="destructive"
+            loading={isDeleting}
+            onPress={handleDelete}
+            title={hasAccount ? 'Delete my account' : 'Delete everything'}
+          />
+        </View>
       }
       title={hasAccount ? 'Delete your account?' : 'Delete everything?'}
     >
