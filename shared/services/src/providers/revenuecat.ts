@@ -16,6 +16,8 @@ type Options = {
   isLinkedToAnalytics?: boolean;
 };
 
+/** Apple's page for the card. Google has it on the page of the plans. */
+const APP_STORE_CARD_URL = 'https://apps.apple.com/account/billing';
 const APP_STORE_URL = 'https://apps.apple.com/account/subscriptions';
 const PLAY_STORE_URL = 'https://play.google.com/store/account/subscriptions';
 
@@ -196,7 +198,7 @@ export const revenuecat = ({
   getSubscription: async (entitlement, options) => {
     const found = await getEntitlement(entitlement, options);
     if (!found) return { isActive: false, isTrial: false, willRenew: false };
-    const { answeredAt, info, isActive } = found;
+    const { answeredAt, info, isActive, isRefunded, paymentFailed } = found;
     const packageId = await findPackageId(info);
     return {
       answeredAt,
@@ -206,7 +208,9 @@ export const revenuecat = ({
       ...(info.expirationDateMillis !== null && {
         endsAt: info.expirationDateMillis,
       }),
+      ...(isRefunded && { isRefunded }),
       ...(packageId && { packageId }),
+      ...(paymentFailed && { paymentFailed }),
     };
   },
   hasAccess: async (entitlement) => {
@@ -216,7 +220,11 @@ export const revenuecat = ({
   identify: async ({ id }) => {
     await reach(Purchases.logIn(id));
   },
-  manage: async () => {
+  manage: async (page) => {
+    if (page === 'payment' && Platform.OS === 'ios') {
+      await Linking.openURL(APP_STORE_CARD_URL);
+      return;
+    }
     const storeUrl = Platform.OS === 'ios' ? APP_STORE_URL : PLAY_STORE_URL;
     await Linking.openURL((await getManagementUrl()) ?? storeUrl);
   },

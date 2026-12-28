@@ -27,6 +27,8 @@ export type StandIn =
   | 'expired'
   | 'failing'
   | 'free'
+  | 'grace'
+  | 'hold'
   | 'offline'
   | 'pending'
   | 'plus'

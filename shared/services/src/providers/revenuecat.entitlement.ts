@@ -1,4 +1,7 @@
-import Purchases, { type CustomerInfo } from 'react-native-purchases';
+import Purchases, {
+  type CustomerInfo,
+  type PurchasesEntitlementInfo,
+} from 'react-native-purchases';
 import { reach } from './revenuecat.reach';
 
 /** RevenueCat trusts the phone's clock over data older than this. */
@@ -6,6 +9,24 @@ const CLOCK_LIMIT = 3 * 24 * 60 * 60 * 1000;
 
 /** Time zones and slow clocks stay below this. */
 const CLOCK_SLACK = 24 * 60 * 60 * 1000;
+
+/**
+Apple tries a card again for 60 days. Google's extra days and its hold on the
+account add up to 60 as well.
+*/
+const RETRY_LIMIT = 60 * 24 * 60 * 60 * 1000;
+
+/** Someone who cancelled after the payment failed is not asked for it again. */
+const canStillPay = (
+  {
+    billingIssueDetectedAtMillis: failedAt,
+    unsubscribeDetectedAtMillis: cancelledAt,
+  }: PurchasesEntitlementInfo,
+  answeredAt: number,
+) =>
+  failedAt !== null &&
+  answeredAt - failedAt <= RETRY_LIMIT &&
+  (cancelledAt ?? 0) <= failedAt;
 
 const findEntitlement = (
   { entitlements, requestDate, subscriptionsByProductIdentifier }: CustomerInfo,
@@ -26,12 +47,15 @@ const findEntitlement = (
     info.expirationDateMillis ?? 0,
     graceEnd ? Date.parse(graceEnd) : 0,
   );
+  const isRefunded = Boolean(subscription?.refundedAt);
   return {
     answeredAt,
     info,
     isActive,
+    isRefunded,
     /** It had time left when the server answered, and no refund explains it. */
-    isUnsure: !isActive && !subscription?.refundedAt && endsAt > answeredAt,
+    isUnsure: !isActive && !isRefunded && endsAt > answeredAt,
+    paymentFailed: !isRefunded && canStillPay(info, answeredAt),
   };
 };
 

@@ -30,6 +30,8 @@ const sections: {
       { link: 'cancelled', title: 'Cancelled, 5 days left' },
       { link: 'expired', title: 'Expired yesterday' },
       { link: 'refunded', title: 'Refunded' },
+      { link: 'grace', title: 'Card failed, Stretch+ still on' },
+      { link: 'hold', title: 'Card failed, Stretch+ off' },
       { link: 'failing', title: 'Payments fail' },
       { link: 'pending', title: 'Payments wait to be approved' },
       { link: 'offline', title: 'Store is offline' },

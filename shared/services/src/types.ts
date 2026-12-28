@@ -63,8 +63,8 @@ export type PurchasesProvider = Linked & {
     options?: { skipSaved?: boolean },
   ) => Promise<Subscription>;
   hasAccess: (entitlement: string) => Promise<boolean>;
-  /** Opens the store's own page, where people change or cancel. */
-  manage: () => Promise<void>;
+  /** Opens the store's page for changing or cancelling, or for changing the card. */
+  manage: (page?: 'payment' | 'plans') => Promise<void>;
   /** Calls back when purchases may have changed. Returns a function that stops. */
   onChange: (listener: () => void) => () => void;
   /**
@@ -155,6 +155,8 @@ export type Subscription = {
   /** When the trial or paid time ends or ended. Left out for lifetime access. */
   endsAt?: number;
   isActive: boolean;
+  /** The store gave the money back. */
+  isRefunded?: boolean;
   /**
   Can stay true for up to 3 days after `endsAt`, until the phone learns whether
   the trial became a paid plan. Check `endsAt` before saying how much is left.
@@ -162,6 +164,11 @@ export type Subscription = {
   isTrial: boolean;
   /** Left out when the package is no longer offered or can't be loaded. */
   packageId?: string;
+  /**
+  A renewal could not be paid, and the store may still try again. The person did
+  not leave, though `willRenew` is false. `isActive` says whether access goes on.
+  */
+  paymentFailed?: boolean;
   willRenew: boolean;
 };
 

@@ -24,6 +24,8 @@ const stores: Record<StandIn, true> = {
   expired: true,
   failing: true,
   free: true,
+  grace: true,
+  hold: true,
   offline: true,
   pending: true,
   plus: true,

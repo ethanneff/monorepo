@@ -108,12 +108,12 @@ describe('revenuecat renewal', () => {
         requestedAt: now,
         subscription: refund,
       }),
-      { endsAt: later, isActive: false },
+      { endsAt: later, isActive: false, isRefunded: true },
     ],
     [
       'refunded and the clock is over 3 days ahead',
       customerInfo(inactive, { subscription: refund }),
-      { endsAt: trialEnd, isActive: false },
+      { endsAt: trialEnd, isActive: false, isRefunded: true },
     ],
   ])('when the server says it is %s', (_name, fetched, expected) => {
     beforeEach(() => {

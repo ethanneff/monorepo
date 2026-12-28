@@ -27,6 +27,9 @@ type Plan = '$rc_annual' | '$rc_monthly';
 
 const TRIAL_DAYS = 14;
 const CANCELLED_DAYS = 5;
+/** How long the store leaves Stretch+ on, and how long it tries the card. */
+const GRACE_DAYS = 16;
+const RETRY_DAYS = 60;
 
 const year: Package = {
   amount: 39.99,
@@ -99,11 +102,25 @@ const describe = ({
     case 'expired': {
       return { ...none, endsAt: addDays(since, -1), packageId: plan };
     }
+    // The trial ended yesterday, and the first payment failed.
+    case 'grace':
+    case 'hold': {
+      const isActive = state === 'grace' && now() <= addDays(since, GRACE_DAYS);
+
+      return {
+        endsAt: addDays(since, -1),
+        isActive,
+        isTrial: isActive,
+        packageId: plan,
+        willRenew: false,
+        ...(now() <= addDays(since, RETRY_DAYS) && { paymentFailed: true }),
+      };
+    }
     case 'plus': {
       return renew(since, plan);
     }
     case 'refunded': {
-      return { ...none, endsAt: since, packageId: plan };
+      return { ...none, endsAt: since, isRefunded: true, packageId: plan };
     }
     case 'trial': {
       const end = addDays(since, TRIAL_DAYS);
@@ -127,7 +144,7 @@ const describe = ({
 /**
 A made-up store. A year starts with the trial for someone who is `free`,
 `failing` sells nothing, `pending` waits for a payment to be approved, `offline`
-answers nothing, and for `trialUsed`, restoring finds a plan bought on another
+answers nothing, a card failed for `grace` and `hold`, and for `trialUsed`, restoring finds a plan bought on another
 phone.
 */
 export const standInStore = ({
@@ -185,7 +202,15 @@ export const standInStore = ({
 
       return isActive;
     },
-    manage: async () => {
+    manage: async (page) => {
+      if (page === 'payment') {
+        if (await ask('Pay with another card?', 'Change it')) {
+          change({ plan: memory.saved.plan, state: 'plus' });
+        }
+
+        return;
+      }
+
       const { endsAt, isTrial, willRenew } = describe(memory.saved);
 
       if (!willRenew || !(await ask('Cancel Stretch+?', 'Cancel it'))) {

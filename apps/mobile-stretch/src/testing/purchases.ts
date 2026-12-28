@@ -33,7 +33,7 @@ export const switchStores = (real?: PurchasesProvider): PurchasesProvider => {
     getSubscription: (entitlement) => pick().getSubscription(entitlement),
     hasAccess: (entitlement) => pick().hasAccess(entitlement),
     identify: (user) => real.identify?.(user),
-    manage: () => pick().manage(),
+    manage: (page) => pick().manage(page),
     onChange: (listener) => {
       const stops = [real.onChange(listener), standIn.onChange(listener)];
 

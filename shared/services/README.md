@@ -27,7 +27,8 @@ const hasPremium = await services.purchases.hasAccess('premium');
 - Analytics and errors never throw. Handle rejections from `auth`, `purchases`, `push`, `email`, `reminders` and `updates`.
 - Show a trial only when a package has `trialDays`. It is left out when the person has used the trial or the store can't say. A trial counted in months shows 28 days for each, so it never promises too many.
 - Take the price from `price`, which the store formats. Use `amount` only for sums, such as the price per month.
-- After someone cancels, `getSubscription()` stays `isActive` with `willRenew: false` until `endsAt`. A failed payment also turns `willRenew` off.
+- After someone cancels, `getSubscription()` stays `isActive` with `willRenew: false` until `endsAt`. A failed payment also turns `willRenew` off, so check `paymentFailed` first: that person did not leave. The store can try the card for 60 days, so never promise that nothing will be charged. `manage('payment')` opens the page where they change the card.
+- `isRefunded` tells money given back apart from a plan that ended.
 - `hasAccess()` and `getSubscription()` reject when the phone is offline and its saved data can't tell whether a plan renewed. Never treat a rejection as "not subscribed".
 - `purchases` rejects with `OfflineError` when the phone has no connection. Report anything else.
 - `purchases.purchase()` answers `pending` when a bank, a parent, or a cash payment has to say yes first. Say that it has started. `onChange` calls back when access arrives.

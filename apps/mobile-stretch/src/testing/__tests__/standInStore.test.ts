@@ -58,7 +58,9 @@ describe('standInStore', () => {
     ['plus', { isActive: true, isTrial: false, willRenew: true }, 365],
     ['cancelled', { isActive: true, isTrial: false, willRenew: false }, 5],
     ['expired', { isActive: false, isTrial: false, willRenew: false }, -1],
-    ['refunded', { isActive: false, isTrial: false, willRenew: false }, 0],
+    ['refunded', { isActive: false, isRefunded: true, willRenew: false }, 0],
+    ['grace', { isActive: true, paymentFailed: true, willRenew: false }, -1],
+    ['hold', { isActive: false, paymentFailed: true, willRenew: false }, -1],
   ] as const)('describes %s', async (state, expected, days) => {
     const store = standInStore();
 
@@ -85,6 +87,30 @@ describe('standInStore', () => {
       });
     },
   );
+
+  it('goes on once a failed card is changed', async () => {
+    const store = standInStore();
+
+    store.set('hold');
+    await store.manage('payment');
+
+    await expect(read(store)).resolves.toMatchObject({
+      isActive: true,
+      willRenew: true,
+    });
+  });
+
+  it('stops trying a failed card after 60 days', async () => {
+    const store = standInStore();
+
+    store.set('grace');
+    setClockOffset(61 * DAY);
+
+    const subscription = await read(store);
+
+    expect(subscription.isActive).toBe(false);
+    expect(subscription).not.toHaveProperty('paymentFailed');
+  });
 
   it('answers nothing offline', async () => {
     const store = standInStore();
