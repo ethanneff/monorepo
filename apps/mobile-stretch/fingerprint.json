@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "60bd4a8a85018ba8e04ddeb8e0f51304a89dbcce38383e856c672e4043af1119",
+    "hash": "2ce24b112a95d2365a157ab3bbbc40119cd553be324281f24979350dab9bf83a",
     "sources": [
       {
         "type": "contents",
@@ -173,6 +173,13 @@
       },
       {
         "type": "contents",
+        "id": "dependency:expo-image-picker",
+        "contents": "expo-image-picker@58.0.10",
+        "reasons": ["native-dependency"],
+        "hash": "722b539910524940658602b36f695aba0c3fdfe985aad8cd79012c39149014ee"
+      },
+      {
+        "type": "contents",
         "id": "dependency:expo-json-utils",
         "contents": "expo-json-utils@58.0.1",
         "reasons": ["native-dependency"],
@@ -226,6 +233,13 @@
         "contents": "expo-notifications@58.1.12",
         "reasons": ["native-dependency"],
         "hash": "68f1c5e301687705a7e23ab073076f6cb84378700215e2e00f350737b5b4b8e7"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:expo-sharing",
+        "contents": "expo-sharing@58.0.25",
+        "reasons": ["native-dependency"],
+        "hash": "e66d5cf66fb20fa8ae009009614d0360a8cee3977c9f65f880987ae9bb14f452"
       },
       {
         "type": "contents",
@@ -348,6 +362,13 @@
       },
       {
         "type": "contents",
+        "id": "dependency:react-native-view-shot",
+        "contents": "react-native-view-shot@6.1.1",
+        "reasons": ["native-dependency"],
+        "hash": "64827b7cb1599836b2081b4cd54e1cf9410c7b3fd417f0b9233eec74564c59db"
+      },
+      {
+        "type": "contents",
         "id": "dependency:react-native-webview",
         "contents": "react-native-webview@14.0.1",
         "reasons": ["native-dependency"],
@@ -378,7 +399,7 @@
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "66412602208d698d130a1fff58125aa815a3d87dc4d88896abde47fe77b122a8",
+    "hash": "266e22f5c1732faa1bdad5239c070aafe0787271d9feaa3103052973e87068d1",
     "sources": [
       {
         "type": "contents",
@@ -550,6 +571,20 @@
       },
       {
         "type": "contents",
+        "id": "dependency:expo-image-loader",
+        "contents": "expo-image-loader@58.0.3",
+        "reasons": ["native-dependency"],
+        "hash": "fbe5c67ebdbb384d6893be26d84937d100635542f4a17372222613440dd669f7"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:expo-image-picker",
+        "contents": "expo-image-picker@58.0.10",
+        "reasons": ["native-dependency"],
+        "hash": "722b539910524940658602b36f695aba0c3fdfe985aad8cd79012c39149014ee"
+      },
+      {
+        "type": "contents",
         "id": "dependency:expo-json-utils",
         "contents": "expo-json-utils@58.0.1",
         "reasons": ["native-dependency"],
@@ -596,6 +631,13 @@
         "contents": "expo-notifications@58.1.12",
         "reasons": ["native-dependency"],
         "hash": "68f1c5e301687705a7e23ab073076f6cb84378700215e2e00f350737b5b4b8e7"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:expo-sharing",
+        "contents": "expo-sharing@58.0.25",
+        "reasons": ["native-dependency"],
+        "hash": "e66d5cf66fb20fa8ae009009614d0360a8cee3977c9f65f880987ae9bb14f452"
       },
       {
         "type": "contents",
@@ -708,6 +750,13 @@
         "contents": "react-native-screens@4.31.0",
         "reasons": ["native-dependency"],
         "hash": "baf22ff33e520cea1b4b9039dc8261eb3dcc713ee14717929a8b2a1877c2e0cc"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:react-native-view-shot",
+        "contents": "react-native-view-shot@6.1.1",
+        "reasons": ["native-dependency"],
+        "hash": "64827b7cb1599836b2081b4cd54e1cf9410c7b3fd417f0b9233eec74564c59db"
       },
       {
         "type": "contents",

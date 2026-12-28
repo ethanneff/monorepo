@@ -14,7 +14,7 @@
     "icon": "src/assets/images/icon.png",
     "ios": {
       "bundleIdentifier": "com.ethanneff.mobile.stretch",
-      "supportsTablet": true,
+      "supportsTablet": false,
       "googleServicesFile": "./GoogleService-Info.plist",
       "entitlements": {
         "aps-environment": "production"
@@ -23,6 +23,14 @@
     "name": "Stretch",
     "orientation": "portrait",
     "plugins": [
+      [
+        "expo-dev-client",
+        {
+          "showMenuAtLaunch": false,
+          "skipOnboarding": true,
+          "toolsButton": false
+        }
+      ],
       "expo-asset",
       [
         "expo-font",
@@ -95,6 +103,15 @@
           }
         }
       ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Stretch uses the camera when you take a photo to keep with a challenge.",
+          "microphonePermission": false,
+          "photosPermission": "Stretch opens your photos when you pick one to keep with a challenge. It stays on this phone."
+        }
+      ],
+      "expo-sharing",
       "expo-notifications",
       [
         "@hot-updater/expo",
@@ -103,7 +120,7 @@
         }
       ]
     ],
-    "scheme": "mobile-stretch",
+    "scheme": "stretch",
     "slug": "mobile-stretch",
     "userInterfaceStyle": "automatic",
     "version": "1.0.0",
