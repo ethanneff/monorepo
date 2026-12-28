@@ -2,7 +2,8 @@
 
 # Exports release bundles and fails if test code is inside: one for production,
 # and one with the environment a leftover .env.local gives. To see it fail, run
-# it as `check-bundle.sh staging`.
+# it as `check-bundle.sh staging`. Then compiles production for Hermes, which
+# refuses some code that other engines run.
 
 set -e
 
@@ -47,5 +48,16 @@ else
   check production
   check development
 fi
-
 echo 'No test code in the release bundles'
+
+# A separate export, because Metro writes different code for bytecode.
+EXPO_PUBLIC_ENVIRONMENT=production pnpm exec expo export --clear \
+  --platform ios --platform android --output-dir "$folder/bytecode"
+
+for platform in ios android; do
+  if [ -z "$(find "$folder/bytecode/_expo/static/js/$platform" -name '*.hbc')" ]; then
+    echo "The $platform bundle was not compiled for Hermes" >&2
+    exit 1
+  fi
+done
+echo 'The release bundles compile for Hermes'
