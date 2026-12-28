@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it } from '@jest/globals';
-import appConfig from '../../app.config';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import appConfig, { keys } from '../../app.config';
 
 const context = {
   config: { name: 'Stretch', slug: 'mobile-stretch' },
@@ -8,11 +11,29 @@ const context = {
   staticConfigPath: null,
 };
 
+/** A production build with every key, and these terms. */
+const buildWith = (terms: string) => {
+  const projectRoot = mkdtempSync(path.join(tmpdir(), 'stretch-'));
+
+  mkdirSync(path.join(projectRoot, 'legal'));
+  writeFileSync(path.join(projectRoot, 'legal/privacy.md'), '# Privacy');
+  writeFileSync(path.join(projectRoot, 'legal/terms.md'), terms);
+  process.env.EXPO_PUBLIC_ENVIRONMENT = 'production';
+
+  for (const key of keys) {
+    process.env[key] = 'key';
+  }
+
+  return () => appConfig({ ...context, projectRoot });
+};
+
 describe('appConfig', () => {
   afterEach(() => {
-    process.env = Object.assign(process.env, { NODE_ENV: 'test' });
-    delete process.env.EXPO_PUBLIC_ENVIRONMENT;
-    delete process.env.EXPO_PUBLIC_POSTHOG_KEY;
+    Object.assign(process.env, { NODE_ENV: 'test' });
+
+    for (const key of [...keys, 'CHECK_BUNDLE', 'EXPO_PUBLIC_ENVIRONMENT']) {
+      Reflect.deleteProperty(process.env, key);
+    }
   });
 
   it('names every missing key in a production build', () => {
@@ -43,6 +64,30 @@ describe('appConfig', () => {
     expect(() => appConfig(context)).toThrow(
       'EXPO_PUBLIC_ENVIRONMENT must be production or staging',
     );
+  });
+
+  it('stops a production build whose legal text has a blank', () => {
+    expect.assertions(1);
+
+    expect(buildWith('# Terms\n\n[TO FILL IN: address]')).toThrow(
+      'Fill in the [TO FILL IN] blank in legal/terms.md',
+    );
+  });
+
+  it('builds for production once the blank is filled in', () => {
+    expect.assertions(1);
+
+    expect(buildWith('# Terms\n\n1 Main Street')()).toStrictEqual(
+      context.config,
+    );
+  });
+
+  it('lets the check of the bundle run with a blank', () => {
+    expect.assertions(1);
+
+    process.env.CHECK_BUNDLE = 'true';
+
+    expect(buildWith('# Terms\n\n[TO FILL IN: address]')).not.toThrow();
   });
 
   it('allows missing keys in a staging build', () => {

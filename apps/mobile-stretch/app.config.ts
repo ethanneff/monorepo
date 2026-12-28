@@ -1,6 +1,8 @@
 import { type ConfigContext, type ExpoConfig } from 'expo/config';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
-const keys = [
+export const keys = [
   'EXPO_PUBLIC_SENTRY_DSN',
   'EXPO_PUBLIC_POSTHOG_KEY',
   'EXPO_PUBLIC_SUPABASE_URL',
@@ -11,8 +13,16 @@ const keys = [
   'EXPO_PUBLIC_HOT_UPDATER_KEY',
 ];
 
-/** Stops a build that would ship with a service turned off or with test tools. */
-const appConfig = ({ config }: Pick<ConfigContext, 'config'>) => {
+const legal = ['legal/privacy.md', 'legal/terms.md'];
+
+/**
+Stops a build that would ship with a service turned off, with test tools, or
+with a blank in what people agree to.
+*/
+const appConfig = ({
+  config,
+  projectRoot,
+}: Pick<ConfigContext, 'config' | 'projectRoot'>) => {
   const isRelease = process.env.NODE_ENV === 'production';
   // A release build that forgets the variable counts as production.
   const environment = String(
@@ -22,9 +32,8 @@ const appConfig = ({ config }: Pick<ConfigContext, 'config'>) => {
   // `expo export --platform web` ships no services, so it needs no keys.
   const isWeb = process.argv.includes('web');
   // `pnpm check:bundle` proves that this stop is not the only one.
-  const isAllowed =
-    ['production', 'staging'].includes(environment) ||
-    process.env.CHECK_BUNDLE === 'true';
+  const isCheck = process.env.CHECK_BUNDLE === 'true';
+  const isAllowed = ['production', 'staging'].includes(environment) || isCheck;
   if (isRelease && !isWeb && !isAllowed) {
     throw new Error(
       `EXPO_PUBLIC_ENVIRONMENT must be production or staging in a release build, not "${environment}". Check .env.local.`,
@@ -32,6 +41,20 @@ const appConfig = ({ config }: Pick<ConfigContext, 'config'>) => {
   }
   if (environment === 'production' && !isWeb && missing.length > 0) {
     throw new Error(`Missing keys: ${missing.join(', ')}`);
+  }
+
+  if (environment === 'production' && !isWeb && !isCheck) {
+    const blanks = legal.filter((file) =>
+      readFileSync(path.join(projectRoot, file), 'utf8').includes(
+        '[TO FILL IN',
+      ),
+    );
+
+    if (blanks.length > 0) {
+      throw new Error(
+        `Fill in the [TO FILL IN] blank in ${blanks.join(' and ')}, then run \`node src/legal/generate.ts\`.`,
+      );
+    }
   }
   return config as ExpoConfig;
 };
