@@ -76,12 +76,16 @@ export const PlanSection = () => {
       )}
       {problem ? (
         <Notice
+          isNew
           text={problem}
           tone={status === 'restoreFailed' ? 'error' : 'info'}
         />
       ) : null}
       {hasRestored && status === 'idle' && isPlus ? (
-        <Notice text="Stretch+ is on." />
+        <Notice
+          isNew
+          text="Stretch+ is on."
+        />
       ) : null}
     </View>
   );

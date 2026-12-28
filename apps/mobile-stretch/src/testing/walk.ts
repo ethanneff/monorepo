@@ -108,22 +108,24 @@ export const type = async (label: string, text: string): Promise<void> => {
   await wait();
 };
 
-/** What the phone asks or says over the app. */
-export const readAlert = (): string => {
-  const [title = '', detail = ''] = getApp().alerts.at(-1) ?? [];
+/** What the app asks or says in a box over the screen. */
+const getBox = () => {
+  const { screen, within } = getApp().kit;
+  const box = screen.container.queryAll((part) => part.type === 'Modal').at(0);
 
-  return `${title}\n${detail}`;
+  return box ? within(box) : fail('Nothing is asked.');
 };
 
-export const answerAlert = async (answer: string): Promise<void> => {
-  const { alerts, kit } = getApp();
-  const button = alerts.pop()?.[2]?.find(({ text }) => text === answer);
+export const readBox = (): string =>
+  getBox()
+    .getAllByText(/./u)
+    .map(({ children }) => children.map(String).join(''))
+    .join('\n');
 
-  if (!button) fail(`The phone asks nothing with the answer "${answer}".`);
+export const answerBox = async (answer: string): Promise<void> => {
+  const { fireEvent } = getApp().kit;
 
-  await kit.act(() => {
-    button?.onPress?.();
-  });
+  await fireEvent.press(getBox().getByRole('button', { name: answer }));
   await wait(5000);
 };
 

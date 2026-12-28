@@ -1,5 +1,5 @@
 import { Text } from '@shared/components';
-import { gradientForeground } from '@/theme';
+import { gradientForeground, headingDigits } from '@/theme';
 import { useTextSize } from '@/ui/useTextSize';
 
 type Properties = {
@@ -25,6 +25,7 @@ export const PictureText = ({
     <Text
       numberOfLines={lines}
       style={{
+        ...(isHeading && headingDigits),
         color: gradientForeground,
         fontSize,
         lineHeight: fontSize * lineHeight,

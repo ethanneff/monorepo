@@ -8,11 +8,11 @@ import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
 import { Announcement } from '@/ui/Announcement';
 import { EmptyState } from '@/ui/EmptyState';
+import { Field } from '@/ui/Field';
 import { Page } from '@/ui/Page';
 import { Words } from '@/ui/Words';
 import { findMemories } from './findMemories';
 import { MemoryItem } from './MemoryItem';
-import { SearchField } from './SearchField';
 
 const getKey = ({ id }: Entry): string => id;
 
@@ -63,7 +63,15 @@ export const SearchScreen = () => {
         flex={1}
         gap={spacing.$12}
       >
-        <SearchField onChangeText={setQuery} />
+        <Field
+          hidesLabel
+          kind="search"
+          label="Search"
+          onChange={setQuery}
+          placeholder="A word, a place, a month"
+          returnKeyType="search"
+          startsOpen
+        />
         {words === '' ? null : <Announcement text={result} />}
         <Words
           color="mutedForeground"

@@ -7,7 +7,6 @@ import {
   jest,
 } from '@jest/globals';
 import {
-  act,
   fireEvent,
   render,
   screen,
@@ -19,19 +18,17 @@ import {
   launchImageLibraryAsync,
   requestCameraPermissionsAsync,
 } from 'expo-image-picker';
-// The shared package has no wrapper for this one.
-// eslint-disable-next-line no-restricted-imports
-import { Alert } from 'react-native';
+import { Fragment } from 'react';
 import { makeEntry } from '@/rules/testing';
 import { useStretch } from '@/store/store';
 import { at, clearPhotos } from '@/store/testing';
 import { fakeNavigation } from '@/testing/fakeNavigation';
 import { type Entry } from '@/types';
-import { setTextSize } from '@/ui/testing';
+import { ConfirmBox } from '@/ui/ConfirmBox';
+import { answer, findBox, setTextSize } from '@/ui/testing';
 import { MemoryScreen } from '../Memory';
 
 const device = jest.requireMock<{ isDevice: boolean }>('expo-device');
-const alert = jest.spyOn(Alert, 'alert');
 const user = userEvent.setup({
   advanceTimers: (delay) => {
     jest.advanceTimersByTime(delay);
@@ -45,15 +42,12 @@ const press = async (name: string) => {
   await user.press(screen.getByRole('button', { name }));
 };
 
-/** Taps a button of the question on screen. */
-const choose = async (title: string) => {
-  const buttons = alert.mock.lastCall?.[2] ?? [];
-
-  await act(async () => {
-    buttons.find(({ text }) => text === title)?.onPress?.();
-    await jest.advanceTimersByTimeAsync(0);
-  });
-};
+const memory = (
+  <Fragment>
+    <MemoryScreen route={{ params: { entryId: 'a' } }} />
+    <ConfirmBox />
+  </Fragment>
+);
 
 const open = async (changes?: Partial<Entry>) => {
   useStretch.setState({
@@ -68,14 +62,13 @@ const open = async (changes?: Partial<Entry>) => {
     },
   });
 
-  return render(<MemoryScreen route={{ params: { entryId: 'a' } }} />);
+  return render(memory);
 };
 
 describe('memory', () => {
   beforeEach(() => {
     jest.useFakeTimers({ now: at('2026-12-28', 12) });
     jest.clearAllMocks();
-    alert.mockReturnValue(undefined);
     clearPhotos();
     new File(picked).writeSync('picture');
     setTextSize(1);
@@ -143,7 +136,7 @@ describe('memory', () => {
     await press('Edit note');
     await fireEvent.changeText(screen.getByLabelText('Your note'), 'Half a');
     await unmount();
-    await render(<MemoryScreen route={{ params: { entryId: 'a' } }} />);
+    await render(memory);
 
     expect(screen.getByDisplayValue('Half a')).toBeTruthy();
     expect(getEntry().note).toBe('Pink sky');
@@ -154,15 +147,18 @@ describe('memory', () => {
     await press('Edit note');
     await press('Cancel');
 
-    expect(alert).not.toHaveBeenCalled();
+    expect(findBox()).toBeUndefined();
 
     await press('Edit note');
     await fireEvent.changeText(screen.getByLabelText('Your note'), 'Other');
     await press('Cancel');
 
-    expect(alert).toHaveBeenCalledTimes(1);
+    await answer('Keep writing');
 
-    await choose('Discard');
+    expect(screen.getByDisplayValue('Other')).toBeTruthy();
+
+    await press('Cancel');
+    await answer('Discard');
 
     expect(screen.getByText('Pink sky')).toBeTruthy();
     expect(getEntry().note).toBe('Pink sky');
@@ -182,7 +178,7 @@ describe('memory', () => {
 
     expect(getEntry().photo).toBeDefined();
 
-    await choose('Remove');
+    await answer('Remove');
 
     expect(getEntry().photo).toBeUndefined();
     expect(screen.getByRole('button', { name: 'Choose a photo' })).toBeTruthy();
@@ -236,7 +232,7 @@ describe('memory', () => {
 
     expect(getEntry().deletedAt).toBeUndefined();
 
-    await choose('Delete');
+    await answer('Delete');
 
     expect(getEntry().deletedAt).toBeDefined();
     expect(fakeNavigation.goBack).toHaveBeenCalledTimes(1);

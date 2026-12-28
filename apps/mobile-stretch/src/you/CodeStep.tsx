@@ -6,11 +6,12 @@ import { sendCode, type SentCode, signIn } from '@/data/account';
 import { count } from '@/today/count';
 import { ActionButton } from '@/ui/ActionButton';
 import { Announcement } from '@/ui/Announcement';
+import { Field } from '@/ui/Field';
+import { FooterActions } from '@/ui/FooterActions';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { TextAction } from '@/ui/TextAction';
 import { Words } from '@/ui/Words';
-import { Field } from './Field';
 import { CODE_LENGTH, explain, readCode, RESEND_MS } from './signInText';
 import { useCountdown } from './useCountdown';
 import { useProblem } from './useProblem';
@@ -112,53 +113,53 @@ export const CodeStep = ({
   return (
     <Page
       footer={
-        <Fragment>
-          <ActionButton
-            disabled={task === 'sending'}
-            loading={task === 'checking'}
-            onPress={handleCheck}
-            title="Sign in"
-          />
-          {seconds > 0 ? (
-            <View
-              justifyContent="center"
-              minHeight={spacing.$48}
-            >
-              <Words
-                color="mutedForeground"
-                textAlign="center"
-                title={`You can send a new code in ${count(seconds, 'second')}`}
-              />
-            </View>
-          ) : (
+        <FooterActions
+          main={
             <ActionButton
-              disabled={task === 'checking'}
-              kind="quiet"
-              loading={task === 'sending'}
-              onPress={handleResend}
-              title="Send a new code"
+              disabled={task === 'sending'}
+              loading={task === 'checking'}
+              onPress={handleCheck}
+              title="Sign in"
             />
-          )}
-        </Fragment>
+          }
+          second={
+            seconds > 0 ? (
+              <View
+                justifyContent="center"
+                minHeight={spacing.$48}
+              >
+                <Words
+                  color="mutedForeground"
+                  textAlign="center"
+                  title={`New code in ${count(seconds, 'second')}`}
+                />
+              </View>
+            ) : (
+              <ActionButton
+                disabled={task === 'checking'}
+                kind="quiet"
+                loading={task === 'sending'}
+                onPress={handleResend}
+                title="Send a new code"
+              />
+            )
+          }
+        />
       }
-      lead={`We sent a code to ${sent.email}. It can take a minute, and it may be in your spam.`}
+      lead={`We sent a code to ${sent.email}. It may take a minute, or be in your spam.`}
       title="Check your email"
     >
       <Field
         autoComplete="one-time-code"
-        isCode
+        error={problem}
         keyboardType="number-pad"
+        kind="code"
         label="Code"
         onChange={handleChange}
+        startsOpen
         textContentType="oneTimeCode"
         value={code}
       />
-      {problem ? (
-        <Notice
-          text={problem}
-          tone="error"
-        />
-      ) : null}
       {task === 'checking' ? (
         <Fragment>
           <Announcement text="Signing in and bringing your days here" />
@@ -166,7 +167,10 @@ export const CodeStep = ({
         </Fragment>
       ) : null}
       {isResent ? (
-        <Notice text="We sent a new code. The old one no longer works." />
+        <Notice
+          isNew
+          text="We sent a new code. The old one no longer works."
+        />
       ) : null}
       <TextAction
         onPress={onOtherEmail}

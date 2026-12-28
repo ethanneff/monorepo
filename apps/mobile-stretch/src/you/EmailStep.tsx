@@ -3,9 +3,9 @@ import { now } from '@/clock';
 import { sendCode, type SentCode } from '@/data/account';
 import { useAccount } from '@/data/status';
 import { ActionButton } from '@/ui/ActionButton';
+import { Field } from '@/ui/Field';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
-import { Field } from './Field';
 import { explain, isEmail, NOT_AN_EMAIL } from './signInText';
 import { useProblem } from './useProblem';
 import { WhatIsKept } from './WhatIsKept';
@@ -76,6 +76,7 @@ export const EmailStep = ({
       ) : null}
       <Field
         autoComplete="email"
+        error={problem}
         keyboardType="email-address"
         label="Email address"
         onChange={handleChange}
@@ -85,12 +86,6 @@ export const EmailStep = ({
         textContentType="emailAddress"
         value={email}
       />
-      {problem ? (
-        <Notice
-          text={problem}
-          tone="error"
-        />
-      ) : null}
       <WhatIsKept />
     </Page>
   );

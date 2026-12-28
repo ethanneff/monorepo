@@ -24,9 +24,9 @@ export const PlusRow = ({ detail, icon, onPress, title }: Properties) => {
       onPress={onPress}
       style={{
         backgroundColor: colors.card,
-        borderColor: colors.border,
+        borderColor: colors.input,
         borderRadius: borderRadius.$16,
-        borderWidth: 1.5,
+        borderWidth: 1,
         flexDirection: 'row',
         gap: spacing.$16,
         padding: spacing.$16,

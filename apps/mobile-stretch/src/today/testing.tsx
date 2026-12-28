@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 import { App } from '@/App';
 import { getChallenge } from '@/challenges/library';
 import { now } from '@/clock';
@@ -9,6 +9,7 @@ import { useStretch } from '@/store/store';
 import { runScenario } from '@/testing/scenarios';
 import { type ScenarioName, type ScenarioOptions } from '@/testing/types';
 import { type Entry } from '@/types';
+import { pressAndGo } from '@/ui/testing';
 
 /** Lets promises, timers, and the reveal finish. Needs fake timers. */
 export const settle = async (milliseconds = 2000): Promise<void> => {
@@ -27,7 +28,7 @@ export const openApp = async (
 };
 
 export const press = async (name: RegExp | string): Promise<void> => {
-  await fireEvent.press(screen.getByRole('button', { name }));
+  await pressAndGo(screen.getByRole('button', { name }));
   await settle();
 };
 

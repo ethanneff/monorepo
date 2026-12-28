@@ -1,6 +1,9 @@
-// eslint-disable-next-line no-restricted-imports -- a link can fail on any screen
-import { Alert } from 'react-native';
+import { confirm } from '@/ui/confirm';
 
 export const showProblem = (error: unknown): void => {
-  Alert.alert('Test menu', error instanceof Error ? error.message : undefined);
+  void confirm({
+    action: 'OK',
+    detail: error instanceof Error ? error.message : undefined,
+    title: 'Test menu',
+  });
 };

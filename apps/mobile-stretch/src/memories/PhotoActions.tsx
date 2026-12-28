@@ -2,7 +2,7 @@ import { View } from '@shared/components';
 import { Fragment, useCallback, useRef, useState } from 'react';
 import { AccessibilityInfo, Linking } from 'react-native';
 import { type Entry } from '@/types';
-import { ask } from '@/ui/ask';
+import { confirm } from '@/ui/confirm';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { addPhoto, dropPhoto } from './editMemory';
@@ -63,18 +63,20 @@ export const PhotoActions = ({ entry }: { readonly entry: Entry }) => {
     void add('library');
   }, [add]);
 
-  const handleRemove = useCallback(() => {
-    ask({
+  const handleRemove = useCallback(async () => {
+    const isSure = await confirm({
       action: 'Remove',
       detail:
         'It is deleted from Stretch. A copy in your phone’s photos stays there.',
+      isDestructive: true,
       keep: 'Keep photo',
-      onConfirm: () => {
-        dropPhoto(id);
-        AccessibilityInfo.announceForAccessibility('Photo removed');
-      },
       title: 'Remove this photo?',
     });
+
+    if (isSure) {
+      dropPhoto(id);
+      AccessibilityInfo.announceForAccessibility('Photo removed');
+    }
   }, [id]);
 
   return (

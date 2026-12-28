@@ -36,6 +36,7 @@ export const PaceScreen = () => {
           title="Continue"
         />
       }
+      isQuestion
       lead="Your starting point. Each week we’ll show you what changed."
       title={TITLE}
     >

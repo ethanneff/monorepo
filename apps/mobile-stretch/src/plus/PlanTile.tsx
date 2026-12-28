@@ -43,9 +43,9 @@ export const PlanTile = ({ checked, isBeside, item, onChoose }: Properties) => {
       onPress={handlePress}
       style={{
         backgroundColor: checked ? colors.accent : colors.card,
-        borderColor: checked ? colors.primary : colors.border,
+        borderColor: checked ? colors.primary : colors.input,
         borderRadius: borderRadius.$16,
-        borderWidth: 1.5,
+        borderWidth: 1,
         flex: isBeside ? 1 : undefined,
         padding: spacing.$12,
       }}

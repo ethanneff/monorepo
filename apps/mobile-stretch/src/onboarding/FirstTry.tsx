@@ -1,4 +1,4 @@
-import { Fragment, useCallback } from 'react';
+import { useCallback } from 'react';
 import { track } from '@/analytics';
 import { getChallenge } from '@/challenges/library';
 import { useStretch } from '@/store/store';
@@ -7,6 +7,7 @@ import { ActionButton } from '@/ui/ActionButton';
 import { Announcement } from '@/ui/Announcement';
 import { categories } from '@/ui/categories';
 import { ChallengeCard } from '@/ui/ChallengeCard';
+import { FooterActions } from '@/ui/FooterActions';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { getFirsts } from './firsts';
@@ -42,17 +43,21 @@ export const FirstTry = ({ entry, onDone }: Properties) => {
     <Page
       footer={
         entry ? (
-          <Fragment>
-            <ActionButton
-              onPress={onDone}
-              title="Done it"
-            />
-            <ActionButton
-              kind="quiet"
-              onPress={handleSwap}
-              title="Swap it for another"
-            />
-          </Fragment>
+          <FooterActions
+            main={
+              <ActionButton
+                onPress={onDone}
+                title="Done it"
+              />
+            }
+            second={
+              <ActionButton
+                kind="quiet"
+                onPress={handleSwap}
+                title="Swap it for another"
+              />
+            }
+          />
         ) : (
           <ActionButton
             onPress={handleReveal}

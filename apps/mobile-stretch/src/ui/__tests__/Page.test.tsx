@@ -108,7 +108,7 @@ describe('page', () => {
       </TabBarLayoutContext>
     ));
 
-    expect(getFooterMove()).toStrictEqual([[{ translateY: -213 }]]);
+    expect(getFooterMove()).toStrictEqual([[{ translateY: -217 }]]);
   });
 
   it('lets a list inside do the scrolling', async () => {

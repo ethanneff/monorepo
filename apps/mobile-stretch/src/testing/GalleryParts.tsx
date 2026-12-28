@@ -1,11 +1,14 @@
-import { Input, Row, View } from '@shared/components';
+import { Row, View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { useCallback, useState } from 'react';
 import { type Rating } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
 import { categories } from '@/ui/categories';
 import { ChallengeCard } from '@/ui/ChallengeCard';
+import { confirm } from '@/ui/confirm';
 import { EmptyState } from '@/ui/EmptyState';
+import { Field } from '@/ui/Field';
+import { GradientCard } from '@/ui/GradientCard';
 import { ListRow } from '@/ui/ListRow';
 import { MemoryRow } from '@/ui/MemoryRow';
 import { Notice } from '@/ui/Notice';
@@ -17,12 +20,24 @@ import { RingMeter } from '@/ui/RingMeter';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { Stat } from '@/ui/Stat';
 import { StepRings } from '@/ui/StepRings';
+import { Words } from '@/ui/Words';
 import { ExampleOptions } from './ExampleOptions';
 import { GallerySection } from './GallerySection';
 import { pictures } from './pictures';
 import { challenges } from './samples';
 
 const noop = () => undefined;
+
+const askAboutDeleting = () => {
+  void confirm({
+    action: 'Delete',
+    detail:
+      'Its note and photo are deleted for good, and the day no longer counts.',
+    isDestructive: true,
+    keep: 'Keep memory',
+    title: 'Delete this memory?',
+  });
+};
 
 /** Every part and state of the kit. */
 export const GalleryParts = () => {
@@ -68,6 +83,19 @@ export const GalleryParts = () => {
             step={step}
           />
         ))}
+      </GallerySection>
+      <GallerySection title="Bright surface">
+        <GradientCard>
+          <Words
+            isOnGradient
+            size="title"
+            title="30 Days of Courage"
+          />
+          <Words
+            isOnGradient
+            title="December 27 to January 25"
+          />
+        </GradientCard>
       </GallerySection>
       <GallerySection title="Meter">
         <RingMeter value={72} />
@@ -188,6 +216,11 @@ export const GalleryParts = () => {
           onPress={noop}
           title="Not now"
         />
+        <ActionButton
+          kind="choice"
+          onPress={askAboutDeleting}
+          title="Ask me something"
+        />
       </GallerySection>
       <GallerySection title="Stretch+">
         <PlusRow
@@ -223,21 +256,25 @@ export const GalleryParts = () => {
           title="No memories yet"
         />
       </GallerySection>
-      <GallerySection title="Keyboard">
-        <Input
-          autoCapitalize="sentences"
-          autoComplete="off"
-          autoCorrect
-          defaultValue=""
-          editable
-          keyboardType="default"
+      <GallerySection title="Typing">
+        <Field
+          kind="note"
           label="A note"
-          onChangeText={noop}
-          onSubmitEditing={noop}
+          onChange={noop}
           placeholder="What do you want to remember?"
-          returnKeyType="done"
-          submitBehavior="blurAndSubmit"
-          textContentType="none"
+        />
+        <Field
+          kind="search"
+          label="Search"
+          onChange={noop}
+          placeholder="A word, a place, a month"
+        />
+        <Field
+          error="That doesn’t look like an email address."
+          keyboardType="email-address"
+          label="Email address"
+          onChange={noop}
+          placeholder="you@example.com"
         />
       </GallerySection>
     </Page>

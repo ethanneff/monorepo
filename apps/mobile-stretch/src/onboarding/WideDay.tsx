@@ -1,4 +1,4 @@
-import { Gradient, useReducedMotion, View } from '@shared/components';
+import { useReducedMotion, View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { useEffect } from 'react';
 import Animated, {
@@ -8,7 +8,8 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
-import { gradientForeground, gradients } from '@/theme';
+import { gradientForeground } from '@/theme';
+import { GradientCard } from '@/ui/GradientCard';
 import { Words } from '@/ui/Words';
 
 const CAPTION = 'Seven days, one with something new';
@@ -40,16 +41,10 @@ export const WideDay = () => {
   const newDayStyle = useAnimatedStyle(() => ({ flexGrow: width.value }));
 
   return (
-    <Gradient
+    <GradientCard
       accessibilityLabel={CAPTION}
-      accessible
-      borderCurve="continuous"
-      borderRadius={28}
-      flexGrow={1}
-      gap={spacing.$16}
+      fills
       minHeight={200}
-      padding={spacing.$24}
-      stops={gradients.dusk}
     >
       <View
         flexDirection="row"
@@ -76,6 +71,6 @@ export const WideDay = () => {
         isOnGradient
         title={CAPTION}
       />
-    </Gradient>
+    </GradientCard>
   );
 };

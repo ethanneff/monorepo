@@ -29,9 +29,9 @@ export const SearchLink = ({ isPlus }: { readonly isPlus: boolean }) => {
       style={{
         alignItems: 'center',
         backgroundColor: colors.card,
-        borderColor: colors.border,
+        borderColor: colors.input,
         borderRadius: borderRadius.$16,
-        borderWidth: 1.5,
+        borderWidth: 1,
         flexDirection: 'row',
         gap: spacing.$12,
         minHeight: spacing.$56,

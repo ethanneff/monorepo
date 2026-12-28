@@ -24,9 +24,9 @@ export const TimePreset = ({ isChecked, onPress, time, title }: Properties) => {
       style={{
         alignItems: 'center',
         backgroundColor: isChecked ? colors.accent : colors.card,
-        borderColor: isChecked ? colors.primary : colors.border,
+        borderColor: isChecked ? colors.primary : colors.input,
         borderRadius: borderRadius.$16,
-        borderWidth: 1.5,
+        borderWidth: 1,
         flex: isLarge ? undefined : 1,
         justifyContent: 'center',
         minHeight: spacing.$56,

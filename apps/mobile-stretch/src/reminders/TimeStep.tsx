@@ -21,9 +21,9 @@ export const TimeStep = ({ icon, onPress, title, value }: Properties) => {
       onPress={onPress}
       style={{
         alignItems: 'center',
-        borderColor: colors.border,
+        borderColor: colors.input,
         borderRadius: borderRadius.$9999,
-        borderWidth: 1.5,
+        borderWidth: 1,
         height: spacing.$56,
         justifyContent: 'center',
         width: spacing.$56,

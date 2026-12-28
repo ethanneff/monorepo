@@ -32,17 +32,18 @@ export const RatingStep = ({
       onPress={handlePress}
       style={{
         alignItems: 'center',
-        backgroundColor: isChecked ? colors.primary : colors.card,
-        borderColor: isChecked ? colors.primary : colors.border,
+        backgroundColor: isChecked ? colors.accent : colors.card,
+        borderColor: isChecked ? colors.primary : colors.input,
         borderRadius: borderRadius.$16,
-        borderWidth: 1.5,
+        // Nothing else marks the answer for someone who doesn't see the colors.
+        borderWidth: isChecked ? 2.5 : 1,
         flex: 1,
         height: spacing.$64,
         justifyContent: 'center',
       }}
     >
       <View
-        backgroundColor={isChecked ? colors.primaryForeground : colors.primary}
+        backgroundColor={colors.primary}
         borderRadius={4}
         height={6}
         width={`${value * 14}%`}

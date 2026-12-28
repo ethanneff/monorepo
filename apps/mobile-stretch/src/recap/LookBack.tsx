@@ -1,6 +1,6 @@
-import { Gradient, View } from '@shared/components';
+import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { Fragment, useCallback } from 'react';
+import { useCallback } from 'react';
 import { getAccess } from '@/access';
 import { getChallenge } from '@/challenges/library';
 import { now } from '@/clock';
@@ -10,10 +10,10 @@ import { useAppNavigation } from '@/navigation/routes';
 import { canShowOffer } from '@/plus/canShowOffer';
 import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
-import { gradients } from '@/theme';
 import { ActionButton } from '@/ui/ActionButton';
 import { Announcement } from '@/ui/Announcement';
-import { OpeningRings } from '@/ui/OpeningRings';
+import { FooterActions } from '@/ui/FooterActions';
+import { GradientCard } from '@/ui/GradientCard';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { Words } from '@/ui/Words';
@@ -27,8 +27,6 @@ type Properties = {
   readonly onAskAgain: () => void;
   readonly recap: RecapWeek;
 };
-
-const RADIUS = 28;
 
 export const LookBack = ({ onAskAgain, recap }: Properties) => {
   const { activeDays, answer, bestEntry, categories, change, days } = recap;
@@ -58,29 +56,27 @@ export const LookBack = ({ onAskAgain, recap }: Properties) => {
   return (
     <Page
       footer={
-        <Fragment>
-          <ActionButton
-            onPress={handleShare}
-            title="Share my week"
-          />
-          <ActionButton
-            kind="quiet"
-            onPress={handleDone}
-            title="Done"
-          />
-        </Fragment>
+        <FooterActions
+          main={
+            <ActionButton
+              onPress={handleShare}
+              title="Share my week"
+            />
+          }
+          second={
+            <ActionButton
+              kind="quiet"
+              onPress={handleDone}
+              title="Done"
+            />
+          }
+        />
       }
       lead={lead}
       title={title}
     >
       <Announcement text={title} />
-      <Gradient
-        borderCurve="continuous"
-        borderRadius={RADIUS}
-        overflow="hidden"
-        padding={spacing.$24}
-        stops={gradients.dusk}
-      >
+      <GradientCard hasRings>
         <View
           accessibilityLabel={`${describeDays(days)} ${kinds}`}
           accessible
@@ -99,8 +95,7 @@ export const LookBack = ({ onAskAgain, recap }: Properties) => {
             />
           </View>
         </View>
-        <OpeningRings />
-      </Gradient>
+      </GradientCard>
       {answer && start && change !== undefined ? (
         <View gap={spacing.$16}>
           <SectionTitle

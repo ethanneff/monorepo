@@ -3,11 +3,11 @@ import { endWalk, openApp, sent, startWalk, wait } from '@/testing/app';
 import { getPhone, getPhotos, getSaved, getServer } from '@/testing/phones';
 import { enterCode } from '@/testing/visits';
 import {
-  answerAlert,
+  answerBox,
   choosePhoto,
   getSent,
   openTab,
-  readAlert,
+  readBox,
   see,
   tap,
   type,
@@ -41,7 +41,7 @@ describe('task 8: delete the account', () => {
     await tap('Delete account');
     see('Export first');
     await tap('Delete my account');
-    await answerAlert('Keep it');
+    await answerBox('Keep it');
 
     expect(find()).toStrictEqual({
       hasPhotos: true,
@@ -50,11 +50,11 @@ describe('task 8: delete the account', () => {
     });
 
     await tap('Delete my account');
-    await answerAlert('Delete');
+    await answerBox('Delete');
     see('Get started');
 
-    expect(readAlert()).toBe(
-      'Everything is deleted\nNothing of yours is left on this phone or in your account.',
+    expect(readBox()).toBe(
+      'Everything is deleted\nNothing of yours is left on this phone or in your account.\nOK',
     );
     expect(find()).toStrictEqual({
       hasPhotos: false,

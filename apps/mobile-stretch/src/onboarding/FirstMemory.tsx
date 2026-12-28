@@ -1,13 +1,12 @@
-import { Gradient, View } from '@shared/components';
+import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { Fragment } from 'react';
 import { getChallenge } from '@/challenges/library';
 import { getPoints } from '@/rules/points';
 import { useStretch } from '@/store/store';
-import { gradients } from '@/theme';
 import { type Entry } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
-import { OpeningRings } from '@/ui/OpeningRings';
+import { GradientCard } from '@/ui/GradientCard';
 import { Page } from '@/ui/Page';
 import { useTextSize } from '@/ui/useTextSize';
 import { Words } from '@/ui/Words';
@@ -51,17 +50,11 @@ export const FirstMemory = ({ entry }: Properties) => {
             : 'Quick, and yours to keep'
         }
       />
-      <Gradient
+      <GradientCard
         accessibilityLabel={`Your first memory, ${points}. ${challenge?.text} ${challenge?.why}`}
-        accessible
-        borderCurve="continuous"
-        borderRadius={28}
-        flexGrow={1}
-        gap={spacing.$24}
+        fills
+        hasRings
         justifyContent="space-between"
-        overflow="hidden"
-        padding={spacing.$24}
-        stops={gradients.dusk}
       >
         <View
           columnGap={spacing.$16}
@@ -89,8 +82,7 @@ export const FirstMemory = ({ entry }: Properties) => {
           isOnGradient
           title={challenge?.why ?? ''}
         />
-        <OpeningRings />
-      </Gradient>
+      </GradientCard>
       <Words title={describeChoices(choices)} />
       {isLarge ? <CountQuestion /> : null}
     </Page>

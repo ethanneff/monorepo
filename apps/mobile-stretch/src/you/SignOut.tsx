@@ -1,6 +1,6 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { Fragment, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { now } from '@/clock';
 import { signOut, tryToSync } from '@/data/account';
 import { useAccount } from '@/data/status';
@@ -10,6 +10,7 @@ import { selectUnsent } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { count } from '@/today/count';
 import { ActionButton } from '@/ui/ActionButton';
+import { FooterActions } from '@/ui/FooterActions';
 import { Notice } from '@/ui/Notice';
 import { OptionTile } from '@/ui/OptionTile';
 import { Page } from '@/ui/Page';
@@ -73,19 +74,23 @@ export const SignOutScreen = () => {
   return (
     <Page
       footer={
-        <Fragment>
-          <ActionButton
-            loading={isLeaving}
-            onPress={handleSignOut}
-            title={choice === 'keep' ? 'Sign out' : 'Sign out and remove'}
-          />
-          <ActionButton
-            disabled={isLeaving}
-            kind="quiet"
-            onPress={handleStay}
-            title="Stay signed in"
-          />
-        </Fragment>
+        <FooterActions
+          main={
+            <ActionButton
+              loading={isLeaving}
+              onPress={handleSignOut}
+              title={choice === 'keep' ? 'Sign out' : 'Sign out and remove'}
+            />
+          }
+          second={
+            <ActionButton
+              disabled={isLeaving}
+              kind="quiet"
+              onPress={handleStay}
+              title="Stay signed in"
+            />
+          }
+        />
       }
       title={TITLE}
     >
@@ -112,6 +117,7 @@ export const SignOutScreen = () => {
       {choice === 'remove' && hasPhotos ? (
         <Notice
           action={{ onPress: handleExport, title: 'Export first' }}
+          isNew
           text="Your photos are only on this phone, so removing deletes them for good."
         />
       ) : null}

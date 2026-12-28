@@ -1,4 +1,4 @@
-import { Gradient, Row, View } from '@shared/components';
+import { Row, View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { useCallback } from 'react';
 import { now } from '@/clock';
@@ -7,11 +7,10 @@ import { getDay } from '@/rules/days';
 import { findEntry } from '@/store/entries';
 import { selectToday } from '@/store/selectors';
 import { useStretch } from '@/store/store';
-import { gradients } from '@/theme';
 import { type Entry } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
 import { Announcement } from '@/ui/Announcement';
-import { OpeningRings } from '@/ui/OpeningRings';
+import { GradientCard } from '@/ui/GradientCard';
 import { Page } from '@/ui/Page';
 import { RingMeter } from '@/ui/RingMeter';
 import { SectionTitle } from '@/ui/SectionTitle';
@@ -64,22 +63,17 @@ export const RewardScreen = ({ route }: ScreenProperties<'Reward'>) => {
       title={title}
     >
       <Announcement text={`${title}. ${reward.points} points.`} />
-      <Gradient
-        borderCurve="continuous"
-        borderRadius={28}
-        flexGrow={1}
+      <GradientCard
+        fills
+        hasRings
         justifyContent="center"
-        overflow="hidden"
-        padding={spacing.$24}
-        stops={gradients.dusk}
       >
         <RingMeter
           isOnGradient
           previous={reward.previousMeter}
           value={reward.meter}
         />
-        <OpeningRings />
-      </Gradient>
+      </GradientCard>
       <Row>
         <Stat
           label="points"

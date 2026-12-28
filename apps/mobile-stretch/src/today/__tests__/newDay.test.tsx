@@ -5,34 +5,32 @@ import {
   expect,
   it,
   jest,
-} from '@jest/globals';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { AppState, Linking } from 'react-native';
-import { App } from '../../App';
-import { useStretch } from '../../store/store';
-import { at } from '../../store/testing';
-import { runScenario } from '../../testing/scenarios';
-import { ask } from '../../ui/ask';
-import { setTextSize } from '../../ui/testing';
-import { getTodayEntry, openApp, press, settle } from '../testing';
+} from "@jest/globals";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { AppState, Linking } from "react-native";
+import { App } from "../../App";
+import { useStretch } from "../../store/store";
+import { at } from "../../store/testing";
+import { runScenario } from "../../testing/scenarios";
+import { ask } from "../../ui/ask";
+import { answer, setTextSize } from "../../ui/testing";
+import { getTodayEntry, openApp, press, settle } from "../testing";
 
-jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
+jest.mock("expo-crypto", () => jest.requireActual("node:crypto"));
 
-jest.mock('../../ui/ask', () => ({ ask: jest.fn() }));
+jest.mock("../../ui/ask", () => ({ ask: jest.fn() }));
 
 const lose = async () => {
-  await act(() => {
-    jest.mocked(ask).mock.lastCall?.[0].onConfirm();
-  });
+  await answer('Delete the note');
   await settle();
 };
 
-const NOW = at('2026-12-28', 9);
-const front = jest.spyOn(AppState, 'addEventListener');
+const NOW = at("2026-12-28", 9);
+const front = jest.spyOn(AppState, "addEventListener");
 
 const passMidnight = async () => {
-  jest.setSystemTime(at('2026-12-28', 23));
-  await openApp('day14');
+  jest.setSystemTime(at("2026-12-28", 23));
+  await openApp("day14");
 
   const entry = getTodayEntry();
 
@@ -40,23 +38,23 @@ const passMidnight = async () => {
 };
 
 const openWithDraft = async () => {
-  await runScenario('day14');
+  await runScenario("day14");
 
   const { actions } = useStretch.getState();
   const { id } = actions.openToday(false);
 
-  actions.saveDraft(id, 'Half a thought');
-  jest.setSystemTime(at('2026-12-30'));
+  actions.saveDraft(id, "Half a thought");
+  jest.setSystemTime(at("2026-12-30"));
   await render(<App />);
   await settle();
 
   return id;
 };
 
-describe('a new day', () => {
+describe("a new day", () => {
   beforeEach(() => {
     jest.useFakeTimers({ now: NOW });
-    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(null);
+    jest.spyOn(Linking, "getInitialURL").mockResolvedValue(null);
     setTextSize(1);
   });
 
@@ -65,102 +63,102 @@ describe('a new day', () => {
     jest.useRealTimers();
   });
 
-  describe('midnight', () => {
-    it('brings the new day and keeps the open one in reach', async () => {
+  describe("midnight", () => {
+    it("brings the new day and keeps the open one in reach", async () => {
       const old = await passMidnight();
 
       await settle(3_600_000);
 
       expect(getTodayEntry().id).not.toBe(old.id);
-      expect(screen.getByText('Yesterday’s is still open')).toBeTruthy();
+      expect(screen.getByText("Yesterday’s is still open")).toBeTruthy();
 
-      await press('Finish it');
-      await press('Done it');
-      await press('Save this day');
+      await press("Finish it");
+      await press("Done it");
+      await press("Save this day");
 
       expect(useStretch.getState().entries[old.id]).toMatchObject({
-        day: '2026-12-28',
-        status: 'done',
+        day: "2026-12-28",
+        status: "done",
       });
 
-      await press('Show me today’s');
+      await press("Show me today’s");
 
-      expect(screen.queryByText('Yesterday’s is still open')).toBeNull();
-      expect(screen.getByRole('button', { name: 'Done it' })).toBeTruthy();
+      expect(screen.queryByText("Yesterday’s is still open")).toBeNull();
+      expect(screen.getByRole("button", { name: "Done it" })).toBeTruthy();
     });
 
-    it('keeps a note that is being written', async () => {
+    it("keeps a note that is being written", async () => {
       const old = await passMidnight();
 
-      await press('Done it');
+      await press("Done it");
       await fireEvent.changeText(
-        screen.getByLabelText('Add a note, if you like'),
-        'Snow on the pier',
+        screen.getByLabelText("Add a note, if you like"),
+        "Snow on the pier",
       );
       await settle(3_600_000);
 
-      expect(screen.getByDisplayValue('Snow on the pier')).toBeTruthy();
+      expect(screen.getByDisplayValue("Snow on the pier")).toBeTruthy();
 
-      await press('Save this day');
+      await press("Save this day");
 
       expect(useStretch.getState().entries[old.id]).toMatchObject({
-        day: '2026-12-28',
-        note: 'Snow on the pier',
-        status: 'done',
+        day: "2026-12-28",
+        note: "Snow on the pier",
+        status: "done",
       });
     });
 
-    it('lets go of yesterday’s without touching today', async () => {
+    it("lets go of yesterday’s without touching today", async () => {
       await passMidnight();
       await settle(3_600_000);
-      await press('Let it go');
+      await press("Let it go");
 
-      expect(screen.queryByText('Yesterday’s is still open')).toBeNull();
-      expect(getTodayEntry().status).toBe('active');
+      expect(screen.queryByText("Yesterday’s is still open")).toBeNull();
+      expect(getTodayEntry().status).toBe("active");
     });
 
-    it('looks at the day again when the app comes back', async () => {
-      await openApp('year');
-      jest.setSystemTime(at('2026-12-30'));
+    it("looks at the day again when the app comes back", async () => {
+      await openApp("year");
+      jest.setSystemTime(at("2026-12-30"));
       await act(() => {
-        for (const [, listener] of front.mock.calls) listener('active');
+        for (const [, listener] of front.mock.calls) listener("active");
       });
       await settle();
 
       expect(
-        screen.getByRole('header', { name: 'Wednesday, December 30' }),
+        screen.getByRole("header", { name: "Wednesday, December 30" }),
       ).toBeTruthy();
     });
   });
 
-  describe('a draft from an earlier day', () => {
-    it('can be finished, with its note', async () => {
+  describe("a draft from an earlier day", () => {
+    it("can be finished, with its note", async () => {
       const id = await openWithDraft();
 
-      expect(screen.getByText('A note from Monday, December 28')).toBeTruthy();
+      expect(screen.getByText("A note from Monday, December 28")).toBeTruthy();
 
-      await press('Finish it');
+      await press("Finish it");
 
-      expect(screen.getByDisplayValue('Half a thought')).toBeTruthy();
+      expect(screen.getByDisplayValue("Half a thought")).toBeTruthy();
       expect(
-        screen.getByRole('header', { name: 'Did that day feel longer?' }),
+        screen.getByRole("header", { name: "Did that day feel longer?" }),
       ).toBeTruthy();
 
-      await press('Save this day');
+      await press("Save this day");
 
-      expect(useStretch.getState().entries[id].note).toBe('Half a thought');
+      expect(useStretch.getState().entries[id].note).toBe("Half a thought");
     });
 
-    it('can be let go, after a question', async () => {
+    it("can be let go, after a question", async () => {
       const id = await openWithDraft();
 
-      await press('Let it go');
+      await press("Let it go");
 
-      expect(useStretch.getState().drafts[id]).toBe('Half a thought');
+      expect(useStretch.getState().drafts[id]).toBe("Half a thought");
 
       await lose();
 
-      expect(useStretch.getState().drafts[id].trim()).toBe('');
+      expect(useStretch.getState().drafts[id].trim()).toBe("");
       expect(screen.queryByText(/^A note from/u)).toBeNull();
     });
   });

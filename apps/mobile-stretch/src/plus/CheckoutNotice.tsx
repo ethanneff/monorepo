@@ -1,6 +1,5 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { Announcement } from '@/ui/Announcement';
 import { Notice } from '@/ui/Notice';
 import { storeName } from './storeName';
 import { type CheckoutStatus } from './useCheckout';
@@ -41,8 +40,8 @@ export const CheckoutNotice = ({
 
   return message ? (
     <View paddingBottom={spacing.$8}>
-      {message.tone === 'info' ? <Announcement text={message.text} /> : null}
       <Notice
+        isNew
         text={message.text}
         tone={message.tone}
       />

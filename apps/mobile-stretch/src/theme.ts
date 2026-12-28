@@ -1,7 +1,9 @@
 import { type Fonts } from '@shared/components';
 import { useStore } from '@shared/store';
 import { type ColorName, type Theme } from '@shared/utils';
+import { type TextStyle, type ViewStyle } from 'react-native';
 
+/** `border` is for lines that only divide. The edge of a control is `input`. */
 export const palette = {
   dark: {
     accent: '#52304f',
@@ -17,7 +19,7 @@ export const palette = {
     chart5: '#a79cf0',
     destructive: '#ff9a8b',
     foreground: '#fbefe6',
-    input: '#47304f',
+    input: '#86688f',
     muted: '#372240',
     mutedForeground: '#c9b0c2',
     popover: '#2b1933',
@@ -42,7 +44,7 @@ export const palette = {
     chart5: '#5b4fa8',
     destructive: '#b3261e',
     foreground: '#2e1a35',
-    input: '#ebd9ce',
+    input: '#a5867c',
     muted: '#f8e8dc',
     mutedForeground: '#6e5468',
     popover: '#fffdfa',
@@ -68,6 +70,16 @@ export const gradients = {
 /** The text color on every gradient, in both themes. */
 export const gradientForeground = '#ffffff';
 
+/** The corners of every large card, photo, and box. */
+export const cardShape = {
+  borderCurve: 'continuous',
+  borderRadius: 28,
+  overflow: 'hidden',
+} satisfies ViewStyle;
+
+/** Dims the screen behind a box, in both themes. */
+export const scrim = '#1d1024a6';
+
 // Syne's extrabold is too wide for long words on a phone. Phones use the nearest
 // weight a family has, so the largest headings show its bold.
 /** Built into the app by the `expo-font` plugin in app.json. */
@@ -75,6 +87,11 @@ export const fonts = {
   body: { medium: 'Figtree', regular: 'Figtree' },
   headings: { extrabold: 'Syne', semibold: 'Syne' },
 } satisfies Fonts;
+
+/** Syne's own digits hang below the line, so "30" reads like "3o". */
+export const headingDigits = {
+  fontVariant: ['lining-nums'],
+} satisfies TextStyle;
 
 /** Uses the phone's light or dark setting until the person picks one. */
 export const followPhoneOnFirstLaunch = () => {

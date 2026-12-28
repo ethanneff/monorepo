@@ -14,7 +14,6 @@ import { type ScenarioName, type StandIn } from './types';
 
 /** The whole app while it is open, and what the phone does around it. */
 type App = {
-  alerts: Parameters<ReactNative['Alert']['alert']>[];
   /** What listens for the app coming to the front. */
   fronts: Set<(state: AppStateStatus) => void>;
   kit: typeof Kit;
@@ -24,8 +23,6 @@ type App = {
 };
 
 type Connection = (state: { isConnected: boolean }) => void;
-
-type ReactNative = typeof import('react-native');
 
 const realFetch = globalThis.fetch;
 const session: { app?: App; ids: number; run: number } = { ids: 0, run: 0 };
@@ -88,19 +85,15 @@ const makeServices = (
 };
 
 /** Follows what the phone tells the app, and what the app asks the phone. */
-const followPhone = (): Pick<App, 'alerts' | 'fronts'> => {
-  const { Alert, Appearance, AppState } =
-    jest.requireActual<ReactNative>('react-native');
+const followPhone = (): App['fronts'] => {
+  const { Appearance, AppState } =
+    jest.requireActual<typeof import('react-native')>('react-native');
   const { addEventListener } = jest.requireMock<
     typeof import('@react-native-community/netinfo')
   >('@react-native-community/netinfo');
-  const alerts: App['alerts'] = [];
   const fronts: App['fronts'] = new Set();
 
   jest.spyOn(Appearance, 'getColorScheme').mockReturnValue('light');
-  jest.spyOn(Alert, 'alert').mockImplementation((...alert) => {
-    alerts.push(alert);
-  });
   jest
     .spyOn(AppState, 'addEventListener')
     .mockImplementation(
@@ -120,7 +113,7 @@ const followPhone = (): Pick<App, 'alerts' | 'fronts'> => {
     return () => connections.delete(tell);
   });
 
-  return { alerts, fronts };
+  return fronts;
 };
 
 /** Closes the app at once, as a phone does. It gets no chance to save. */
@@ -183,7 +176,7 @@ export const openApp = async (
     '@testing-library/react-native/pure',
   );
   const { createElement } = jest.requireActual<typeof import('react')>('react');
-  const { alerts, fronts } = followPhone();
+  const fronts = followPhone();
 
   jest.requireActual('../../index');
 
@@ -193,7 +186,6 @@ export const openApp = async (
     jest.requireActual<typeof import('./scenarios')>('./scenarios');
 
   session.app = {
-    alerts,
     fronts,
     kit,
     phone,

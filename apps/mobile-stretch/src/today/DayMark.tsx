@@ -17,7 +17,7 @@ export const DayMark = ({ length = 1, state }: Omit<WeekDay, 'day'>) => {
   const { colors } = useTheme();
 
   const marks: Record<WeekDay['state'], Mark> = {
-    ahead: { color: colors.border, height: DOT, width: DOT },
+    ahead: { color: colors.input, height: DOT, width: DOT },
     before: { height: DOT, width: DOT },
     done: {
       color: colors.primary,

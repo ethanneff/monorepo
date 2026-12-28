@@ -6,6 +6,8 @@ import { Words } from './Words';
 
 type Properties = {
   readonly action?: Action;
+  /** For the answer to something the person just did. It is read out, as an error is. */
+  readonly isNew?: boolean;
   readonly text: string;
   readonly tone?: 'error' | 'info' | 'offline';
 };
@@ -16,7 +18,12 @@ const icons: Record<NonNullable<Properties['tone']>, IconName> = {
   offline: 'cloud-off-outline',
 };
 
-export const Notice = ({ action, text, tone = 'info' }: Properties) => {
+export const Notice = ({
+  action,
+  isNew = false,
+  text,
+  tone = 'info',
+}: Properties) => {
   const { borderRadius, colors, spacing } = useTheme();
   const handleAction = action?.onPress;
   const isError = tone === 'error';
@@ -29,7 +36,7 @@ export const Notice = ({ action, text, tone = 'info' }: Properties) => {
       gap={spacing.$12}
       paddingHorizontal={spacing.$16}
     >
-      {isError ? <Announcement text={text} /> : null}
+      {isError || isNew ? <Announcement text={text} /> : null}
       <View paddingVertical={spacing.$16}>
         <Glyph
           color={isError ? colors.destructive : colors.mutedForeground}

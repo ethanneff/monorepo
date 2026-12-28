@@ -8,7 +8,7 @@ import { isFinished } from '@/rules/entries';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
-import { ask } from '@/ui/ask';
+import { confirm } from '@/ui/confirm';
 import { EmptyState } from '@/ui/EmptyState';
 import { formatDay } from '@/ui/formatDay';
 import { ListRow } from '@/ui/ListRow';
@@ -46,19 +46,21 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
     setIsEditing(false);
   }, []);
 
-  const handleDelete = useCallback(() => {
-    ask({
+  const handleDelete = useCallback(async () => {
+    const isSure = await confirm({
       action: 'Delete',
       detail:
         'Its note and photo are deleted for good, and the day no longer counts.',
+      isDestructive: true,
       keep: 'Keep memory',
-      onConfirm: () => {
-        deleteMemory(entryId);
-        AccessibilityInfo.announceForAccessibility('Memory deleted');
-        navigation.goBack();
-      },
       title: 'Delete this memory?',
     });
+
+    if (isSure) {
+      deleteMemory(entryId);
+      AccessibilityInfo.announceForAccessibility('Memory deleted');
+      navigation.goBack();
+    }
   }, [entryId, navigation]);
 
   const handleBack = useCallback(() => {

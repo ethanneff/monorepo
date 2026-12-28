@@ -10,6 +10,7 @@ import { selectDone } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
 import { Announcement } from '@/ui/Announcement';
+import { FooterActions } from '@/ui/FooterActions';
 import { OptionTile } from '@/ui/OptionTile';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
@@ -82,30 +83,38 @@ export const LapseScreen = ({ route }: ScreenProperties<'Lapse'>) => {
     <Page
       footer={
         isAsking ? (
-          <Fragment>
-            <ActionButton
-              disabled={reason === undefined}
-              onPress={handleAnswer}
-              title="Answer"
-            />
-            <ActionButton
-              kind="quiet"
-              onPress={leave}
-              title="Skip"
-            />
-          </Fragment>
+          <FooterActions
+            main={
+              <ActionButton
+                disabled={reason === undefined}
+                onPress={handleAnswer}
+                title="Answer"
+              />
+            }
+            second={
+              <ActionButton
+                kind="quiet"
+                onPress={leave}
+                title="Skip"
+              />
+            }
+          />
         ) : (
-          <Fragment>
-            <ActionButton
-              onPress={leave}
-              title="Carry on with the free plan"
-            />
-            <ActionButton
-              kind="quiet"
-              onPress={handleOffer}
-              title="See Stretch+ again"
-            />
-          </Fragment>
+          <FooterActions
+            main={
+              <ActionButton
+                onPress={leave}
+                title="Carry on with the free plan"
+              />
+            }
+            second={
+              <ActionButton
+                kind="quiet"
+                onPress={handleOffer}
+                title="See Stretch+ again"
+              />
+            }
+          />
         )
       }
       lead={lead}

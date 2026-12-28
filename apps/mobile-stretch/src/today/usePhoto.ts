@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { AccessibilityInfo } from 'react-native';
 import { type PhotoSource, pickPhoto } from '@/memories/pickPhoto';
 
 /** A photo to save with the day. */
@@ -27,6 +28,7 @@ export const usePhoto = () => {
 
       if (picked.status === 'done') {
         setUri(picked.uri);
+        AccessibilityInfo.announceForAccessibility('Photo added');
       } else if (picked.status !== 'cancelled') {
         setProblem(picked.status);
       }
@@ -44,6 +46,7 @@ export const usePhoto = () => {
 
   const remove = useCallback(() => {
     setUri(undefined);
+    AccessibilityInfo.announceForAccessibility('Photo removed');
   }, []);
 
   return { choose, problem, remove, take, uri };

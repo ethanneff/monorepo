@@ -1,6 +1,6 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { Fragment, useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { track } from '@/analytics';
 import { getChallenge } from '@/challenges/library';
@@ -10,7 +10,8 @@ import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
 import { Announcement } from '@/ui/Announcement';
-import { ask } from '@/ui/ask';
+import { confirm } from '@/ui/confirm';
+import { FooterActions } from '@/ui/FooterActions';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { Words } from '@/ui/Words';
@@ -63,44 +64,44 @@ export const OpenDay = ({
     }
   }, [id, navigation]);
 
-  const handleSwap = useCallback(() => {
-    const swap = (discardDraft: boolean): void => {
-      const { actions } = useStretch.getState();
+  const handleSwap = useCallback(async () => {
+    if (!id || !challenge) {
+      return;
+    }
 
-      if (!id || !challenge) {
-        return;
-      }
+    const swap = (discardDraft: boolean) =>
+      useStretch.getState().actions.swap(id, isPlus, { discardDraft });
+    let result = swap(false);
 
-      const result = actions.swap(id, isPlus, { discardDraft });
-
-      if (result === 'hasDraft') {
-        ask({
-          action: 'Swap and delete the note',
-          detail: 'You started a note about it. Swapping deletes the note.',
-          keep: 'Keep this one',
-          onConfirm: () => {
-            swap(true);
-          },
-          title: 'Swap this challenge?',
-        });
-      }
-
-      const fresh = selectToday(useStretch.getState(), day);
-
-      if (!(result === 'done' && fresh)) {
-        return;
-      }
-
-      track('challenge_swapped', {
-        category: challenge.category,
-        challenge_id: challenge.id,
+    if (result === 'hasDraft') {
+      const isSure = await confirm({
+        action: 'Swap and delete the note',
+        detail: 'You started a note about it. Swapping deletes the note.',
+        isDestructive: true,
+        keep: 'Keep this one',
+        title: 'Swap this challenge?',
       });
-      setIsNew(true);
-      setSwappedId(fresh.id);
-      onSwapped(fresh.id);
-    };
 
-    swap(false);
+      if (!isSure) {
+        return;
+      }
+
+      result = swap(true);
+    }
+
+    const fresh = selectToday(useStretch.getState(), day);
+
+    if (!(result === 'done' && fresh)) {
+      return;
+    }
+
+    track('challenge_swapped', {
+      category: challenge.category,
+      challenge_id: challenge.id,
+    });
+    setIsNew(true);
+    setSwappedId(fresh.id);
+    onSwapped(fresh.id);
   }, [challenge, day, id, isPlus, onSwapped]);
 
   const handleOffer = useCallback(() => {
@@ -141,13 +142,15 @@ export const OpenDay = ({
   return (
     <Page
       footer={
-        <Fragment>
-          <ActionButton
-            onPress={handleDone}
-            title="Done it"
-          />
-          {swapPart}
-        </Fragment>
+        <FooterActions
+          main={
+            <ActionButton
+              onPress={handleDone}
+              title="Done it"
+            />
+          }
+          second={swapPart}
+        />
       }
     >
       <Greeting

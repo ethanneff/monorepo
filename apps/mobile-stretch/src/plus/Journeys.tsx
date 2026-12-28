@@ -6,7 +6,6 @@ import { getJourney, journeys } from '@/challenges/journeys';
 import { now } from '@/clock';
 import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
-import { Announcement } from '@/ui/Announcement';
 import { Notice } from '@/ui/Notice';
 import { OptionTile } from '@/ui/OptionTile';
 import { Page } from '@/ui/Page';
@@ -46,8 +45,10 @@ export const JourneysScreen = () => {
         <Fragment>
           {warning === undefined ? null : (
             <View paddingBottom={spacing.$8}>
-              <Announcement text={warning} />
-              <Notice text={warning} />
+              <Notice
+                isNew
+                text={warning}
+              />
             </View>
           )}
           <JourneyAction

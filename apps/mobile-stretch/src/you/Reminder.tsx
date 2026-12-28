@@ -59,6 +59,7 @@ export const ReminderScreen = () => {
       {isBlocked ? (
         <Notice
           action={{ onPress: openSettings, title: 'Open settings' }}
+          isNew
           text="Your phone is blocking notifications from Stretch. Allow them in its settings to be reminded."
         />
       ) : null}

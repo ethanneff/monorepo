@@ -1,18 +1,16 @@
-import { Gradient, Touchable, useTheme } from '@shared/components';
+import { Touchable } from '@shared/components';
 import { useCallback } from 'react';
 import { now } from '@/clock';
 import { useAppNavigation } from '@/navigation/routes';
 import { getQuestion } from '@/recap/weeks';
 import { getDay } from '@/rules/days';
-import { gradients } from '@/theme';
+import { GradientCard } from '@/ui/GradientCard';
 import { Words } from '@/ui/Words';
 
 const DETAIL = 'Your week is ready to look back on.';
-const RADIUS = 28;
 
 /** Last week's recap, until it was opened. */
 export const WeekWaiting = ({ week }: { readonly week: string }) => {
-  const { spacing } = useTheme();
   const navigation = useAppNavigation();
   const question = getQuestion(week, getDay(now()));
 
@@ -27,13 +25,7 @@ export const WeekWaiting = ({ week }: { readonly week: string }) => {
       activeOpacity={0.8}
       onPress={handlePress}
     >
-      <Gradient
-        borderCurve="continuous"
-        borderRadius={RADIUS}
-        gap={spacing.$8}
-        padding={spacing.$24}
-        stops={gradients.dusk}
-      >
+      <GradientCard>
         <Words
           isOnGradient
           size="title"
@@ -43,7 +35,7 @@ export const WeekWaiting = ({ week }: { readonly week: string }) => {
           isOnGradient
           title={DETAIL}
         />
-      </Gradient>
+      </GradientCard>
     </Touchable>
   );
 };

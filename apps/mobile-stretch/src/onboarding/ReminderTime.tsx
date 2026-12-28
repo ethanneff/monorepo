@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Linking } from 'react-native';
 import { now } from '@/clock';
 import { turnOnReminders } from '@/reminders';
@@ -8,6 +8,7 @@ import { TimePicker } from '@/reminders/TimePicker';
 import { services } from '@/services';
 import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
+import { FooterActions } from '@/ui/FooterActions';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { ReminderPreview } from './ReminderPreview';
@@ -70,19 +71,23 @@ export const ReminderTimeScreen = () => {
             title="Continue"
           />
         ) : (
-          <Fragment>
-            <ActionButton
-              loading={state === 'asking'}
-              onPress={handleRemind}
-              title={`Remind me at ${formatTime(time)}`}
-            />
-            <ActionButton
-              disabled={state === 'asking'}
-              kind="quiet"
-              onPress={handleSkip}
-              title="Not now"
-            />
-          </Fragment>
+          <FooterActions
+            main={
+              <ActionButton
+                loading={state === 'asking'}
+                onPress={handleRemind}
+                title={`Remind me at ${formatTime(time)}`}
+              />
+            }
+            second={
+              <ActionButton
+                disabled={state === 'asking'}
+                kind="quiet"
+                onPress={handleSkip}
+                title="Not now"
+              />
+            }
+          />
         )
       }
       lead="New things are easy to forget on a busy day. We’ll send one short note a day."

@@ -1,8 +1,6 @@
-import { Gradient, Row } from '@shared/components';
-import { spacing } from '@shared/utils';
-import { gradients } from '@/theme';
+import { Row } from '@shared/components';
 import { ActionButton } from '@/ui/ActionButton';
-import { OpeningRings } from '@/ui/OpeningRings';
+import { GradientCard } from '@/ui/GradientCard';
 import { Page } from '@/ui/Page';
 import { RingMeter } from '@/ui/RingMeter';
 import { Stat } from '@/ui/Stat';
@@ -20,22 +18,17 @@ export const ExampleReward = () => (
     }
     title="That day just got wider"
   >
-    <Gradient
-      borderCurve="continuous"
-      borderRadius={28}
-      flexGrow={1}
+    <GradientCard
+      fills
+      hasRings
       justifyContent="center"
-      overflow="hidden"
-      padding={spacing.$24}
-      stops={gradients.dusk}
     >
       <RingMeter
         isOnGradient
         previous={58}
         value={72}
       />
-      <OpeningRings />
-    </Gradient>
+    </GradientCard>
     <Row>
       <Stat
         label="days in a row"

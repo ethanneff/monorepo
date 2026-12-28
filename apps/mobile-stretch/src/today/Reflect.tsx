@@ -9,12 +9,12 @@ import { findDraft, findEntry } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { type Rating } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
+import { Field } from '@/ui/Field';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { RatingScale } from '@/ui/RatingScale';
 import { finishEntry } from './finishEntry';
 import { GoneChallenge } from './GoneChallenge';
-import { NoteField } from './NoteField';
 import { PhotoField } from './PhotoField';
 import { usePhoto } from './usePhoto';
 
@@ -141,9 +141,12 @@ export const ReflectScreen = ({ route }: ScreenProperties<'Reflect'>) => {
         onChange={setLonger}
         value={longer}
       />
-      <NoteField
+      <Field
         defaultValue={draft}
+        kind="note"
+        label="Add a note, if you like"
         onChange={handleNote}
+        placeholder="What do you want to remember?"
       />
       <PhotoField
         choose={photoTools.choose}

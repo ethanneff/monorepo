@@ -1,5 +1,6 @@
 import { act, render } from '@testing-library/react-native';
-import { type ReactElement } from 'react';
+import { Fragment, type ReactElement } from 'react';
+import { ConfirmBox } from '@/ui/ConfirmBox';
 
 /** Lets answers that are already on their way arrive. */
 export const settle = () =>
@@ -12,6 +13,11 @@ export const settle = () =>
   );
 
 export const show = async (screen: ReactElement): Promise<void> => {
-  await render(screen);
+  await render(
+    <Fragment>
+      {screen}
+      <ConfirmBox />
+    </Fragment>,
+  );
   await settle();
 };

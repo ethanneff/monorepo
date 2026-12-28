@@ -1,4 +1,4 @@
-import { Gradient, View } from '@shared/components';
+import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { useEffect, useState } from 'react';
 import Animated, {
@@ -7,11 +7,12 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { gradientForeground, gradients } from '@/theme';
+import { gradientForeground } from '@/theme';
 import { type Category } from '@/types';
 import { categories } from './categories';
 import { ClosedChallenge } from './ClosedChallenge';
 import { Glyph } from './Glyph';
+import { GradientCard } from './GradientCard';
 import { OpeningRings } from './OpeningRings';
 import { useTextSize } from './useTextSize';
 import { Words } from './Words';
@@ -27,8 +28,6 @@ type Properties = {
   readonly minutes: number;
   readonly text: string;
 };
-
-const RADIUS = 28;
 
 const getSize = ({ length }: string) => {
   if (length <= 50) return 'challengeShort';
@@ -64,13 +63,10 @@ export const ChallengeCard = ({
   }));
 
   return (
-    <Gradient
-      borderCurve="continuous"
-      borderRadius={RADIUS}
-      flexGrow={fills ? 1 : 0}
+    <GradientCard
+      colors={category}
+      fills={fills}
       minHeight={isLarge ? 480 : 280}
-      overflow="hidden"
-      stops={gradients[category]}
     >
       <Animated.View style={[{ flexGrow: 1 }, openStyle]}>
         <View
@@ -78,16 +74,10 @@ export const ChallengeCard = ({
           accessibilityLabel={`${text} ${title}, ${duration}`}
           accessible
           flexGrow={1}
-          gap={spacing.$32}
+          gap={spacing.$16}
           importantForAccessibility={isOpen ? 'auto' : 'no-hide-descendants'}
-          justifyContent="space-between"
-          padding={spacing.$24}
         >
-          <Words
-            isOnGradient
-            size={getSize(text)}
-            title={text}
-          />
+          {/* First, so a long challenge never pushes it off a small screen. */}
           <View
             alignItems="center"
             columnGap={spacing.$16}
@@ -117,6 +107,11 @@ export const ChallengeCard = ({
               title={duration}
             />
           </View>
+          <Words
+            isOnGradient
+            size={getSize(text)}
+            title={text}
+          />
         </View>
       </Animated.View>
       <Animated.View
@@ -132,6 +127,6 @@ export const ChallengeCard = ({
         />
       </Animated.View>
       {isOpen && wasClosed ? <OpeningRings /> : null}
-    </Gradient>
+    </GradientCard>
   );
 };

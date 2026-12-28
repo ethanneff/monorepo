@@ -3,11 +3,12 @@ import { AccessibilityInfo } from 'react-native';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
-import { ask } from '@/ui/ask';
+import { confirm } from '@/ui/confirm';
+import { Field } from '@/ui/Field';
+import { FooterActions } from '@/ui/FooterActions';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { discardDraft, saveDraft } from './editMemory';
-import { NoteField } from './NoteField';
 
 type Properties = {
   /** What was typed before and not saved. */
@@ -40,22 +41,20 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
     onClose();
   }, [id, onClose, text]);
 
-  const handleCancel = useCallback(() => {
-    const close = () => {
-      discardDraft(id);
-      onClose();
-    };
-
-    if (text === note) {
-      close();
-    } else {
-      ask({
+  const handleCancel = useCallback(async () => {
+    const isSure =
+      text === note ||
+      (await confirm({
         action: 'Discard',
         detail: 'Your note goes back to what it was.',
+        isDestructive: true,
         keep: 'Keep writing',
-        onConfirm: close,
         title: 'Discard your changes?',
-      });
+      }));
+
+    if (isSure) {
+      discardDraft(id);
+      onClose();
     }
   }, [id, note, onClose, text]);
 
@@ -69,22 +68,33 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
               tone="error"
             />
           ) : null}
-          <ActionButton
-            onPress={handleSave}
-            title={hasFailed ? 'Try again' : 'Save note'}
-          />
-          <ActionButton
-            kind="quiet"
-            onPress={handleCancel}
-            title="Cancel"
+          <FooterActions
+            main={
+              <ActionButton
+                onPress={handleSave}
+                title={hasFailed ? 'Try again' : 'Save note'}
+              />
+            }
+            second={
+              <ActionButton
+                kind="quiet"
+                onPress={handleCancel}
+                title="Cancel"
+              />
+            }
           />
         </Fragment>
       }
       title="What do you want to remember?"
     >
-      <NoteField
+      <Field
         defaultValue={text}
-        onChangeText={handleChange}
+        hidesLabel
+        kind="note"
+        label="Your note"
+        onChange={handleChange}
+        placeholder="A word, a smell, what someone said"
+        startsOpen
       />
     </Page>
   );

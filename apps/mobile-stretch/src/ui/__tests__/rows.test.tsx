@@ -6,12 +6,17 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { render, screen, userEvent } from '@testing-library/react-native';
+import {
+  render,
+  screen,
+  userEvent,
+  within,
+} from '@testing-library/react-native';
 import { ListRow } from '../ListRow';
 import { MemoryRow } from '../MemoryRow';
 import { OptionTile } from '../OptionTile';
 import { PlusRow } from '../PlusRow';
-import { noop, setTextSize } from '../testing';
+import { LARGEST_TEXT, noop, setTextSize } from '../testing';
 
 const getPhotos = () =>
   screen.container.queryAll(({ type }) => type === 'Image');
@@ -70,7 +75,9 @@ describe('listRow', () => {
       />,
     );
 
-    expect(screen.getByLabelText('Version, 1.0.0')).toBeTruthy();
+    expect(
+      screen.getByLabelText('Version, 1.0.0').props.accessibilityState,
+    ).toBeUndefined();
     expect(screen.queryByRole('button')).toBeNull();
     expect(getIcons()).not.toContain('chevron-right');
   });
@@ -122,6 +129,31 @@ describe('optionTile', () => {
       expect(handlePress).toHaveBeenCalledTimes(1);
     },
   );
+});
+
+describe('optionTile at the largest text', () => {
+  it('gives its words the whole width under the icon', async () => {
+    setTextSize(LARGEST_TEXT);
+    await render(
+      <OptionTile
+        checked={false}
+        icon="compass-outline"
+        onPress={noop}
+        role="checkbox"
+        title="Adventurous"
+      />,
+    );
+    const beside = screen
+      .getByRole('checkbox')
+      .queryAll(
+        ({ props }) =>
+          (props as { flexDirection?: string }).flexDirection === 'row',
+      )
+      .flatMap((part) => within(part).queryAllByText('Adventurous'));
+
+    expect(beside).toHaveLength(0);
+    expect(screen.getByText('Adventurous')).toBeTruthy();
+  });
 });
 
 const row = ({ note, photoUri }: { note?: string; photoUri?: string }) => (

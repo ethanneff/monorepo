@@ -1,8 +1,7 @@
-import { Gradient, View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { useMemo } from 'react';
 import { useStretch } from '@/store/store';
-import { gradients } from '@/theme';
+import { GradientCard } from '@/ui/GradientCard';
 import { Words } from '@/ui/Words';
 import { count } from './count';
 import { getTomorrow } from './getTomorrow';
@@ -23,29 +22,21 @@ export const TomorrowCard = ({ day, isPlus }: Properties) => {
   const detail = tomorrow ? `About ${count(tomorrow.minutes, 'minute')}` : '';
 
   return (
-    <Gradient
+    <GradientCard
       accessibilityLabel={`${title}. ${detail}`}
-      accessible
-      borderCurve="continuous"
-      borderRadius={28}
-      padding={spacing.$24}
-      stops={gradients[tomorrow?.category ?? 'dusk']}
+      colors={tomorrow?.category}
+      justifyContent="space-between"
+      minHeight={spacing.$176}
     >
-      <View
-        gap={spacing.$32}
-        justifyContent="space-between"
-        minHeight={spacing.$128}
-      >
-        <Words
-          isOnGradient
-          size="challengeMedium"
-          title={title}
-        />
-        <Words
-          isOnGradient
-          title={detail}
-        />
-      </View>
-    </Gradient>
+      <Words
+        isOnGradient
+        size="challengeMedium"
+        title={title}
+      />
+      <Words
+        isOnGradient
+        title={detail}
+      />
+    </GradientCard>
   );
 };

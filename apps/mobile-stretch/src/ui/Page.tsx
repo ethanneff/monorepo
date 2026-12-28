@@ -10,13 +10,19 @@ import {
 } from 'react-native-keyboard-controller';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FooterEdge } from './FooterEdge';
 import { Heading } from './Heading';
+import { RevealContext } from './reveal';
+import { useScrollRoom } from './useScrollRoom';
+import { useTextSize } from './useTextSize';
 import { Words } from './Words';
 
 type Properties = {
   readonly children?: ReactNode;
   /** The main action. It stays in reach of a thumb and above the keyboard. */
   readonly footer?: ReactNode;
+  /** For a page that is one question. It sits lower, closer to the thumb. */
+  readonly isQuestion?: boolean;
   /** A sentence under the title. */
   readonly lead?: string;
   /** `StepRings`, above the title. */
@@ -28,11 +34,14 @@ type Properties = {
   readonly title?: string;
 };
 
+/** The most room above a question, as a share of the screen. */
+const ABOVE_QUESTION = 0.15;
 const SPACE_ON_KEYBOARD = 12;
 
 export const Page = ({
   children,
   footer,
+  isQuestion = false,
   lead,
   progress,
   scrollRef,
@@ -40,14 +49,22 @@ export const Page = ({
   title,
 }: Properties) => {
   const { colors, spacing, theme } = useTheme();
+  const { height: screenHeight, isShort } = useTextSize();
   const insets = useSafeAreaInsets();
   const hasHeader = use(HeaderShownContext);
   const tabBar = use(TabBarLayoutContext);
   const [footerHeight, setFooterHeight] = useState(0);
   const { height, progress: keyboard } = useReanimatedKeyboardAnimation();
   const bottom = tabBar === undefined ? insets.bottom : 0;
-  const footerBottom = Math.max(bottom, spacing.$16);
+  const footerBottom = Math.max(bottom, isShort ? spacing.$12 : spacing.$16);
   const covered = (tabBar?.height ?? 0) + footerBottom - SPACE_ON_KEYBOARD;
+  const paddingBottom = footer ? spacing.$32 : bottom + spacing.$24;
+
+  const { below, reveal, revealAgain, scrollProperties } = useScrollRoom({
+    covered,
+    paddingBottom,
+    scrollRef,
+  });
 
   const footerStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: height.value + covered * keyboard.value }],
@@ -56,8 +73,9 @@ export const Page = ({
   const handleFooterLayout = useCallback(
     ({ nativeEvent }: LayoutChangeEvent) => {
       setFooterHeight(nativeEvent.layout.height);
+      revealAgain();
     },
-    [],
+    [revealAgain],
   );
 
   const heading =
@@ -79,7 +97,7 @@ export const Page = ({
   const inside = {
     flexGrow: 1,
     gap: spacing.$24,
-    paddingBottom: footer ? spacing.$32 : bottom + spacing.$24,
+    paddingBottom,
     paddingHorizontal: spacing.$24,
     paddingTop: hasHeader ? spacing.$8 : spacing.$24,
   };
@@ -96,12 +114,21 @@ export const Page = ({
           contentContainerStyle={inside}
           indicatorStyle={theme === 'dark' ? 'white' : 'black'}
           keyboardShouldPersistTaps="handled"
-          ref={scrollRef}
           style={{ flex: 1 }}
+          // eslint-disable-next-line react/jsx-props-no-spreading
+          {...scrollProperties}
         >
-          {progress}
-          {heading}
-          {children}
+          <RevealContext value={reveal}>
+            {isQuestion ? (
+              <View
+                flexGrow={1}
+                maxHeight={screenHeight * ABOVE_QUESTION}
+              />
+            ) : null}
+            {progress}
+            {heading}
+            {children}
+          </RevealContext>
         </KeyboardAwareScrollView>
       ) : (
         <View
@@ -119,15 +146,6 @@ export const Page = ({
           style={footerStyle}
         >
           <View
-            backgroundImage={`linear-gradient(to bottom, ${colors.background}00, ${colors.background})`}
-            height={spacing.$24}
-            left={0}
-            pointerEvents="none"
-            position="absolute"
-            right={0}
-            top={-spacing.$24}
-          />
-          <View
             backgroundColor={colors.background}
             gap={spacing.$4}
             paddingBottom={footerBottom}
@@ -136,6 +154,7 @@ export const Page = ({
           >
             {footer}
           </View>
+          <FooterEdge below={below} />
         </Animated.View>
       ) : null}
     </View>

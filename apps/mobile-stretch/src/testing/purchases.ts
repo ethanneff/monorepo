@@ -1,26 +1,14 @@
 import { type PurchasesProvider } from '@shared/services';
-// eslint-disable-next-line no-restricted-imports -- the shared Modal needs a screen to live in
-import { Alert } from 'react-native';
+import { confirm } from '@/ui/confirm';
 import { getSavedStore, saveStore } from './memory';
 import { standInStore } from './standInStore';
 
 const ask = (question: string, yes: string): Promise<boolean> =>
-  new Promise((resolve) => {
-    Alert.alert('Stand-in store', question, [
-      {
-        onPress: () => {
-          resolve(false);
-        },
-        style: 'cancel',
-        text: 'Not now',
-      },
-      {
-        onPress: () => {
-          resolve(true);
-        },
-        text: yes,
-      },
-    ]);
+  confirm({
+    action: yes,
+    detail: question,
+    keep: 'Not now',
+    title: 'Stand-in store',
   });
 
 export const standIn = standInStore({

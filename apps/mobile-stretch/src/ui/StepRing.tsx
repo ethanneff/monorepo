@@ -37,7 +37,7 @@ export const StepRing = ({ position, size, state }: Properties) => {
     <Animated.View
       style={[
         {
-          borderColor: state === 'ahead' ? colors.border : doneColor,
+          borderColor: state === 'ahead' ? colors.input : doneColor,
           borderRadius: size / 2,
           borderWidth: 2.5,
           height: size,

@@ -1,6 +1,7 @@
 import { type IconName, Touchable, useTheme, View } from '@shared/components';
 import { type ColorName } from '@shared/utils';
 import { Glyph } from './Glyph';
+import { useTextSize } from './useTextSize';
 import { Words } from './Words';
 
 type Properties = {
@@ -19,7 +20,7 @@ const marks: Record<Properties['role'], [checked: IconName, not: IconName]> = {
   radio: ['radiobox-marked', 'radiobox-blank'],
 };
 
-/** The shared `Choice` with room for a sentence under its title. */
+/** An answer to choose, with room for a sentence under its title. */
 export const OptionTile = ({
   checked,
   detail,
@@ -30,7 +31,35 @@ export const OptionTile = ({
   title,
 }: Properties) => {
   const { borderRadius, colors, spacing } = useTheme();
+  const { isLarge } = useTextSize();
   const [checkedMark, uncheckedMark] = marks[role];
+  // Between two icons, large words would break in the middle.
+  const isTall = isLarge && icon !== undefined;
+  const mark = (
+    <Glyph
+      color={checked ? colors.primary : colors.mutedForeground}
+      name={checked ? checkedMark : uncheckedMark}
+      size={24}
+    />
+  );
+  const words = (
+    <View
+      flex={isTall ? undefined : 1}
+      gap={spacing.$2}
+    >
+      <Words
+        color={checked ? 'accentForeground' : 'cardForeground'}
+        size="strong"
+        title={title}
+      />
+      {detail === undefined ? null : (
+        <Words
+          size="detail"
+          title={detail}
+        />
+      )}
+    </View>
+  );
 
   return (
     <Touchable
@@ -42,46 +71,34 @@ export const OptionTile = ({
       activeOpacity={0.6}
       onPress={onPress}
       style={{
-        alignItems: 'center',
         backgroundColor: checked ? colors.accent : colors.card,
-        borderColor: checked ? colors.primary : colors.border,
+        borderColor: checked ? colors.primary : colors.input,
         borderRadius: borderRadius.$16,
-        borderWidth: 1.5,
-        flexDirection: 'row',
-        gap: spacing.$12,
+        borderWidth: 1,
+        gap: spacing.$8,
+        justifyContent: 'center',
         minHeight: spacing.$64,
         paddingHorizontal: spacing.$16,
         paddingVertical: spacing.$12,
       }}
     >
-      {icon ? (
-        <Glyph
-          color={colors[iconColor]}
-          name={icon}
-          size={24}
-        />
-      ) : null}
       <View
-        flex={1}
-        gap={spacing.$2}
+        alignItems="center"
+        flexDirection="row"
+        gap={spacing.$12}
+        justifyContent="space-between"
       >
-        <Words
-          color={checked ? 'accentForeground' : 'cardForeground'}
-          size="strong"
-          title={title}
-        />
-        {detail === undefined ? null : (
-          <Words
-            size="detail"
-            title={detail}
+        {icon ? (
+          <Glyph
+            color={colors[iconColor]}
+            name={icon}
+            size={24}
           />
-        )}
+        ) : null}
+        {isTall ? null : words}
+        {mark}
       </View>
-      <Glyph
-        color={checked ? colors.primary : colors.mutedForeground}
-        name={checked ? checkedMark : uncheckedMark}
-        size={24}
-      />
+      {isTall ? words : null}
     </Touchable>
   );
 };

@@ -1,4 +1,4 @@
-import { Gradient, Row, View } from '@shared/components';
+import { Row, View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { now } from '@/clock';
 import { BarRow } from '@/insights/BarRow';
@@ -10,10 +10,10 @@ import {
   selectStreak,
 } from '@/store/selectors';
 import { useStretch } from '@/store/store';
-import { gradients } from '@/theme';
 import { count } from '@/today/count';
 import { type Category } from '@/types';
 import { categories } from '@/ui/categories';
+import { GradientCard } from '@/ui/GradientCard';
 import { RingMeter } from '@/ui/RingMeter';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { Stat } from '@/ui/Stat';
@@ -35,12 +35,7 @@ export const Progress = () => {
 
   return (
     <View gap={spacing.$32}>
-      <Gradient
-        borderRadius={28}
-        gap={spacing.$20}
-        padding={spacing.$24}
-        stops={gradients.dusk}
-      >
+      <GradientCard>
         <View
           accessibilityLabel={`Level ${level}, ${toNext}`}
           accessible
@@ -48,7 +43,7 @@ export const Progress = () => {
         >
           <Words
             isOnGradient
-            size="number"
+            size="title"
             title={`Level ${level}`}
           />
           <Words
@@ -61,7 +56,7 @@ export const Progress = () => {
           size="small"
           value={meter}
         />
-      </Gradient>
+      </GradientCard>
       <Row
         columnGap={spacing.$16}
         flexWrap="wrap"

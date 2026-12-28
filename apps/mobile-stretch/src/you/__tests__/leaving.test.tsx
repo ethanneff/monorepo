@@ -14,8 +14,6 @@ import {
   waitFor,
 } from '@testing-library/react-native';
 import { shareAsync } from 'expo-sharing';
-// eslint-disable-next-line no-restricted-imports -- the screen asks with it
-import { Alert } from 'react-native';
 import { sendCode, signIn } from '@/data/account';
 import { useStatus } from '@/data/status';
 import { syncNow } from '@/data/sync';
@@ -24,7 +22,7 @@ import { supabase } from '@/testing/accountServices';
 import { clearBackend, CODE } from '@/testing/backend';
 import { fakeNavigation } from '@/testing/fakeNavigation';
 import { standIn } from '@/testing/purchases';
-import { noop, setTextSize } from '@/ui/testing';
+import { answer, pressAndGo, setTextSize } from '@/ui/testing';
 import { AccountScreen } from '../Account';
 import { DeleteAccountScreen } from '../DeleteAccount';
 import { ExportScreen } from '../Export';
@@ -41,7 +39,7 @@ jest.mock('../../data/client', () =>
 const get = () => useStretch.getState();
 
 const press = async (name: RegExp | string) => {
-  await fireEvent.press(screen.getByRole('button', { name }));
+  await pressAndGo(screen.getByRole('button', { name }));
   await settle();
 };
 
@@ -60,10 +58,8 @@ const getSaved = async () => {
 
 const backToStart = expect.objectContaining({ routes: [{ name: 'Welcome' }] });
 
-const ask = jest.spyOn(Alert, 'alert').mockImplementation(noop);
-
 const sayYes = async () => {
-  ask.mock.lastCall?.[2]?.at(1)?.onPress?.();
+  await answer('Delete');
   await settle();
 };
 
@@ -146,10 +142,14 @@ describe('leaving', () => {
       expect(fakeNavigation.reset).toHaveBeenCalledWith(backToStart);
     });
 
-    expect(ask).toHaveBeenLastCalledWith(
-      'Everything is deleted',
-      expect.stringContaining('in your account'),
-    );
+    expect(
+      screen.getByText(
+        'Nothing of yours is left on this phone or in your account.',
+      ),
+    ).toBeTruthy();
+
+    await answer('OK');
+
     await expect(getSaved()).resolves.toStrictEqual([]);
   });
 

@@ -2,20 +2,28 @@ import { Touchable, useTheme } from '@shared/components';
 // The shared package has no wrapper for this one.
 // eslint-disable-next-line no-restricted-imports
 import { ActivityIndicator } from 'react-native';
+import { useTextSize } from './useTextSize';
 import { Words } from './Words';
 
 type Properties = {
   readonly disabled?: boolean;
   /**
   One `main` action on a screen. `quiet` goes under it. `choice` is one of a few
-  answers that weigh the same.
+  answers that weigh the same. `destructive` loses something, in a `ConfirmBox`.
   */
-  readonly kind?: 'choice' | 'main' | 'quiet';
+  readonly kind?: 'choice' | 'destructive' | 'main' | 'quiet';
   readonly loading?: boolean;
   readonly onPress: () => void;
   /** What happens, such as "Save this day". */
   readonly title: string;
 };
+
+const textColors = {
+  choice: 'primary',
+  destructive: 'destructive',
+  main: 'primaryForeground',
+  quiet: 'primary',
+} as const;
 
 export const ActionButton = ({
   disabled = false,
@@ -25,9 +33,10 @@ export const ActionButton = ({
   title,
 }: Properties) => {
   const { borderRadius, colors, spacing } = useTheme();
+  const { isShort } = useTextSize();
   const isMain = kind === 'main';
-  const isChoice = kind === 'choice';
-  const color = isMain ? 'primaryForeground' : 'primary';
+  const color = textColors[kind];
+  const hasEdge = kind === 'choice' || kind === 'destructive';
 
   return (
     <Touchable
@@ -40,11 +49,11 @@ export const ActionButton = ({
       style={{
         alignItems: 'center',
         backgroundColor: isMain ? colors.primary : undefined,
-        borderColor: isChoice ? colors.primary : undefined,
+        borderColor: hasEdge ? colors[color] : undefined,
         borderRadius: borderRadius.$9999,
-        borderWidth: isChoice ? 1.5 : 0,
+        borderWidth: hasEdge ? 1.5 : 0,
         justifyContent: 'center',
-        minHeight: isMain ? spacing.$56 : spacing.$48,
+        minHeight: isMain && !isShort ? spacing.$56 : spacing.$48,
         opacity: disabled ? 0.5 : 1,
         paddingHorizontal: isMain ? spacing.$32 : spacing.$8,
         paddingVertical: spacing.$8,
@@ -58,7 +67,7 @@ export const ActionButton = ({
       ) : null}
       <Words
         color={color}
-        size={isChoice ? 'strong' : 'action'}
+        size={kind === 'choice' ? 'strong' : 'action'}
         style={{ opacity: loading ? 0 : 1 }}
         textAlign="center"
         title={title}

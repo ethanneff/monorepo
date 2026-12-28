@@ -55,6 +55,17 @@ describe('notice', () => {
     expect(announce).not.toHaveBeenCalled();
   });
 
+  it('reads the answer to a tap out', async () => {
+    await render(
+      <Notice
+        isNew
+        text="Stretch+ is on."
+      />,
+    );
+
+    expect(announce).toHaveBeenCalledWith('Stretch+ is on.');
+  });
+
   it('offers a way out', async () => {
     const handlePress = jest.fn();
     await render(

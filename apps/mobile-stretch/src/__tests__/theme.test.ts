@@ -79,6 +79,15 @@ describe('palette', () => {
       );
     });
 
+    it.each(['background', 'card'] as const)(
+      'the edge of a control stands out on %s',
+      (surface) => {
+        expect(
+          getContrast(colors.input, colors[surface]),
+        ).toBeGreaterThanOrEqual(3);
+      },
+    );
+
     it.each(charts)('%s stands out on a card', (chart) => {
       expect(getContrast(colors[chart], colors.card)).toBeGreaterThanOrEqual(3);
     });

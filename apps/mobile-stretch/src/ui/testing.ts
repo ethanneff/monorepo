@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { screen } from '@testing-library/react-native';
+import { act, screen, within } from '@testing-library/react-native';
 import { Dimensions, StyleSheet, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -21,6 +21,31 @@ export const setInsets = (insets: { bottom: number; top: number }): void => {
     right: 0,
     ...insets,
   });
+};
+
+/** Taps without waiting for what follows, which can wait for `answer`. */
+export const pressAndGo = async (
+  button: ReturnType<typeof screen.getByRole>,
+): Promise<void> => {
+  const { onClick } = button.props as { onClick: (event: object) => void };
+
+  await act(async () => {
+    onClick({});
+    await Promise.resolve();
+  });
+};
+
+/** The question `ConfirmBox` shows, if there is one. */
+export const findBox = () =>
+  screen.container.queryAll(({ type }) => type === 'Modal').at(0);
+
+/** Taps an answer of the question on screen. */
+export const answer = async (title: string): Promise<void> => {
+  const box = findBox();
+
+  if (!box) throw new Error('Nothing is asked');
+
+  await pressAndGo(within(box).getByRole('button', { name: title }));
 };
 
 /** The styles of everything on screen that match, from the outside in. */

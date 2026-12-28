@@ -1,9 +1,6 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { Fragment, useCallback, useState } from 'react';
-// The shared package has no wrapper for this one.
-// eslint-disable-next-line no-restricted-imports
-import { Alert } from 'react-native';
+import { useCallback, useState } from 'react';
 import { now } from '@/clock';
 import { deleteEverything } from '@/data/account';
 import { useAccount } from '@/data/status';
@@ -12,7 +9,8 @@ import { useAppNavigation } from '@/navigation/routes';
 import { getCancelPlace } from '@/plus/storeName';
 import { services } from '@/services';
 import { ActionButton } from '@/ui/ActionButton';
-import { ask } from '@/ui/ask';
+import { confirm } from '@/ui/confirm';
+import { FooterActions } from '@/ui/FooterActions';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
@@ -61,48 +59,57 @@ export const DeleteAccountScreen = () => {
 
       clearExport();
       navigation.reset(getStartState());
-      Alert.alert(
-        result === 'done'
-          ? 'Everything is deleted'
-          : 'Almost everything is deleted',
-        result === 'done'
-          ? `Nothing of yours is left ${place}.`
-          : 'This phone held on to some files. Delete the Stretch app to remove them too.',
-      );
+      void confirm({
+        action: 'OK',
+        detail:
+          result === 'done'
+            ? `Nothing of yours is left ${place}.`
+            : 'This phone held on to some files. Delete the Stretch app to remove them too.',
+        title:
+          result === 'done'
+            ? 'Everything is deleted'
+            : 'Almost everything is deleted',
+      });
     } catch (error) {
       setProblem(`Nothing was deleted. ${explain(error, undefined, now())}`);
       setIsDeleting(false);
     }
   }, [hasAccount, navigation, place]);
 
-  const handleDelete = useCallback(() => {
-    ask({
+  const handleDelete = useCallback(async () => {
+    const isSure = await confirm({
       action: 'Delete',
       detail: 'Nobody can bring it back, and that includes us.',
+      isDestructive: true,
       keep: 'Keep it',
-      onConfirm: () => {
-        void remove();
-      },
       title: 'Delete everything for good?',
     });
+
+    if (isSure) {
+      await remove();
+    }
   }, [remove]);
 
   return (
     <Page
       footer={
-        <Fragment>
-          <ActionButton
-            loading={isDeleting}
-            onPress={handleDelete}
-            title={hasAccount ? 'Delete my account' : 'Delete everything'}
-          />
-          <ActionButton
-            disabled={isDeleting}
-            kind="quiet"
-            onPress={handleKeep}
-            title="Keep it"
-          />
-        </Fragment>
+        <FooterActions
+          main={
+            <ActionButton
+              loading={isDeleting}
+              onPress={handleDelete}
+              title={hasAccount ? 'Delete my account' : 'Delete everything'}
+            />
+          }
+          second={
+            <ActionButton
+              disabled={isDeleting}
+              kind="quiet"
+              onPress={handleKeep}
+              title="Keep it"
+            />
+          }
+        />
       }
       lead={`This deletes your notes, photos, points, and choices ${hasAccount ? 'from this phone and from your account' : 'from this phone'}. It can’t be undone.`}
       title={hasAccount ? 'Delete your account?' : 'Delete everything?'}

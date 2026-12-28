@@ -5,7 +5,7 @@ import { getChallenge } from '@/challenges/library';
 import { useAppNavigation } from '@/navigation/routes';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
-import { ask } from '@/ui/ask';
+import { confirm } from '@/ui/confirm';
 import { formatDay } from '@/ui/formatDay';
 import { TextAction } from '@/ui/TextAction';
 import { Words } from '@/ui/Words';
@@ -26,23 +26,25 @@ export const LeftOpenCard = ({ entry, hasDraft, onLetGo }: Properties) => {
     navigation.navigate(hasDraft ? 'Reflect' : 'Challenge', { entryId: id });
   }, [hasDraft, id, navigation]);
 
-  const handleLetGo = useCallback(() => {
+  const handleLetGo = useCallback(async () => {
     if (!hasDraft) {
       onLetGo(id);
 
       return;
     }
 
-    ask({
+    const isSure = await confirm({
       action: 'Delete the note',
       detail: 'It was never saved as a memory.',
+      isDestructive: true,
       keep: 'Keep it',
-      onConfirm: () => {
-        useStretch.getState().actions.saveDraft(id, '');
-        onLetGo(id);
-      },
       title: 'Delete this note?',
     });
+
+    if (isSure) {
+      useStretch.getState().actions.saveDraft(id, '');
+      onLetGo(id);
+    }
   }, [hasDraft, id, onLetGo]);
 
   return (

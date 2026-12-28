@@ -14,7 +14,11 @@ export const TextAction = ({ onPress, title }: Action) => (
     accessibilityRole="button"
     activeOpacity={0.6}
     onPress={onPress}
-    style={{ justifyContent: 'center', minHeight: spacing.$48 }}
+    style={{
+      justifyContent: 'center',
+      minHeight: spacing.$48,
+      minWidth: spacing.$48,
+    }}
   >
     <Words
       color="primary"

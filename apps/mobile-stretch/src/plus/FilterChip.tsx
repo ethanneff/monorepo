@@ -32,9 +32,9 @@ export const FilterChip = <Value,>({
       style={{
         alignItems: 'center',
         backgroundColor: checked ? colors.accent : colors.card,
-        borderColor: checked ? colors.primary : colors.border,
+        borderColor: checked ? colors.primary : colors.input,
         borderRadius: borderRadius.$9999,
-        borderWidth: 1.5,
+        borderWidth: 1,
         flexDirection: 'row',
         gap: spacing.$4,
         minHeight: spacing.$48,

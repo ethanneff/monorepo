@@ -2,11 +2,11 @@ import { useTheme, View } from '@shared/components';
 import { Image, type ImageLoadEventData } from 'expo-image';
 import { useCallback, useState } from 'react';
 import { getPhotoUri } from '@/store/photos';
+import { cardShape } from '@/theme';
 
 /** As wide as the page, and never taller than it is wide. */
 const TALLEST = 1;
 const START = 3 / 4;
-const RADIUS = 28;
 
 export const MemoryPhoto = ({ name }: { readonly name: string }) => {
   const { colors } = useTheme();
@@ -21,9 +21,7 @@ export const MemoryPhoto = ({ name }: { readonly name: string }) => {
       accessibilityLabel="Your photo"
       accessibilityRole="image"
       accessible
-      borderCurve="continuous"
-      borderRadius={RADIUS}
-      overflow="hidden"
+      style={cardShape}
     >
       <Image
         contentFit="cover"
