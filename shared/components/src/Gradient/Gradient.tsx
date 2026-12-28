@@ -1,3 +1,5 @@
+'use client';
+
 import { View, type ViewProperties } from '../View/View';
 
 type Properties = ViewProperties & {

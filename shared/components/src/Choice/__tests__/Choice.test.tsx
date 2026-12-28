@@ -10,10 +10,10 @@ import { Choice } from '../Choice';
 
 const noop = () => undefined;
 
-const getIcons = () =>
-  screen.container
-    .queryAll(({ type }) => type === 'MaterialCommunityIcons')
-    .map(({ props }) => props.name as string);
+const findIcons = () =>
+  screen.container.queryAll(({ type }) => type === 'MaterialCommunityIcons');
+
+const getIcons = () => findIcons().map(({ props }) => props.name as string);
 
 describe('choice', () => {
   afterEach(() => {
@@ -82,6 +82,27 @@ describe('choice', () => {
     );
 
     expect(getIcons()).toStrictEqual(['palette', 'radiobox-marked']);
+  });
+
+  it('keeps the mark on the right of a tile without an icon', async () => {
+    await render(
+      <Choice
+        checked
+        layout="tile"
+        onPress={noop}
+        role="radio"
+        title="Creative"
+      />,
+    );
+    const [mark] = findIcons();
+    const style = StyleSheet.flatten(
+      mark.parent?.props.style as StyleProp<ViewStyle>,
+    );
+
+    expect(style).toMatchObject({
+      flexDirection: 'row',
+      justifyContent: 'flex-end',
+    });
   });
 
   it.each([

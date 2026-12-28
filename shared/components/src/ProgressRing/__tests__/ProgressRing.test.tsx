@@ -54,6 +54,7 @@ const renderRing = async (value: number) => {
         />,
       );
     },
+    unmount: view.unmount,
   };
 };
 
@@ -109,6 +110,22 @@ describe('progressRing', () => {
     await advance(2000);
 
     expect(getTurns()).toStrictEqual([0, 0]);
+  });
+
+  it('stops moving when it goes away', async () => {
+    const { change, unmount } = await renderRing(0);
+    await change(0.5);
+    await advance(100);
+    const drawFrame = jest.spyOn(globalThis, 'requestAnimationFrame');
+    await advance(100);
+
+    expect(drawFrame).toHaveBeenCalledWith(expect.any(Function));
+
+    await unmount();
+    drawFrame.mockClear();
+    await advance(100);
+
+    expect(drawFrame).not.toHaveBeenCalled();
   });
 
   it('shows a new value at once when the phone asks for less motion', async () => {

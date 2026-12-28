@@ -101,6 +101,9 @@ export const ProgressRing = ({
       }).start();
     }
     isDrawnRef.current = true;
+    return () => {
+      progress.stopAnimation();
+    };
   }, [clamped, isReduced, progress]);
 
   return (

@@ -97,6 +97,19 @@ describe('input', () => {
     expect(style).toMatchObject({ height: size, width: size });
   });
 
+  it.each([
+    ['ios', 44],
+    ['android', 48],
+  ] as const)('keeps text clear of the button on %s', async (os, size) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    await render(<Field />);
+    const style = StyleSheet.flatten(
+      screen.getByPlaceholderText('Name').props.style as StyleProp<ViewStyle>,
+    );
+
+    expect(style).toMatchObject({ paddingRight: size });
+  });
+
   it("uses the app's reading font", async () => {
     configureTheme({}, { fonts: { body: { regular: 'Reading' } } });
     await render(<Field />);

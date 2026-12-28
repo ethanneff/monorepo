@@ -155,7 +155,7 @@ export const Input = ({
               borderWidth: 1,
               color: colors.foreground,
               padding: spacing.$8,
-              paddingRight: showIcon ? iconSize + 2 * spacing.$8 : spacing.$8,
+              paddingRight: showIcon ? tapSize : spacing.$8,
             },
             style,
           ]}

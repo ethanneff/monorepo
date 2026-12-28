@@ -79,7 +79,7 @@ export const Choice = ({
         alignItems="center"
         flexDirection="row"
         gap={spacing.$12}
-        justifyContent="space-between"
+        justifyContent={icon ? 'space-between' : 'flex-end'}
       >
         {icon ? (
           <Icon

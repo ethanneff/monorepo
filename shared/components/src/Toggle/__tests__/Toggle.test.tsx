@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
-import { render, screen, userEvent } from '@testing-library/react-native';
+import {
+  fireEvent,
+  render,
+  screen,
+  userEvent,
+} from '@testing-library/react-native';
 import {
   Platform,
   type StyleProp,
@@ -49,6 +54,21 @@ describe('toggle', () => {
     await userEvent.press(screen.getByRole('switch'));
 
     expect(handlePress).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not change until the finger lifts', async () => {
+    const handlePress = jest.fn();
+    await render(
+      <Toggle
+        accessibilityLabel="Dark mode"
+        checked={false}
+        onPress={handlePress}
+      />,
+    );
+    const pressIn = { nativeEvent: {}, persist: noop };
+    await fireEvent(screen.getByRole('switch'), 'responderGrant', pressIn);
+
+    expect(handlePress).not.toHaveBeenCalled();
   });
 
   it.each([
