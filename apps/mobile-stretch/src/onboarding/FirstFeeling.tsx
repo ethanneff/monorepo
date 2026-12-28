@@ -1,3 +1,5 @@
+import { View } from '@shared/components';
+import { spacing } from '@shared/utils';
 import { useCallback, useState } from 'react';
 import { track } from '@/analytics';
 import { getChallenge } from '@/challenges/library';
@@ -51,11 +53,13 @@ export const FirstFeeling = ({ entry: { challengeId, id } }: Properties) => {
         />
       }
     >
-      <FocusedTitle title={TITLE} />
-      <Words
-        color="mutedForeground"
-        title="Compared with a usual minute on your phone. Your first impression is enough."
-      />
+      <View gap={spacing.$8}>
+        <FocusedTitle title={TITLE} />
+        <Words
+          color="mutedForeground"
+          title="Compared with a minute of scrolling."
+        />
+      </View>
       <RatingScale
         accessibilityLabel={TITLE}
         high="Much longer"

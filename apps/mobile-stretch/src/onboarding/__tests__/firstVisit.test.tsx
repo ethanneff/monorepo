@@ -88,7 +88,7 @@ describe('first visit', () => {
     await tap('radio', /^4 of 5/v);
     await press('Save this minute');
     await press('Continue');
-    await press('No reminders for now');
+    await press('Not now');
 
     const challenge = { category: 'creative', challenge_id: 'creative-001' };
 

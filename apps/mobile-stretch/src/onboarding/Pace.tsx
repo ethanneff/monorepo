@@ -36,7 +36,7 @@ export const PaceScreen = () => {
           title="Continue"
         />
       }
-      lead="This is your starting point. We’ll ask again each week and show you what changed."
+      lead="Your starting point. Each week we’ll show you what changed."
       title={TITLE}
     >
       <RatingScale

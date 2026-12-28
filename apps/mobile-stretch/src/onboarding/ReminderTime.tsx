@@ -1,13 +1,16 @@
 import { Fragment, useCallback, useState } from 'react';
 import { Linking } from 'react-native';
+import { now } from '@/clock';
 import { turnOnReminders } from '@/reminders';
 import { formatTime } from '@/reminders/formatTime';
+import { planReminders } from '@/reminders/plan';
 import { TimePicker } from '@/reminders/TimePicker';
 import { services } from '@/services';
 import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
+import { ReminderPreview } from './ReminderPreview';
 import { useStep } from './useStep';
 
 const NINE = { hour: 9, minute: 0 };
@@ -30,6 +33,12 @@ export const ReminderTimeScreen = () => {
   );
   const [state, setState] = useState<'asking' | 'blocked' | 'idle'>('idle');
   const moveOn = useStep('reminder');
+  const entries = useStretch((store) => store.entries);
+  const [note] = planReminders({
+    entries: Object.values(entries),
+    now: now(),
+    reminder: NINE,
+  });
 
   const handleRemind = useCallback(async () => {
     setState('asking');
@@ -71,12 +80,12 @@ export const ReminderTimeScreen = () => {
               disabled={state === 'asking'}
               kind="quiet"
               onPress={handleSkip}
-              title="No reminders for now"
+              title="Not now"
             />
           </Fragment>
         )
       }
-      lead="A busy day is easy to get lost in, so we’ll send one short note when a challenge is ready. Never more than one a day."
+      lead="New things are easy to forget on a busy day. We’ll send one short note a day."
       title="When should we nudge you?"
     >
       <TimePicker
@@ -89,7 +98,12 @@ export const ReminderTimeScreen = () => {
           text="Your phone is blocking notifications from Stretch. You can allow them in its settings, now or later."
           tone="error"
         />
-      ) : null}
+      ) : (
+        <ReminderPreview
+          body={note.body}
+          title={note.title}
+        />
+      )}
     </Page>
   );
 };

@@ -84,7 +84,7 @@ describe('the reminder step', () => {
   });
 
   it('plans nothing for someone who wants no reminders', async () => {
-    await press('No reminders for now');
+    await press('Not now');
 
     expect(hasOffer()).toBe(true);
     expect(getReminder()).toBeUndefined();

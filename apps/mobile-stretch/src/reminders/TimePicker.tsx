@@ -42,7 +42,7 @@ export const TimePicker = ({ onChange, value }: Properties) => {
   );
 
   return (
-    <View gap={spacing.$24}>
+    <View gap={spacing.$16}>
       <View
         alignItems="center"
         flexDirection="row"
