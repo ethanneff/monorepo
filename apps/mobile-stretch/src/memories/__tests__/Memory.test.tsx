@@ -19,6 +19,7 @@ import {
   requestCameraPermissionsAsync,
 } from 'expo-image-picker';
 import { Fragment } from 'react';
+import { AccessibilityInfo } from 'react-native';
 import { makeEntry } from '@/rules/testing';
 import { useStretch } from '@/store/store';
 import { at, clearPhotos } from '@/store/testing';
@@ -162,6 +163,51 @@ describe('memory', () => {
 
     expect(screen.getByText('Pink sky')).toBeTruthy();
     expect(getEntry().note).toBe('Pink sky');
+  });
+
+  it('changes how the day felt, and says so', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+
+    await open({ longer: 1 });
+
+    expect(screen.queryByRole('radio')).toBeNull();
+
+    await press('Change how it felt');
+    await user.press(screen.getByRole('radio', { name: /^5 of 5/u }));
+
+    expect(getEntry().longer).toBe(5);
+    expect(screen.getByLabelText('Mindful, Felt much longer')).toBeTruthy();
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(announce).toHaveBeenCalledWith('Saved. Felt much longer');
+  });
+
+  it('asks how the day felt when nobody said', async () => {
+    await open({ longer: undefined });
+
+    expect(
+      screen.getByRole('header', { name: 'Did that day feel longer?' }),
+    ).toBeTruthy();
+
+    await user.press(screen.getByRole('radio', { name: /^4 of 5/u }));
+
+    expect(getEntry().longer).toBe(4);
+    expect(screen.getByLabelText('Mindful, Felt a bit longer')).toBeTruthy();
+  });
+
+  it('says when the phone could not save how it felt', async () => {
+    await open({ longer: 1 });
+
+    const { actions } = useStretch.getState();
+
+    useStretch.setState({
+      actions: { ...actions, setRating: () => 'notSaved' },
+    });
+    await press('Change how it felt');
+    await user.press(screen.getByRole('radio', { name: /^5 of 5/u }));
+    useStretch.setState({ actions });
+
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /^1 of 5/u })).toBeChecked();
   });
 
   it('adds a photo and removes it after a question', async () => {

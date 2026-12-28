@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import { challenges } from '@/challenges/library';
 import { makeEntry } from '@/rules/testing';
 import { findMemories } from '../findMemories';
+import { getMemoryText } from '../getMemoryText';
 
 const [challenge] = challenges;
 
@@ -28,5 +29,22 @@ describe('findMemories', () => {
     ['only spaces', '  ', []],
   ])('looks for %s', (_, query, found) => {
     expect(findMemories(entries, query)).toStrictEqual(found);
+  });
+
+  it('looks in the version that was done, which is the one people see', () => {
+    const done = challenges
+      .filter(({ easier }) => easier !== undefined)
+      .slice(0, 5)
+      .map(({ id }) =>
+        makeEntry('2026-12-20', { challengeId: id, easier: true }),
+      );
+    const look = (text: string) => findMemories(done, text).length;
+
+    expect(done.map((entry) => look(getMemoryText(entry)))).toStrictEqual([
+      1, 1, 1, 1, 1,
+    ]);
+    expect(
+      done.map((entry) => look(getMemoryText({ ...entry, easier: undefined }))),
+    ).toStrictEqual([0, 0, 0, 0, 0]);
   });
 });

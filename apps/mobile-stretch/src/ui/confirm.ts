@@ -1,3 +1,4 @@
+import { Keyboard } from 'react-native';
 import { create } from 'zustand';
 
 export type Asked = Question & { answer: (isYes: boolean) => void };
@@ -19,6 +20,9 @@ export const useQuestions = create<Asked[]>(() => []);
 /** Asks in the app's own box. False when the person keeps things as they are. */
 export const confirm = (question: Question): Promise<boolean> =>
   new Promise((resolve) => {
+    // On a small phone it would cover the answers.
+    Keyboard.dismiss();
+
     const asked = {
       ...question,
       answer: (isYes: boolean) => {

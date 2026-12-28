@@ -1,5 +1,6 @@
 import { getChallenge } from '@/challenges/library';
 import { type Entry } from '@/types';
+import { getMemoryText } from './getMemoryText';
 
 const FIRST_ACCENT = 0x03_00;
 const LAST_ACCENT = 0x03_6f;
@@ -21,15 +22,20 @@ const simplify = (text: string): string => {
   return simple.toLowerCase();
 };
 
-const getText = ({ challengeId, day, note = '' }: Entry): string => {
-  const challenge = getChallenge(challengeId);
+const getText = (entry: Entry): string => {
+  const { challengeId, day, note = '' } = entry;
   const date = new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
     dateStyle: 'full',
     timeZone: 'UTC',
   });
 
   return simplify(
-    [note, challenge?.text, challenge?.category, date].join('\n'),
+    [
+      note,
+      getMemoryText(entry),
+      getChallenge(challengeId)?.category,
+      date,
+    ].join('\n'),
   );
 };
 

@@ -2,7 +2,6 @@ import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { useCallback, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import { getChallenge } from '@/challenges/library';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
 import { isFinished } from '@/rules/entries';
 import { findDraft, findEntry } from '@/store/entries';
@@ -15,6 +14,7 @@ import { ListRow } from '@/ui/ListRow';
 import { Page } from '@/ui/Page';
 import { Words } from '@/ui/Words';
 import { deleteMemory } from './editMemory';
+import { getMemoryText } from './getMemoryText';
 import { joinDate } from './joinDate';
 import { MemoryFacts } from './MemoryFacts';
 import { MemoryPhoto } from './MemoryPhoto';
@@ -82,7 +82,7 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
     );
   }
 
-  const { challengeId, day, note, photo } = entry;
+  const { day, note, photo } = entry;
 
   return (
     <Page
@@ -98,10 +98,7 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
       <View gap={spacing.$12}>
         <Words
           size="section"
-          title={
-            getChallenge(challengeId)?.text ??
-            'A challenge from another version of Stretch'
-          }
+          title={getMemoryText(entry)}
         />
         {note ? <Words title={note} /> : null}
       </View>

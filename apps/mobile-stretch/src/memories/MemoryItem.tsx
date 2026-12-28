@@ -4,6 +4,7 @@ import { useAppNavigation } from '@/navigation/routes';
 import { getPhotoUri } from '@/store/photos';
 import { type Entry } from '@/types';
 import { MemoryRow } from '@/ui/MemoryRow';
+import { getMemoryText } from './getMemoryText';
 
 type Properties = { readonly entry: Entry };
 
@@ -19,9 +20,7 @@ const Item = ({ entry }: Properties) => {
   return (
     <MemoryRow
       category={challenge?.category ?? 'reflective'}
-      challenge={
-        challenge?.text ?? 'A challenge from another version of Stretch'
-      }
+      challenge={getMemoryText(entry)}
       day={day}
       note={note}
       onPress={handlePress}

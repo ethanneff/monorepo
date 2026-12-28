@@ -1,5 +1,7 @@
+import { usePreventRemove } from '@react-navigation/native';
 import { Fragment, useCallback, useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, Keyboard } from 'react-native';
+import { useAppNavigation } from '@/navigation/routes';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
@@ -16,7 +18,11 @@ type Properties = {
   readonly onClose: () => void;
 };
 
+/** An iPhone opens the keyboard again once it has stopped a Back. */
+const STOPPED_BACK_MS = 150;
+
 export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
+  const navigation = useAppNavigation();
   const { id, note = '' } = entry;
   const [text, setText] = useState(draft ?? note);
   const [hasFailed, setHasFailed] = useState(false);
@@ -29,6 +35,12 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
     [id],
   );
 
+  const close = useCallback(() => {
+    // A page that opens above the keyboard stays scrolled down after it.
+    Keyboard.dismiss();
+    onClose();
+  }, [onClose]);
+
   const handleSave = useCallback(() => {
     if (useStretch.getState().actions.saveNote(id, text) === 'notSaved') {
       setHasFailed(true);
@@ -37,8 +49,8 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
     }
 
     AccessibilityInfo.announceForAccessibility('Note saved');
-    onClose();
-  }, [id, onClose, text]);
+    close();
+  }, [close, id, text]);
 
   const handleCancel = useCallback(async () => {
     const isSure =
@@ -56,8 +68,20 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
     }
 
     discardDraft(id);
-    onClose();
-  }, [id, note, onClose, text]);
+    close();
+  }, [close, id, note, text]);
+
+  // Back leaves the edit, not the memory. Anything else that leads away, such as
+  // a tapped reminder, goes on, and the words stay as a draft.
+  usePreventRemove(true, ({ data: { action } }) => {
+    if (action.type === 'GO_BACK' || action.type === 'POP') {
+      setTimeout(() => {
+        void handleCancel();
+      }, STOPPED_BACK_MS);
+    } else {
+      navigation.dispatch(action);
+    }
+  });
 
   return (
     <Page

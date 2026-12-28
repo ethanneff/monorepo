@@ -39,6 +39,9 @@ jest.mock('@react-navigation/core', () => {
       else core.useFocusEffect(effect);
     },
     useNavigation,
+    usePreventRemove: (...input) => {
+      if (useNavigation() !== fakeNavigation) core.usePreventRemove(...input);
+    },
   };
 });
 
