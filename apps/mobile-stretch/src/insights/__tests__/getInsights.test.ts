@@ -1,4 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
+import { getLongestCategory } from '@/challenges/pickLongest';
 import { addDays } from '@/rules/days';
 import { makeEntry } from '@/rules/testing';
 import { type Category, type Entry, type Rating } from '@/types';
@@ -7,9 +8,6 @@ import { getInsights } from '../getInsights';
 /** A Monday. */
 const today = '2026-12-28';
 
-/** The made-up challenge of each category is called by its name. */
-const getCategory = (id: string) => id as Category;
-
 const rate = (
   category: Category,
   ratings: (Rating | undefined)[],
@@ -17,12 +15,12 @@ const rate = (
 ): Entry[] =>
   ratings.map((longer, index) =>
     makeEntry(addDays(today, -daysAgo - index), {
-      challengeId: category,
+      challengeId: `${category}-001`,
       longer,
     }),
   );
 
-const read = (entries: Entry[]) => getInsights({ entries, getCategory, today });
+const read = (entries: Entry[]) => getInsights({ entries, today });
 
 describe('getInsights', () => {
   it('ranks categories by how long their days felt', () => {
@@ -57,6 +55,17 @@ describe('getInsights', () => {
 
     expect(insights.isComparable).toBe(true);
     expect(insights.longest).toBeUndefined();
+  });
+
+  it('names one only where Today does too', () => {
+    // A lead of 0.4 over three answers each is too little.
+    const entries = [
+      ...rate('social', [5, 4, 4]),
+      ...rate('creative', [4, 4, 4]),
+    ];
+
+    expect(read(entries).longest?.category).toBe(getLongestCategory(entries));
+    expect(read(entries).longest).toBeUndefined();
   });
 
   it('gives each week an average, newest first, and keeps the empty ones', () => {

@@ -1,6 +1,5 @@
 import { useCallback, useMemo } from 'react';
 import { useAccess } from '@/access';
-import { getChallenge } from '@/challenges/library';
 import { now } from '@/clock';
 import { useAppNavigation } from '@/navigation/routes';
 import { getDay } from '@/rules/days';
@@ -18,12 +17,7 @@ export const InsightsScreen = () => {
   const entries = useStretch(selectDone);
   const today = getDay(now());
   const insights = useMemo(
-    () =>
-      getInsights({
-        entries,
-        getCategory: (id) => getChallenge(id)?.category,
-        today,
-      }),
+    () => getInsights({ entries, today }),
     [entries, today],
   );
 

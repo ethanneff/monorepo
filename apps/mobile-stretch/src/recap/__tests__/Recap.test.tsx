@@ -9,6 +9,7 @@ import {
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { Directory, File, Paths } from 'expo-file-system';
 import { shareAsync } from 'expo-sharing';
+import { AccessibilityInfo } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { services } from '@/services';
 import { selectRecapDue } from '@/store/selectors';
@@ -92,6 +93,18 @@ describe('recap', () => {
       });
     },
   );
+
+  it('reads out the words of an answer once it is picked', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+
+    await open();
+
+    expect(announce).not.toHaveBeenCalled();
+
+    await press(/^2 of 5/u, 'radio');
+
+    expect(announce).toHaveBeenCalledWith('Quite fast');
+  });
 
   it('shows the week without an answer when someone skips it', async () => {
     await open();

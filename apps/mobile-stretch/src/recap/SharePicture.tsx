@@ -20,6 +20,7 @@ import {
 import { captureRef } from 'react-native-view-shot';
 import { track } from '@/analytics';
 import { getChallenge } from '@/challenges/library';
+import { getMemoryText } from '@/memories/getMemoryText';
 import { attempt } from '@/store/attempt';
 import { clearCopies, getPhotoUri, holdShared } from '@/store/photos';
 import { ActionButton } from '@/ui/ActionButton';
@@ -41,7 +42,11 @@ const FILE_NAME = 'my-week-with-stretch.jpg';
 export const SharePicture = ({ recap }: { readonly recap: RecapWeek }) => {
   const { activeDays, bestEntry, categories, days, name } = recap;
   const { note, photo } = bestEntry ?? {};
-  const challenge = getChallenge(bestEntry?.challengeId ?? '');
+  const category = getChallenge(bestEntry?.challengeId ?? '')?.category;
+  const challenge =
+    bestEntry && category
+      ? { category, text: getMemoryText(bestEntry) }
+      : undefined;
   const { width } = useWindowDimensions();
   const pictureRef = useRef<ComponentRef<typeof NativeView>>(null);
   const [hasNote, setHasNote] = useState(false);

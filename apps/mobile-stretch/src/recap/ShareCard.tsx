@@ -107,12 +107,12 @@ export const ShareCard = ({
             />
             <PictureText
               size={13 * unit}
-              title="One small new thing a day, so weeks don’t blur together."
+              title="An app for one small new thing a day, so weeks don’t blur together."
             />
             {storeLink.address === undefined ? null : (
               <PictureText
-                size={13 * unit}
-                title={storeLink.address}
+                size={15 * unit}
+                title={`Get it at ${storeLink.address}`}
               />
             )}
           </View>

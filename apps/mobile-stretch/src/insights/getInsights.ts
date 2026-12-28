@@ -1,3 +1,5 @@
+import { getChallenge } from '@/challenges/library';
+import { getLongestCategory } from '@/challenges/pickLongest';
 import { addDays, getWeekStart } from '@/rules/days';
 import { type Category, type Entry } from '@/types';
 
@@ -30,8 +32,6 @@ export type Period = {
 };
 
 const ENOUGH = 3;
-/** A smaller lead than this could be chance. */
-const CLEAR_LEAD = 0.3;
 const MOST_WEEKS = 8;
 const MOST_MONTHS = 12;
 
@@ -84,26 +84,12 @@ const getPeriods = ({
 const getComparable = (categories: CategoryInsight[]): CategoryInsight[] =>
   categories.filter(({ count }) => count >= ENOUGH);
 
-const getLongest = (
-  categories: CategoryInsight[],
-): CategoryInsight | undefined => {
-  const comparable = getComparable(categories);
-
-  if (comparable.length < 2) return undefined;
-
-  const [best, second] = comparable;
-
-  return best.average - second.average >= CLEAR_LEAD ? best : undefined;
-};
-
 /** What someone's own answers say about which days feel long. */
 export const getInsights = ({
   entries,
-  getCategory,
   today,
 }: {
   entries: Entry[];
-  getCategory: (challengeId: string) => Category | undefined;
   today: string;
 }): Insights => {
   const answered = entries.filter(
@@ -112,7 +98,7 @@ export const getInsights = ({
   const values = new Map<Category, number[]>();
 
   for (const { challengeId, longer } of answered) {
-    const category = getCategory(challengeId);
+    const category = getChallenge(challengeId)?.category;
 
     if (category && longer !== undefined) {
       values.set(category, [...(values.get(category) ?? []), longer]);
@@ -127,11 +113,14 @@ export const getInsights = ({
     }))
     .sort((a, b) => b.average - a.average || b.count - a.count);
 
+  // Today names it by the same rule, so the two never disagree.
+  const longest = getLongestCategory(answered);
+
   return {
     answers: answered.length,
     categories,
     isComparable: getComparable(categories).length > 1,
-    longest: getLongest(categories),
+    longest: categories.find(({ category }) => category === longest),
     months: getPeriods({
       answered,
       getStart: getMonthStart,

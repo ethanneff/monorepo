@@ -1,10 +1,10 @@
-import { View } from '@shared/components';
 import { useCallback, useState } from 'react';
 import { now } from '@/clock';
 import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { type Rating } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
+import { ChangeAnnouncement } from '@/ui/ChangeAnnouncement';
 import { Page } from '@/ui/Page';
 import { RatingScale } from '@/ui/RatingScale';
 import { Words } from '@/ui/Words';
@@ -20,6 +20,7 @@ export const PaceQuestion = ({ onAnswered, week }: Properties) => {
   const [pace, setPace] = useState<Rating | undefined>(
     () => findAnswer(useStretch.getState().paces, week)?.pace,
   );
+  const reply = pace === undefined ? undefined : paceWords[pace];
   const question = getQuestion(week, getDay(now()));
 
   const handleShow = useCallback(() => {
@@ -57,15 +58,14 @@ export const PaceQuestion = ({ onAnswered, week }: Properties) => {
         onChange={setPace}
         value={pace}
       />
-      <View accessibilityLiveRegion="polite">
-        {pace === undefined ? null : (
-          <Words
-            size="strong"
-            textAlign="center"
-            title={paceWords[pace]}
-          />
-        )}
-      </View>
+      <ChangeAnnouncement text={reply} />
+      {reply === undefined ? null : (
+        <Words
+          size="strong"
+          textAlign="center"
+          title={reply}
+        />
+      )}
     </Page>
   );
 };

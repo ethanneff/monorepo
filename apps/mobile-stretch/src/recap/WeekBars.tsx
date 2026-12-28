@@ -11,6 +11,9 @@ type Properties = {
   readonly unit?: number;
 };
 
+/** As wide as it is where there is room for seven and the gaps between them. */
+const BAR = 36;
+const GAP = 8;
 const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const [, INK] = gradients.dusk;
 
@@ -21,15 +24,17 @@ export const WeekBars = ({ days, unit: given }: Properties) => {
   return (
     <View
       alignItems="flex-end"
+      columnGap={GAP * unit}
       flexDirection="row"
       justifyContent="space-between"
     >
       {days.map(({ category, day, length }, index) => (
         <View
           alignItems="center"
+          flexBasis={BAR * unit}
+          flexShrink={1}
           gap={8 * unit}
           key={day}
-          width={36 * unit}
         >
           {length === undefined ? (
             <View
@@ -47,7 +52,7 @@ export const WeekBars = ({ days, unit: given }: Properties) => {
               height={(36 + (length - 1) * 23) * unit}
               justifyContent="flex-end"
               paddingBottom={8 * unit}
-              width={36 * unit}
+              width="100%"
             >
               {category ? (
                 <Icon
