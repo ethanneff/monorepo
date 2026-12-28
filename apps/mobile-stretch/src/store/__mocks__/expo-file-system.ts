@@ -78,4 +78,7 @@ const makeItem = (...parts: (Item | string)[]): Item => {
 
 export const Directory = jest.fn(makeItem);
 export const File = jest.fn(makeItem);
-export const Paths = { document: makeItem('file:///phone/document') };
+export const Paths = {
+  cache: makeItem('file:///phone/cache'),
+  document: makeItem('file:///phone/document'),
+};

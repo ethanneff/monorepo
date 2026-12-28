@@ -99,6 +99,7 @@ const screens: {
   Reward: () => ({ entryId: getLastEntry() }),
   Search: nothing,
   SignIn: nothing,
+  SignOut: nothing,
 };
 
 const isScreen = (text: string): text is keyof typeof screens =>

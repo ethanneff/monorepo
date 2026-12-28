@@ -1,0 +1,46 @@
+import { Directory } from 'expo-file-system';
+import { shareAsync } from 'expo-sharing';
+import { Platform } from 'react-native';
+
+const copyInto = (source: Directory, target: Directory): void => {
+  for (const item of source.list()) {
+    if (item instanceof Directory) {
+      copyInto(item, target.createDirectory(item.name));
+    } else {
+      target.createFile(item.name, item.type).writeSync(item.bytesSync());
+    }
+  }
+};
+
+const pickPlace = async (): Promise<Directory | undefined> => {
+  try {
+    return await Directory.pickDirectoryAsync();
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+Hands a folder to the person. An iPhone's share sheet takes one whole. Android's
+can't, so there they pick where to save it. `cancelled` when they pick nothing.
+*/
+export const shareFolder = async (
+  uri: string,
+): Promise<'cancelled' | 'done'> => {
+  if (Platform.OS !== 'android') {
+    await shareAsync(uri);
+
+    return 'done';
+  }
+
+  const folder = new Directory(uri);
+  const place = await pickPlace();
+
+  if (!place) {
+    return 'cancelled';
+  }
+
+  copyInto(folder, place.createDirectory(folder.name));
+
+  return 'done';
+};

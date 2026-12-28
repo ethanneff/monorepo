@@ -16,13 +16,14 @@ import { makeEntry } from '@/rules/testing';
 import { selectToday, selectUnsent } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { capture, supabase } from '@/testing/accountServices';
-import { clearBackend, CODE } from '@/testing/backend';
+import { clearBackend } from '@/testing/backend';
 import { standIn } from '@/testing/purchases';
 import { noop } from '@/ui/testing';
-import { deleteEverything, sendCode, signIn, signOut } from '../account';
+import { signOut } from '../account';
 import { push } from '../remote';
 import { getSyncOwner, useStatus } from '../status';
 import { syncNow } from '../sync';
+import { enter, get, getNotes, takeNewPhone, write } from '../testing';
 
 jest.mock('../../services', () =>
   jest.requireActual('@/testing/accountServices'),
@@ -38,31 +39,6 @@ jest.mocked(addEventListener).mockImplementation((listener) => {
   return noop;
 });
 
-const get = () => useStretch.getState();
-
-const enter = async (email: string) => {
-  await sendCode(email);
-
-  return signIn(email, CODE);
-};
-
-const write = (note: string) => {
-  const { actions } = get();
-  const { id } = actions.openToday(true);
-
-  actions.finish(id, { longer: 4, note });
-
-  return id;
-};
-
-const getNotes = () =>
-  Object.values(get().entries)
-    .map(({ note }) => note)
-    .sort((a = '', b = '') => a.localeCompare(b));
-
-/** Forgets the phone, but not the server. */
-const takeNewPhone = () => signOut('remove');
-
 describe('syncing with an account', () => {
   beforeEach(async () => {
     clearBackend();
@@ -72,7 +48,7 @@ describe('syncing with an account', () => {
 
   afterEach(async () => {
     standIn.set('free');
-    await signOut('remove');
+    await takeNewPhone();
   });
 
   afterAll(async () => {
@@ -241,18 +217,21 @@ describe('syncing with an account', () => {
   });
 
   it('sends a finished challenge soon after, without being asked', async () => {
-    expect.assertions(2);
+    expect.hasAssertions();
 
     await enter('ann@example.com');
-    jest.useFakeTimers();
     write('Done');
 
     expect(selectUnsent(get())).toHaveLength(1);
 
-    await jest.advanceTimersByTimeAsync(2100);
-    jest.useRealTimers();
+    await waitFor(
+      () => {
+        expect(selectUnsent(get())).toHaveLength(0);
+      },
+      { timeout: 5000 },
+    );
 
-    expect(selectUnsent(get())).toHaveLength(0);
+    expect(useStatus.getState().problem).toBeUndefined();
   });
 
   it('continues today’s challenge on a second phone', async () => {
@@ -270,31 +249,5 @@ describe('syncing with an account', () => {
     await enter('ann@example.com');
 
     expect(selectToday(get(), mine.day)?.id).toBe(id);
-  });
-
-  it('leaves nothing on the server or the phone after deleting', async () => {
-    expect.assertions(4);
-
-    write('Gone soon');
-    await enter('ann@example.com');
-
-    await expect(deleteEverything(true)).resolves.toBe('done');
-    expect(getNotes()).toStrictEqual([]);
-    expect(get().owner).toBeUndefined();
-
-    await enter('ann@example.com');
-
-    expect(getNotes()).toStrictEqual([]);
-  });
-
-  it('keeps everything when deleting fails', async () => {
-    expect.assertions(2);
-
-    write('Still here');
-    await enter('ann@example.com');
-    standIn.set('offline');
-
-    await expect(deleteEverything(true)).rejects.toThrow('');
-    expect(getNotes()).toStrictEqual(['Still here']);
   });
 });

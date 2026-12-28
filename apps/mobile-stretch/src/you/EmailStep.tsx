@@ -1,0 +1,96 @@
+import { useCallback, useState } from 'react';
+import { now } from '@/clock';
+import { sendCode, type SentCode } from '@/data/account';
+import { useAccount } from '@/data/status';
+import { ActionButton } from '@/ui/ActionButton';
+import { Notice } from '@/ui/Notice';
+import { Page } from '@/ui/Page';
+import { Field } from './Field';
+import { explain, isEmail, NOT_AN_EMAIL } from './signInText';
+import { WhatIsKept } from './WhatIsKept';
+
+type Properties = {
+  readonly email: string;
+  readonly isFirstVisit: boolean;
+  readonly onChange: (email: string) => void;
+  readonly onSent: (sent: SentCode) => void;
+};
+
+export const EmailStep = ({
+  email,
+  isFirstVisit,
+  onChange,
+  onSent,
+}: Properties) => {
+  const { state } = useAccount();
+  const [isSending, setIsSending] = useState(false);
+  const [problem, setProblem] = useState<string>();
+
+  const handleChange = useCallback(
+    (text: string) => {
+      setProblem(undefined);
+      onChange(text);
+    },
+    [onChange],
+  );
+
+  const handleSend = useCallback(async () => {
+    if (isSending) {
+      return;
+    }
+
+    const address = email.trim();
+
+    if (!isEmail(address)) {
+      setProblem(NOT_AN_EMAIL);
+
+      return;
+    }
+
+    setProblem(undefined);
+    setIsSending(true);
+
+    try {
+      onSent(await sendCode(address));
+    } catch (error) {
+      setProblem(explain(error, undefined, now()));
+      setIsSending(false);
+    }
+  }, [email, isSending, onSent]);
+
+  return (
+    <Page
+      footer={
+        <ActionButton
+          loading={isSending}
+          onPress={handleSend}
+          title="Email me a code"
+        />
+      }
+      lead={`We’ll email you a code, so there’s no password.${isFirstVisit || state === 'ended' ? '' : ' The days on this phone join your account.'}`}
+      title={isFirstVisit ? 'Welcome back' : 'Back up your days'}
+    >
+      {state === 'ended' ? (
+        <Notice text="Use the email address you had before to keep going with the days on this phone. With another one, they’re put away until you’re back." />
+      ) : null}
+      <Field
+        autoComplete="email"
+        keyboardType="email-address"
+        label="Email address"
+        onChange={handleChange}
+        onSubmitEditing={handleSend}
+        placeholder="you@example.com"
+        returnKeyType="send"
+        textContentType="emailAddress"
+        value={email}
+      />
+      {problem ? (
+        <Notice
+          text={problem}
+          tone="error"
+        />
+      ) : null}
+      <WhatIsKept />
+    </Page>
+  );
+};

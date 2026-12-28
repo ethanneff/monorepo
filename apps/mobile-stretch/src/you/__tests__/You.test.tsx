@@ -1,0 +1,209 @@
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from '@jest/globals';
+import { useStore } from '@shared/store';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react-native';
+import { Appearance } from 'react-native';
+import { startAnalytics, track } from '@/analytics';
+import { services } from '@/services';
+import { useStretch } from '@/store/store';
+import { fakeNavigation } from '@/testing/fakeNavigation';
+import { standIn } from '@/testing/purchases';
+import { runScenario } from '@/testing/scenarios';
+import { setTextSize } from '@/ui/testing';
+import { AppearanceScreen } from '../Appearance';
+import { ChoicesScreen } from '../Choices';
+import { ReminderScreen } from '../Reminder';
+import { show } from '../testing';
+import { YouScreen } from '../You';
+
+const get = () => useStretch.getState();
+
+const press = async (role: string, name: RegExp | string) => {
+  await fireEvent.press(screen.getByRole(role, { name }));
+};
+
+describe('the You tab', () => {
+  beforeEach(async () => {
+    setTextSize(1);
+    await runScenario('day30');
+  });
+
+  afterEach(async () => {
+    await cleanup();
+    get().actions.setStatistics(true);
+    standIn.set('free');
+  });
+
+  it('shows how far someone has come', async () => {
+    await show(<YouScreen />);
+
+    expect(
+      screen.getByLabelText(/^Level 4, \d+ points to level 5/v),
+    ).toBeTruthy();
+    expect(screen.getByLabelText('25 days in a row')).toBeTruthy();
+    expect(screen.getByLabelText('25 days in all')).toBeTruthy();
+    expect(screen.getByLabelText(/^Social, 95 points, level 2/v)).toBeTruthy();
+  });
+
+  it('looks right before the first challenge', async () => {
+    await runScenario('new');
+    await show(<YouScreen />);
+
+    expect(screen.getByLabelText('Level 1, 50 points to level 2')).toBeTruthy();
+    expect(screen.getByLabelText('0 days in a row')).toBeTruthy();
+    expect(
+      screen.getByLabelText(/Finish a challenge to start it/v),
+    ).toBeTruthy();
+  });
+
+  it.each([
+    ['free', /^Your plan, Free$/v],
+    ['trial', /Trial, then \$39\.99 on /v],
+    ['plus', /Renews on /v],
+    ['cancelled', /Ends on /v],
+    ['expired', /^Your plan, Free$/v],
+    ['refunded', /^Your plan, Free$/v],
+    ['offline', /We can’t check right now/v],
+  ] as const)('says how Stretch+ is when it is %s', async (state, words) => {
+    await runScenario(state);
+    await show(<YouScreen />);
+
+    await expect(
+      screen.findByRole('button', { name: words }),
+    ).resolves.toBeTruthy();
+  });
+
+  it('opens the offer for someone free, and the store for a member', async () => {
+    const manage = jest.spyOn(services.purchases, 'manage');
+
+    await show(<YouScreen />);
+    await press('button', /^Your plan/v);
+
+    expect(fakeNavigation.navigate).toHaveBeenCalledWith('Offer', {
+      trigger: 'feature',
+    });
+
+    await act(() => runScenario('plus'));
+    await fireEvent.press(
+      await screen.findByRole('button', { name: /^Manage your plan/v }),
+    );
+
+    expect(manage).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops statistics at once, before anything else is sent', async () => {
+    const enable = jest.spyOn(services.analytics, 'setEnabled');
+    const send = jest.spyOn(services.analytics, 'track');
+    const stop = startAnalytics();
+
+    await show(<YouScreen />);
+    await press('switch', 'Usage statistics');
+    track('recap_viewed', { active_days: 1 });
+    stop();
+
+    expect(enable).toHaveBeenLastCalledWith(false);
+    expect(send).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('switch', { name: 'Usage statistics' }),
+    ).not.toBeChecked();
+    expect(screen.getByText(/^We count nothing/v)).toBeTruthy();
+  });
+
+  it('shows the reminder as off when the phone blocks it', async () => {
+    jest
+      .spyOn(services.reminders, 'getPermission')
+      .mockResolvedValueOnce('denied');
+    await show(<YouScreen />);
+
+    await expect(
+      screen.findByRole('button', { name: 'Daily reminder, Off' }),
+    ).resolves.toBeTruthy();
+  });
+
+  it('asks someone who was signed out to sign in again', async () => {
+    useStretch.setState({ owner: 'ann' });
+
+    const { useStatus } =
+      jest.requireActual<typeof import('@/data/status')>('@/data/status');
+
+    useStatus.setState({ user: null });
+    await show(<YouScreen />);
+    await press('button', /^Sign in again/v);
+
+    expect(fakeNavigation.navigate).toHaveBeenCalledWith('SignIn');
+  });
+});
+
+describe('settings', () => {
+  beforeEach(async () => {
+    setTextSize(1);
+    await runScenario('day30');
+  });
+
+  afterEach(async () => {
+    await cleanup();
+    jest.restoreAllMocks();
+  });
+
+  it('changes the look, or follows the phone', async () => {
+    await show(<AppearanceScreen />);
+    await press('radio', 'Dark');
+
+    expect(useStore.getState().application).toMatchObject({
+      theme: 'dark',
+      themePreference: 'dark',
+    });
+
+    jest.spyOn(Appearance, 'getColorScheme').mockReturnValue('light');
+    await press('radio', 'Same as phone');
+
+    expect(useStore.getState().application.themePreference).toBe('system');
+  });
+
+  it('changes interests, comfort, and what to leave out', async () => {
+    await show(<ChoicesScreen />);
+    await press('checkbox', 'Reflective');
+    await press('checkbox', 'Social');
+    await press('radio', /^Bold/v);
+    await press('checkbox', 'Going out');
+
+    expect(get().choices).toStrictEqual({
+      comfort: 3,
+      exclusions: ['goingOut'],
+      interests: ['creative', 'mindful', 'reflective'],
+    });
+  });
+
+  it('turns the reminder off, on, and to another time', async () => {
+    await show(<ReminderScreen />);
+    await press('switch', 'Remind me every day');
+
+    expect(get().reminder).toBeUndefined();
+
+    await press('switch', 'Remind me every day');
+
+    expect(get().reminder).toStrictEqual({ hour: 9, minute: 0 });
+
+    await press('button', 'Half an hour later');
+
+    expect(get().reminder).toStrictEqual({ hour: 9, minute: 30 });
+  });
+
+  it('says how to allow a reminder the phone blocks', async () => {
+    jest.spyOn(services.reminders, 'getPermission').mockResolvedValue('denied');
+    await show(<ReminderScreen />);
+
+    await expect(
+      screen.findByRole('button', { name: 'Open settings' }),
+    ).resolves.toBeTruthy();
+    expect(
+      screen.getByRole('switch', { name: 'Remind me every day' }),
+    ).not.toBeChecked();
+  });
+});

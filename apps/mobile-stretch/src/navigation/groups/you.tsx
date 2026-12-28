@@ -5,16 +5,21 @@ import { DeleteAccountScreen } from '@/you/DeleteAccount';
 import { ExportScreen } from '@/you/Export';
 import { ReminderScreen } from '@/you/Reminder';
 import { SignInScreen } from '@/you/SignIn';
+import { SignOutScreen } from '@/you/SignOut';
+
+// The page has its own title. The bar is there for the back button.
+const options = { headerBackTitle: 'Back', title: '' };
 
 export const youScreens = {
-  Account: { options: { title: 'Account' }, screen: AccountScreen },
-  Appearance: { options: { title: 'Appearance' }, screen: AppearanceScreen },
-  Choices: { options: { title: 'Your choices' }, screen: ChoicesScreen },
+  Account: { options, screen: AccountScreen },
+  Appearance: { options, screen: AppearanceScreen },
+  Choices: { options, screen: ChoicesScreen },
   DeleteAccount: {
-    options: { title: 'Delete account' },
+    options,
     screen: DeleteAccountScreen,
   },
-  Export: { options: { title: 'Export' }, screen: ExportScreen },
-  Reminder: { options: { title: 'Reminder' }, screen: ReminderScreen },
-  SignIn: { options: { title: 'Sign in' }, screen: SignInScreen },
+  Export: { options, screen: ExportScreen },
+  Reminder: { options, screen: ReminderScreen },
+  SignIn: { options, screen: SignInScreen },
+  SignOut: { options, screen: SignOutScreen },
 };
