@@ -13,11 +13,6 @@ export const metadata = getStretchMetadata({
   title: 'Stretch - Delete your account',
 });
 
-// The policy also says how long the phone and the account keep things.
-const kept = getPolicyPoints('How long we keep it').filter(
-  (point) => !/^(?:In your account|On your phone):/u.test(point),
-);
-
 const DeleteAccountPage = () => (
   <StretchShell path="/stretch/delete-account">
     <div className="max-w-2xl space-y-10 sm:space-y-12">
@@ -43,25 +38,37 @@ const DeleteAccountPage = () => (
 
       <StretchSection title="How long it takes">
         <p>
-          We delete it within 30 days of your email, and write back when it’s
-          done. Nobody can bring it back after that, and that includes us.
+          We delete your account within 30 days of your email, and write back
+          when it’s done. Google can take about two months to finish its part.
+          Nobody can bring it back after that, and that includes us.
         </p>
         <p>
-          Still have the app? Open You, then Delete account. That works right
-          away, and also deletes everything Stretch keeps on that phone.
+          Still have the app? Open You, then Delete account. That deletes your
+          account right away, and everything Stretch keeps on that phone.
         </p>
       </StretchSection>
 
-      <StretchSection title="What we delete">
+      <StretchSection title="What is deleted">
         <p>Everything your account stores with us:</p>
         <PointList points={getPolicyPoints('What we store if you sign in')} />
+        <p>
+          We also have Google, PostHog, and RevenueCat delete the usage
+          statistics and subscription records they hold under your account’s
+          number. PostHog keeps one record for all our apps, so this includes
+          what it counted in the others.
+        </p>
       </StretchSection>
 
-      <StretchSection title="What we keep, and for how long">
-        <PointList points={kept} />
+      <StretchSection title="What is kept, and for how long">
         <p>
-          These records are kept apart from your account. We also delete the
-          ones we don’t have to keep, if you ask for it in your email.
+          Some things carry only a random number, so we can’t tell which are
+          yours. They go away by themselves:
+        </p>
+        <PointList points={getPolicyPoints('Delete your account and data')} />
+        <p>
+          Google also keeps the random number it gave your copy of the app,
+          until nobody has opened that copy for about 9 months. Apple and Google
+          keep their own records of what you buy.
         </p>
         <p>
           The same sign-in works in the other apps we make. If you use one of
@@ -71,7 +78,9 @@ const DeleteAccountPage = () => (
 
       <StretchSection title="Cancel Stretch+ yourself">
         <p>
-          Deleting your account does not cancel a subscription. Cancel it in{' '}
+          Deleting your account does not cancel a subscription. If it goes on,
+          RevenueCat starts a new record of it, without your account’s number.
+          Cancel it in{' '}
           <TextLink url="https://apps.apple.com/account/subscriptions">
             your Apple subscriptions
           </TextLink>{' '}
@@ -87,6 +96,10 @@ const DeleteAccountPage = () => (
         <p>
           Then you have no account, and what you wrote is only on your phone.
           Delete the app to remove it. Your phone’s own backup may hold a copy.
+        </p>
+        <p>
+          If you bought Stretch+, send us the order number on your receipt from
+          Apple or Google. We use it to find and delete RevenueCat’s record.
         </p>
       </StretchSection>
 

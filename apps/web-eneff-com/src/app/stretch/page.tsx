@@ -17,7 +17,7 @@ const steps = [
   'See today’s challenge. Not for you? Swap it.',
   'Do it, and add a note or a photo if you like.',
   'Say whether the day felt longer.',
-  'Look back on your week, and on everything you’ve done.',
+  'Look back on your week and your memories.',
 ];
 
 const help = [
@@ -59,7 +59,7 @@ const StretchPage = () => (
         <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed">
           Do weeks blur together? Stretch gives you one small challenge a day,
           so today has something new in it. Draw your front door from memory.
-          Ask a dog walker how their dog got its name.
+          Ask a stranger whether a hot dog is a sandwich.
         </p>
         <p>Coming to iPhone and Android.</p>
       </header>

@@ -49,22 +49,31 @@ describe('the delete account page', () => {
     expect(readLines('privacy').join(' ')).toContain(`write to ${to}`);
   });
 
-  it('promises the time the policy promises', () => {
+  it.each([
+    'within 30 days',
+    'about two months',
+    'about 9 months',
+    'Google, PostHog, and RevenueCat',
+  ])('says "%s", as the policy does', (fact) => {
     expect.assertions(2);
 
     render(<DeleteAccountPage />);
 
-    expect(readLines('privacy').join(' ')).toContain('within 30 days');
-    expect(screen.getByText(/We delete it within 30 days/u)).toBeTruthy();
+    expect(readLines('privacy').join(' ')).toContain(fact);
+    expect(screen.getByRole('main').textContent).toContain(fact);
   });
 
-  it('lists what is deleted, and what stays for how long, as the policy does', () => {
+  it('lists what is deleted and what stays, in the policy’s words', () => {
     expect.assertions(2);
 
     render(<DeleteAccountPage />);
+    const [deleted, kept] = screen
+      .getByRole('main')
+      .textContent.split('What is deleted', 2)[1]
+      .split('What is kept, and for how long', 2);
 
-    expect(screen.getByText(/^your email address, which we use/u)).toBeTruthy();
-    expect(screen.getByText(/^Error reports: about 90 days/u)).toBeTruthy();
+    expect(deleted).toContain('your email address, which we use');
+    expect(kept).toContain('error reports, after about 90 days');
   });
 });
 
