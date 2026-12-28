@@ -6,8 +6,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Look around until you find the faintest shadow near you. Then find one even fainter.',
+    easier: {
+      helps: [],
+      text: 'Look around until you find the faintest shadow near you. Then find one even fainter.',
+    },
     exclusions: [],
     id: 'mindful-001',
     minutes: 1,
@@ -18,8 +20,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Hold a palm near your cheek and find how far away you can still feel its warmth.',
+    easier: {
+      helps: [],
+      text: 'Hold a palm near your cheek and find how far away you can still feel its warmth.',
+    },
     exclusions: [],
     id: 'mindful-002',
     minutes: 1,
@@ -30,8 +34,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Leave on only the smallest lamp in the room and name three things it hides.',
+    easier: {
+      helps: [],
+      text: 'Leave on only the smallest lamp in the room and name three things it hides.',
+    },
     exclusions: [],
     id: 'mindful-003',
     minutes: 5,
@@ -42,7 +48,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier: 'Get under a blanket and listen to four minutes of a story there.',
+    easier: {
+      helps: [],
+      text: 'Get under a blanket and listen to four minutes of a story there.',
+    },
     exclusions: [],
     id: 'mindful-004',
     minutes: 4,
@@ -53,8 +62,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Feel a spoon with your eyes closed until you can say which side is up.',
+    easier: {
+      helps: [],
+      text: 'Feel a spoon with your eyes closed until you can say which side is up.',
+    },
     exclusions: [],
     id: 'mindful-005',
     minutes: 2,
@@ -65,8 +76,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Touch five things within reach and rank them from warmest to coldest.',
+    easier: {
+      helps: [],
+      text: 'Touch five things within reach and rank them from warmest to coldest.',
+    },
     exclusions: [],
     id: 'mindful-006',
     minutes: 4,
@@ -77,8 +90,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Lay one palm on a table and tap farther and farther away until you no longer feel it.',
+    easier: {
+      helps: [],
+      text: 'Lay one palm on a table and tap farther and farther away until you no longer feel it.',
+    },
     exclusions: [],
     id: 'mindful-007',
     minutes: 2,
@@ -89,8 +104,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Lay your palm on the refrigerator and move it until you find where the buzz is strongest.',
+    easier: {
+      helps: [],
+      text: 'Lay your palm on the refrigerator and move it until you find where the buzz is strongest.',
+    },
     exclusions: [],
     id: 'mindful-008',
     minutes: 2,
@@ -101,8 +118,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Fill a glass with your eyes closed and a fingertip inside the rim, and stop when it gets wet.',
+    easier: {
+      helps: [],
+      text: 'Fill a glass with your eyes closed and a fingertip inside the rim, and stop when it gets wet.',
+    },
     exclusions: [],
     id: 'mindful-009',
     minutes: 1,
@@ -113,8 +132,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Read one verse of a song you love out loud and notice each place you have to breathe.',
+    easier: {
+      helps: [],
+      text: 'Read one verse of a song you love out loud and notice each place you have to breathe.',
+    },
     exclusions: [],
     id: 'mindful-010',
     minutes: 4,
@@ -125,8 +146,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Touch the wall, the window, and the floor, and decide which one is trembling the most.',
+    easier: {
+      helps: [],
+      text: 'Touch the wall, the window, and the floor, and decide which one is trembling the most.',
+    },
     exclusions: [],
     id: 'mindful-011',
     minutes: 3,
@@ -137,8 +160,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Fold one napkin as slowly as if you were showing someone who had never seen cloth.',
+    easier: {
+      helps: [],
+      text: 'Fold one napkin as slowly as if you were showing someone who had never seen cloth.',
+    },
     exclusions: [],
     id: 'mindful-012',
     minutes: 2,
@@ -209,7 +234,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier: 'Sit near a kettle as it heats and name each change in its sound.',
+    easier: {
+      helps: [],
+      text: 'Sit near a kettle as it heats and name each change in its sound.',
+    },
     exclusions: [],
     id: 'mindful-019',
     minutes: 10,
@@ -220,8 +248,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Lean back, look only at the ceiling, and find three things that would be underfoot if it were the floor.',
+    easier: {
+      helps: [],
+      text: 'Lean back, look only at the ceiling, and find three things that would be underfoot if it were the floor.',
+    },
     exclusions: [],
     id: 'mindful-020',
     minutes: 4,
@@ -232,8 +262,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Sit by the window you use most and listen until one sound surprises you.',
+    easier: {
+      helps: [],
+      text: 'Sit by the window you use most and listen until one sound surprises you.',
+    },
     exclusions: [],
     id: 'mindful-021',
     minutes: 5,
@@ -244,8 +276,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Close your eyes and count every layer between your skin and the open air, from sleeve to outside wall.',
+    easier: {
+      helps: [],
+      text: 'Close your eyes and count every layer between your skin and the open air, from sleeve to outside wall.',
+    },
     exclusions: [],
     id: 'mindful-022',
     minutes: 5,
@@ -256,8 +290,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Chew something crunchy with your eyes closed and find where in your jaw each crunch lands.',
+    easier: {
+      helps: [],
+      text: 'Chew something crunchy with your eyes closed and find where in your jaw each crunch lands.',
+    },
     exclusions: [],
     id: 'mindful-023',
     minutes: 2,
@@ -268,7 +304,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier: 'As evening comes, sit by a window and name each sound that stops.',
+    easier: {
+      helps: [],
+      text: 'As evening comes, sit by a window and name each sound that stops.',
+    },
     exclusions: [],
     id: 'mindful-024',
     minutes: 10,
@@ -279,8 +318,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'In bed tonight, find the exact spot where you press hardest into the mattress.',
+    easier: {
+      helps: [],
+      text: 'In bed tonight, find the exact spot where you press hardest into the mattress.',
+    },
     exclusions: [],
     id: 'mindful-025',
     minutes: 4,
@@ -301,8 +342,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Crumple a sheet of paper, rest it on your open palm, and feel it until it stops moving.',
+    easier: {
+      helps: [],
+      text: 'Crumple a sheet of paper, rest it on your open palm, and feel it until it stops moving.',
+    },
     exclusions: [],
     id: 'mindful-027',
     minutes: 2,
@@ -313,8 +356,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Hold up a damp fingertip and move it around until you find where the air is coming from.',
+    easier: {
+      helps: [],
+      text: 'Hold up a damp fingertip and move it around until you find where the air is coming from.',
+    },
     exclusions: [],
     id: 'mindful-028',
     minutes: 3,
@@ -325,8 +370,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Rest one hand in a bowl of warm water until you barely feel the water.',
+    easier: {
+      helps: [],
+      text: 'Rest one hand in a bowl of warm water until you barely feel the water.',
+    },
     exclusions: [],
     id: 'mindful-029',
     minutes: 5,
@@ -337,8 +384,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Scoop up a handful of soap suds and listen closely until they stop crackling.',
+    easier: {
+      helps: [],
+      text: 'Scoop up a handful of soap suds and listen closely until they stop crackling.',
+    },
     exclusions: [],
     id: 'mindful-030',
     minutes: 5,
@@ -349,8 +398,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Hold an empty glass while you slowly fill it with cold water, and feel the cold climb.',
+    easier: {
+      helps: [],
+      text: 'Hold an empty glass while you slowly fill it with cold water, and feel the cold climb.',
+    },
     exclusions: [],
     id: 'mindful-031',
     minutes: 3,
@@ -371,8 +422,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Hold three different cups with your eyes closed and choose the one that fits your hand best.',
+    easier: {
+      helps: [],
+      text: 'Hold three different cups with your eyes closed and choose the one that fits your hand best.',
+    },
     exclusions: [],
     id: 'mindful-033',
     minutes: 3,
@@ -393,8 +446,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Move one fingertip from cuff to elbow as slowly as you can, counting every change you feel.',
+    easier: {
+      helps: [],
+      text: 'Move one fingertip from cuff to elbow as slowly as you can, counting every change you feel.',
+    },
     exclusions: [],
     id: 'mindful-035',
     minutes: 3,
@@ -405,8 +460,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Explore one coin with your thumb until you can tell heads from tails without looking.',
+    easier: {
+      helps: [],
+      text: 'Explore one coin with your thumb until you can tell heads from tails without looking.',
+    },
     exclusions: [],
     id: 'mindful-036',
     minutes: 3,
@@ -417,7 +474,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier: 'At bedtime, count every light you can see from your own window.',
+    easier: {
+      helps: [],
+      text: 'At bedtime, count every light you can see from your own window.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-037',
     minutes: 3,
@@ -428,8 +488,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'From a window, watch the nearest tree until something in it moves.',
+    easier: {
+      helps: [],
+      text: 'From a window, watch the nearest tree until something in it moves.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-038',
     minutes: 5,
@@ -450,12 +512,14 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'On a warm evening, sit and rest your bare feet on the coolest floor at home until it feels warm.',
+    easier: {
+      helps: [],
+      text: 'On a warm evening, sit and rest your bare feet on the coolest floor at home until it feels warm.',
+    },
     exclusions: ['goingOut', 'physical'],
     id: 'mindful-040',
     minutes: 5,
-    season: 'summer',
+    seasons: ['summer'],
     text: 'On a warm evening, stand barefoot on clean grass until your feet stop noticing it.',
     why: 'Feet spend most of their lives in the dark.',
   },
@@ -463,8 +527,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'From a window, choose one moving thing and watch until it is completely out of sight.',
+    easier: {
+      helps: [],
+      text: 'From a window, choose one moving thing and watch until it is completely out of sight.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-041',
     minutes: 3,
@@ -475,8 +541,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'After your next ride, sit in the first seat you find until you feel completely stopped.',
+    easier: {
+      helps: [],
+      text: 'After your next ride, sit in the first seat you find until you feel completely stopped.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-042',
     minutes: 5,
@@ -487,8 +555,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'small',
-    easier:
-      'Taste two kinds of any one food you have at home, eyes closed, until you can tell which is which.',
+    easier: {
+      helps: [],
+      text: 'Taste two kinds of any one food you have at home, eyes closed, until you can tell which is which.',
+    },
     exclusions: ['goingOut', 'spending'],
     id: 'mindful-043',
     minutes: 10,
@@ -500,8 +570,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Hold the smoothest small thing in your home until it is as warm as you are.',
+    easier: {
+      helps: [],
+      text: 'Hold the smoothest small thing in your home until it is as warm as you are.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-044',
     minutes: 10,
@@ -512,7 +584,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier: 'Set a full cup down on a table without making a single sound.',
+    easier: {
+      helps: [],
+      text: 'Set a full cup down on a table without making a single sound.',
+    },
     exclusions: ['physical'],
     id: 'mindful-045',
     minutes: 3,
@@ -523,8 +598,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Rest your fingertips on your face and move them until you find its warmest spot.',
+    easier: {
+      helps: [],
+      text: 'Rest your fingertips on your face and move them until you find its warmest spot.',
+    },
     exclusions: [],
     id: 'mindful-046',
     minutes: 3,
@@ -545,8 +622,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Eat dinner in a seat at your table that is never yours, and finish it there.',
+    easier: {
+      helps: [],
+      text: 'Eat dinner in a seat at your table that is never yours, and finish it there.',
+    },
     exclusions: [],
     id: 'mindful-048',
     minutes: 15,
@@ -568,8 +647,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Look through one kitchen shelf at home and find the package trying hardest to be quiet.',
+    easier: {
+      helps: [],
+      text: 'Look through one kitchen shelf at home and find the package trying hardest to be quiet.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-050',
     minutes: 5,
@@ -581,8 +662,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Smell every soap and lotion within reach at home and choose the one most like a place you have been.',
+    easier: {
+      helps: [],
+      text: 'Smell every soap and lotion within reach at home and choose the one most like a place you have been.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-051',
     minutes: 6,
@@ -594,8 +677,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Tap three surfaces within reach, and choose the one that sounds or feels best.',
+    easier: {
+      helps: [],
+      text: 'Tap three surfaces within reach, and choose the one that sounds or feels best.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-052',
     minutes: 6,
@@ -606,8 +691,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Sit in the quietest room at home until you have noticed five small sounds or movements.',
+    easier: {
+      helps: [],
+      text: 'Sit in the quietest room at home until you have noticed five small sounds or movements.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-053',
     minutes: 10,
@@ -619,8 +706,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Sit by a window at home until you have seen or heard one funny thing.',
+    easier: {
+      helps: [],
+      text: 'Sit by a window at home until you have seen or heard one funny thing.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-054',
     minutes: 10,
@@ -632,8 +721,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Ask someone you like to stay quiet with you for one full minute, in the room or on a call.',
+    easier: {
+      helps: [],
+      text: 'Ask someone you like to stay quiet with you for one full minute, in the room or on a call.',
+    },
     exclusions: [],
     id: 'mindful-055',
     minutes: 2,
@@ -644,8 +735,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Close your eyes and choose the ripest piece of fruit you have at home by touch and smell.',
+    easier: {
+      helps: [],
+      text: 'Close your eyes and choose the ripest piece of fruit you have at home by touch and smell.',
+    },
     exclusions: ['goingOut', 'strangers'],
     id: 'mindful-056',
     minutes: 5,
@@ -657,8 +750,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Text someone what you can hear where you are, and ask what they can hear.',
+    easier: {
+      helps: [],
+      text: 'Text someone what you can hear where you are, and ask what they can hear.',
+    },
     exclusions: [],
     id: 'mindful-057',
     minutes: 3,
@@ -669,8 +764,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Text someone three words for how an object at home feels, and ask them to guess what it is.',
+    easier: {
+      helps: [],
+      text: 'Text someone three words for how an object at home feels, and ask them to guess what it is.',
+    },
     exclusions: [],
     id: 'mindful-058',
     minutes: 4,
@@ -681,8 +778,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Text with someone you like from a dark room, watching for each reply until you say goodbye.',
+    easier: {
+      helps: [],
+      text: 'Text with someone you like from a dark room, watching for each reply until you say goodbye.',
+    },
     exclusions: [],
     id: 'mindful-059',
     minutes: 10,
@@ -703,8 +802,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Record yourself saying one sentence about the room, then listen to it twice.',
+    easier: {
+      helps: [],
+      text: 'Record yourself saying one sentence about the room, then listen to it twice.',
+    },
     exclusions: [],
     id: 'mindful-061',
     minutes: 3,
@@ -715,8 +816,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Sit in the smallest room at home with the door shut and listen for five minutes.',
+    easier: {
+      helps: [],
+      text: 'Sit in the smallest room at home with the door shut and listen for five minutes.',
+    },
     exclusions: ['physical'],
     id: 'mindful-062',
     minutes: 6,
@@ -727,8 +830,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Reach under your table and explore its underside by touch until you find something odd.',
+    easier: {
+      helps: [],
+      text: 'Reach under your table and explore its underside by touch until you find something odd.',
+    },
     exclusions: ['physical'],
     id: 'mindful-063',
     minutes: 5,
@@ -739,8 +844,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Find a better word than high or low for the voice of someone you know well.',
+    easier: {
+      helps: [],
+      text: 'Find a better word than high or low for the voice of someone you know well.',
+    },
     exclusions: [],
     id: 'mindful-064',
     minutes: 3,
@@ -751,8 +858,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Go along your own closet by touch alone and find the softest thing in it.',
+    easier: {
+      helps: [],
+      text: 'Go along your own closet by touch alone and find the softest thing in it.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-065',
     minutes: 8,
@@ -764,8 +873,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Sit in a part of your home you only ever pass through until you have found its oldest thing.',
+    easier: {
+      helps: [],
+      text: 'Sit in a part of your home you only ever pass through until you have found its oldest thing.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-066',
     minutes: 6,
@@ -776,8 +887,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'small',
-    easier:
-      'Close your eyes, smell three foods from your kitchen, and eat the one your nose picks.',
+    easier: {
+      helps: [],
+      text: 'Close your eyes, smell three foods from your kitchen, and eat the one your nose picks.',
+    },
     exclusions: ['goingOut', 'spending'],
     id: 'mindful-067',
     minutes: 12,
@@ -789,8 +902,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Set a chime on your phone for three odd times today, and pause for one breath each time.',
+    easier: {
+      helps: [],
+      text: 'Set a chime on your phone for three odd times today, and pause for one breath each time.',
+    },
     exclusions: [],
     id: 'mindful-068',
     minutes: 4,
@@ -801,8 +916,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Hum from low to high with a hand on your chest until you find the note that buzzes most.',
+    easier: {
+      helps: [],
+      text: 'Hum from low to high with a hand on your chest until you find the note that buzzes most.',
+    },
     exclusions: [],
     id: 'mindful-069',
     minutes: 2,
@@ -823,8 +940,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Shut your eyes, turn your face toward the brightest light in the room, then look to see if you were right.',
+    easier: {
+      helps: [],
+      text: 'Shut your eyes, turn your face toward the brightest light in the room, then look to see if you were right.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-071',
     minutes: 3,
@@ -835,8 +954,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Rest your hand on any running machine at home until you can tap along with it.',
+    easier: {
+      helps: [],
+      text: 'Rest your hand on any running machine at home until you can tap along with it.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-072',
     minutes: 12,
@@ -848,8 +969,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Find the quietest-looking street near you on a map and name three sounds you would expect there.',
+    easier: {
+      helps: [],
+      text: 'Find the quietest-looking street near you on a map and name three sounds you would expect there.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-073',
     minutes: 5,
@@ -861,7 +984,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier: 'On your next call, by voice or video, notice just one smile.',
+    easier: {
+      helps: [],
+      text: 'On your next call, by voice or video, notice just one smile.',
+    },
     exclusions: [],
     id: 'mindful-074',
     minutes: 5,
@@ -872,8 +998,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Roll up one sleeve, leave the other down until bedtime, and see which arm notices first.',
+    easier: {
+      helps: [],
+      text: 'Roll up one sleeve, leave the other down until bedtime, and see which arm notices first.',
+    },
     exclusions: [],
     id: 'mindful-075',
     minutes: 5,
@@ -884,8 +1012,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Move your cup to your other side and count how many times you reach the wrong way today.',
+    easier: {
+      helps: [],
+      text: 'Move your cup to your other side and count how many times you reach the wrong way today.',
+    },
     exclusions: [],
     id: 'mindful-076',
     minutes: 5,
@@ -896,8 +1026,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Drink your next warm drink from the side of the cup you never use, until it is empty.',
+    easier: {
+      helps: [],
+      text: 'Drink your next warm drink from the side of the cup you never use, until it is empty.',
+    },
     exclusions: [],
     id: 'mindful-077',
     minutes: 10,
@@ -908,8 +1040,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Trace the edge of your hand with your eyes closed, then draw its shape large in the air.',
+    easier: {
+      helps: [],
+      text: 'Trace the edge of your hand with your eyes closed, then draw its shape large in the air.',
+    },
     exclusions: [],
     id: 'mindful-078',
     minutes: 5,
@@ -940,8 +1074,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Drum your fingers as fast as you can for ten seconds, then sit still until nothing in you is buzzing.',
+    easier: {
+      helps: [],
+      text: 'Drum your fingers as fast as you can for ten seconds, then sit still until nothing in you is buzzing.',
+    },
     exclusions: ['goingOut', 'physical'],
     id: 'mindful-081',
     minutes: 3,
@@ -952,8 +1088,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Sit as still as a statue for one full minute, somewhere other people can see you.',
+    easier: {
+      helps: [],
+      text: 'Sit as still as a statue for one full minute, somewhere other people can see you.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-082',
     minutes: 3,
@@ -965,8 +1103,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 3,
     cost: 'free',
-    easier:
-      'At a table with people nearby, lift your cup so slowly that it takes a full minute.',
+    easier: {
+      helps: [],
+      text: 'At a table with people nearby, lift your cup so slowly that it takes a full minute.',
+    },
     exclusions: ['goingOut', 'physical'],
     id: 'mindful-083',
     minutes: 4,
@@ -1038,8 +1178,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Message a neighbor one small thing you noticed on your street today.',
+    easier: {
+      helps: [],
+      text: 'Message a neighbor one small thing you noticed on your street today.',
+    },
     exclusions: ['goingOut', 'strangers'],
     id: 'mindful-090',
     minutes: 2,
@@ -1050,8 +1192,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Lean back with one hand resting on whatever is playing one song, and do nothing else until it ends.',
+    easier: {
+      helps: [],
+      text: 'Lean back with one hand resting on whatever is playing one song, and do nothing else until it ends.',
+    },
     exclusions: ['physical'],
     id: 'mindful-091',
     minutes: 4,
@@ -1062,12 +1206,14 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Lean back in a chair by a window or your door, and watch the sky until something crosses it.',
+    easier: {
+      helps: [],
+      text: 'Lean back in a chair by a window or your door, and watch the sky until something crosses it.',
+    },
     exclusions: ['goingOut', 'physical'],
     id: 'mindful-092',
     minutes: 10,
-    season: 'summer',
+    seasons: ['summer'],
     text: 'Lie on your back in a public park and watch the sky until something crosses it.',
     trip: true,
     why: 'Grown-ups are allowed to do this, and hardly any of them do.',
@@ -1086,8 +1232,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 3,
     cost: 'free',
-    easier:
-      'In the biggest building you enter today, sit down and study its ceiling for one minute.',
+    easier: {
+      helps: [],
+      text: 'In the biggest building you enter today, sit down and study its ceiling for one minute.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-094',
     minutes: 2,
@@ -1098,8 +1246,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Eat your next lunch at home facing a window, with nothing to read or scroll.',
+    easier: {
+      helps: [],
+      text: 'Eat your next lunch at home facing a window, with nothing to read or scroll.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-095',
     minutes: 15,
@@ -1111,8 +1261,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Set a timer for ten minutes and sit with empty hands and closed eyes until it rings.',
+    easier: {
+      helps: [],
+      text: 'Set a timer for ten minutes and sit with empty hands and closed eyes until it rings.',
+    },
     exclusions: [],
     id: 'mindful-096',
     minutes: 10,
@@ -1123,8 +1275,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Leave your phone in another room for fifteen minutes and collect five things worth telling.',
+    easier: {
+      helps: [],
+      text: 'Leave your phone in another room for fifteen minutes and collect five things worth telling.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-097',
     minutes: 15,
@@ -1135,8 +1289,10 @@ export const mindful: Challenge[] = [
     category: 'mindful',
     comfort: 3,
     cost: 'free',
-    easier:
-      'From where you sit, clap once or tap a wall, and notice how long the room holds on to it.',
+    easier: {
+      helps: [],
+      text: 'From where you sit, clap once or tap a wall, and notice how long the room holds on to it.',
+    },
     exclusions: ['goingOut'],
     id: 'mindful-098',
     minutes: 8,

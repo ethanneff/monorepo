@@ -124,7 +124,7 @@ describe('the export', () => {
       days: { challenge: string }[];
     };
 
-    expect(data.days[0].challenge).toBe(challenge?.easier);
+    expect(data.days[0].challenge).toBe(challenge?.easier?.text);
   });
 
   it('adds the photos, and leaves out one that is gone', () => {

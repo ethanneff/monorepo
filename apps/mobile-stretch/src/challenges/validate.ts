@@ -13,7 +13,13 @@ const categories = new Set<string>([
   'social',
 ]);
 
-const knownNeeds = new Set<string>(['company', 'early', 'job']);
+const knownNeeds = new Set<string>([
+  'company',
+  'daylight',
+  'early',
+  'errand',
+  'job',
+]);
 
 const fillers = new Set(
   'a about after all an and any are as at be been before but by can do does each else for from had has have how if in into is it its just like more most no not of off on once one only or other out over so some than that the their them then there these they this those to until up was what when where which while who whose with without would you your'.split(
@@ -132,7 +138,7 @@ const getOwnProblems = (challenge: Challenge): string[] => {
   const {
     category,
     cost,
-    easier = '',
+    easier,
     exclusions,
     id,
     minutes,
@@ -141,7 +147,7 @@ const getOwnProblems = (challenge: Challenge): string[] => {
     trip = false,
     why,
   } = challenge;
-  const words = `${text} ${why} ${easier}`;
+  const words = `${text} ${why} ${easier?.text ?? ''} ${easier?.why ?? ''}`;
   const checks: [boolean, string][] = [
     [!categories.has(category), `unknown category ${category}`],
     [

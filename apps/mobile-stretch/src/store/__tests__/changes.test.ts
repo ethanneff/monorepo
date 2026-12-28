@@ -67,12 +67,12 @@ describe('changing a day', () => {
       actions.setEasier('a', true);
       store = phone.open();
 
-      expect(getEntryText(get().entries.a)).toBe(easier);
+      expect(getEntryText(get().entries.a)).toBe(easier?.text);
 
       actions.finish('a', {});
 
       expect(get().entries.a.easier).toBe(true);
-      expect(getEntryText(get().entries.a)).toBe(easier);
+      expect(getEntryText(get().entries.a)).toBe(easier?.text);
     });
 
     it('comes first for someone who prefers it, unless they chose', () => {
@@ -81,7 +81,9 @@ describe('changing a day', () => {
 
       actions.setPrefersEasier(true);
 
-      expect(getEntryText(get().entries.a, get().prefersEasier)).toBe(easier);
+      expect(getEntryText(get().entries.a, get().prefersEasier)).toBe(
+        easier?.text,
+      );
 
       actions.setEasier('a', false);
 

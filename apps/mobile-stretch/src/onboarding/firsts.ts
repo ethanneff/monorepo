@@ -74,7 +74,8 @@ export const getExample = (choices: Choices): Challenge | undefined => {
   const fitting = challenges.filter(
     (challenge) =>
       challenge.comfort === comfort &&
-      challenge.season === undefined &&
+      challenge.arrival === undefined &&
+      challenge.seasons === undefined &&
       challenge.id !== getFirst(challenge.category).id &&
       isPossible(challenge, choices),
   );

@@ -16,8 +16,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Announce a friend’s full name like a stadium announcer, and send it to them as a voice message.',
+    easier: {
+      helps: [],
+      text: 'Announce a friend’s full name like a stadium announcer, and send it to them as a voice message.',
+    },
     exclusions: [],
     id: 'social-002',
     minutes: 4,
@@ -68,8 +70,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Name three objects that describe a friend, send them the list, and ask them who it is.',
+    easier: {
+      helps: [],
+      text: 'Name three objects that describe a friend, send them the list, and ask them who it is.',
+    },
     exclusions: [],
     id: 'social-007',
     minutes: 6,
@@ -90,8 +94,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Text one person “What is the best sound in the world?” and tell them yours.',
+    easier: {
+      helps: [],
+      text: 'Text one person “What is the best sound in the world?” and tell them yours.',
+    },
     exclusions: [],
     id: 'social-009',
     minutes: 6,
@@ -382,8 +388,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 1,
     cost: 'small',
-    easier:
-      'Write a postcard on a scrap of card, and send someone nearby a photo of both sides.',
+    easier: {
+      helps: [],
+      text: 'Write a postcard on a scrap of card, and send someone nearby a photo of both sides.',
+    },
     exclusions: ['goingOut', 'spending'],
     id: 'social-038',
     minutes: 15,
@@ -395,8 +403,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Offer one book you have finished to a friend by text, and say why it should be theirs.',
+    easier: {
+      helps: [],
+      text: 'Offer one book you have finished to a friend by text, and say why it should be theirs.',
+    },
     exclusions: ['goingOut'],
     id: 'social-039',
     minutes: 8,
@@ -428,8 +438,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Send a friend one mysterious close-up of something at home, and make them guess what it is.',
+    easier: {
+      helps: [],
+      text: 'Send a friend one mysterious close-up of something at home, and make them guess what it is.',
+    },
     exclusions: ['goingOut'],
     id: 'social-042',
     minutes: 4,
@@ -440,8 +452,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Send someone who moved away a street-view picture of a place they liked here.',
+    easier: {
+      helps: [],
+      text: 'Send someone who moved away a street-view picture of a place they liked here.',
+    },
     exclusions: ['goingOut'],
     id: 'social-043',
     minutes: 15,
@@ -453,8 +467,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 1,
     cost: 'small',
-    easier:
-      'Send a friend a picture of the snack they always pick, and tell them it made you think of them.',
+    easier: {
+      helps: [],
+      text: 'Send a friend a picture of the snack they always pick, and tell them it made you think of them.',
+    },
     exclusions: ['goingOut', 'spending'],
     id: 'social-044',
     minutes: 12,
@@ -467,7 +483,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 1,
     cost: 'free',
-    easier: 'Time how long you can hum one note, and text a friend to beat it.',
+    easier: {
+      helps: [],
+      text: 'Time how long you can hum one note, and text a friend to beat it.',
+    },
     exclusions: ['physical'],
     id: 'social-045',
     minutes: 4,
@@ -478,8 +497,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Send a friend one good question in a voice message of ten seconds.',
+    easier: {
+      helps: [],
+      text: 'Send a friend one good question in a voice message of ten seconds.',
+    },
     exclusions: [],
     id: 'social-046',
     minutes: 3,
@@ -540,8 +561,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Read one favorite line out loud to a friend or relative, in the room or over the phone.',
+    easier: {
+      helps: [],
+      text: 'Read one favorite line out loud to a friend or relative, in the room or over the phone.',
+    },
     exclusions: [],
     id: 'social-052',
     minutes: 8,
@@ -563,8 +586,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Have a friend describe their kitchen over the phone, and guess the one thing they left out.',
+    easier: {
+      helps: [],
+      text: 'Have a friend describe their kitchen over the phone, and guess the one thing they left out.',
+    },
     exclusions: [],
     id: 'social-054',
     minutes: 12,
@@ -655,7 +680,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 2,
     cost: 'free',
-    easier: 'On a phone call, close your eyes and only listen for ten minutes.',
+    easier: {
+      helps: [],
+      text: 'On a phone call, close your eyes and only listen for ten minutes.',
+    },
     exclusions: [],
     id: 'social-063',
     minutes: 10,
@@ -666,8 +694,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Drum along to one whole song with a friend or relative, using your fingertips on a table.',
+    easier: {
+      helps: [],
+      text: 'Drum along to one whole song with a friend or relative, using your fingertips on a table.',
+    },
     exclusions: ['physical'],
     id: 'social-064',
     minutes: 4,
@@ -688,8 +718,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Email a library, name the last thing you loved, and ask what they would hand you.',
+    easier: {
+      helps: [],
+      text: 'Email a library, name the last thing you loved, and ask what they would hand you.',
+    },
     exclusions: ['strangers'],
     id: 'social-066',
     minutes: 8,
@@ -802,8 +834,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 2,
     cost: 'free',
-    easier:
-      'On a video call, each point out one thing in your own room that the other has never noticed.',
+    easier: {
+      helps: [],
+      text: 'On a video call, each point out one thing in your own room that the other has never noticed.',
+    },
     exclusions: ['goingOut', 'physical'],
     id: 'social-077',
     minutes: 10,
@@ -815,8 +849,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Send a one-question poll to a few people at work, like “Pancakes or waffles?”',
+    easier: {
+      helps: [],
+      text: 'Send a one-question poll to a few people at work, like “Pancakes or waffles?”',
+    },
     exclusions: ['goingOut'],
     id: 'social-078',
     minutes: 6,
@@ -840,8 +876,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 2,
     cost: 'small',
-    easier:
-      'Send someone you know a picture of one flower, and tell them there is no occasion.',
+    easier: {
+      helps: [],
+      text: 'Send someone you know a picture of one flower, and tell them there is no occasion.',
+    },
     exclusions: ['goingOut', 'spending'],
     id: 'social-080',
     minutes: 12,
@@ -944,8 +982,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Teach someone a word game from your childhood, in the room or on a call, and play one round.',
+    easier: {
+      helps: [],
+      text: 'Teach someone a word game from your childhood, in the room or on a call, and play one round.',
+    },
     exclusions: [],
     id: 'social-090',
     minutes: 8,
@@ -967,8 +1007,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Text two people who live near you: “What is the best thing within a mile of here?”',
+    easier: {
+      helps: [],
+      text: 'Text two people who live near you: “What is the best thing within a mile of here?”',
+    },
     exclusions: ['strangers'],
     id: 'social-092',
     minutes: 4,
@@ -1030,8 +1072,10 @@ export const social: Challenge[] = [
     category: 'social',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Ask someone you do not know for one place everybody should visit, and look it up at home.',
+    easier: {
+      helps: [],
+      text: 'Ask someone you do not know for one place everybody should visit, and look it up at home.',
+    },
     exclusions: ['goingOut', 'strangers'],
     id: 'social-098',
     minutes: 8,

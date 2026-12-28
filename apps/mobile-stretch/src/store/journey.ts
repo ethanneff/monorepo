@@ -93,7 +93,7 @@ export const getJourneyPlan = (
     challenges.filter(
       (challenge) =>
         challenge.comfort <= comfort &&
-        challenge.season === undefined &&
+        challenge.seasons === undefined &&
         !taken.has(challenge.id) &&
         isPossible(challenge, choices),
     );

@@ -16,8 +16,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Read tonight’s TV schedule for a country you have never visited, and pick your show.',
+    easier: {
+      helps: [],
+      text: 'Read tonight’s TV schedule for a country you have never visited, and pick your show.',
+    },
     exclusions: [],
     id: 'adventurous-002',
     minutes: 8,
@@ -68,7 +70,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier: 'Sleep on the side of the bed that is never yours tonight.',
+    easier: {
+      helps: [],
+      text: 'Sleep on the side of the bed that is never yours tonight.',
+    },
     exclusions: [],
     id: 'adventurous-007',
     minutes: 3,
@@ -79,8 +84,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Sit for ten minutes tonight with one small lamp on and every screen off.',
+    easier: {
+      helps: [],
+      text: 'Sit for ten minutes tonight with one small lamp on and every screen off.',
+    },
     exclusions: [],
     id: 'adventurous-008',
     minutes: 10,
@@ -91,8 +98,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Play a sound recording made aboard a sleeper train, and ride along for ten minutes.',
+    easier: {
+      helps: [],
+      text: 'Play a sound recording made aboard a sleeper train, and ride along for ten minutes.',
+    },
     exclusions: [],
     id: 'adventurous-009',
     minutes: 10,
@@ -103,8 +112,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Lay a piece of string on a table in the shape of a bowline knot, and trace its path with a finger.',
+    easier: {
+      helps: [],
+      text: 'Lay a piece of string on a table in the shape of a bowline knot, and trace its path with a finger.',
+    },
     exclusions: [],
     id: 'adventurous-010',
     minutes: 10,
@@ -115,8 +126,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Learn just your first initial in Morse code, and tap it on a table.',
+    easier: {
+      helps: [],
+      text: 'Learn just your first initial in Morse code, and tap it on a table.',
+    },
     exclusions: [],
     id: 'adventurous-011',
     minutes: 8,
@@ -147,8 +160,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Look up a planet that is above the horizon now, and how long its light takes to reach you.',
+    easier: {
+      helps: [],
+      text: 'Look up a planet that is above the horizon now, and how long its light takes to reach you.',
+    },
     exclusions: [],
     id: 'adventurous-014',
     minutes: 4,
@@ -179,7 +194,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier: 'Sit for ten minutes in the seat at home that you never choose.',
+    easier: {
+      helps: [],
+      text: 'Sit for ten minutes in the seat at home that you never choose.',
+    },
     exclusions: [],
     id: 'adventurous-017',
     minutes: 10,
@@ -190,8 +208,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Learn one marking that gives away a bird in your state, such as a red patch on its wing.',
+    easier: {
+      helps: [],
+      text: 'Learn one marking that gives away a bird in your state, such as a red patch on its wing.',
+    },
     exclusions: [],
     id: 'adventurous-018',
     minutes: 6,
@@ -202,8 +222,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Watch the coin trick called the French drop in slow motion, and spot where the coin really goes.',
+    easier: {
+      helps: [],
+      text: 'Watch the coin trick called the French drop in slow motion, and spot where the coin really goes.',
+    },
     exclusions: [],
     id: 'adventurous-019',
     minutes: 12,
@@ -214,8 +236,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Learn the one-handed American Sign Language sign for “thank you,” and do it three times.',
+    easier: {
+      helps: [],
+      text: 'Learn the one-handed American Sign Language sign for “thank you,” and do it three times.',
+    },
     exclusions: [],
     id: 'adventurous-020',
     minutes: 6,
@@ -226,8 +250,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Crumple a sheet of paper, and land it in a bin from where you sit.',
+    easier: {
+      helps: [],
+      text: 'Crumple a sheet of paper, and land it in a bin from where you sit.',
+    },
     exclusions: [],
     id: 'adventurous-021',
     minutes: 12,
@@ -238,7 +264,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier: 'Read one page of a kind of book you have always said you hate.',
+    easier: {
+      helps: [],
+      text: 'Read one page of a kind of book you have always said you hate.',
+    },
     exclusions: [],
     id: 'adventurous-022',
     minutes: 4,
@@ -249,8 +278,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Learn to write just your initials upside down, so someone across the table could read them.',
+    easier: {
+      helps: [],
+      text: 'Learn to write just your initials upside down, so someone across the table could read them.',
+    },
     exclusions: [],
     id: 'adventurous-023',
     minutes: 8,
@@ -271,8 +302,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Look up breakfast in a country you’ve never visited, and eat the one part of it you have.',
+    easier: {
+      helps: [],
+      text: 'Look up breakfast in a country you’ve never visited, and eat the one part of it you have.',
+    },
     exclusions: [],
     id: 'adventurous-025',
     minutes: 15,
@@ -283,8 +316,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Lay a spoon across one finger, and find the exact point where it balances.',
+    easier: {
+      helps: [],
+      text: 'Lay a spoon across one finger, and find the exact point where it balances.',
+    },
     exclusions: [],
     id: 'adventurous-026',
     minutes: 10,
@@ -295,8 +330,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Read the label on one food within reach, and say aloud where it has come from.',
+    easier: {
+      helps: [],
+      text: 'Read the label on one food within reach, and say aloud where it has come from.',
+    },
     exclusions: [],
     id: 'adventurous-027',
     minutes: 8,
@@ -307,8 +344,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Hold your phone above your head with the video running, then see the room as a bird would.',
+    easier: {
+      helps: [],
+      text: 'Hold your phone above your head with the video running, then see the room as a bird would.',
+    },
     exclusions: [],
     id: 'adventurous-028',
     minutes: 4,
@@ -319,8 +358,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Practice the clip-clop of a walking horse with your tongue until it sounds real.',
+    easier: {
+      helps: [],
+      text: 'Practice the clip-clop of a walking horse with your tongue until it sounds real.',
+    },
     exclusions: [],
     id: 'adventurous-029',
     minutes: 10,
@@ -341,8 +382,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Watch the two-second shoelace knot in slow motion until you can say what the trick is.',
+    easier: {
+      helps: [],
+      text: 'Watch the two-second shoelace knot in slow motion until you can say what the trick is.',
+    },
     exclusions: [],
     id: 'adventurous-031',
     minutes: 8,
@@ -353,7 +396,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier: 'Spend two minutes learning to wink with the eye you never use.',
+    easier: {
+      helps: [],
+      text: 'Spend two minutes learning to wink with the eye you never use.',
+    },
     exclusions: [],
     id: 'adventurous-032',
     minutes: 5,
@@ -364,8 +410,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Drop a finger on a world map, then name the five things you would pack for that place.',
+    easier: {
+      helps: [],
+      text: 'Drop a finger on a world map, then name the five things you would pack for that place.',
+    },
     exclusions: [],
     id: 'adventurous-033',
     minutes: 8,
@@ -376,8 +424,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Pick a street near home you have never used, and travel its whole length in Street View.',
+    easier: {
+      helps: [],
+      text: 'Pick a street near home you have never used, and travel its whole length in Street View.',
+    },
     exclusions: ['goingOut'],
     id: 'adventurous-034',
     minutes: 10,
@@ -388,8 +438,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'small',
-    easier:
-      'Find the website of a magazine about a hobby you know nothing about, and read one article.',
+    easier: {
+      helps: [],
+      text: 'Find the website of a magazine about a hobby you know nothing about, and read one article.',
+    },
     exclusions: ['goingOut', 'spending'],
     id: 'adventurous-035',
     minutes: 15,
@@ -401,8 +453,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Find words in three different languages on the labels and tags around your home.',
+    easier: {
+      helps: [],
+      text: 'Find words in three different languages on the labels and tags around your home.',
+    },
     exclusions: ['goingOut'],
     id: 'adventurous-036',
     minutes: 10,
@@ -413,8 +467,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Learn how salsa is counted, and tap it with your fingers or toes through one whole song.',
+    easier: {
+      helps: [],
+      text: 'Learn how salsa is counted, and tap it with your fingers or toes through one whole song.',
+    },
     exclusions: ['physical'],
     id: 'adventurous-037',
     minutes: 12,
@@ -425,8 +481,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Find your building in satellite view, and spot one thing on its roof you never knew about.',
+    easier: {
+      helps: [],
+      text: 'Find your building in satellite view, and spot one thing on its roof you never knew about.',
+    },
     exclusions: ['goingOut'],
     id: 'adventurous-038',
     minutes: 6,
@@ -437,8 +495,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Look up the library subject numbered with your birth year’s last three digits, and learn one fact.',
+    easier: {
+      helps: [],
+      text: 'Look up the library subject numbered with your birth year’s last three digits, and learn one fact.',
+    },
     exclusions: ['goingOut'],
     id: 'adventurous-039',
     minutes: 15,
@@ -450,12 +510,14 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'After dark, turn off the lamps, and finish a hot drink beside a window.',
+    easier: {
+      helps: [],
+      text: 'After dark, turn off the lamps, and finish a hot drink beside a window.',
+    },
     exclusions: ['goingOut'],
     id: 'adventurous-040',
     minutes: 8,
-    season: 'winter',
+    seasons: ['winter'],
     text: 'After dark, carry a hot drink outside your front door, and stay until the cup is empty.',
     why: 'Most people only see a winter night on the way to the car.',
   },
@@ -463,12 +525,14 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'On a warm night, open your widest window and eat your supper right beside it.',
+    easier: {
+      helps: [],
+      text: 'On a warm night, open your widest window and eat your supper right beside it.',
+    },
     exclusions: ['goingOut'],
     id: 'adventurous-041',
     minutes: 15,
-    season: 'summer',
+    seasons: ['summer'],
     text: 'On a warm night, carry your supper outside your front door and eat it there.',
     why: 'The evening has been putting on a show out there without you.',
   },
@@ -476,8 +540,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Read the small notices on your local paper’s website until you find the strangest one.',
+    easier: {
+      helps: [],
+      text: 'Read the small notices on your local paper’s website until you find the strangest one.',
+    },
     exclusions: ['goingOut'],
     id: 'adventurous-042',
     minutes: 6,
@@ -489,8 +555,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Scroll a grocery app from its last section to its first, and stop at a food that’s new to you.',
+    easier: {
+      helps: [],
+      text: 'Scroll a grocery app from its last section to its first, and stop at a food that’s new to you.',
+    },
     exclusions: ['goingOut', 'physical'],
     id: 'adventurous-043',
     minutes: 12,
@@ -502,8 +570,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Learn the arms of the tai chi move Wave Hands Like Clouds, and do them seated.',
+    easier: {
+      helps: [],
+      text: 'Learn the arms of the tai chi move Wave Hands Like Clouds, and do them seated.',
+    },
     exclusions: ['physical'],
     id: 'adventurous-044',
     minutes: 10,
@@ -534,8 +604,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Shut your eyes, pick one of three snacks you like, and eat it on your best plate.',
+    easier: {
+      helps: [],
+      text: 'Shut your eyes, pick one of three snacks you like, and eat it on your best plate.',
+    },
     exclusions: [],
     id: 'adventurous-047',
     minutes: 15,
@@ -546,8 +618,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Invent a tiny world record, such as most cheeses named in a minute, and record yourself setting it.',
+    easier: {
+      helps: [],
+      text: 'Invent a tiny world record, such as most cheeses named in a minute, and record yourself setting it.',
+    },
     exclusions: [],
     id: 'adventurous-048',
     minutes: 10,
@@ -558,8 +632,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Learn one line of a song in a language you don’t speak, and say it out loud once.',
+    easier: {
+      helps: [],
+      text: 'Learn one line of a song in a language you don’t speak, and say it out loud once.',
+    },
     exclusions: [],
     id: 'adventurous-049',
     minutes: 12,
@@ -570,8 +646,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'From your chair, let out one “yodel-ay-ee-oo” at any volume you like.',
+    easier: {
+      helps: [],
+      text: 'From your chair, let out one “yodel-ay-ee-oo” at any volume you like.',
+    },
     exclusions: [],
     id: 'adventurous-050',
     minutes: 12,
@@ -592,8 +670,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'small',
-    easier:
-      'Add a food you hated as a child to a grocery order, and give one bite a new verdict when it comes.',
+    easier: {
+      helps: [],
+      text: 'Add a food you hated as a child to a grocery order, and give one bite a new verdict when it comes.',
+    },
     exclusions: ['goingOut', 'spending'],
     id: 'adventurous-052',
     minutes: 12,
@@ -625,8 +705,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Start your next message to someone you know with “Pronto!”, the way people in Italy answer the phone.',
+    easier: {
+      helps: [],
+      text: 'Start your next message to someone you know with “Pronto!”, the way people in Italy answer the phone.',
+    },
     exclusions: [],
     id: 'adventurous-055',
     minutes: 4,
@@ -647,8 +729,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Watch a cooking video in a language you don’t understand, and name the dish at the end.',
+    easier: {
+      helps: [],
+      text: 'Watch a cooking video in a language you don’t understand, and name the dish at the end.',
+    },
     exclusions: [],
     id: 'adventurous-057',
     minutes: 15,
@@ -669,8 +753,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Learn the fencing salute from a video, and give it once from your chair with a wooden spoon.',
+    easier: {
+      helps: [],
+      text: 'Learn the fencing salute from a video, and give it once from your chair with a wooden spoon.',
+    },
     exclusions: ['physical'],
     id: 'adventurous-059',
     minutes: 10,
@@ -681,8 +767,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Look up a local shop you have passed for years, and find one thing you never guessed it sold.',
+    easier: {
+      helps: [],
+      text: 'Look up a local shop you have passed for years, and find one thing you never guessed it sold.',
+    },
     exclusions: ['goingOut'],
     id: 'adventurous-060',
     minutes: 10,
@@ -693,8 +781,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Look up a photo of your town hall, inside or out, and find one thing you never knew it had.',
+    easier: {
+      helps: [],
+      text: 'Look up a photo of your town hall, inside or out, and find one thing you never knew it had.',
+    },
     exclusions: ['goingOut'],
     id: 'adventurous-061',
     minutes: 12,
@@ -706,8 +796,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Take a proud tourist selfie with the most ordinary thing in your home.',
+    easier: {
+      helps: [],
+      text: 'Take a proud tourist selfie with the most ordinary thing in your home.',
+    },
     exclusions: ['goingOut'],
     id: 'adventurous-062',
     minutes: 5,
@@ -718,8 +810,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Before sunrise, lie in bed and listen until the first sound of the day reaches you.',
+    easier: {
+      helps: [],
+      text: 'Before sunrise, lie in bed and listen until the first sound of the day reaches you.',
+    },
     exclusions: [],
     id: 'adventurous-063',
     minutes: 15,
@@ -731,8 +825,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Look up the most expensive chair you can find, and decide where in your home it would go.',
+    easier: {
+      helps: [],
+      text: 'Look up the most expensive chair you can find, and decide where in your home it would go.',
+    },
     exclusions: ['goingOut'],
     id: 'adventurous-064',
     minutes: 8,
@@ -744,8 +840,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Try on every pair of glasses in your home, and keep a photo of the best one.',
+    easier: {
+      helps: [],
+      text: 'Try on every pair of glasses in your home, and keep a photo of the best one.',
+    },
     exclusions: ['goingOut'],
     id: 'adventurous-065',
     minutes: 8,
@@ -757,8 +855,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Drop a random pin within a quarter mile of you, and look all the way around it in Street View.',
+    easier: {
+      helps: [],
+      text: 'Drop a random pin within a quarter mile of you, and look all the way around it in Street View.',
+    },
     exclusions: ['goingOut', 'physical'],
     id: 'adventurous-066',
     minutes: 15,
@@ -769,8 +869,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Travel Street View for five minutes, turning toward the next red thing you see each time.',
+    easier: {
+      helps: [],
+      text: 'Travel Street View for five minutes, turning toward the next red thing you see each time.',
+    },
     exclusions: ['goingOut', 'physical'],
     id: 'adventurous-067',
     minutes: 10,
@@ -781,8 +883,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'In the free Geocaching app, read the hint for the nearest cache, and guess where it is hidden.',
+    easier: {
+      helps: [],
+      text: 'In the free Geocaching app, read the hint for the nearest cache, and guess where it is hidden.',
+    },
     exclusions: ['goingOut', 'physical'],
     id: 'adventurous-068',
     minutes: 15,
@@ -794,12 +898,14 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Sit in a chair that rocks or spins, close your eyes, and ride it for one whole song.',
+    easier: {
+      helps: [],
+      text: 'Sit in a chair that rocks or spins, close your eyes, and ride it for one whole song.',
+    },
     exclusions: ['goingOut', 'physical'],
     id: 'adventurous-069',
     minutes: 5,
-    season: 'summer',
+    seasons: ['summer'],
     text: 'Find an empty swing in a public park, and swing for as long as one song lasts.',
     trip: true,
     why: 'Your stomach remembers this, even if your calendar doesn’t.',
@@ -808,8 +914,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'small',
-    easier:
-      'Find a snack made close to your town online, and order it for $10 or less.',
+    easier: {
+      helps: [],
+      text: 'Find a snack made close to your town online, and order it for $10 or less.',
+    },
     exclusions: ['goingOut', 'spending'],
     id: 'adventurous-070',
     minutes: 10,
@@ -821,8 +929,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'small',
-    easier:
-      'Order a small mystery pack of anything for $10 or less, without looking up what’s inside.',
+    easier: {
+      helps: [],
+      text: 'Order a small mystery pack of anything for $10 or less, without looking up what’s inside.',
+    },
     exclusions: ['goingOut', 'spending'],
     id: 'adventurous-071',
     minutes: 5,
@@ -834,8 +944,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'small',
-    easier:
-      'Pick a food at home with a name from another language, and learn to say it as locals do.',
+    easier: {
+      helps: [],
+      text: 'Pick a food at home with a name from another language, and learn to say it as locals do.',
+    },
     exclusions: ['goingOut', 'spending'],
     id: 'adventurous-072',
     minutes: 12,
@@ -847,8 +959,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'small',
-    easier:
-      'Add a fruit you have never tasted to a grocery order, and try it when it comes.',
+    easier: {
+      helps: [],
+      text: 'Add a fruit you have never tasted to a grocery order, and try it when it comes.',
+    },
     exclusions: ['goingOut', 'spending'],
     id: 'adventurous-073',
     minutes: 15,
@@ -860,8 +974,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Email a library, and ask for the title of the strangest book on its shelves.',
+    easier: {
+      helps: [],
+      text: 'Email a library, and ask for the title of the strangest book on its shelves.',
+    },
     exclusions: ['goingOut', 'strangers'],
     id: 'adventurous-074',
     minutes: 12,
@@ -895,8 +1011,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Look through a nearby animal shelter’s website, and pick the one with the biggest personality.',
+    easier: {
+      helps: [],
+      text: 'Look through a nearby animal shelter’s website, and pick the one with the biggest personality.',
+    },
     exclusions: ['goingOut', 'strangers'],
     id: 'adventurous-077',
     minutes: 10,
@@ -908,8 +1026,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Find a photo of an antique tool you can’t name, guess its job, then look it up.',
+    easier: {
+      helps: [],
+      text: 'Find a photo of an antique tool you can’t name, guess its job, then look it up.',
+    },
     exclusions: ['goingOut', 'strangers'],
     id: 'adventurous-078',
     minutes: 8,
@@ -921,8 +1041,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Text a friend three snacks you have, and eat whichever one they choose, however they say.',
+    easier: {
+      helps: [],
+      text: 'Text a friend three snacks you have, and eat whichever one they choose, however they say.',
+    },
     exclusions: [],
     id: 'adventurous-079',
     minutes: 12,
@@ -933,8 +1055,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 2,
     cost: 'small',
-    easier:
-      'Call a bakery, and ask which item the staff take home at the end of the day.',
+    easier: {
+      helps: [],
+      text: 'Call a bakery, and ask which item the staff take home at the end of the day.',
+    },
     exclusions: ['goingOut', 'spending', 'strangers'],
     id: 'adventurous-080',
     minutes: 8,
@@ -976,8 +1100,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Message a diner in another state, say you’re just curious, and ask about today’s special.',
+    easier: {
+      helps: [],
+      text: 'Message a diner in another state, say you’re just curious, and ask about today’s special.',
+    },
     exclusions: ['strangers'],
     id: 'adventurous-084',
     minutes: 6,
@@ -988,8 +1114,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Let a friend choose one thing you wear tomorrow, and wear it all day.',
+    easier: {
+      helps: [],
+      text: 'Let a friend choose one thing you wear tomorrow, and wear it all day.',
+    },
     exclusions: [],
     id: 'adventurous-085',
     minutes: 10,
@@ -1000,8 +1128,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Message a local radio station, and request a song you have loved for ten years.',
+    easier: {
+      helps: [],
+      text: 'Message a local radio station, and request a song you have loved for ten years.',
+    },
     exclusions: ['strangers'],
     id: 'adventurous-086',
     minutes: 10,
@@ -1042,8 +1172,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 3,
     cost: 'small',
-    easier:
-      'Order a pack of balloons for $10 or less, and keep one tied to your chair all day.',
+    easier: {
+      helps: [],
+      text: 'Order a pack of balloons for $10 or less, and keep one tied to your chair all day.',
+    },
     exclusions: ['goingOut', 'spending'],
     id: 'adventurous-090',
     minutes: 15,
@@ -1054,8 +1186,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 3,
     cost: 'small',
-    easier:
-      'Tell a restaurant by phone what you can’t eat, and let them choose your order, up to $10.',
+    easier: {
+      helps: [],
+      text: 'Tell a restaurant by phone what you can’t eat, and let them choose your order, up to $10.',
+    },
     exclusions: ['goingOut', 'spending', 'strangers'],
     id: 'adventurous-091',
     minutes: 10,
@@ -1067,8 +1201,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Record yourself singing one full verse at shower volume, and send it to someone you like.',
+    easier: {
+      helps: [],
+      text: 'Record yourself singing one full verse at shower volume, and send it to someone you like.',
+    },
     exclusions: ['goingOut'],
     id: 'adventurous-092',
     minutes: 3,
@@ -1079,8 +1215,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Wear something far too fancy to your next video call or meal, and explain it only if asked.',
+    easier: {
+      helps: [],
+      text: 'Wear something far too fancy to your next video call or meal, and explain it only if asked.',
+    },
     exclusions: ['goingOut'],
     id: 'adventurous-093',
     minutes: 15,
@@ -1091,7 +1229,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 3,
     cost: 'free',
-    easier: 'From a window, wave to the first two people who pass.',
+    easier: {
+      helps: [],
+      text: 'From a window, wave to the first two people who pass.',
+    },
     exclusions: ['strangers'],
     id: 'adventurous-094',
     minutes: 5,
@@ -1102,8 +1243,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 3,
     cost: 'free',
-    easier:
-      'On your next errand, bob your head and shoulders to the store’s music until the song ends.',
+    easier: {
+      helps: [],
+      text: 'On your next errand, bob your head and shoulders to the store’s music until the song ends.',
+    },
     exclusions: ['goingOut', 'physical'],
     id: 'adventurous-095',
     minutes: 1,
@@ -1114,8 +1257,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 3,
     cost: 'free',
-    easier:
-      'From where you sit, throw up your arms in slow motion for a full minute, as if you had won a race.',
+    easier: {
+      helps: [],
+      text: 'From where you sit, throw up your arms in slow motion for a full minute, as if you had won a race.',
+    },
     exclusions: ['goingOut', 'physical'],
     id: 'adventurous-096',
     minutes: 1,
@@ -1127,8 +1272,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Sign up for one free online class in something you have never done.',
+    easier: {
+      helps: [],
+      text: 'Sign up for one free online class in something you have never done.',
+    },
     exclusions: ['goingOut', 'strangers'],
     id: 'adventurous-097',
     minutes: 12,
@@ -1149,8 +1296,10 @@ export const adventurous: Challenge[] = [
     category: 'adventurous',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Call a hotel in your town, and ask what visitors always want to know.',
+    easier: {
+      helps: [],
+      text: 'Call a hotel in your town, and ask what visitors always want to know.',
+    },
     exclusions: ['goingOut', 'strangers'],
     id: 'adventurous-099',
     minutes: 6,

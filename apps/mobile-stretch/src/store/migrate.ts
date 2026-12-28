@@ -50,6 +50,7 @@ const shapes: Record<string, Shape> = {
   choices: {
     comfort: isOneOf(1, 2, 3),
     exclusions: isTexts,
+    hard: isMaybe(isTexts),
     hasJob: isMaybe(isFlag),
     interests: isTexts,
     isEarly: isMaybe(isFlag),
@@ -207,13 +208,12 @@ const mapFields = (
 const said = new Set(['finishedAt', 'journeyId', 'longer']);
 
 /** Before version 2, a deleted memory kept what the person said about it. */
-const forgetDeleted = (entry: unknown): unknown => {
-  return !isFields(entry) || entry.deletedAt === undefined || isFromLater(entry)
+const forgetDeleted = (entry: unknown): unknown =>
+  !isFields(entry) || entry.deletedAt === undefined || isFromLater(entry)
     ? entry
     : Object.fromEntries(
         Object.entries(entry).filter(([key]) => !said.has(key)),
       );
-};
 
 // Before version 2, a draft was the text of a note, and the end of Stretch+ was
 // shown only once ever. One that was shown is the one the phone still knows.

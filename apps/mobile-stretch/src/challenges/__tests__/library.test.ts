@@ -37,11 +37,11 @@ const combinations: Choices[] = levels.flatMap((comfort) =>
   })),
 );
 const narrowPool = challenges.filter(
-  ({ comfort, exclusions, needs, season }) =>
+  ({ comfort, exclusions, needs, seasons }) =>
     comfort === 1 &&
     exclusions.length === 0 &&
     needs === undefined &&
-    season === undefined,
+    seasons === undefined,
 );
 const start = '2026-12-27';
 const days = Array.from({ length: 365 }, (_, index) => addDays(start, index));

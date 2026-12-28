@@ -1,4 +1,5 @@
 import { getChallenge } from '@/challenges/library';
+import { getVersion } from '@/challenges/version';
 import { now } from '@/clock';
 import { type Entry } from '@/types';
 import { type Draft, type StretchState } from './types';
@@ -63,5 +64,7 @@ export const getEntryText = (
 ): string | undefined => {
   const challenge = getChallenge(entry.challengeId);
 
-  return isEasier(entry, prefersEasier) ? challenge?.easier : challenge?.text;
+  return (
+    challenge && getVersion(challenge, isEasier(entry, prefersEasier)).text
+  );
 };

@@ -59,7 +59,7 @@ describe('journeys', () => {
     it('works at any time of year', () => {
       expect.assertions(1);
 
-      expect(days.filter(({ season }) => season !== undefined)).toStrictEqual(
+      expect(days.filter(({ seasons }) => seasons !== undefined)).toStrictEqual(
         [],
       );
     });

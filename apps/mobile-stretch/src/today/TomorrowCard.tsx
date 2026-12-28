@@ -1,5 +1,6 @@
 import { spacing } from '@shared/utils';
 import { useMemo } from 'react';
+import { getVersion } from '@/challenges/version';
 import { useStretch } from '@/store/store';
 import { GradientCard } from '@/ui/GradientCard';
 import { Words } from '@/ui/Words';
@@ -20,9 +21,8 @@ export const TomorrowCard = ({ day, isPlus }: Properties) => {
     [choices, day, entries, isPlus, journey, seed],
   );
   const title = `Tomorrow: something ${tomorrow?.category ?? 'new'}`;
-  const showsEasier = prefersEasier && tomorrow?.easier !== undefined;
   const detail = tomorrow
-    ? `About ${describeMinutes({ ...tomorrow, trip: showsEasier ? undefined : tomorrow.trip })}`
+    ? `About ${describeMinutes(getVersion(tomorrow, prefersEasier))}`
     : '';
 
   return (

@@ -1,50 +1,73 @@
 import { type Comfort } from '@/types';
 import { addDays } from '../rules/days';
 import { challenges } from './library';
-import { type Challenge, type Choices } from './types';
+import { type Challenge, type Choices, type Need, type Season } from './types';
+import { canDo } from './version';
 
 const REST_DONE = 90;
 
-/** Whether a challenge has nothing this person left out or doesn't have. */
+/** From this hour on, too little of the day is left for what needs daylight. */
+const LIGHT_ENDS = 15;
+
+/** Whether a challenge that needs daylight may still come at this local hour. */
+export const isLight = (hour: number): boolean => hour < LIGHT_ENDS;
+
+/**
+Whether a challenge has nothing this person left out, finds hard, or doesn't
+have. What only some days have counts as missing, unless `extra` names it.
+*/
 export const isPossible = (
-  { exclusions, needs = [] }: Challenge,
-  choices: Pick<Choices, 'exclusions' | 'hasJob' | 'isEarly'>,
+  challenge: Challenge,
+  choices: Pick<Choices, 'exclusions' | 'hard' | 'hasJob' | 'isEarly'>,
+  extra: Need[] = [],
 ): boolean => {
-  const has = {
+  const { exclusions, needs = [] } = challenge;
+  const has: Record<Need, boolean> = {
     company: !choices.exclusions.includes('company'),
+    daylight: false,
     early: choices.isEarly === true,
+    errand: false,
     job: choices.hasJob === true,
   };
 
   return (
     exclusions.every((tag) => !choices.exclusions.includes(tag)) &&
-    needs.every((need) => has[need])
+    needs.every((need) => has[need] || extra.includes(need)) &&
+    canDo(challenge, choices.hard)
   );
 };
 
-const getSeason = (day: string): Challenge['season'] => {
+const seasons: Season[] = ['winter', 'spring', 'summer', 'fall'];
+
+/** Winter is December to March, and summer June to September. */
+const getSeason = (day: string): Season => {
   const month = Number(day.slice(5, 7));
+  const starts = [4, 6, 10, 12];
 
-  if (month >= 6 && month <= 9) {
-    return 'summer';
-  }
-
-  return month === 12 || month <= 3 ? 'winter' : undefined;
+  return seasons[starts.filter((start) => month >= start).length % 4];
 };
 
 /** Everything someone can do on a day, up to a comfort level. */
 export const getPool = (
   choices: Choices,
   today: string,
-  most: Comfort = choices.comfort,
+  {
+    extra,
+    most = choices.comfort,
+  }: {
+    /** What this day has that not every day does. */
+    extra?: Need[];
+    most?: Comfort;
+  } = {},
 ): Challenge[] => {
   const season = getSeason(today);
 
   return challenges.filter(
     (challenge) =>
+      challenge.arrival === undefined &&
       challenge.comfort <= most &&
-      (challenge.season === undefined || challenge.season === season) &&
-      isPossible(challenge, choices),
+      (challenge.seasons?.includes(season) ?? true) &&
+      isPossible(challenge, choices, extra),
   );
 };
 

@@ -14,7 +14,7 @@ const categories: Category[] = [
 const asksForNothing = {
   exclusions: [],
   needs: undefined,
-  season: undefined,
+  seasons: undefined,
   trip: undefined,
 };
 
@@ -38,8 +38,8 @@ describe('library tags', () => {
       expect.assertions(1);
 
       const open = getLevel(category, 1)
-        .map(({ exclusions, needs, season, trip }) =>
-          JSON.stringify({ exclusions, needs, season, trip }),
+        .map(({ exclusions, needs, seasons, trip }) =>
+          JSON.stringify({ exclusions, needs, seasons, trip }),
         )
         .filter((asks) => asks === JSON.stringify(asksForNothing));
 

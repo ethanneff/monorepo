@@ -43,11 +43,9 @@ const getGentlerShare = (entries: Entry[]): number => {
 };
 
 const getSeasons = (day: string): string[] => {
-  const seasons = draw({ choices: narrowest, today: day }).flatMap(
-    ({ season }) => season ?? [],
-  );
+  const picks = draw({ choices: narrowest, today: day });
 
-  return [...new Set(seasons)];
+  return [...new Set(picks.flatMap(({ seasons = [] }) => seasons))];
 };
 
 const rateSocial = (longer: Rating): Entry[] =>

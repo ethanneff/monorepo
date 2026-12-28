@@ -16,8 +16,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Describe your front door aloud from memory, then check it by touch or with a photo.',
+    easier: {
+      helps: [],
+      text: 'Describe your front door aloud from memory, then check it by touch or with a photo.',
+    },
     exclusions: [],
     id: 'creative-002',
     minutes: 6,
@@ -38,8 +40,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Rest your fingers on three kitchen objects, tap each one, and order them by how much they buzz.',
+    easier: {
+      helps: [],
+      text: 'Rest your fingers on three kitchen objects, tap each one, and order them by how much they buzz.',
+    },
     exclusions: [],
     id: 'creative-004',
     minutes: 5,
@@ -50,8 +54,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Take five things from one drawer and line them up from smoothest to roughest.',
+    easier: {
+      helps: [],
+      text: 'Take five things from one drawer and line them up from smoothest to roughest.',
+    },
     exclusions: [],
     id: 'creative-005',
     minutes: 8,
@@ -62,8 +68,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Hold a bottle, blow across the top, and stop when you can feel it hum in your hand.',
+    easier: {
+      helps: [],
+      text: 'Hold a bottle, blow across the top, and stop when you can feel it hum in your hand.',
+    },
     exclusions: [],
     id: 'creative-006',
     minutes: 5,
@@ -84,8 +92,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Give the texture of the nearest wall a name, as if it were going on a paint can.',
+    easier: {
+      helps: [],
+      text: 'Give the texture of the nearest wall a name, as if it were going on a paint can.',
+    },
     exclusions: [],
     id: 'creative-008',
     minutes: 3,
@@ -96,8 +106,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Make up a beat for a chore you can do sitting down, and tap it out before you begin.',
+    easier: {
+      helps: [],
+      text: 'Make up a beat for a chore you can do sitting down, and tap it out before you begin.',
+    },
     exclusions: [],
     id: 'creative-009',
     minutes: 10,
@@ -108,8 +120,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'With one hand, press foil over a coin or key until its shape shows, and keep the print.',
+    easier: {
+      helps: [],
+      text: 'With one hand, press foil over a coin or key until its shape shows, and keep the print.',
+    },
     exclusions: [],
     id: 'creative-010',
     minutes: 8,
@@ -120,8 +134,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Turn one object in front of a lamp until its shadow looks like something else, and photograph that.',
+    easier: {
+      helps: [],
+      text: 'Turn one object in front of a lamp until its shadow looks like something else, and photograph that.',
+    },
     exclusions: [],
     id: 'creative-011',
     minutes: 8,
@@ -132,7 +148,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier: 'Read one piece of junk mail aloud as if it were a love letter.',
+    easier: {
+      helps: [],
+      text: 'Read one piece of junk mail aloud as if it were a love letter.',
+    },
     exclusions: [],
     id: 'creative-012',
     minutes: 7,
@@ -153,8 +172,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Describe aloud a postage stamp that honors the smallest thing you did today.',
+    easier: {
+      helps: [],
+      text: 'Describe aloud a postage stamp that honors the smallest thing you did today.',
+    },
     exclusions: [],
     id: 'creative-014',
     minutes: 7,
@@ -165,8 +186,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Say aloud the one-line voicemail greeting your couch would leave if it took a week off.',
+    easier: {
+      helps: [],
+      text: 'Say aloud the one-line voicemail greeting your couch would leave if it took a week off.',
+    },
     exclusions: [],
     id: 'creative-015',
     minutes: 4,
@@ -177,8 +200,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Describe one chair aloud twice: first as a hero, then as a villain.',
+    easier: {
+      helps: [],
+      text: 'Describe one chair aloud twice: first as a hero, then as a villain.',
+    },
     exclusions: [],
     id: 'creative-016',
     minutes: 6,
@@ -189,8 +214,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'With one hand, lay unbreakable things end to end on a table, and measure the line in spoons.',
+    easier: {
+      helps: [],
+      text: 'With one hand, lay unbreakable things end to end on a table, and measure the line in spoons.',
+    },
     exclusions: [],
     id: 'creative-017',
     minutes: 7,
@@ -201,8 +228,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Put one odd or lovely thing where you’ll have breakfast tomorrow, as its centerpiece.',
+    easier: {
+      helps: [],
+      text: 'Put one odd or lovely thing where you’ll have breakfast tomorrow, as its centerpiece.',
+    },
     exclusions: [],
     id: 'creative-018',
     minutes: 10,
@@ -213,8 +242,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Describe your home’s coat of arms aloud: one animal, one food and one motto.',
+    easier: {
+      helps: [],
+      text: 'Describe your home’s coat of arms aloud: one animal, one food and one motto.',
+    },
     exclusions: [],
     id: 'creative-019',
     minutes: 12,
@@ -225,8 +256,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Swap the places of two small things within reach, and leave them there for a week.',
+    easier: {
+      helps: [],
+      text: 'Swap the places of two small things within reach, and leave them there for a week.',
+    },
     exclusions: [],
     id: 'creative-020',
     minutes: 4,
@@ -247,8 +280,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Listen to one minute of any show, catch five words you like, and say them as a poem.',
+    easier: {
+      helps: [],
+      text: 'Listen to one minute of any show, catch five words you like, and say them as a poem.',
+    },
     exclusions: [],
     id: 'creative-022',
     minutes: 8,
@@ -269,8 +304,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Name your next snack as if it were a place, and describe the first bite like a tour guide.',
+    easier: {
+      helps: [],
+      text: 'Name your next snack as if it were a place, and describe the first bite like a tour guide.',
+    },
     exclusions: [],
     id: 'creative-024',
     minutes: 10,
@@ -291,8 +328,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Hum today as one long note that rises and falls, from waking up until now.',
+    easier: {
+      helps: [],
+      text: 'Hum today as one long note that rises and falls, from waking up until now.',
+    },
     exclusions: [],
     id: 'creative-026',
     minutes: 4,
@@ -313,8 +352,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'With one hand, shape one letter from things in a drawer, and make its photo your lock screen.',
+    easier: {
+      helps: [],
+      text: 'With one hand, shape one letter from things in a drawer, and make its photo your lock screen.',
+    },
     exclusions: [],
     id: 'creative-028',
     minutes: 8,
@@ -325,8 +366,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Say just the title and tagline of a movie about tomorrow, in your deepest narrator voice.',
+    easier: {
+      helps: [],
+      text: 'Say just the title and tagline of a movie about tomorrow, in your deepest narrator voice.',
+    },
     exclusions: [],
     id: 'creative-029',
     minutes: 10,
@@ -337,8 +380,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Name a gadget that would fix your smallest daily annoyance, and say its slogan out loud.',
+    easier: {
+      helps: [],
+      text: 'Name a gadget that would fix your smallest daily annoyance, and say its slogan out loud.',
+    },
     exclusions: [],
     id: 'creative-030',
     minutes: 10,
@@ -349,8 +394,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Speak into three empty containers from your kitchen, and record the one that suits your voice.',
+    easier: {
+      helps: [],
+      text: 'Speak into three empty containers from your kitchen, and record the one that suits your voice.',
+    },
     exclusions: [],
     id: 'creative-031',
     minutes: 6,
@@ -361,8 +408,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Drum the fingers of one hand on a table, from drizzle to downpour and back.',
+    easier: {
+      helps: [],
+      text: 'Drum the fingers of one hand on a table, from drizzle to downpour and back.',
+    },
     exclusions: [],
     id: 'creative-032',
     minutes: 2,
@@ -413,8 +462,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Type a riddle about today, and set a phone reminder to show it to you in six months.',
+    easier: {
+      helps: [],
+      text: 'Type a riddle about today, and set a phone reminder to show it to you in six months.',
+    },
     exclusions: [],
     id: 'creative-037',
     minutes: 6,
@@ -425,8 +476,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Invent words for three textures in your home, like a towel that feels “grubbly.”',
+    easier: {
+      helps: [],
+      text: 'Invent words for three textures in your home, like a towel that feels “grubbly.”',
+    },
     exclusions: [],
     id: 'creative-038',
     minutes: 4,
@@ -437,8 +490,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Name three neighborhoods on your desk or table out loud, as if it were a city.',
+    easier: {
+      helps: [],
+      text: 'Name three neighborhoods on your desk or table out loud, as if it were a city.',
+    },
     exclusions: [],
     id: 'creative-039',
     minutes: 8,
@@ -459,8 +514,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Take three photos of a spoon, moved a little each time, then swipe through them fast.',
+    easier: {
+      helps: [],
+      text: 'Take three photos of a spoon, moved a little each time, then swipe through them fast.',
+    },
     exclusions: [],
     id: 'creative-041',
     minutes: 6,
@@ -471,8 +528,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'small',
-    easier:
-      'Put one thing you find beautiful in the oddest container you own, right where you sit.',
+    easier: {
+      helps: [],
+      text: 'Put one thing you find beautiful in the oddest container you own, right where you sit.',
+    },
     exclusions: ['goingOut', 'spending'],
     id: 'creative-042',
     minutes: 15,
@@ -484,8 +543,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'From where you sit, find three things shaped like letters, and photograph each one.',
+    easier: {
+      helps: [],
+      text: 'From where you sit, find three things shaped like letters, and photograph each one.',
+    },
     exclusions: ['goingOut'],
     id: 'creative-043',
     minutes: 10,
@@ -496,12 +557,14 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Arrange twelve coins or dry beans into a spiral on a table, and leave it there tonight.',
+    easier: {
+      helps: [],
+      text: 'Arrange twelve coins or dry beans into a spiral on a table, and leave it there tonight.',
+    },
     exclusions: ['goingOut'],
     id: 'creative-044',
     minutes: 10,
-    season: 'summer',
+    seasons: ['summer'],
     text: 'Arrange twelve pebbles or fallen twigs into a small spiral outdoors, and leave it there.',
     why: 'Somebody will walk by and wonder, and it was you.',
   },
@@ -509,8 +572,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Read the warning on a label near you out loud, in the voice of a very wise aunt.',
+    easier: {
+      helps: [],
+      text: 'Read the warning on a label near you out loud, in the voice of a very wise aunt.',
+    },
     exclusions: [],
     id: 'creative-045',
     minutes: 5,
@@ -531,8 +596,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Drum on an empty box with one hand, and send someone ten seconds of your best beat.',
+    easier: {
+      helps: [],
+      text: 'Drum on an empty box with one hand, and send someone ten seconds of your best beat.',
+    },
     exclusions: [],
     id: 'creative-047',
     minutes: 12,
@@ -543,8 +610,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Make up a secret password with a silly meaning, and teach it to a friend by text or in person.',
+    easier: {
+      helps: [],
+      text: 'Make up a secret password with a silly meaning, and teach it to a friend by text or in person.',
+    },
     exclusions: [],
     id: 'creative-048',
     minutes: 6,
@@ -556,8 +625,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Perform your own phone number aloud as if it were a speech from Shakespeare.',
+    easier: {
+      helps: [],
+      text: 'Perform your own phone number aloud as if it were a speech from Shakespeare.',
+    },
     exclusions: [],
     id: 'creative-049',
     minutes: 3,
@@ -568,8 +639,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Describe an animal that doesn’t exist in a voice message to a friend, and ask them to name it.',
+    easier: {
+      helps: [],
+      text: 'Describe an animal that doesn’t exist in a voice message to a friend, and ask them to name it.',
+    },
     exclusions: [],
     id: 'creative-050',
     minutes: 8,
@@ -600,8 +673,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Nibble a slice of bread into the shape of your state, and send someone a photo.',
+    easier: {
+      helps: [],
+      text: 'Nibble a slice of bread into the shape of your state, and send someone a photo.',
+    },
     exclusions: [],
     id: 'creative-053',
     minutes: 8,
@@ -612,8 +687,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Whisper a one-line poem into a voice memo, and play it back before bed.',
+    easier: {
+      helps: [],
+      text: 'Whisper a one-line poem into a voice memo, and play it back before bed.',
+    },
     exclusions: [],
     id: 'creative-054',
     minutes: 5,
@@ -624,8 +701,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'free',
-    easier:
-      'On a call, sell a friend the one thing nearest you, as a wildly keen real estate agent.',
+    easier: {
+      helps: [],
+      text: 'On a call, sell a friend the one thing nearest you, as a wildly keen real estate agent.',
+    },
     exclusions: [],
     id: 'creative-055',
     minutes: 6,
@@ -646,8 +725,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Give an empty jar or box a new job and a label, and keep it in service for a week.',
+    easier: {
+      helps: [],
+      text: 'Give an empty jar or box a new job and a label, and keep it in service for a week.',
+    },
     exclusions: [],
     id: 'creative-057',
     minutes: 12,
@@ -678,8 +759,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'In a text to someone today, replace one word with a photo of the thing.',
+    easier: {
+      helps: [],
+      text: 'In a text to someone today, replace one word with a photo of the thing.',
+    },
     exclusions: [],
     id: 'creative-060',
     minutes: 4,
@@ -690,8 +773,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Say one line of a radio ad for sleep, in your smoothest late-night voice.',
+    easier: {
+      helps: [],
+      text: 'Say one line of a radio ad for sleep, in your smoothest late-night voice.',
+    },
     exclusions: [],
     id: 'creative-061',
     minutes: 5,
@@ -702,8 +787,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Sit by one window, and say one sentence about the view as if it opened a radio play.',
+    easier: {
+      helps: [],
+      text: 'Sit by one window, and say one sentence about the view as if it opened a radio play.',
+    },
     exclusions: [],
     id: 'creative-062',
     minutes: 12,
@@ -714,8 +801,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'From your seat, take one photo that makes the dullest corner of the room look magnificent.',
+    easier: {
+      helps: [],
+      text: 'From your seat, take one photo that makes the dullest corner of the room look magnificent.',
+    },
     exclusions: ['goingOut'],
     id: 'creative-063',
     minutes: 8,
@@ -726,8 +815,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Decorate a paper bookmark, and hide it deep in one of your own books to find someday.',
+    easier: {
+      helps: [],
+      text: 'Decorate a paper bookmark, and hide it deep in one of your own books to find someday.',
+    },
     exclusions: ['goingOut'],
     id: 'creative-064',
     minutes: 15,
@@ -739,8 +830,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'small',
-    easier:
-      'Pick the oldest thing within reach, and tell its life story aloud in three sentences.',
+    easier: {
+      helps: [],
+      text: 'Pick the oldest thing within reach, and tell its life story aloud in three sentences.',
+    },
     exclusions: ['goingOut', 'spending'],
     id: 'creative-065',
     minutes: 15,
@@ -762,8 +855,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Pick two objects near you, and text someone a name for the product that joins them.',
+    easier: {
+      helps: [],
+      text: 'Pick two objects near you, and text someone a name for the product that joins them.',
+    },
     exclusions: [],
     id: 'creative-067',
     minutes: 8,
@@ -774,8 +869,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Recreate a famous painting on a plate, using only snacks, and photograph it.',
+    easier: {
+      helps: [],
+      text: 'Recreate a famous painting on a plate, using only snacks, and photograph it.',
+    },
     exclusions: [],
     id: 'creative-068',
     minutes: 12,
@@ -796,8 +893,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Announce an award for one oddly specific thing a friend does well, in a voice message to them.',
+    easier: {
+      helps: [],
+      text: 'Announce an award for one oddly specific thing a friend does well, in a voice message to them.',
+    },
     exclusions: [],
     id: 'creative-070',
     minutes: 10,
@@ -828,8 +927,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Read today’s weather forecast aloud as if it were the last scene of a thriller.',
+    easier: {
+      helps: [],
+      text: 'Read today’s weather forecast aloud as if it were the last scene of a thriller.',
+    },
     exclusions: [],
     id: 'creative-073',
     minutes: 3,
@@ -840,8 +941,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Write a hotel welcome card for your own room, and leave it on your pillow for tonight.',
+    easier: {
+      helps: [],
+      text: 'Write a hotel welcome card for your own room, and leave it on your pillow for tonight.',
+    },
     exclusions: [],
     id: 'creative-074',
     minutes: 12,
@@ -852,8 +955,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Describe a friend as if they had just walked into a novel, and send it to them by voice.',
+    easier: {
+      helps: [],
+      text: 'Describe a friend as if they had just walked into a novel, and send it to them by voice.',
+    },
     exclusions: [],
     id: 'creative-075',
     minutes: 5,
@@ -864,8 +969,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Announce one thing from your closet as if it were on a runway, with a name and a price.',
+    easier: {
+      helps: [],
+      text: 'Announce one thing from your closet as if it were on a runway, with a name and a price.',
+    },
     exclusions: [],
     id: 'creative-076',
     minutes: 8,
@@ -886,8 +993,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Draw today’s most awkward moment with one stick figure, and show it to one person.',
+    easier: {
+      helps: [],
+      text: 'Draw today’s most awkward moment with one stick figure, and show it to one person.',
+    },
     exclusions: [],
     id: 'creative-078',
     minutes: 10,
@@ -898,8 +1007,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'From where you sit, touch five textures, and put them in order like verses of a song.',
+    easier: {
+      helps: [],
+      text: 'From where you sit, touch five textures, and put them in order like verses of a song.',
+    },
     exclusions: ['goingOut'],
     id: 'creative-079',
     minutes: 10,
@@ -920,8 +1031,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'free',
-    easier:
-      'When nobody is in line, tell a cashier a book title you made up, and ask what it’s about.',
+    easier: {
+      helps: [],
+      text: 'When nobody is in line, tell a cashier a book title you made up, and ask what it’s about.',
+    },
     exclusions: ['goingOut', 'strangers'],
     id: 'creative-081',
     minutes: 5,
@@ -932,8 +1045,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'free',
-    easier:
-      'From your chair, sing one chorus at full voice, as if the back row paid the most.',
+    easier: {
+      helps: [],
+      text: 'From your chair, sing one chorus at full voice, as if the back row paid the most.',
+    },
     exclusions: [],
     id: 'creative-082',
     minutes: 4,
@@ -944,8 +1059,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Write one grand, poetic sentence about lunch, and post it where people you know will see it.',
+    easier: {
+      helps: [],
+      text: 'Write one grand, poetic sentence about lunch, and post it where people you know will see it.',
+    },
     exclusions: [],
     id: 'creative-083',
     minutes: 5,
@@ -956,8 +1073,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Tell someone about your silliest moment this month, then lift one hand and wave to your crowd.',
+    easier: {
+      helps: [],
+      text: 'Tell someone about your silliest moment this month, then lift one hand and wave to your crowd.',
+    },
     exclusions: [],
     id: 'creative-084',
     minutes: 4,
@@ -968,8 +1087,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Open one work message today with a two-line rhyme about what’s in it.',
+    easier: {
+      helps: [],
+      text: 'Open one work message today with a two-line rhyme about what’s in it.',
+    },
     exclusions: [],
     id: 'creative-085',
     minutes: 6,
@@ -981,8 +1102,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Write a tiny poem, sign it “a neighbor,” and tape it in your window, facing out.',
+    easier: {
+      helps: [],
+      text: 'Write a tiny poem, sign it “a neighbor,” and tape it in your window, facing out.',
+    },
     exclusions: ['goingOut'],
     id: 'creative-086',
     minutes: 15,
@@ -994,8 +1117,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Text someone to ask for one word, write two lines that use it, and send them back.',
+    easier: {
+      helps: [],
+      text: 'Text someone to ask for one word, write two lines that use it, and send them back.',
+    },
     exclusions: ['goingOut', 'strangers'],
     id: 'creative-087',
     minutes: 12,
@@ -1007,8 +1132,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'free',
-    easier:
-      'From your chair, record one joke about your week, and send it to one friend.',
+    easier: {
+      helps: [],
+      text: 'From your chair, record one joke about your week, and send it to one friend.',
+    },
     exclusions: [],
     id: 'creative-088',
     minutes: 8,
@@ -1019,8 +1146,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Give yourself a made-up title, like “Moon Inspector,” and sign one message with it.',
+    easier: {
+      helps: [],
+      text: 'Give yourself a made-up title, like “Moon Inspector,” and sign one message with it.',
+    },
     exclusions: ['goingOut'],
     id: 'creative-089',
     minutes: 15,
@@ -1041,8 +1170,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Film ten seconds of your hands dancing about your day, and send it to a friend.',
+    easier: {
+      helps: [],
+      text: 'Film ten seconds of your hands dancing about your day, and send it to a friend.',
+    },
     exclusions: ['physical'],
     id: 'creative-091',
     minutes: 5,
@@ -1053,8 +1184,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Set out three things you love with silly prices, and present them to someone by phone.',
+    easier: {
+      helps: [],
+      text: 'Set out three things you love with silly prices, and present them to someone by phone.',
+    },
     exclusions: [],
     id: 'creative-092',
     minutes: 15,
@@ -1065,8 +1198,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'small',
-    easier:
-      'Phone a florist, ask which flower they would paint, and write two lines about it.',
+    easier: {
+      helps: [],
+      text: 'Phone a florist, ask which flower they would paint, and write two lines about it.',
+    },
     exclusions: ['goingOut', 'spending', 'strangers'],
     id: 'creative-093',
     minutes: 15,
@@ -1078,8 +1213,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Draw or describe the room you are in for five minutes, then show it to someone who knows it.',
+    easier: {
+      helps: [],
+      text: 'Draw or describe the room you are in for five minutes, then show it to someone who knows it.',
+    },
     exclusions: ['goingOut'],
     id: 'creative-094',
     minutes: 12,
@@ -1091,8 +1228,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Write one line about someone you see every week, and read it to them without apologizing.',
+    easier: {
+      helps: [],
+      text: 'Write one line about someone you see every week, and read it to them without apologizing.',
+    },
     exclusions: [],
     id: 'creative-095',
     minutes: 12,
@@ -1104,8 +1243,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Invent a character with a voice and a secret, and be them in your chair for ten minutes.',
+    easier: {
+      helps: [],
+      text: 'Invent a character with a voice and a secret, and be them in your chair for ten minutes.',
+    },
     exclusions: [],
     id: 'creative-096',
     minutes: 10,
@@ -1116,8 +1257,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Text a friend one minute of your day, written like a live sports commentator.',
+    easier: {
+      helps: [],
+      text: 'Text a friend one minute of your day, written like a live sports commentator.',
+    },
     exclusions: [],
     id: 'creative-097',
     minutes: 5,
@@ -1128,8 +1271,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Invent a word game with one rule, and play a round with someone, in the room or on a call.',
+    easier: {
+      helps: [],
+      text: 'Invent a word game with one rule, and play a round with someone, in the room or on a call.',
+    },
     exclusions: [],
     id: 'creative-098',
     minutes: 12,
@@ -1151,8 +1296,10 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Make up a tune, and hum it out loud for as long as you wait in your next line.',
+    easier: {
+      helps: [],
+      text: 'Make up a tune, and hum it out loud for as long as you wait in your next line.',
+    },
     exclusions: ['goingOut'],
     id: 'creative-100',
     minutes: 10,

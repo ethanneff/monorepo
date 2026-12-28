@@ -91,7 +91,7 @@ const older = categories.map((category) =>
     (challenge) =>
       challenge.category === category &&
       challenge.comfort < 3 &&
-      challenge.season === undefined &&
+      challenge.seasons === undefined &&
       written.every(([id]) => id !== challenge.id),
   ),
 );

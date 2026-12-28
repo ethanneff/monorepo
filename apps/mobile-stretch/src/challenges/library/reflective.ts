@@ -26,8 +26,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Find the oldest date on anything within reach, and work out what you were doing that week.',
+    easier: {
+      helps: [],
+      text: 'Find the oldest date on anything within reach, and work out what you were doing that week.',
+    },
     exclusions: [],
     id: 'reflective-003',
     minutes: 7,
@@ -38,8 +40,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Close your eyes, go through a home you once lived in, and name what was in each room.',
+    easier: {
+      helps: [],
+      text: 'Close your eyes, go through a home you once lived in, and name what was in each room.',
+    },
     exclusions: [],
     id: 'reflective-004',
     minutes: 10,
@@ -100,8 +104,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Look up the number one song from the week you turned fourteen, and read its first verse.',
+    easier: {
+      helps: [],
+      text: 'Look up the number one song from the week you turned fourteen, and read its first verse.',
+    },
     exclusions: [],
     id: 'reflective-010',
     minutes: 5,
@@ -132,8 +138,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Name three good days from the last twelve months out loud, in the order they came.',
+    easier: {
+      helps: [],
+      text: 'Name three good days from the last twelve months out loud, in the order they came.',
+    },
     exclusions: [],
     id: 'reflective-013',
     minutes: 10,
@@ -174,8 +182,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Close your eyes, picture a classroom you remember, and name whoever sat closest to you.',
+    easier: {
+      helps: [],
+      text: 'Close your eyes, picture a classroom you remember, and name whoever sat closest to you.',
+    },
     exclusions: [],
     id: 'reflective-017',
     minutes: 10,
@@ -186,8 +196,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Look at one hand, and say out loud five things it has made, mended, or held.',
+    easier: {
+      helps: [],
+      text: 'Look at one hand, and say out loud five things it has made, mended, or held.',
+    },
     exclusions: [],
     id: 'reflective-018',
     minutes: 8,
@@ -208,8 +220,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Picture the first paper shape you ever learned, and say out loud who or what taught you.',
+    easier: {
+      helps: [],
+      text: 'Picture the first paper shape you ever learned, and say out loud who or what taught you.',
+    },
     exclusions: [],
     id: 'reflective-020',
     minutes: 7,
@@ -250,8 +264,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Rename three spots in your town out loud, each for something that happened to you there.',
+    easier: {
+      helps: [],
+      text: 'Rename three spots in your town out loud, each for something that happened to you there.',
+    },
     exclusions: [],
     id: 'reflective-024',
     minutes: 9,
@@ -332,8 +348,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Run a finger over the most worn surface in your home, and say out loud what wore it down.',
+    easier: {
+      helps: [],
+      text: 'Run a finger over the most worn surface in your home, and say out loud what wore it down.',
+    },
     exclusions: [],
     id: 'reflective-032',
     minutes: 8,
@@ -354,8 +372,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Find a picture of a machine you once used every day, and say which room it used to be in.',
+    easier: {
+      helps: [],
+      text: 'Find a picture of a machine you once used every day, and say which room it used to be in.',
+    },
     exclusions: [],
     id: 'reflective-034',
     minutes: 4,
@@ -376,8 +396,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Call out the stops on the subway line of your life, one for each place that felt like yours.',
+    easier: {
+      helps: [],
+      text: 'Call out the stops on the subway line of your life, one for each place that felt like yours.',
+    },
     exclusions: [],
     id: 'reflective-036',
     minutes: 12,
@@ -408,8 +430,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Tap the table once for each ten years of your life, and name something good at every tap.',
+    easier: {
+      helps: [],
+      text: 'Tap the table once for each ten years of your life, and name something good at every tap.',
+    },
     exclusions: ['physical'],
     id: 'reflective-039',
     minutes: 5,
@@ -433,7 +457,7 @@ export const reflective: Challenge[] = [
     exclusions: [],
     id: 'reflective-041',
     minutes: 5,
-    season: 'winter',
+    seasons: ['winter'],
     text: 'Put on the oldest warm layer you own, and name three places it has been with you.',
     why: 'It has been to more places than your suitcase remembers.',
   },
@@ -441,8 +465,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Find a date on a coin, a book, or an appliance at home, and work out how old it is.',
+    easier: {
+      helps: [],
+      text: 'Find a date on a coin, a book, or an appliance at home, and work out how old it is.',
+    },
     exclusions: ['goingOut'],
     id: 'reflective-042',
     minutes: 10,
@@ -453,8 +479,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 2,
     cost: 'small',
-    easier:
-      'Ask someone who is going to the store to bring you a candy you loved as a child.',
+    easier: {
+      helps: [],
+      text: 'Ask someone who is going to the store to bring you a candy you loved as a child.',
+    },
     exclusions: ['goingOut', 'spending'],
     id: 'reflective-043',
     minutes: 10,
@@ -466,8 +494,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Say aloud the rules of a game you played as a kid, including one that was unfair.',
+    easier: {
+      helps: [],
+      text: 'Say aloud the rules of a game you played as a kid, including one that was unfair.',
+    },
     exclusions: [],
     id: 'reflective-044',
     minutes: 7,
@@ -478,12 +508,14 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 1,
     cost: 'free',
-    easier:
-      'Ask someone to bring you a leaf or petal, and press it in a book with today’s date.',
+    easier: {
+      helps: [],
+      text: 'Ask someone to bring you a leaf or petal, and press it in a book with today’s date.',
+    },
     exclusions: ['goingOut'],
     id: 'reflective-045',
     minutes: 6,
-    season: 'summer',
+    seasons: ['summer'],
     text: 'Press one blade of grass, leaf, or petal from outside in a heavy book, with today’s date beside it.',
     why: 'In January, a piece of this week will slip out of the pages.',
   },
@@ -491,8 +523,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 2,
     cost: 'small',
-    easier:
-      'Order one phone photo as a print online, and write its story on the back when it comes.',
+    easier: {
+      helps: [],
+      text: 'Order one phone photo as a print online, and write its story on the back when it comes.',
+    },
     exclusions: ['goingOut', 'spending'],
     id: 'reflective-046',
     minutes: 15,
@@ -524,8 +558,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Text a friend or relative to ask what they could see from their window when they were ten.',
+    easier: {
+      helps: [],
+      text: 'Text a friend or relative to ask what they could see from their window when they were ten.',
+    },
     exclusions: [],
     id: 'reflective-049',
     minutes: 7,
@@ -536,8 +572,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Ask a friend or relative to retell a story you both know by heart, and record it if they agree.',
+    easier: {
+      helps: [],
+      text: 'Ask a friend or relative to retell a story you both know by heart, and record it if they agree.',
+    },
     exclusions: [],
     id: 'reflective-050',
     minutes: 15,
@@ -558,8 +596,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Look up recent photos of a place you have not entered for over a year, and spot one change.',
+    easier: {
+      helps: [],
+      text: 'Look up recent photos of a place you have not entered for over a year, and spot one change.',
+    },
     exclusions: ['goingOut'],
     id: 'reflective-052',
     minutes: 15,
@@ -571,8 +611,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 2,
     cost: 'small',
-    easier:
-      'Ask someone to pick up one small thing you always had at a cheap place where you once ate often.',
+    easier: {
+      helps: [],
+      text: 'Ask someone to pick up one small thing you always had at a cheap place where you once ate often.',
+    },
     exclusions: ['goingOut', 'spending'],
     id: 'reflective-053',
     minutes: 15,
@@ -584,8 +626,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Find a photo or street view of the first place you remember in this town, and tell its story.',
+    easier: {
+      helps: [],
+      text: 'Find a photo or street view of the first place you remember in this town, and tell its story.',
+    },
     exclusions: ['goingOut'],
     id: 'reflective-054',
     minutes: 5,
@@ -657,8 +701,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Send a friend the words of the song you once played until everyone begged you to stop.',
+    easier: {
+      helps: [],
+      text: 'Send a friend the words of the song you once played until everyone begged you to stop.',
+    },
     exclusions: [],
     id: 'reflective-061',
     minutes: 6,
@@ -689,8 +735,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Phone an old shop in your town, and ask what their building was used for before.',
+    easier: {
+      helps: [],
+      text: 'Phone an old shop in your town, and ask what their building was used for before.',
+    },
     exclusions: ['goingOut', 'strangers'],
     id: 'reflective-064',
     minutes: 10,
@@ -702,7 +750,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 2,
     cost: 'free',
-    easier: 'Email your library, and ask for one old photo of your town.',
+    easier: {
+      helps: [],
+      text: 'Email your library, and ask for one old photo of your town.',
+    },
     exclusions: ['goingOut', 'strangers'],
     id: 'reflective-065',
     minutes: 15,
@@ -714,8 +765,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Look up the words on a plaque you have always passed, and read them out loud at home.',
+    easier: {
+      helps: [],
+      text: 'Look up the words on a plaque you have always passed, and read them out loud at home.',
+    },
     exclusions: ['goingOut'],
     id: 'reflective-066',
     minutes: 10,
@@ -726,8 +779,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Write a one-line plaque for a spot where something good happened, and read it out at home.',
+    easier: {
+      helps: [],
+      text: 'Write a one-line plaque for a spot where something good happened, and read it out at home.',
+    },
     exclusions: ['goingOut'],
     id: 'reflective-067',
     minutes: 10,
@@ -759,8 +814,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Text a friend the first thing you see when you picture a place you both knew.',
+    easier: {
+      helps: [],
+      text: 'Text a friend the first thing you see when you picture a place you both knew.',
+    },
     exclusions: [],
     id: 'reflective-070',
     minutes: 7,
@@ -841,8 +898,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 2,
     cost: 'free',
-    easier:
-      'Do the arm parts of the gym class warm-up you remember, seated, counting out loud.',
+    easier: {
+      helps: [],
+      text: 'Do the arm parts of the gym class warm-up you remember, seated, counting out loud.',
+    },
     exclusions: ['physical'],
     id: 'reflective-078',
     minutes: 7,
@@ -873,8 +932,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Text an old friend, and ask what they remember about you that you have probably forgotten.',
+    easier: {
+      helps: [],
+      text: 'Text an old friend, and ask what they remember about you that you have probably forgotten.',
+    },
     exclusions: [],
     id: 'reflective-081',
     minutes: 10,
@@ -905,8 +966,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Email your old school or the first place you ever worked, and ask what is still the same.',
+    easier: {
+      helps: [],
+      text: 'Email your old school or the first place you ever worked, and ask what is still the same.',
+    },
     exclusions: ['strangers'],
     id: 'reflective-084',
     minutes: 8,
@@ -917,8 +980,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Tape a friendly note to a neighbor’s door, asking who lived in your home before you.',
+    easier: {
+      helps: [],
+      text: 'Tape a friendly note to a neighbor’s door, asking who lived in your home before you.',
+    },
     exclusions: ['goingOut', 'strangers'],
     id: 'reflective-085',
     minutes: 10,
@@ -929,7 +994,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 3,
     cost: 'free',
-    easier: 'Phone a secondhand shop, and ask which item has the best story.',
+    easier: {
+      helps: [],
+      text: 'Phone a secondhand shop, and ask which item has the best story.',
+    },
     exclusions: ['goingOut', 'strangers'],
     id: 'reflective-086',
     minutes: 15,
@@ -961,8 +1029,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Tell a friend one line you hope to hear in the toast at your 90th birthday.',
+    easier: {
+      helps: [],
+      text: 'Tell a friend one line you hope to hear in the toast at your 90th birthday.',
+    },
     exclusions: [],
     id: 'reflective-089',
     minutes: 12,
@@ -1043,8 +1113,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Email your local library, and ask what stood in the middle of town a hundred years ago.',
+    easier: {
+      helps: [],
+      text: 'Email your local library, and ask what stood in the middle of town a hundred years ago.',
+    },
     exclusions: ['strangers'],
     id: 'reflective-097',
     minutes: 10,
@@ -1055,12 +1127,14 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Draw a hopscotch on paper, flick a coin from square to square, and finish on ten.',
+    easier: {
+      helps: [],
+      text: 'Draw a hopscotch on paper, flick a coin from square to square, and finish on ten.',
+    },
     exclusions: ['goingOut', 'physical'],
     id: 'reflective-098',
     minutes: 15,
-    season: 'summer',
+    seasons: ['summer'],
     text: 'Mark a hopscotch on a dry sidewalk near home with chalk or pebbles, and hop it once.',
     why: 'The numbers go up to ten, and so do you.',
   },
@@ -1068,8 +1142,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Ask one person who knows you well to finish the sentence “You always….”',
+    easier: {
+      helps: [],
+      text: 'Ask one person who knows you well to finish the sentence “You always….”',
+    },
     exclusions: [],
     id: 'reflective-099',
     minutes: 8,
@@ -1080,8 +1156,10 @@ export const reflective: Challenge[] = [
     category: 'reflective',
     comfort: 3,
     cost: 'free',
-    easier:
-      'Show someone a photo of a spot that matters to you, and tell them what happened there.',
+    easier: {
+      helps: [],
+      text: 'Show someone a photo of a spot that matters to you, and tell them what happened there.',
+    },
     exclusions: ['goingOut'],
     id: 'reflective-100',
     minutes: 15,

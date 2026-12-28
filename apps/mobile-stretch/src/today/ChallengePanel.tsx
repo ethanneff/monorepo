@@ -6,7 +6,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { getChallenge } from '@/challenges/library';
-import { getEntryText, isEasier } from '@/store/entries';
+import { getVersion } from '@/challenges/version';
+import { isEasier } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
 import { ChallengeCard } from '@/ui/ChallengeCard';
@@ -28,14 +29,15 @@ export const ChallengePanel = ({
   isOpen = true,
 }: Properties) => {
   const prefersEasier = useStretch((state) => state.prefersEasier);
+  const challenge = entry && getChallenge(entry.challengeId);
+  const { category = 'mindful', easier } = challenge ?? {};
+  const showsEasier = entry !== undefined && isEasier(entry, prefersEasier);
   const {
-    category = 'mindful',
-    easier,
     minutes = 1,
+    text = '',
     trip,
     why,
-  } = (entry && getChallenge(entry.challengeId)) ?? {};
-  const showsEasier = entry !== undefined && isEasier(entry, prefersEasier);
+  } = (challenge && getVersion(challenge, showsEasier)) ?? {};
   const id = entry?.id;
 
   const wordsStyle = useAnimatedStyle(() => ({
@@ -59,8 +61,8 @@ export const ChallengePanel = ({
         fills
         isOpen={isOpen}
         minutes={minutes}
-        text={(entry && getEntryText(entry, prefersEasier)) ?? ''}
-        trip={showsEasier ? undefined : trip}
+        text={text}
+        trip={trip}
       />
       {/* It has its place from the start, so the reveal moves nothing below. */}
       <Animated.View

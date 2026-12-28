@@ -41,8 +41,8 @@ export const challenges: Challenge[] = categories.flatMap((category) => [
   ...tags.map((tag) => make(category, tag, { exclusions: [tag] })),
   ...needs.map((need) => make(category, need, { needs: [need] })),
   make(category, 'trip', { exclusions: ['goingOut'], minutes: 1, trip: true }),
-  make(category, 'summer', { season: 'summer' }),
-  make(category, 'winter', { season: 'winter' }),
+  make(category, 'summer', { seasons: ['summer'] }),
+  make(category, 'winter', { seasons: ['winter'] }),
 ]);
 
 export const getChallenge = (id: string): Challenge | undefined =>

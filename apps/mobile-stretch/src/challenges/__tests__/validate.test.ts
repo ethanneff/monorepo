@@ -140,7 +140,10 @@ describe('validate', () => {
     expect(
       validate([
         make({ why: 'Better than beer.' }),
-        { ...other, easier: 'Do it with a rifle.' },
+        {
+          ...other,
+          easier: { helps: ['moving'], text: 'Do it with a rifle.' },
+        },
       ]),
     ).toStrictEqual([
       'social-001: mentions alcohol',

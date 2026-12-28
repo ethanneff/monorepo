@@ -64,7 +64,7 @@ const mayReplace = (id: string, old: string, exclusions: Exclusion[]) => {
     breaks(old, exclusions) &&
     mine.category === original.category &&
     mine.comfort <= original.comfort &&
-    mine.season === undefined
+    mine.seasons === undefined
   );
 };
 

@@ -101,7 +101,7 @@ const getIsSpare = ({
   const isAtLevel = ({ comfort }: Challenge): boolean =>
     comfort === choices.comfort;
   const pool = getPool(choices, today).filter(
-    ({ season }) => season === undefined,
+    ({ seasons }) => seasons === undefined,
   );
   const used = pool.filter((challenge) => isUsed(challenge));
   const level = pool.filter((challenge) => isAtLevel(challenge)).length;
@@ -112,7 +112,7 @@ const getIsSpare = ({
 
   return (challenge) =>
     challenge.comfort > choices.comfort ||
-    challenge.season !== undefined ||
+    challenge.seasons !== undefined ||
     isUsed(challenge) ||
     (isPoolSpare && (isLevelSpare || !isAtLevel(challenge)));
 };
@@ -159,7 +159,7 @@ const getAgain = (input: ExtrasInput): ExtrasOffer['again'] => {
   const isSpare = getIsSpare(input);
   const last = getLastUsed(entries, today);
   const latest = addDays(today, -REST_FAVORITE);
-  const done = getPool(choices, today, getNext(choices.comfort))
+  const done = getPool(choices, today, { most: getNext(choices.comfort) })
     .flatMap((challenge) => {
       const entry = last.get(challenge.id);
 

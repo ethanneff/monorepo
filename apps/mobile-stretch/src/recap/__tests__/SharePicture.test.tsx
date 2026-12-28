@@ -15,7 +15,7 @@ import { setTextSize } from '@/ui/testing';
 import { RecapScreen } from '../Recap';
 
 const done = {
-  easier: '',
+  easier: { text: '' },
   id: '',
   text: '',
   ...challenges.find(({ easier }) => easier !== undefined),
@@ -56,7 +56,7 @@ describe('the picture of a week', () => {
     });
     await open();
 
-    expect(screen.getAllByText(done.easier)).not.toHaveLength(0);
+    expect(screen.getAllByText(done.easier.text)).not.toHaveLength(0);
     expect(screen.queryByText(done.text)).toBeNull();
   });
 });

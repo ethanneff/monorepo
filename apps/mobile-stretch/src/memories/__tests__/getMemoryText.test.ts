@@ -15,7 +15,7 @@ describe('getMemoryText', () => {
       );
 
     expect(read()).toStrictEqual(done.map(({ text }) => text));
-    expect(read(true)).toStrictEqual(done.map(({ easier }) => easier));
+    expect(read(true)).toStrictEqual(done.map(({ easier }) => easier?.text));
   });
 
   it('has words for a challenge this version does not know', () => {
