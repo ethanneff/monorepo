@@ -4,7 +4,8 @@ import { selectToday } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
 
-const PAUSE_MS = 500;
+/** Long enough to see that it was closed. Every start of a day waits for it. */
+const PAUSE_MS = 250;
 
 /**
 Today's challenge. One that nobody has seen yet starts closed, and opens by

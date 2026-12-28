@@ -58,6 +58,16 @@ describe('reward', () => {
     });
   });
 
+  it('says how the day moved the meter', async () => {
+    await finish(5);
+
+    expect(
+      screen.getByRole('progressbar', {
+        name: /(?:Up|Down) \d+ with this day/u,
+      }),
+    ).toBeTruthy();
+  });
+
   it('stays honest about a day that flew by', async () => {
     await finish(1);
 

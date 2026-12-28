@@ -10,6 +10,7 @@ import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
 import { Announcement } from '@/ui/Announcement';
+import { categories } from '@/ui/categories';
 import { GradientCard } from '@/ui/GradientCard';
 import { Page } from '@/ui/Page';
 import { RingMeter } from '@/ui/RingMeter';
@@ -54,6 +55,10 @@ export const RewardScreen = ({ route }: ScreenProperties<'Reward'>) => {
 
   const reward = getReward(Object.values(entries), entry, today);
   const title = getTitle(entry, today);
+  const level =
+    reward.isNewLevel && reward.category
+      ? ` You reached ${categories[reward.category].title} level ${reward.level}.`
+      : '';
 
   return (
     <Page
@@ -66,7 +71,7 @@ export const RewardScreen = ({ route }: ScreenProperties<'Reward'>) => {
       lead={getJourneyLine({ entries, journey }, entry)}
       title={title}
     >
-      <Announcement text={`${title}. ${reward.points} points.`} />
+      <Announcement text={`${title}. ${reward.points} points.${level}`} />
       <GradientCard
         fills={!isShort}
         justifyContent="center"
@@ -95,6 +100,10 @@ export const RewardScreen = ({ route }: ScreenProperties<'Reward'>) => {
           value={reward.restsLeft}
         />
       </Row>
+      <View gap={spacing.$4}>
+        <SectionTitle title="Saved as a memory" />
+        <EntryRow entry={entry} />
+      </View>
       {reward.category ? (
         <LevelLine
           category={reward.category}
@@ -103,10 +112,6 @@ export const RewardScreen = ({ route }: ScreenProperties<'Reward'>) => {
           toNext={reward.toNextLevel}
         />
       ) : null}
-      <View gap={spacing.$4}>
-        <SectionTitle title="Saved as a memory" />
-        <EntryRow entry={entry} />
-      </View>
     </Page>
   );
 };

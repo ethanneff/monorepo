@@ -31,12 +31,15 @@ const renderLabel = ({ children, color }: ComponentProps<typeof TabLabel>) => (
 );
 
 const Tabs = createBottomTabNavigator({
-  screenOptions: ({ theme }) => ({
+  screenOptions: ({ route, theme }) => ({
     headerShown: false,
     tabBarInactiveTintColor:
       palette[theme.dark ? 'dark' : 'light'].mutedForeground,
-    // An iPhone shows a label larger when it is held, and never grows it.
-    ...(Platform.OS === 'android' && { tabBarLabel: renderLabel }),
+    // An iPhone names its tabs by itself, and shows a held label larger.
+    ...(Platform.OS === 'android' && {
+      tabBarAccessibilityLabel: route.name,
+      tabBarLabel: renderLabel,
+    }),
   }),
   screens: {
     Today: {
