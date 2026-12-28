@@ -48,7 +48,7 @@ Use `apps/mobile-stretch` as the example.
 6. **Fill in `.env.local`** from `.env.example`. Copy the PostHog, Supabase and Hot Updater values from another app. These values ship inside the app, so use public keys only.
 7. **Set up Hot Updater.** The server is already running, so don't run `init` again. Remove `expo-updates`, then copy `hot-updater.config.ts` and `.env.hotupdater` from Stretch. That second file holds a secret key with full database access, so never commit it. Run `pnpm exec hot-updater fingerprint create` whenever native code changes, and publish with `--channel <app>-production`.
 8. **Set up purchases.** Until the app is in a store, use RevenueCat's Test Store key for both platforms. It works only in debug builds and crashes release builds on purpose, so leave both keys empty to test a release build. Add the In-App Purchase capability in Xcode. On Android, RevenueCat recommends the `singleTop` launch mode, because the default can cancel a purchase while someone verifies a payment in another app.
-9. **Check it on a phone** or a simulator with a release build and the app's "Check services" button. Push needs a real iPhone, because Firebase skips it on the simulator. It is hidden when `EXPO_PUBLIC_ENVIRONMENT` is `production`.
+9. **Check it on a phone** or a simulator with a release build and the app's "Check services" button. Push needs a real iPhone, because Firebase skips it on the simulator. The button is hidden when `EXPO_PUBLIC_ENVIRONMENT` is `production`.
 
 ## The shared backend
 
