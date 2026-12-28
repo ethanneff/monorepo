@@ -44,7 +44,11 @@ const getDone = remember((entries: Entries): Entry[] =>
 
 const getExtras = remember((entries: Entries, today: string): Entry[] =>
   Object.values(entries).filter(
-    ({ day, source }) => day === today && source === 'extra',
+    (entry) =>
+      entry.day === today &&
+      entry.source === 'extra' &&
+      // One that was put back leaves its place free.
+      (entry.status !== 'active' || entry.deletedAt === undefined),
   ),
 );
 
@@ -131,7 +135,7 @@ export const selectLastSwap = (
     : undefined;
 };
 
-/** Every extra started today, in the order they were started. */
+/** Every extra started today and not put back, in the order they were started. */
 export const selectExtras = (state: StretchState, today: string): Entry[] =>
   getExtras(state.entries, today);
 

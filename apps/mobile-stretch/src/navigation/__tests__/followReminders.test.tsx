@@ -73,16 +73,23 @@ describe('a tapped reminder', () => {
     await openApp();
     await tap('trial');
 
-    expect(isTab('You').selected).toBe(true);
+    expect(screen.getByText('What happens next')).toBeTruthy();
 
     await tap('day-2026-12-29');
 
     expect(isTab('Today').selected).toBe(true);
-    expect(screen.queryByText('Your challenges')).toBeNull();
+    expect(screen.queryByText('What happens next')).toBeNull();
   });
 
-  it('opens the plan when the trial is ending, and reads it first', async () => {
+  it('opens what the trial gave, with the plan behind it', async () => {
     await openApp('trial');
+
+    expect(screen.getByText('What happens next')).toBeTruthy();
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Keep Stretch+' }),
+    );
+    await settle();
 
     expect(isTab('You').selected).toBe(true);
 

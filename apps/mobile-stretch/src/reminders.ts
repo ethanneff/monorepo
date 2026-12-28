@@ -22,6 +22,7 @@ const work: { isWatching: boolean; last: Promise<unknown> } = {
 const makePlan = (): OneTimeReminder[] => {
   const { entries, reminder } = useStretch.getState();
   const trial = planTrialReminder({
+    entries: Object.values(entries),
     now: now(),
     subscription: getAccess().subscription,
   });

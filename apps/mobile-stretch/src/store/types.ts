@@ -139,6 +139,14 @@ export type SavedState = Omit<StretchState, 'hidden'>;
 export type StartActions = {
   /** Returns today's challenge, and chooses it the first time. */
   openToday: (isPlus: boolean) => Entry;
+  /**
+  Puts an extra back that nobody finished, so another can take its place today.
+  A draft is only lost with `discardDraft`.
+  */
+  putBack: (
+    id: string,
+    options?: { discardDraft?: boolean },
+  ) => 'done' | 'hasDraft' | 'missing';
   startExtra: (
     challengeId: string,
     isPlus: boolean,

@@ -1,6 +1,7 @@
 import { type OneTimeReminder, type Subscription } from '@shared/services';
 import { getChallenge } from '@/challenges/library';
 import { getLocal, getTimeAt } from '@/clock';
+import { describeGains, getTrialGains } from '@/plus/getTrialGains';
 import { getCancelTime } from '@/plus/storeName';
 import { addDays, getDay } from '@/rules/days';
 import { isFinished } from '@/rules/entries';
@@ -83,9 +84,12 @@ export const getTrialEnd = ({
 
 /** Two days before the store charges, or a little earlier than a night. */
 export const planTrialReminder = ({
+  entries = [],
   now,
   subscription,
 }: {
+  /** To say what the trial gave so far. */
+  entries?: Entry[];
   now: number;
   subscription: Subscription;
 }): OneTimeReminder | undefined => {
@@ -113,10 +117,14 @@ export const planTrialReminder = ({
     weekday: 'long',
   });
 
+  const gains = describeGains(getTrialGains(entries, endsAt));
+  const sum = gains === undefined ? '' : ` So far: ${gains}.`;
+
   return at > now
     ? {
         at,
-        body: `Then your paid plan starts. To keep it, do nothing. To cancel, open You in Stretch ${getCancelTime()}.`,
+        // The sum comes last, because a phone cuts what is long.
+        body: `Then your paid plan starts. To keep it, do nothing. To cancel, open You in Stretch ${getCancelTime()}.${sum}`,
         id: TRIAL,
         title: `Your free trial ends ${day}`,
       }

@@ -174,6 +174,20 @@ describe('planTrialReminder', () => {
     expect(planned?.body).toContain('at least 24 hours before the trial ends');
   });
 
+  it('says last what the trial gave, so nothing hides how to cancel', () => {
+    const getBody = (entries: Entry[]) =>
+      planTrialReminder({ entries, now: at(TODAY), subscription: trial })?.body;
+    const extra = makeEntry('2026-12-28', {
+      finishedAt: at('2026-12-28', 16),
+      source: 'extra',
+    });
+
+    expect(getBody([extra])).toMatch(
+      /before the trial ends\. So far: 1 day, 1 memory, and 1 extra\.$/u,
+    );
+    expect(getBody([])).not.toContain('So far');
+  });
+
   it('does not wake anyone, and is never later than two days before', () => {
     const getAt = (endsAt: number) =>
       planTrialReminder({

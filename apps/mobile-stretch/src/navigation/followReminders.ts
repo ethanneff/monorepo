@@ -5,8 +5,9 @@ import { useStretch } from '@/store/store';
 import { type Routes } from './routes';
 
 /**
-Opens what a tapped reminder is about, also when the tap started the app: the
-plan for the one about the trial, and today's challenge for the others.
+Opens what a tapped reminder is about, also when the tap started the app: what
+the trial gave for the one about its end, with the plan behind it, and today's
+challenge for the others.
 */
 export const followReminders = (
   navigation: NavigationContainerRefWithCurrent<Routes>,
@@ -20,18 +21,22 @@ export const followReminders = (
     }
 
     actions.finishOnboarding();
-    navigation.reset({
-      routes: [
-        {
-          name: 'Tabs',
-          state: {
+    navigation.reset(
+      id === TRIAL
+        ? {
+            index: 1,
             routes: [
-              id === TRIAL
-                ? { name: 'You', params: { section: 'plan' } }
-                : { name: 'Today' },
+              {
+                name: 'Tabs',
+                state: {
+                  routes: [{ name: 'You', params: { section: 'plan' } }],
+                },
+              },
+              { name: 'TrialGains' },
             ],
+          }
+        : {
+            routes: [{ name: 'Tabs', state: { routes: [{ name: 'Today' }] } }],
           },
-        },
-      ],
-    });
+    );
   });

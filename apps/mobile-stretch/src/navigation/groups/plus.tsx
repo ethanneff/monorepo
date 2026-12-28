@@ -3,6 +3,7 @@ import { ExtrasScreen } from '@/plus/Extras';
 import { JourneysScreen } from '@/plus/Journeys';
 import { LapseScreen } from '@/plus/Lapse';
 import { OfferScreen } from '@/plus/Offer';
+import { TrialGainsScreen } from '@/plus/TrialGains';
 
 const renderClose = () => <CloseButton />;
 
@@ -16,5 +17,9 @@ export const plusScreens = {
   Offer: {
     options: { headerLeft: renderClose, title: '' },
     screen: OfferScreen,
+  },
+  TrialGains: {
+    options: { title: 'Your free trial' },
+    screen: TrialGainsScreen,
   },
 };

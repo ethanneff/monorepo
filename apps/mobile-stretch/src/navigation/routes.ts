@@ -44,6 +44,8 @@ export type Routes = {
   SignOut: undefined;
   Tabs: NavigatorScreenParams<TabRoutes> | undefined;
   TestMenu: undefined;
+  /** What the free trial gave so far, what comes next, and how to cancel. */
+  TrialGains: undefined;
   Welcome: undefined;
 };
 

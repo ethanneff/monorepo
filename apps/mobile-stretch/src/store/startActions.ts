@@ -5,7 +5,7 @@ import { now } from '@/clock';
 import { addDays, getDay } from '@/rules/days';
 import { EXTRAS_A_DAY } from '@/rules/limits';
 import { type Entry } from '@/types';
-import { getNextTime, hasDraft } from './entries';
+import { findEntry, getNextTime, hasDraft } from './entries';
 import { getProgress } from './journey';
 import { makeToday, pickToday, type Start } from './pickToday';
 import { selectExtras, selectToday } from './selectors';
@@ -66,6 +66,37 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
             : { journeyId: journey?.id, source: 'journey' }),
         }),
       );
+    },
+    putBack: (id, { discardDraft = false } = {}) => {
+      const entry = findEntry(get(), id);
+
+      if (
+        entry?.source !== 'extra' ||
+        entry.status !== 'active' ||
+        entry.deletedAt !== undefined
+      ) {
+        return 'missing';
+      }
+
+      if (!discardDraft && hasDraft(get(), id)) {
+        return 'hasDraft';
+      }
+
+      get().actions.discardDraft(id);
+      // Deleted, not swapped: a swap would use up one of today's own.
+      set((state) => {
+        state.entries[id] = {
+          challengeId: entry.challengeId,
+          day: entry.day,
+          deletedAt: now(),
+          id,
+          source: entry.source,
+          status: entry.status,
+          updatedAt: getNextTime(entry.updatedAt),
+        };
+      });
+
+      return 'done';
     },
     startExtra: (challengeId, isPlus) => {
       if (!isPlus) {

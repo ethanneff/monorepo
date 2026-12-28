@@ -100,6 +100,7 @@ const screens: {
   Search: nothing,
   SignIn: nothing,
   SignOut: nothing,
+  TrialGains: nothing,
 };
 
 const isScreen = (text: string): text is keyof typeof screens =>
