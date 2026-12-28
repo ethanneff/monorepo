@@ -1,55 +1,48 @@
 import { describe, expect, it } from '@jest/globals';
 import { addDays } from '../days';
-import { getMeter } from '../points';
+import { getMeter, getNewDays } from '../meter';
 import { makeEntry } from '../testing';
 
 const today = '2026-12-27';
 
+const ago = (days: number): string => addDays(today, -days);
+
 describe('getMeter', () => {
-  it('is 0 with no entries', () => {
-    expect.assertions(1);
-
-    expect(getMeter([], today)).toBe(0);
+  it('has nothing to say without an answer', () => {
+    expect(getMeter([], today)).toBeUndefined();
+    expect(getMeter([makeEntry(today)], today)).toBeUndefined();
   });
 
-  it('is 100 when every day felt much longer', () => {
-    expect.assertions(1);
-
-    const entries = Array.from({ length: 7 }, (_, index) =>
-      makeEntry(addDays(today, -index), { longer: 5 }),
-    );
-
-    expect(getMeter(entries, today)).toBe(100);
-  });
-
-  it('counts an unanswered day as 3 of 5', () => {
-    expect.assertions(1);
-
-    const entries = Array.from({ length: 7 }, (_, index) =>
-      makeEntry(addDays(today, -index)),
-    );
-
-    expect(getMeter(entries, today)).toBe(60);
-  });
-
-  it('counts a missed day as 0', () => {
-    expect.assertions(1);
-
+  it('is the average of the days with an answer', () => {
     const entries = [
-      makeEntry(addDays(today, -6), { longer: 5 }),
-      makeEntry(addDays(today, -4), { longer: 5 }),
-      makeEntry(addDays(today, -3), { longer: 5 }),
-      makeEntry(addDays(today, -2), { longer: 5 }),
-      makeEntry(addDays(today, -1), { longer: 5 }),
-      makeEntry(today, { longer: 5 }),
+      makeEntry(ago(2), { longer: 3 }),
+      makeEntry(ago(1), { longer: 5 }),
+      makeEntry(today, { longer: 4 }),
     ];
 
-    expect(getMeter(entries, today)).toBe(86);
+    expect(getMeter(entries, today)).toBe(80);
   });
 
-  it('uses the best entry of the day', () => {
-    expect.assertions(1);
+  it('is not lowered by rest days or by days without an answer', () => {
+    const entries = [
+      makeEntry(ago(6), { longer: 4 }),
+      makeEntry(ago(3)),
+      makeEntry(today, { longer: 4 }),
+    ];
 
+    expect(getMeter(entries, today)).toBe(80);
+  });
+
+  it('is what someone said after a week away', () => {
+    const entries = [
+      makeEntry(ago(9), { longer: 1 }),
+      makeEntry(today, { longer: 4 }),
+    ];
+
+    expect(getMeter(entries, today)).toBe(80);
+  });
+
+  it('uses the best answer of a day', () => {
     const entries = [
       makeEntry(today, { longer: 2 }),
       makeEntry(today, { challengeId: 'c2', longer: 4 }),
@@ -60,43 +53,35 @@ describe('getMeter', () => {
   });
 
   it('looks only at the last 7 days', () => {
-    expect.assertions(1);
-
     const entries = [
-      makeEntry(addDays(today, -7), { longer: 1 }),
-      ...Array.from({ length: 7 }, (_, index) =>
-        makeEntry(addDays(today, -index), { longer: 5 }),
-      ),
+      makeEntry(ago(7), { longer: 1 }),
+      makeEntry(ago(6), { longer: 5 }),
     ];
 
     expect(getMeter(entries, today)).toBe(100);
   });
 
-  it('does not count today as missed until it ends', () => {
-    expect.assertions(1);
-
-    const entries = Array.from({ length: 7 }, (_, index) =>
-      makeEntry(addDays(today, -index - 1), { longer: 5 }),
-    );
-
-    expect(getMeter(entries, today)).toBe(100);
-  });
-
-  it('does not count days before the first entry as missed', () => {
-    expect.assertions(1);
-
-    expect(getMeter([makeEntry(today, { longer: 5 })], today)).toBe(100);
-  });
-
   it('ignores deleted, unfinished, and future entries', () => {
-    expect.assertions(1);
-
     const entries = [
       makeEntry(today, { deletedAt: 1, longer: 5 }),
       makeEntry(today, { challengeId: 'c2', longer: 5, status: 'active' }),
       makeEntry(addDays(today, 1), { longer: 5 }),
     ];
 
-    expect(getMeter(entries, today)).toBe(0);
+    expect(getMeter(entries, today)).toBeUndefined();
+    expect(getNewDays(entries, today)).toBe(0);
+  });
+});
+
+describe('getNewDays', () => {
+  it('counts each of the last 7 days with something new once', () => {
+    const entries = [
+      makeEntry(ago(7)),
+      makeEntry(ago(6)),
+      makeEntry(today, { longer: 5 }),
+      makeEntry(today, { challengeId: 'c2' }),
+    ];
+
+    expect(getNewDays(entries, today)).toBe(2);
   });
 });

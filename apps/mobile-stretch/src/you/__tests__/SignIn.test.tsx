@@ -18,7 +18,7 @@ import { setClockOffset } from '@/clock';
 import { signOut } from '@/data/account';
 import { syncNow } from '@/data/sync';
 import { useStretch } from '@/store/store';
-import { supabase } from '@/testing/accountServices';
+import { services, supabase } from '@/testing/accountServices';
 import { clearBackend, CODE } from '@/testing/backend';
 import { fakeNavigation } from '@/testing/fakeNavigation';
 import { standIn } from '@/testing/purchases';
@@ -138,6 +138,24 @@ describe('signing in', () => {
     expect(useStretch.getState().owner).toBeDefined();
   });
 
+  it('checks a code once for two quick taps', async () => {
+    await askForCode();
+    await type('000000');
+    await screen.findByText(WRONG);
+
+    const verify = jest.spyOn(services.auth, 'verifyCode');
+    const { onClick } = screen.getByRole('button', { name: 'Sign in' })
+      .props as { onClick: (event: object) => void };
+
+    await act(() => {
+      onClick({});
+      onClick({});
+    });
+    await screen.findByText(WRONG);
+
+    expect(verify).toHaveBeenCalledTimes(1);
+  });
+
   it('says when a code is too old', async () => {
     await askForCode();
 
@@ -151,7 +169,7 @@ describe('signing in', () => {
     jest.useFakeTimers({ doNotFake: ['queueMicrotask', 'setImmediate'] });
     await askForCode();
 
-    expect(screen.getByText(/new code in 60 seconds/u)).toBeOnTheScreen();
+    expect(screen.getByText('New code in 60 seconds')).toBeOnTheScreen();
     expect(screen.queryByText('Send a new code')).not.toBeOnTheScreen();
 
     await act(() => jest.advanceTimersByTimeAsync(61_000));

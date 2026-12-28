@@ -7,6 +7,7 @@ import {
   jest,
 } from '@jest/globals';
 import { getRecap } from '@/rules/recap';
+import { selectLapseShown } from '../selectors';
 import { at, makePhone } from '../testing';
 
 jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
@@ -26,7 +27,7 @@ describe('what a person chose', () => {
   });
 
   it('marks when choices, paces, and the reminder changed', () => {
-    expect.assertions(5);
+    expect.assertions(6);
 
     const { actions } = store.getState();
     const reminder = { hour: 9, minute: 0 };
@@ -43,6 +44,9 @@ describe('what a person chose', () => {
       () => {
         actions.setReminder(reminder);
       },
+      () => {
+        actions.setPrefersEasier(true);
+      },
     ];
 
     for (const [index, change] of changes.entries()) {
@@ -58,6 +62,7 @@ describe('what a person chose', () => {
         { day: today, pace: 4 },
         { day: '2026-12-27', pace: 3 },
       ],
+      prefersEasier: true,
       reminder,
     });
   });
@@ -161,7 +166,7 @@ describe('what a person chose', () => {
   });
 
   it('remembers onboarding, offers, the lapse, and statistics', () => {
-    expect.assertions(3);
+    expect.assertions(2);
 
     const { actions } = store.getState();
 
@@ -172,7 +177,7 @@ describe('what a person chose', () => {
     actions.showOffer('onboarding');
 
     expect(store.getState()).toMatchObject({
-      offers: { lapseAsked: false, lastShownOn: today, recapShown: false },
+      offers: { lastShownOn: today, recapShown: false },
       onboarding: { finishedAt: at(today), step: 'offer' },
     });
 
@@ -182,13 +187,57 @@ describe('what a person chose', () => {
 
     expect(store.getState()).toMatchObject({
       lapse: 'price',
-      offers: { lapseAsked: true, recapShown: true },
+      offers: { recapShown: true },
       settings: { statistics: false },
     });
+  });
 
-    actions.answerLapse(undefined);
+  it('shows the end of Stretch+ once for each plan that ended', () => {
+    const endAt = (endsAt: number) => {
+      store.setState({
+        access: {
+          checkedAt: endsAt,
+          subscription: {
+            endsAt,
+            isActive: false,
+            isTrial: false,
+            willRenew: false,
+          },
+        },
+      });
+    };
 
-    expect(store.getState().lapse).toBeUndefined();
+    expect(selectLapseShown(store.getState())).toBe(false);
+
+    endAt(1);
+    store.getState().actions.showLapse();
+    store.getState().actions.answerLapse('price');
+
+    expect(selectLapseShown(store.getState())).toBe(true);
+
+    endAt(2);
+
+    expect(selectLapseShown(store.getState())).toBe(false);
+    expect(store.getState().lapse).toBe('price');
+  });
+
+  it('keeps a reminder time that is not on yet, until it is', () => {
+    const phone = makePhone();
+    const evening = { hour: 19, minute: 0 };
+
+    phone.open().getState().actions.setReminderDraft(evening);
+
+    const { actions, ...reopened } = phone.open().getState();
+
+    expect(reopened).toMatchObject({ reminderDraft: evening });
+    expect(reopened.reminder).toBeUndefined();
+
+    actions.setReminder(evening);
+
+    const { reminder, reminderDraft } = phone.open().getState();
+
+    expect(reminder).toStrictEqual(evening);
+    expect(reminderDraft).toBeUndefined();
   });
 
   it('keeps one first challenge, which can change until it is done', () => {
@@ -204,7 +253,7 @@ describe('what a person chose', () => {
       source: 'first',
     });
 
-    actions.saveDraft(first.id, 'Mine');
+    actions.saveDraft(first.id, { note: 'Mine' });
 
     expect(actions.startFirst('mindful-001').challengeId).toBe('social-001');
 

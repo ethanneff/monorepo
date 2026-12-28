@@ -34,7 +34,7 @@ describe('editing a memory', () => {
     saveDraft('a', 'Half a sen');
 
     expect(getEntry().note).toBe('Old words');
-    expect(useStretch.getState().drafts.a).toBe('Half a sen');
+    expect(useStretch.getState().drafts.a.note).toBe('Half a sen');
 
     discardDraft('a');
 

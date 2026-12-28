@@ -34,12 +34,12 @@ describe('what is saved', () => {
     const { actions } = phone.open().getState();
     const entry = actions.openToday(false);
 
-    actions.saveDraft(entry.id, 'Half a thought');
+    actions.saveDraft(entry.id, { note: 'Half a thought' });
 
     const reopened = phone.open().getState();
 
     expect(reopened.entries).toStrictEqual({ [entry.id]: entry });
-    expect(reopened.drafts).toStrictEqual({ [entry.id]: 'Half a thought' });
+    expect(reopened.drafts[entry.id].note).toBe('Half a thought');
     expect(reopened.actions.openToday(false)).toStrictEqual(entry);
   });
 
@@ -77,7 +77,7 @@ describe('what is saved', () => {
       entries: { [entry.id]: entry },
       paces: [],
       profileUpdatedAt: 0,
-      version: 1,
+      version: 2,
     });
     expect(state.seed).not.toBe('');
     expect(phone.reports).toStrictEqual([]);
@@ -156,7 +156,7 @@ describe('what is saved', () => {
 
     expect(store.getState()).toMatchObject({
       choices: { comfort: 1 },
-      drafts: { a: 'Kept too' },
+      drafts: { a: { note: 'Kept too' } },
       entries: { [good.id]: good },
       paces: [{ day: '2026-12-01', pace: 4 }],
     });
@@ -174,12 +174,12 @@ describe('what is saved', () => {
   it('keeps what a newer version saved, and that it was newer', () => {
     expect.assertions(2);
 
-    const phone = makePhone(save({ later: 'new', version: 2 }, 2));
+    const phone = makePhone(save({ later: 'new', version: 3 }, 3));
 
     phone.open().getState().actions.goToStep('interests');
 
-    expect(phone.open().getState()).toMatchObject({ later: 'new', version: 2 });
-    expect(phone.files.get('stretch-1/state')).toMatch(/"version":2\}$/u);
+    expect(phone.open().getState()).toMatchObject({ later: 'new', version: 3 });
+    expect(phone.files.get('stretch-1/state')).toMatch(/"version":3\}$/u);
   });
 
   it.each([
@@ -236,7 +236,7 @@ describe('what is saved', () => {
       const entry = makeEntry('2026-12-20');
       const later = { ...entry, ...value, id: 'later', note: { rich: 'text' } };
       const phone = makePhone(
-        save({ entries: { [entry.id]: entry, later } }, 2),
+        save({ entries: { [entry.id]: entry, later } }, 3),
       );
       const store = phone.open();
 
@@ -284,7 +284,7 @@ describe('what is saved', () => {
     const { actions } = phone.open().getState();
     const entry = actions.openToday(false);
 
-    actions.saveDraft(entry.id, 'Not lost');
+    actions.saveDraft(entry.id, { note: 'Not lost' });
 
     expect(phone.reports).toHaveLength(1);
     expect(phone.files.size).toBe(0);
@@ -293,7 +293,7 @@ describe('what is saved', () => {
     actions.goToStep('interests');
 
     expect(phone.open().getState().drafts).toStrictEqual({
-      [entry.id]: 'Not lost',
+      [entry.id]: { note: 'Not lost' },
     });
   });
 });

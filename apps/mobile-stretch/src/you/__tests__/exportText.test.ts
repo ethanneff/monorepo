@@ -7,6 +7,7 @@ import {
   jest,
 } from '@jest/globals';
 import { File } from 'expo-file-system';
+import { challenges } from '@/challenges/library';
 import { makeEntry } from '@/rules/testing';
 import { getPhotoUri } from '@/store/photos';
 import { useStretch } from '@/store/store';
@@ -24,7 +25,7 @@ describe('the export', () => {
     clearPhotos();
     useStretch.getState().actions.removeAll();
     useStretch.setState({
-      drafts: { b: 'Half a thought' },
+      drafts: { b: { longer: 2, note: 'Half a thought' } },
       entries: {
         a: makeEntry('2026-12-27', {
           challengeId: 'mindful-001',
@@ -59,7 +60,12 @@ describe('the export', () => {
     expect(data).toMatchObject({
       choices: { comfort: 1 },
       days: [
-        { day: '2026-12-28', draft: 'Half a thought', finished: false },
+        {
+          day: '2026-12-28',
+          draft: 'Half a thought',
+          feltLonger: 2,
+          finished: false,
+        },
         {
           category: 'mindful',
           day: '2026-12-27',
@@ -68,6 +74,14 @@ describe('the export', () => {
           note,
         },
       ],
+      totals: {
+        daysInAll: 1,
+        daysInARow: 1,
+        level: 1,
+        longestRun: 1,
+        points: 20,
+        pointsByKind: { creative: 0, mindful: 20 },
+      },
       whyYouLeftStretchPlus: 'price',
     });
     expect(data.days).toHaveLength(2);
@@ -84,6 +98,33 @@ describe('the export', () => {
     );
     expect(page).not.toContain('<b>thunder');
     expect(page).toContain('Half a thought');
+  });
+
+  it('says on the page how far someone has come', () => {
+    const page = read(writeExport(), 'stretch.html');
+
+    expect(page).toContain('Level 1, with 20 points. 1 day in all');
+    expect(page).toContain('Mindful: 20 points');
+  });
+
+  it('holds the version of a challenge that someone did', () => {
+    const challenge = challenges.find(({ easier }) => easier !== undefined);
+
+    useStretch.setState({
+      entries: {
+        a: makeEntry('2026-12-27', {
+          challengeId: challenge?.id,
+          easier: true,
+          id: 'a',
+        }),
+      },
+    });
+
+    const data = JSON.parse(read(writeExport(), 'stretch.json')) as {
+      days: { challenge: string }[];
+    };
+
+    expect(data.days[0].challenge).toBe(challenge?.easier);
   });
 
   it('adds the photos, and leaves out one that is gone', () => {

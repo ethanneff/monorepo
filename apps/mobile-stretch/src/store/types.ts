@@ -1,11 +1,14 @@
-import { type Subscription } from '@shared/services';
 import { type StateCreator } from 'zustand';
 import { type Choices } from '@/challenges/types';
+import { type SavedAccess } from '@/rules/access';
 import { type Entry, type Rating } from '@/types';
 
-export type Actions = EntryActions &
+export type Actions = DraftActions &
+  EntryActions &
+  FinishAction &
   ProfileActions &
   StartActions &
+  SwapActions &
   SyncActions & {
     /** Deletes everything this app holds about the person from the phone. */
     removeAll: () => 'done' | 'failed';
@@ -18,23 +21,61 @@ export type Creator<Result> = StateCreator<
   Result
 >;
 
+/** An answer about a day that is not saved yet, so closing the app keeps it. */
+export type Draft = {
+  longer?: Rating;
+  note?: string;
+  /** The name of a photo the app already keeps. `getPhotoUri` says where. */
+  photo?: string;
+};
+
+export type DraftActions = {
+  /** Deletes a draft, with its photo. */
+  discardDraft: (id: string) => void;
+  /**
+  Changes the parts of a draft that are given, and removes those given as
+  `undefined`. A photo is where the picked one is now: the app keeps a copy, and
+  the draft its name. An empty change starts a draft, so a screen can tell that
+  someone began.
+  */
+  saveDraft: (id: string, change: Draft) => 'done' | 'missing' | 'photoFailed';
+};
+
 export type EntryActions = {
   /**
-  Finishes a challenge once. Uses the draft when no note is given. After
-  `notSaved` or `photoFailed` it is still open, with the note as its draft.
+  Deletes a memory and all the person said about it. Its day and challenge stay,
+  so other phones learn of it and the challenge rests.
   */
-  finish: (
-    id: string,
-    answer: { longer?: Rating; note?: string; photo?: string },
-  ) => 'done' | 'missing' | 'notSaved' | 'photoFailed';
-  /** Deletes a memory with its note and photo. Its day still counts as used. */
   removeEntry: (id: string) => void;
-  saveDraft: (id: string, text: string) => void;
   /**
   Changes the note of a memory. After `notSaved` the memory is as it was, and the
   new words are its draft.
   */
   saveNote: (id: string, text: string) => 'done' | 'missing' | 'notSaved';
+  /** Chooses the easier version of a challenge, or the first one. */
+  setEasier: (id: string, easier: boolean) => void;
+  /** Changes how long a memory felt. After `notSaved` it is as it was. */
+  setRating: (id: string, longer: Rating) => 'done' | 'missing' | 'notSaved';
+};
+
+export type FinishAction = {
+  /**
+  Finishes a challenge. What is not given comes from the draft. After `notSaved`
+  or `photoFailed` it is still open, with the answer as its draft.
+
+  Another phone can finish the same day first. What was written here is then added
+  to it, and the result is `joined`. `again` means there was nothing to add.
+  */
+  finish: (
+    id: string,
+    answer: {
+      easier?: boolean;
+      longer?: Rating;
+      note?: string;
+      /** Where a photo is that the app does not keep yet. */
+      photo?: string;
+    },
+  ) => 'again' | 'done' | 'joined' | 'missing' | 'notSaved' | 'photoFailed';
 };
 
 export type OnboardingStep =
@@ -56,7 +97,7 @@ export type Pace = {
 /** What an account keeps besides entries. With the seed and the journey, every phone picks the same challenge. */
 export type Profile = Pick<
   StretchState,
-  'choices' | 'journey' | 'paces' | 'reminder' | 'seed'
+  'choices' | 'journey' | 'paces' | 'prefersEasier' | 'reminder' | 'seed'
 > & {
   /** When they finished onboarding, so another phone can skip it. */
   finishedAt?: number;
@@ -64,21 +105,30 @@ export type Profile = Pick<
 };
 
 export type ProfileActions = {
-  /** Answers why someone left Stretch+, or nothing when they skip it. */
-  answerLapse: (reason: string | undefined) => void;
+  /** Remembers why someone left Stretch+. */
+  answerLapse: (reason: string) => void;
   /** Answers how fast a recap's week went. The week is its Monday. */
   answerRecap: (week: string, pace: Rating) => void;
   finishOnboarding: () => void;
   goToStep: (step: OnboardingStep) => void;
   setChoices: (choices: Choices) => void;
-  setReminder: (reminder: StretchState['reminder']) => void;
+  /** Shows the easier version of every challenge that has one, on all phones. */
+  setPrefersEasier: (prefersEasier: boolean) => void;
+  /** Turns the daily reminder on or off, and forgets the time being picked. */
+  setReminder: (reminder: Reminder | undefined) => void;
+  /** Keeps a time someone picked before they said yes to a reminder. */
+  setReminderDraft: (reminder: Reminder) => void;
   setStartingPace: (pace: Rating) => void;
   setStatistics: (statistics: boolean) => void;
+  /** Remembers that this end of Stretch+ was shown, with its question. */
+  showLapse: () => void;
   /** Remembers that the offer was shown, and why. */
   showOffer: (trigger: 'feature' | 'onboarding' | 'recap') => void;
   /** Remembers that a week's recap was shown. The week is its Monday. */
   showRecap: (week: string) => void;
 };
+
+export type Reminder = { hour: number; minute: number };
 
 /** Receives an error that never holds anything a person wrote. */
 export type Report = (error: Error) => void;
@@ -100,44 +150,42 @@ export type StartActions = {
     id: string,
     isPlus: boolean,
   ) => 'done' | 'missing' | 'needsPlus';
-  /** Gives another challenge. A draft is only lost with `discardDraft`. */
-  swap: (
-    id: string,
-    isPlus: boolean,
-    options?: { discardDraft?: boolean },
-  ) => 'done' | 'hasDraft' | 'limit' | 'missing' | 'needsPlus';
 };
 
 export type StretchState = {
   /** What the store last said about Stretch+, and when. */
-  access?: {
-    checkedAt: number;
-    /** The latest time the phone has shown since that answer. */
-    seenAt?: number;
-    subscription: Subscription;
-  };
+  access?: SavedAccess;
   choices: Choices;
-  drafts: Record<string, string>;
+  drafts: Record<string, Draft>;
   entries: Record<string, Entry>;
   /** Entries only a newer version of the app can show. */
   hidden: Record<string, unknown>;
   journey?: { id: string; startedOn: string };
   /** Why someone left Stretch+. */
   lapse?: string;
-  offers: { lapseAsked: boolean; lastShownOn?: string; recapShown: boolean };
+  offers: {
+    /** When the plan ended whose end was shown last. */
+    lapseShownFor?: number;
+    lastShownOn?: string;
+    recapShown: boolean;
+  };
   onboarding: { finishedAt?: number; step: OnboardingStep };
   /** The account this data belongs to. */
   owner?: string;
   /** The first is the starting point. The rest answer a weekly recap. */
   paces: Pace[];
-  /** When choices, paces, or the reminder last changed. */
+  /** Whether the easier version of a challenge shows first. */
+  prefersEasier: boolean;
+  /** When something in the profile last changed. */
   profileUpdatedAt: number;
   /** The Monday of the last week whose recap was shown. */
   recapWeek?: string;
-  reminder?: { hour: number; minute: number };
+  reminder?: Reminder;
+  /** A time that was picked before the reminder is on. */
+  reminderDraft?: Reminder;
   /** Makes this person's daily challenges their own. */
   seed: string;
-  /** Statistics are undecided, and off, until the person answers. */
+  /** Statistics are undecided, and off, until this person answers. */
   settings: { statistics?: boolean };
   /** What the account already has, so only changes are sent. */
   synced: Synced;
@@ -146,6 +194,23 @@ export type StretchState = {
 };
 
 export type StretchStore = StretchState & { actions: Actions };
+
+export type SwapActions = {
+  /**
+  Gives another challenge. A draft is only lost with `discardDraft`. After an
+  undone swap it gives the same other one again, so undoing is no way to browse.
+  */
+  swap: (
+    id: string,
+    isPlus: boolean,
+    options?: { discardDraft?: boolean },
+  ) => 'done' | 'hasDraft' | 'limit' | 'missing' | 'needsPlus';
+  /**
+  Brings back the challenge that was swapped last, as if it never was. Its ID
+  comes from `selectLastSwap`, and any other one is `missing`.
+  */
+  undoSwap: (id: string) => 'done' | 'missing';
+};
 
 export type SyncActions = {
   /**

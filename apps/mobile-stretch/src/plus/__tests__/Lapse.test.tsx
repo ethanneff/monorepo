@@ -8,6 +8,7 @@ import {
 } from '@jest/globals';
 import { screen } from '@testing-library/react-native';
 import { services } from '@/services';
+import { selectLapseShown } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { runScenario } from '@/testing/scenarios';
 import { getLapseCopy, reasons } from '../lapseCopy';
@@ -50,7 +51,6 @@ describe('lapse', () => {
 
     expect(useStretch.getState()).toMatchObject({
       lapse: 'price',
-      offers: { lapseAsked: true },
     });
     expect(track).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('radio')).toBeNull();
@@ -70,12 +70,12 @@ describe('lapse', () => {
 
     expect(getPath()).toStrictEqual(['Tabs']);
     expect(track).not.toHaveBeenCalled();
-    expect(useStretch.getState().offers.lapseAsked).toBe(true);
+    expect(selectLapseShown(useStretch.getState())).toBe(true);
     expect(useStretch.getState().lapse).toBeUndefined();
   });
 
   it('does not ask again', async () => {
-    useStretch.getState().actions.answerLapse('price');
+    useStretch.getState().actions.showLapse();
     await openLapse();
 
     expect(screen.queryByRole('radio')).toBeNull();

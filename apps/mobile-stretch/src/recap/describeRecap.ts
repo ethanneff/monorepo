@@ -1,4 +1,4 @@
-import { formatCount } from '@/insights/words';
+import { count as formatCount } from '@/today/count';
 
 type Input = {
   activeDays: number;

@@ -5,9 +5,9 @@ import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 import { createActions } from './actions';
 import { attempt } from './attempt';
-import { type Fields, isFields } from './checks';
+import { VERSION } from './migrate';
 import { toSaved } from './pack';
-import { sweepPhotos } from './photos';
+import { clearCopies, getPhotoNames, sweepPhotos } from './photos';
 import { report as reportLater } from './reporter';
 import { createShelf } from './shelf';
 import { createStorage, type OpenDisk } from './storage';
@@ -20,14 +20,15 @@ const makeState = (): StretchState => ({
   drafts: {},
   entries: {},
   hidden: {},
-  offers: { lapseAsked: false, recapShown: false },
+  offers: { recapShown: false },
   onboarding: { step: 'welcome' },
   paces: [],
+  prefersEasier: false,
   profileUpdatedAt: 0,
   seed: randomUUID(),
   settings: {},
   synced: { entries: {} },
-  version: 1,
+  version: VERSION,
 });
 
 export const createStretch = ({
@@ -66,15 +67,14 @@ export const createStretch = ({
 
   // When something could not be read, its photo may still be wanted.
   if (storage.isComplete()) {
-    const { entries, hidden } = store.getState();
-    const kept = [...Object.values(entries), ...Object.values(hidden)]
-      .filter((entry) => isFields(entry) && entry.deletedAt === undefined)
-      .map((entry) => (entry as Fields).photo);
-
     attempt(() => {
-      sweepPhotos(new Set([...kept, ...shelf.getPhotos()]));
+      sweepPhotos(
+        new Set([...getPhotoNames(store.getState()), ...shelf.getPhotos()]),
+      );
     });
   }
+
+  attempt(clearCopies);
 
   return store;
 };

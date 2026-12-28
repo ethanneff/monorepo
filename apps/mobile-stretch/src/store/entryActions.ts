@@ -1,155 +1,116 @@
 import { now } from '@/clock';
-import { attempt } from './attempt';
 import { findDraft, findEntry, getNextTime } from './entries';
-import { getProgress } from './journey';
-import { keepPhoto, removePhoto } from './photos';
-import { type Creator, type EntryActions, type Report } from './types';
+import {
+  createEntryTools,
+  dropDraft,
+  type Input,
+  isBlank,
+  isMemory,
+} from './entryTools';
+import { type Creator, type EntryActions } from './types';
 
-type Input = {
-  /** Whether the last change is on the phone. */
-  isSaved: () => boolean;
-  report: Report;
-};
-
+/** Changes to days that someone already has. */
 export const createEntryActions =
-  ({ isSaved, report }: Input): Creator<EntryActions> =>
-  (set, get) => ({
-    finish: (id, { longer, note, photo }) => {
-      const entry = findEntry(get(), id);
+  (input: Input): Creator<EntryActions> =>
+  (set, get) => {
+    const { change, forgetPhoto, saveTwice, setDraft } = createEntryTools(
+      set,
+      get,
+      input,
+    );
 
-      if (!entry || entry.status === 'swapped') {
-        return 'missing';
-      }
+    return {
+      removeEntry: (id) => {
+        const entry = findEntry(get(), id);
 
-      if (entry.status === 'done') {
-        return 'done';
-      }
-
-      const copy = attempt(() => (photo ? keepPhoto(photo) : undefined));
-
-      if (copy.hasFailed) {
-        if (note !== undefined) {
-          set((state) => {
-            state.drafts[id] = note;
-          });
-        }
-
-        report(new Error('Stretch could not keep a photo'));
-
-        return 'photoFailed';
-      }
-
-      const { drafts, journey, profileUpdatedAt } = get();
-      const text = note ?? findDraft(get(), id) ?? '';
-
-      set((state) => {
-        Object.assign(state.entries[id], {
-          finishedAt: now(),
-          longer,
-          note: text.trim() === '' ? undefined : text,
-          photo: copy.value,
-          status: 'done',
-          updatedAt: getNextTime(entry.updatedAt),
-        });
-        Reflect.deleteProperty(state.drafts, id);
-
-        if (!state.journey || !getProgress(state, true).isFinished) {
+        if (!isMemory(entry)) {
           return;
         }
 
-        state.journey = undefined;
-        state.profileUpdatedAt = getNextTime(state.profileUpdatedAt);
-      });
+        const { challengeId, day, photo, source, status, updatedAt } = entry;
+        const draft = findDraft(get(), id);
 
-      if (isSaved()) {
-        return 'done';
-      }
-
-      const { value: name } = copy;
-
-      set((state) => {
-        state.drafts = note === undefined ? drafts : { ...drafts, [id]: note };
-        state.entries[id] = entry;
-        state.journey = journey;
-        state.profileUpdatedAt = profileUpdatedAt;
-      });
-
-      if (name) {
-        attempt(() => {
-          removePhoto(name);
-        });
-      }
-
-      return 'notSaved';
-    },
-    removeEntry: (id) => {
-      const entry = findEntry(get(), id);
-
-      if (entry?.status !== 'done' || entry.deletedAt !== undefined) {
-        return;
-      }
-
-      const { photo } = entry;
-
-      set((state) => {
-        Object.assign(state.entries[id], {
-          deletedAt: now(),
-          note: undefined,
-          photo: undefined,
-          photoElsewhere: undefined,
-          updatedAt: getNextTime(entry.updatedAt),
-        });
-      });
-      // Saves take turns between two files. The older one still has the note.
-      set({});
-
-      // Until this is saved, a restart brings the memory back.
-      if (
-        photo &&
-        isSaved() &&
-        attempt(() => {
-          removePhoto(photo);
-        }).hasFailed
-      ) {
-        report(new Error('Stretch could not delete a photo'));
-      }
-    },
-    saveDraft: (id, text) => {
-      if (findEntry(get(), id)?.status !== 'active') {
-        return;
-      }
-
-      set((state) => {
-        state.drafts[id] = text;
-      });
-    },
-    saveNote: (id, text) => {
-      const entry = findEntry(get(), id);
-
-      if (entry?.status !== 'done' || entry.deletedAt !== undefined) {
-        return 'missing';
-      }
-
-      set((state) => {
-        Object.assign(state.entries[id], {
-          note: text.trim() === '' ? undefined : text,
-          updatedAt: getNextTime(entry.updatedAt),
-        });
-        Reflect.deleteProperty(state.drafts, id);
-      });
-
-      if (!isSaved()) {
         set((state) => {
-          state.drafts[id] = text;
-          state.entries[id] = entry;
+          state.entries[id] = {
+            challengeId,
+            day,
+            deletedAt: now(),
+            id,
+            source,
+            status,
+            updatedAt: getNextTime(updatedAt),
+          };
+          dropDraft(state, id);
+        });
+        saveTwice();
+
+        // Until this is saved, a restart brings the memory back.
+        if (!input.isSaved()) {
+          return;
+        }
+
+        forgetPhoto(photo);
+        forgetPhoto(draft?.photo);
+      },
+      saveNote: (id, text) => {
+        const entry = findEntry(get(), id);
+
+        if (!isMemory(entry)) {
+          return 'missing';
+        }
+
+        const draft = findDraft(get(), id);
+        // An emptied note is not the same as none: another phone's older one
+        // must not come back.
+        const empty = entry.note === undefined ? undefined : '';
+        const isKept = change((state) => {
+          Object.assign(state.entries[id], {
+            note: isBlank(text) ? empty : text,
+            updatedAt: getNextTime(entry.updatedAt),
+          });
+          dropDraft(state, id);
         });
 
-        return 'notSaved';
-      }
+        if (!isKept) {
+          setDraft(id, { ...draft, note: text });
 
-      // Saves take turns between two files. The older one still has the old note.
-      set({});
+          return 'notSaved';
+        }
 
-      return 'done';
-    },
-  });
+        saveTwice();
+        forgetPhoto(draft?.photo);
+
+        return 'done';
+      },
+      setEasier: (id, easier) => {
+        const entry = findEntry(get(), id);
+
+        if (entry?.status !== 'active' && !isMemory(entry)) {
+          return;
+        }
+
+        set((state) => {
+          Object.assign(state.entries[id], {
+            easier,
+            updatedAt: getNextTime(entry.updatedAt),
+          });
+        });
+      },
+      setRating: (id, longer) => {
+        const entry = findEntry(get(), id);
+
+        if (!isMemory(entry)) {
+          return 'missing';
+        }
+
+        const isKept = change((state) => {
+          Object.assign(state.entries[id], {
+            longer,
+            updatedAt: getNextTime(entry.updatedAt),
+          });
+        });
+
+        return isKept ? 'done' : 'notSaved';
+      },
+    };
+  };

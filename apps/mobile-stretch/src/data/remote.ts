@@ -25,6 +25,7 @@ type Row = {
   challenge_id: string;
   day: string;
   deleted_at: null | number;
+  easier: boolean | null;
   finished_at: null | number;
   has_photo: boolean;
   id: string;
@@ -68,6 +69,7 @@ const toRow = (entry: Entry): Omit<Row, 'saved_at'> => ({
   challenge_id: entry.challengeId,
   day: entry.day,
   deleted_at: entry.deletedAt ?? null,
+  easier: entry.easier ?? null,
   finished_at: entry.finishedAt ?? null,
   has_photo: Boolean(entry.photo) || entry.photoElsewhere === true,
   id: entry.id,
@@ -84,6 +86,7 @@ const toEntry = (row: Row): Entry => ({
   challengeId: row.challenge_id,
   day: row.day,
   ...(row.deleted_at !== null && { deletedAt: row.deleted_at }),
+  ...(row.easier !== null && { easier: row.easier }),
   ...(row.finished_at !== null && { finishedAt: row.finished_at }),
   id: row.id,
   ...(row.journey_id !== null && { journeyId: row.journey_id }),
@@ -126,6 +129,13 @@ export const fetchProfile = async (): Promise<Profile | undefined> => {
 
   return row ? { ...row.profile, updatedAt: row.updated_at } : undefined;
 };
+
+/**
+Whether the account still holds a backup. Leaving Stretch deletes all of it at
+once, together with the access that this asks about.
+*/
+export const hasBackup = async (): Promise<boolean> =>
+  open(await getClient().rpc('has_app_access', { app_id: 'stretch' })) === true;
 
 export const push = async (
   entries: Entry[],

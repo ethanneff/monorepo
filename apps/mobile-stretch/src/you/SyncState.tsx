@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { now } from '@/clock';
+import { getLocal, now } from '@/clock';
 import { tryToSync } from '@/data/account';
 import { useAccount } from '@/data/status';
 import { formatTime } from '@/reminders/formatTime';
@@ -7,15 +7,8 @@ import { count } from '@/today/count';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 
-const formatWhen = (time: number): string => {
-  if (now() - time < 60_000) {
-    return 'Just now';
-  }
-
-  const date = new Date(time);
-
-  return `At ${formatTime({ hour: date.getHours(), minute: date.getMinutes() })}`;
-};
+const formatWhen = (time: number): string =>
+  now() - time < 60_000 ? 'Just now' : `At ${formatTime(getLocal(time))}`;
 
 const getWaiting = (unsent: number): string =>
   unsent === 0

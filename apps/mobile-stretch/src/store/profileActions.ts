@@ -7,7 +7,6 @@ export const createProfileActions: Creator<ProfileActions> = (set) => ({
   answerLapse: (reason) => {
     set((state) => {
       state.lapse = reason;
-      state.offers.lapseAsked = true;
     });
   },
   answerRecap: (week, pace) => {
@@ -52,11 +51,21 @@ export const createProfileActions: Creator<ProfileActions> = (set) => ({
       state.profileUpdatedAt = getNextTime(state.profileUpdatedAt);
     });
   },
+  setPrefersEasier: (prefersEasier) => {
+    set((state) => {
+      state.prefersEasier = prefersEasier;
+      state.profileUpdatedAt = getNextTime(state.profileUpdatedAt);
+    });
+  },
   setReminder: (reminder) => {
     set((state) => {
       state.reminder = reminder;
+      state.reminderDraft = undefined;
       state.profileUpdatedAt = getNextTime(state.profileUpdatedAt);
     });
+  },
+  setReminderDraft: (reminder) => {
+    set({ reminderDraft: reminder });
   },
   setStartingPace: (pace) => {
     set((state) => {
@@ -69,6 +78,11 @@ export const createProfileActions: Creator<ProfileActions> = (set) => ({
   setStatistics: (statistics) => {
     set((state) => {
       state.settings.statistics = statistics;
+    });
+  },
+  showLapse: () => {
+    set((state) => {
+      state.offers.lapseShownFor = state.access?.subscription.endsAt;
     });
   },
   showOffer: (trigger) => {

@@ -1,6 +1,7 @@
+import { count as formatCount } from '@/today/count';
 import { categories as looks } from '@/ui/categories';
 import { type CategoryInsight, type Insights } from './getInsights';
-import { formatCount, formatLength } from './words';
+import { formatLength } from './words';
 
 type Finding = { detail: string; title: string };
 

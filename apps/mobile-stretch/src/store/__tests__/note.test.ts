@@ -8,7 +8,7 @@ const open = () => {
   const { saveNote } = store.getState().actions;
 
   store.setState({
-    drafts: { a: 'New words' },
+    drafts: { a: { note: 'New words' } },
     entries: {
       a: makeEntry('2026-12-20', { id: 'a', note: 'Old words', updatedAt: 5 }),
     },
@@ -31,12 +31,12 @@ describe('the note of a memory', () => {
     expect(phone.files.values().toArray().join(' ')).not.toContain('Old words');
   });
 
-  it('is gone when only spaces are left', () => {
+  it('is empty when only spaces are left, so no older one comes back', () => {
     const { saveNote, store } = open();
 
     saveNote('a', ' \n ');
 
-    expect(store.getState().entries.a.note).toBeUndefined();
+    expect(store.getState().entries.a.note).toBe('');
   });
 
   it('stays as it was when the phone can not save, with the new words kept', () => {
@@ -47,7 +47,9 @@ describe('the note of a memory', () => {
 
     expect(saveNote('a', 'New words')).toBe('notSaved');
     expect(store.getState().entries.a).toStrictEqual(before);
-    expect(store.getState().drafts).toStrictEqual({ a: 'New words' });
+    expect(store.getState().drafts).toStrictEqual({
+      a: { note: 'New words' },
+    });
 
     phone.failing.clear();
 

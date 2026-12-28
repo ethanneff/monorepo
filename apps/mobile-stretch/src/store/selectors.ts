@@ -1,8 +1,9 @@
 import { getChallenge } from '@/challenges/library';
-import { now as getNow } from '@/clock';
-import { addDays, getDay, getWeekStart } from '@/rules/days';
+import { getLocal } from '@/clock';
+import { addDays, getWeekStart } from '@/rules/days';
 import { isFinished } from '@/rules/entries';
-import { getMeter, getPoints } from '@/rules/points';
+import { getMeter, getNewDays } from '@/rules/meter';
+import { getPoints } from '@/rules/points';
 import { getStreak, type Streak } from '@/rules/streak';
 import { type Category, type Entry } from '@/types';
 import { hasDraft } from './entries';
@@ -83,32 +84,62 @@ const getCategoryPoints = remember(
   },
 );
 
+const isMain = ({ source }: Entry): boolean =>
+  source === 'daily' || source === 'journey';
+
+const compareLatest = (a: Entry, b: Entry): number => b.updatedAt - a.updatedAt;
+
 // The daily pick or a journey's day. One that was deleted after it was done
-// still counts, because the day has had its challenge.
+// still counts, because the day has had its challenge. An undone swap leaves two
+// open ones, and the one that was brought back changed last.
 export const selectToday = (
   { entries }: Pick<StretchState, 'entries'>,
   today: string,
 ): Entry | undefined => {
-  const found = Object.values(entries).filter(
-    ({ day, source, status }) =>
-      day === today &&
-      (source === 'daily' || source === 'journey') &&
-      status !== 'swapped',
-  );
+  const found = Object.values(entries)
+    .filter(
+      (entry) =>
+        entry.day === today && isMain(entry) && entry.status !== 'swapped',
+    )
+    .sort(compareLatest);
 
   return found.find(({ status }) => status === 'done') ?? found.at(0);
+};
+
+/**
+The challenge that was swapped away last on a day, while its swap can still be
+undone: until something is written or picked about the one that came instead.
+*/
+export const selectLastSwap = (
+  state: Pick<StretchState, 'drafts' | 'entries'>,
+  today: string,
+): Entry | undefined => {
+  const current = selectToday(state, today);
+  const last = Object.values(state.entries)
+    .filter(
+      (entry) =>
+        entry.day === today && isMain(entry) && entry.status === 'swapped',
+    )
+    .sort(compareLatest)
+    .at(0);
+
+  return current?.status === 'active' &&
+    !hasDraft(state, current.id) &&
+    current.source === last?.source &&
+    current.journeyId === last.journeyId
+    ? last
+    : undefined;
 };
 
 /** Every extra started today, in the order they were started. */
 export const selectExtras = (state: StretchState, today: string): Entry[] =>
   getExtras(state.entries, today);
 
-/** Open entries from earlier days that have a draft, newest first. */
-export const getOpenDrafts = ({
-  drafts,
-  entries,
-}: Pick<StretchState, 'drafts' | 'entries'>): Entry[] =>
-  findOpenDrafts(entries, drafts, getDay(getNow()));
+/** Open entries from before today that have a draft, newest first. */
+export const getOpenDrafts = (
+  { drafts, entries }: Pick<StretchState, 'drafts' | 'entries'>,
+  today: string,
+): Entry[] => findOpenDrafts(entries, drafts, today);
 
 /** Memories, newest first. */
 export const selectDone = (state: StretchState): Entry[] =>
@@ -121,18 +152,35 @@ export const selectCategoryPoints = (
   state: StretchState,
 ): Record<Category, number> => getCategoryPoints(state.entries);
 
-export const selectMeter = (state: StretchState, today: string): number =>
-  getMeter(Object.values(state.entries), today);
+/** How long the last 7 days with something new felt, or nothing yet. */
+export const selectMeter = (
+  state: StretchState,
+  today: string,
+): number | undefined => getMeter(Object.values(state.entries), today);
+
+/** How many of the last 7 days had something new. */
+export const selectNewDays = (state: StretchState, today: string): number =>
+  getNewDays(Object.values(state.entries), today);
+
+/**
+Whether the end of Stretch+ that the store knows of was shown already. Each end
+is shown once, so someone who comes back and leaves again hears of it again.
+*/
+export const selectLapseShown = ({
+  access,
+  offers,
+}: Pick<StretchState, 'access' | 'offers'>): boolean =>
+  offers.lapseShownFor !== undefined &&
+  offers.lapseShownFor === access?.subscription.endsAt;
 
 /** The week (its Monday) whose recap is waiting to be shown, if any. */
 export const selectRecapDue = (
   { entries, recapWeek = '' }: StretchState,
   now: number,
 ): string | undefined => {
-  const today = getDay(now);
+  const { day: today, hour } = getLocal(now);
   const start = getWeekStart(today);
-  const isReady =
-    today === addDays(start, SUNDAY) && new Date(now).getHours() >= RECAP_HOUR;
+  const isReady = today === addDays(start, SUNDAY) && hour >= RECAP_HOUR;
   const week = isReady ? start : addDays(start, -7);
   const isActive = Object.values(entries).some(
     (entry) =>

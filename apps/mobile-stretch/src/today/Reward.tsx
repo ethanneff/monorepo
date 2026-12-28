@@ -71,7 +71,7 @@ export const RewardScreen = ({ route }: ScreenProperties<'Reward'>) => {
         <RingMeter
           isOnGradient
           previous={reward.previousMeter}
-          value={reward.meter}
+          value={reward.meter ?? 0}
         />
       </GradientCard>
       <Row>

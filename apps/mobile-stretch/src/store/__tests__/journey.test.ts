@@ -113,7 +113,7 @@ describe('journeys', () => {
     const { actions } = store.getState();
     const { challengeId, id } = actions.openToday(false);
 
-    actions.saveDraft(id, 'Mine');
+    actions.saveDraft(id, { note: 'Mine' });
     actions.startJourney('courage', false);
 
     expect(actions.openToday(false).challengeId).toBe(challengeId);

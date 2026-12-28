@@ -5,6 +5,7 @@ import { type Challenge } from '@/challenges/types';
 import { now } from '@/clock';
 import { useAppNavigation } from '@/navigation/routes';
 import { getDay } from '@/rules/days';
+import { EXTRAS_A_DAY } from '@/rules/limits';
 import { selectExtras } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { type Category } from '@/types';
@@ -19,8 +20,6 @@ import { describeExtra } from './describeExtra';
 import { ExtrasToday } from './ExtrasToday';
 import { FilterChips } from './FilterChips';
 import { useExtras } from './useExtras';
-
-const MOST = 3;
 
 const kinds: { title: string; value: Category | undefined }[] = [
   { title: 'Any', value: undefined },
@@ -47,7 +46,7 @@ export const ExtrasPicker = () => {
   const [picked, setPicked] = useState<string>();
   const extras = useExtras({ category, minutes }, true);
   const chosen = extras.find(({ id }) => id === picked) ?? extras.at(0);
-  const left = MOST - started.length;
+  const left = EXTRAS_A_DAY - started.length;
 
   const choose = useCallback(
     ({ id }: Challenge) =>
@@ -100,7 +99,7 @@ export const ExtrasPicker = () => {
       <Words
         color="mutedForeground"
         title={
-          left === MOST
+          left === EXTRAS_A_DAY
             ? 'Take up to three a day, on top of today’s challenge.'
             : `You can take ${left} more today.`
         }

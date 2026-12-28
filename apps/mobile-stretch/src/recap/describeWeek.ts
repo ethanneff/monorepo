@@ -1,5 +1,6 @@
-import { formatCount, lengthWords } from '@/insights/words';
+import { lengthWords } from '@/insights/words';
 import { JOIN } from '@/memories/joinDate';
+import { count as formatCount } from '@/today/count';
 import { type Recap } from '@/types';
 import { type WeekDay } from './getWeekDays';
 

@@ -86,7 +86,7 @@ describe('reflect', () => {
 
     await write();
 
-    expect(useStretch.getState().drafts[id]).toBe('The kitchen');
+    expect(useStretch.getState().drafts[id].note).toBe('The kitchen');
 
     await screen.unmount();
     await open();

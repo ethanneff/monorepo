@@ -5,8 +5,8 @@ import { AccessibilityInfo } from 'react-native';
 import { getChallenge } from '@/challenges/library';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
 import { isFinished } from '@/rules/entries';
+import { findDraft, findEntry } from '@/store/entries';
 import { useStretch } from '@/store/store';
-import { type Entry } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
 import { confirm } from '@/ui/confirm';
 import { EmptyState } from '@/ui/EmptyState';
@@ -21,21 +21,11 @@ import { MemoryPhoto } from './MemoryPhoto';
 import { NoteEditor } from './NoteEditor';
 import { PhotoActions } from './PhotoActions';
 
-const findDraft = (
-  drafts: Record<string, string | undefined>,
-  id: string,
-): string | undefined => drafts[id];
-
-const findEntry = (
-  entries: Record<string, Entry | undefined>,
-  id: string,
-): Entry | undefined => entries[id];
-
 export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
   const { entryId } = route.params;
   const navigation = useAppNavigation();
-  const entry = useStretch(({ entries }) => findEntry(entries, entryId));
-  const draft = useStretch(({ drafts }) => findDraft(drafts, entryId));
+  const entry = useStretch((state) => findEntry(state, entryId));
+  const draft = useStretch((state) => findDraft(state, entryId)?.note);
   const [isEditing, setIsEditing] = useState(draft !== undefined);
 
   const handleEdit = useCallback(() => {
@@ -56,11 +46,13 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
       title: 'Delete this memory?',
     });
 
-    if (isSure) {
-      deleteMemory(entryId);
-      AccessibilityInfo.announceForAccessibility('Memory deleted');
-      navigation.goBack();
+    if (!isSure) {
+      return;
     }
+
+    deleteMemory(entryId);
+    AccessibilityInfo.announceForAccessibility('Memory deleted');
+    navigation.goBack();
   }, [entryId, navigation]);
 
   const handleBack = useCallback(() => {

@@ -14,7 +14,7 @@ import { FooterActions } from '@/ui/FooterActions';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
-import { explain } from './signInText';
+import { explainDeletion } from './signInText';
 import { clearExport } from './writeExport';
 
 export const DeleteAccountScreen = () => {
@@ -71,7 +71,7 @@ export const DeleteAccountScreen = () => {
             : 'Almost everything is deleted',
       });
     } catch (error) {
-      setProblem(`Nothing was deleted. ${explain(error, undefined, now())}`);
+      setProblem(explainDeletion(error, now()));
       setIsDeleting(false);
     }
   }, [hasAccount, navigation, place]);

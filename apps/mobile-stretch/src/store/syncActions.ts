@@ -3,6 +3,7 @@ import { type Entry } from '@/types';
 import { attempt } from './attempt';
 import { hasDraft } from './entries';
 import { isFromLater } from './migrate';
+import { getPhotoNames, removePhoto } from './photos';
 import { getProfile, mergeProfiles } from './profile';
 import { type Shelf } from './shelf';
 import {
@@ -40,10 +41,9 @@ export const createSyncActions =
   }: Input): Creator<SyncActions> =>
   (set, get) => {
     const show = (state: Partial<StretchState>): void => {
-      const { actions, settings } = get();
+      const { actions } = get();
 
-      // Statistics are the phone's setting, whoever uses it.
-      set({ ...makeState(), ...state, actions, settings }, true);
+      set({ ...makeState(), ...state, actions }, true);
     };
 
     /** Puts the owner's data away, so the phone can show someone else's. */
@@ -106,11 +106,21 @@ export const createSyncActions =
           (entry) => [entry.id, entry] as const,
         );
 
+        const next = Object.fromEntries(
+          all.filter(([, entry]) => !isFromLater(entry)),
+        );
+        // Words about a memory that was deleted elsewhere go with it.
+        const drafts = Object.fromEntries(
+          Object.entries(state.drafts).filter(
+            ([id]) =>
+              !Object.hasOwn(next, id) || next[id].deletedAt === undefined,
+          ),
+        );
+
         set({
           choices: merged.choices,
-          entries: Object.fromEntries(
-            all.filter(([, entry]) => !isFromLater(entry)),
-          ),
+          drafts,
+          entries: next,
           hidden: Object.fromEntries(
             all.filter(([, entry]) => isFromLater(entry)),
           ),
@@ -120,6 +130,7 @@ export const createSyncActions =
             finishedAt: state.onboarding.finishedAt ?? merged.finishedAt,
           },
           paces: merged.paces,
+          prefersEasier: merged.prefersEasier,
           profileUpdatedAt: merged.updatedAt,
           reminder: merged.reminder,
           seed: merged.seed,
@@ -129,6 +140,20 @@ export const createSyncActions =
             profile: profile?.updatedAt ?? synced.profile,
           },
         });
+
+        if (!isSaved()) {
+          return;
+        }
+
+        const kept = new Set(getPhotoNames(get()));
+
+        for (const name of getPhotoNames(state)) {
+          if (!kept.has(name)) {
+            attempt(() => {
+              removePhoto(name);
+            });
+          }
+        }
       },
       openAccount: (owner) => {
         const state = get();
@@ -160,6 +185,11 @@ export const createSyncActions =
             drafts: { ...theirs.drafts, ...found?.drafts },
             entries: { ...theirs.entries, ...found?.entries },
             hidden: { ...theirs.hidden, ...found?.hidden },
+            // What they answered last on this phone, before they signed in.
+            settings: {
+              statistics:
+                found?.settings.statistics ?? theirs.settings.statistics,
+            },
             synced: { entries: {}, profile: theirs.synced.profile },
           });
         } else {

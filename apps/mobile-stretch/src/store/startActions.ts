@@ -1,20 +1,15 @@
 import { randomUUID } from 'expo-crypto';
 import { getJourney } from '@/challenges/journeys';
 import { getChallenge } from '@/challenges/library';
-import { pickDaily } from '@/challenges/pick';
 import { now } from '@/clock';
 import { addDays, getDay } from '@/rules/days';
+import { EXTRAS_A_DAY } from '@/rules/limits';
 import { type Entry } from '@/types';
-import { findEntry, getNextTime, hasDraft } from './entries';
+import { getNextTime, hasDraft } from './entries';
 import { getProgress } from './journey';
+import { makeToday, pickToday, type Start } from './pickToday';
 import { selectExtras, selectToday } from './selectors';
-import { type Creator, type StartActions, type StretchState } from './types';
-
-const SWAPS_FREE = 1;
-const SWAPS_PLUS = 3;
-const EXTRAS_PLUS = 3;
-
-type Start = Pick<Entry, 'challengeId' | 'day' | 'journeyId' | 'source'>;
+import { type Creator, type StartActions } from './types';
 
 const makeEntry = (entry: Start): Entry => ({
   ...entry,
@@ -22,37 +17,6 @@ const makeEntry = (entry: Start): Entry => ({
   status: 'active',
   updatedAt: now(),
 });
-
-/**
-The day's challenge. Two phones of one person pick it apart from each other, so
-its id is the same on both, and it only counts as changed once they use it.
-*/
-const makeToday = ({ entries, seed }: StretchState, entry: Start): Entry => {
-  const earlier = Object.values(entries).filter(
-    ({ day, source }) =>
-      day === entry.day && (source === 'daily' || source === 'journey'),
-  ).length;
-
-  return {
-    ...entry,
-    id: `${seed}-${entry.day}-${earlier + 1}`,
-    status: 'active',
-    updatedAt: 0,
-  };
-};
-
-const pick = (
-  { choices, entries, seed }: StretchState,
-  today: string,
-): string => {
-  // The picker skips what was swapped today. Extras and the first challenge of
-  // today must not come back either.
-  const history = Object.values(entries).map((entry): Entry =>
-    entry.day === today ? { ...entry, status: 'swapped' } : entry,
-  );
-
-  return pickDaily({ choices, entries: history, seed, today }).id;
-};
 
 export const createStartActions: Creator<StartActions> = (set, get) => {
   const add = (entry: Entry): Entry => {
@@ -95,7 +59,7 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
 
       return add(
         makeToday(state, {
-          challengeId: next ?? pick(state, today),
+          challengeId: next ?? pickToday(state, today),
           day: today,
           ...(next === undefined
             ? { source: 'daily' }
@@ -119,7 +83,7 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
         return 'done';
       }
 
-      if (extras.length >= EXTRAS_PLUS) {
+      if (extras.length >= EXTRAS_A_DAY) {
         return 'limit';
       }
 
@@ -143,6 +107,7 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
         : add({
             ...first,
             challengeId,
+            easier: undefined,
             updatedAt: getNextTime(first.updatedAt),
           });
     },
@@ -185,56 +150,12 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
         if (entry && !isWaiting) {
           Object.assign(draft.entries[entry.id], {
             challengeId,
+            easier: undefined,
             journeyId: id,
             source: 'journey',
             updatedAt: getNextTime(entry.updatedAt),
           });
         }
-      });
-
-      return 'done';
-    },
-    swap: (id, isPlus, { discardDraft = false } = {}) => {
-      const old = findEntry(get(), id);
-
-      if (
-        old?.status !== 'active' ||
-        (old.source !== 'daily' && old.source !== 'journey')
-      ) {
-        return 'missing';
-      }
-
-      const { day, journeyId, source } = old;
-      const swaps = Object.values(get().entries).filter(
-        (entry) => entry.day === day && entry.status === 'swapped',
-      ).length;
-
-      if (swaps >= SWAPS_PLUS) {
-        return 'limit';
-      }
-
-      if (!isPlus && swaps >= SWAPS_FREE) {
-        return 'needsPlus';
-      }
-
-      if (!discardDraft && hasDraft(get(), id)) {
-        return 'hasDraft';
-      }
-
-      const fresh = makeToday(get(), {
-        challengeId: pick(get(), day),
-        day,
-        source,
-        ...(journeyId && { journeyId }),
-      });
-
-      set((state) => {
-        Object.assign(state.entries[id], {
-          status: 'swapped',
-          updatedAt: getNextTime(old.updatedAt),
-        });
-        Reflect.deleteProperty(state.drafts, id);
-        state.entries[fresh.id] = fresh;
       });
 
       return 'done';

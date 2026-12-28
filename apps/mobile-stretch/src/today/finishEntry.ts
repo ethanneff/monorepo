@@ -8,9 +8,14 @@ import { useStretch } from '@/store/store';
 import { type Actions } from '@/store/types';
 import { type Rating } from '@/types';
 
-type Answer = { longer?: Rating; note: string; photo?: string };
+type Answer = {
+  easier?: boolean;
+  longer?: Rating;
+  note: string;
+  photo?: string;
+};
 
-type Result = 'again' | ReturnType<Actions['finish']>;
+type Result = ReturnType<Actions['finish']>;
 
 const run = async (task: () => Promise<void>): Promise<void> => {
   try {
@@ -20,15 +25,13 @@ const run = async (task: () => Promise<void>): Promise<void> => {
   }
 };
 
-/** Finishes a challenge, counts it, and says `again` after a second quick tap. */
+/**
+Finishes a challenge and counts it. `again` comes after a second quick tap. After
+`joined` another phone finished it first, and counted it.
+*/
 export const finishEntry = (id: string, answer: Answer): Result => {
   const { actions, ...state } = useStretch.getState();
   const entry = findEntry(state, id);
-
-  if (entry?.status === 'done') {
-    return 'again';
-  }
-
   const result = actions.finish(id, answer);
 
   if (!entry || result !== 'done') {

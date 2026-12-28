@@ -45,4 +45,80 @@ describe('mergeEntries', () => {
 
     expect(merged).toMatchObject({ note: 'There', photo: 'a.png' });
   });
+
+  it.each([
+    { here: 1, there: 9 },
+    { here: 5, there: 5 },
+    { here: 9, there: 1 },
+  ])(
+    'keeps what was done over a swap, on either side ($here, $there)',
+    ({ here, there }) => {
+      const done = make({ longer: 4, note: 'Mine' });
+      const swapped = make({ status: 'swapped' });
+
+      const [fromHere] = mergeEntries(
+        [{ ...done, updatedAt: here }],
+        [{ ...swapped, updatedAt: there }],
+      );
+      const [fromThere] = mergeEntries(
+        [{ ...swapped, updatedAt: here }],
+        [{ ...done, updatedAt: there }],
+      );
+
+      expect(fromHere).toMatchObject({ note: 'Mine', status: 'done' });
+      // The account still has the swap, so this has to be sent.
+      expect(fromHere.updatedAt).not.toBe(there);
+      expect(fromThere).toMatchObject({
+        note: 'Mine',
+        status: 'done',
+        updatedAt: there,
+      });
+    },
+  );
+
+  it('keeps a deleted memory deleted, though an open copy is newer', () => {
+    const deleted = make({ deletedAt: 1, updatedAt: 1 });
+    const open = make({ status: 'active', updatedAt: 5 });
+
+    expect(mergeEntries([open], [deleted])[0].deletedAt).toBe(1);
+    expect(mergeEntries([deleted], [open])[0].deletedAt).toBe(1);
+  });
+
+  describe('of two finished copies', () => {
+    const written = make({ longer: 4, note: 'Written', updatedAt: 1 });
+    const bare = make({ updatedAt: 2 });
+
+    it('never drops a note or an answer for a copy without one', () => {
+      const [here] = mergeEntries([written], [bare]);
+      const [there] = mergeEntries([bare], [written]);
+
+      expect(here).toMatchObject({ longer: 4, note: 'Written' });
+      expect(there).toMatchObject({ longer: 4, note: 'Written' });
+      // Neither is what the account has, so both are sent.
+      expect(here.updatedAt).toBeGreaterThan(2);
+      expect(there.updatedAt).not.toBe(1);
+    });
+
+    it('keeps a note empty that someone emptied', () => {
+      const emptied = make({ note: '', updatedAt: 2 });
+
+      expect(mergeEntries([written], [emptied])[0].note).toBe('');
+      expect(mergeEntries([emptied], [written])[0].note).toBe('');
+    });
+
+    it('takes nothing over from or into a deleted one', () => {
+      const deleted = make({ deletedAt: 2, updatedAt: 2 });
+      const [merged] = mergeEntries(
+        [{ ...written, photo: 'a.png' }],
+        [deleted],
+      );
+
+      expect(merged).toMatchObject({ deletedAt: 2, updatedAt: 2 });
+      expect([merged.longer, merged.note, merged.photo]).toStrictEqual([
+        undefined,
+        undefined,
+        undefined,
+      ]);
+    });
+  });
 });

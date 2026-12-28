@@ -110,7 +110,6 @@ const writeDay = ({ daysAgo, isRecapWaiting = false }: Day): void => {
     },
     entries: Object.fromEntries(entries.map((entry) => [entry.id, entry])),
     offers: {
-      lapseAsked: false,
       lastShownOn: first.day,
       recapShown: !isRecapWaiting && first.day <= lastWeek,
     },
@@ -123,7 +122,15 @@ const writeDay = ({ daysAgo, isRecapWaiting = false }: Day): void => {
 };
 
 const startOver = (): void => {
-  useStretch.getState().actions.removeAll();
+  const { actions, settings } = useStretch.getState();
+
+  actions.removeAll();
+
+  // A scenario is another state of the same person.
+  if (settings.statistics !== undefined) {
+    actions.setStatistics(settings.statistics);
+  }
+
   resetClock();
 };
 

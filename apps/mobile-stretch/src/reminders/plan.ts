@@ -1,5 +1,6 @@
 import { type OneTimeReminder, type Subscription } from '@shared/services';
 import { getChallenge } from '@/challenges/library';
+import { getLocal, getTimeAt } from '@/clock';
 import { getCancelTime } from '@/plus/storeName';
 import { addDays, getDay } from '@/rules/days';
 import { isFinished } from '@/rules/entries';
@@ -22,12 +23,6 @@ export const DAILY = 'day-';
 export const TRIAL = 'trial';
 
 type Time = NonNullable<StretchState['reminder']>;
-
-const getTime = (day: string, { hour, minute }: Time): number => {
-  const [year, month, date] = day.split('-').map(Number);
-
-  return new Date(year, month - 1, date, hour, minute).getTime();
-};
 
 const getKind = (entries: Entry[], day: string): string | undefined => {
   const memory = entries.find(
@@ -62,7 +57,7 @@ export const planReminders = ({
 }): OneTimeReminder[] => {
   const today = getDay(now);
   const isOver =
-    getTime(today, reminder) <= now ||
+    getTimeAt(today, reminder) <= now ||
     entries.some((entry) => entry.day === today && isFinished(entry));
   const first = isOver ? addDays(today, 1) : today;
 
@@ -70,7 +65,7 @@ export const planReminders = ({
     const day = addDays(first, index);
 
     return {
-      at: getTime(day, reminder),
+      at: getTimeAt(day, reminder),
       id: `${DAILY}${day}`,
       ...(index === DAYS - 1 ? lastDay : getText(entries, day)),
     };
@@ -100,26 +95,27 @@ export const planTrialReminder = ({
     return undefined;
   }
 
-  const date = new Date(endsAt);
+  const { day: end, ...clock } = getLocal(endsAt);
+  const notice = addDays(end, -TRIAL_NOTICE_DAYS);
+  const evening = { hour: LATEST_HOUR, minute: 0 };
+  const at = (() => {
+    if (clock.hour < EARLIEST_HOUR) {
+      return getTimeAt(addDays(notice, -1), evening);
+    }
 
-  date.setDate(date.getDate() - TRIAL_NOTICE_DAYS);
+    return getTimeAt(notice, clock.hour < LATEST_HOUR ? clock : evening);
+  })();
 
-  if (date.getHours() < EARLIEST_HOUR) {
-    date.setDate(date.getDate() - 1);
-    date.setHours(LATEST_HOUR, 0, 0, 0);
-  } else if (date.getHours() >= LATEST_HOUR) {
-    date.setHours(LATEST_HOUR, 0, 0, 0);
-  }
-
-  const day = new Date(endsAt).toLocaleDateString('en-US', {
+  const day = new Date(`${end}T00:00:00Z`).toLocaleDateString('en-US', {
     day: 'numeric',
     month: 'long',
+    timeZone: 'UTC',
     weekday: 'long',
   });
 
-  return date.getTime() > now
+  return at > now
     ? {
-        at: date.getTime(),
+        at,
         body: `Then your paid plan starts. To keep it, do nothing. To cancel, open You in Stretch ${getCancelTime()}.`,
         id: TRIAL,
         title: `Your free trial ends ${day}`,

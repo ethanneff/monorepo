@@ -1,5 +1,5 @@
 import { addDays, getWeekStart } from '@/rules/days';
-import { isFinished } from '@/rules/entries';
+import { getLength, isFinished } from '@/rules/entries';
 import { type Entry, type Rating } from '@/types';
 
 export type WeekDay = {
@@ -9,7 +9,6 @@ export type WeekDay = {
   state: 'ahead' | 'before' | 'done' | 'rest' | 'today';
 };
 
-const UNANSWERED: Rating = 3;
 const MOST_WEEKS = 5;
 
 const getDays = (entries: Entry[], monday: string, today: string) => {
@@ -25,7 +24,7 @@ const getDays = (entries: Entry[], monday: string, today: string) => {
     const day = addDays(monday, index);
     const [longest] = finished
       .filter((entry) => entry.day === day)
-      .map(({ longer = UNANSWERED }) => longer)
+      .map((entry) => getLength(entry))
       .sort((a, b) => b - a) as (Rating | undefined)[];
 
     return longest === undefined

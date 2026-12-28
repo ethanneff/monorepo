@@ -54,7 +54,7 @@ export const Progress = () => {
         <RingMeter
           isOnGradient
           size="small"
-          value={meter}
+          value={meter ?? 0}
         />
       </GradientCard>
       <Row

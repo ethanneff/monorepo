@@ -1,4 +1,5 @@
-import { addDays, getWeekStart } from '@/rules/days';
+import { addDays } from '@/rules/days';
+import { getNearWeek } from '@/rules/weeks';
 
 const format = (day: string, parts: Intl.DateTimeFormatOptions): string =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
@@ -8,10 +9,9 @@ const format = (day: string, parts: Intl.DateTimeFormatOptions): string =>
 
 /** "This week", "Last week", or "December 7 to 13". The week is its Monday. */
 export const formatWeek = (week: string, today: string): string => {
-  const current = getWeekStart(today);
+  const near = getNearWeek(week, today);
 
-  if (week === current) return 'This week';
-  if (week === addDays(current, -7)) return 'Last week';
+  if (near) return near;
 
   const end = addDays(week, 6);
   const isSameYear = week.slice(0, 4) === end.slice(0, 4);

@@ -60,8 +60,6 @@ describe('selectors', () => {
   it('finds open entries from earlier days with a draft, newest first', () => {
     expect.assertions(3);
 
-    jest.useFakeTimers({ now: at(monday) });
-
     const open = { status: 'active' } as const;
     const older = makeEntry('2026-12-20', { ...open, source: 'extra' });
     const newer = makeEntry(sunday, open);
@@ -73,22 +71,23 @@ describe('selectors', () => {
     const state = {
       ...makeState(...all),
       drafts: {
-        [blank.id]: ' ',
-        [current.id]: 'Today',
-        [newer.id]: 'Newer',
-        [older.id]: 'Older',
-        [swapped.id]: 'Gone',
+        [blank.id]: { note: ' ' },
+        [current.id]: { note: 'Today' },
+        [newer.id]: { longer: 4 as const },
+        [older.id]: { photo: 'a.png' },
+        [swapped.id]: { note: 'Gone' },
       },
     };
 
     const later = { ...state, seed: 'x' };
 
-    expect(getOpenDrafts(state)).toStrictEqual([newer, older]);
-    expect(getOpenDrafts(later)).toBe(getOpenDrafts(state));
-
-    jest.setSystemTime(at('2026-12-29'));
-
-    expect(getOpenDrafts(state)).toStrictEqual([current, newer, older]);
+    expect(getOpenDrafts(state, monday)).toStrictEqual([newer, older]);
+    expect(getOpenDrafts(later, monday)).toBe(getOpenDrafts(state, monday));
+    expect(getOpenDrafts(state, '2026-12-29')).toStrictEqual([
+      current,
+      newer,
+      older,
+    ]);
   });
 
   it('lists today’s extras', () => {
@@ -149,7 +148,7 @@ describe('selectors', () => {
     expect.assertions(4);
 
     const state = makeState(makeEntry(monday));
-    const later = { ...state, drafts: { a: 'b' } };
+    const later = { ...state, drafts: { a: { note: 'b' } } };
 
     expect(selectDone(later)).toBe(selectDone(state));
     expect(selectStreak(later, monday)).toBe(selectStreak(state, monday));

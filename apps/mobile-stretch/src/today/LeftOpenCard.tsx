@@ -41,10 +41,12 @@ export const LeftOpenCard = ({ entry, hasDraft, onLetGo }: Properties) => {
       title: 'Delete this note?',
     });
 
-    if (isSure) {
-      useStretch.getState().actions.saveDraft(id, '');
-      onLetGo(id);
+    if (!isSure) {
+      return;
     }
+
+    useStretch.getState().actions.discardDraft(id);
+    onLetGo(id);
   }, [hasDraft, id, onLetGo]);
 
   return (

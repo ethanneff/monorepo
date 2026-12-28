@@ -7,6 +7,8 @@ export type Entry = {
   challengeId: string;
   day: string;
   deletedAt?: number;
+  /** They did the easier version. While it is open, whether that one shows. */
+  easier?: boolean;
   finishedAt?: number;
   id: string;
   /** The journey this was a day of. */

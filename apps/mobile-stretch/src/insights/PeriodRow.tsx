@@ -1,6 +1,7 @@
+import { count as formatCount } from '@/today/count';
 import { BarRow } from './BarRow';
 import { type Period } from './getInsights';
-import { formatCount, formatLength } from './words';
+import { formatLength } from './words';
 
 type Properties = {
   /** Such as "Last week" or "December". */

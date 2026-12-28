@@ -203,7 +203,7 @@ describe('today', () => {
       const { actions } = store.getState();
       const { id } = actions.openToday(false);
 
-      actions.saveDraft(id, 'Mine');
+      actions.saveDraft(id, { note: 'Mine' });
 
       const { drafts, entries } = store.getState();
 
@@ -220,13 +220,13 @@ describe('today', () => {
       const { actions } = store.getState();
       const { id } = actions.openToday(false);
 
-      actions.saveDraft(id, ' ');
+      actions.saveDraft(id, { note: ' ' });
 
       expect(actions.swap(id, false)).toBe('done');
 
       const next = actions.openToday(false);
 
-      actions.saveDraft(next.id, 'Mine');
+      actions.saveDraft(next.id, { note: 'Mine' });
 
       expect(actions.swap(next.id, false)).toBe('needsPlus');
     });

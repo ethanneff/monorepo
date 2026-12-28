@@ -1,4 +1,5 @@
-import { addDays, getWeekStart } from '@/rules/days';
+import { addDays } from '@/rules/days';
+import { getNearWeek } from '@/rules/weeks';
 import { selectRecapDue } from '@/store/selectors';
 import { type Pace, type StretchState } from '@/store/types';
 
@@ -22,13 +23,8 @@ export const findAnswer = (paces: Pace[], week: string): Pace | undefined => {
 "This week", "Last week", or "That week". A recap can open on the Sunday that
 ends its week, when "last week" would be the one before.
 */
-export const getWeekName = (week: string, today: string): string => {
-  const current = getWeekStart(today);
-
-  if (week === current) return 'This week';
-
-  return week === addDays(current, -7) ? 'Last week' : 'That week';
-};
+export const getWeekName = (week: string, today: string): string =>
+  getNearWeek(week, today) ?? 'That week';
 
 export const getQuestion = (week: string, today: string): string =>
   `How fast did ${getWeekName(week, today).toLowerCase()} go by?`;

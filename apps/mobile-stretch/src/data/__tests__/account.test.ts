@@ -7,7 +7,8 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { supabase } from '@/testing/accountServices';
+import { Image } from 'expo-image';
+import { services, supabase } from '@/testing/accountServices';
 import { clearBackend } from '@/testing/backend';
 import { standIn } from '@/testing/purchases';
 import { deleteEverything } from '../account';
@@ -57,7 +58,43 @@ describe('deleting an account', () => {
     await enter('ann@example.com');
     standIn.set('offline');
 
-    await expect(deleteEverything(true)).rejects.toThrow('');
+    await expect(deleteEverything(true)).rejects.toMatchObject({
+      backup: 'kept',
+    });
     expect(getNotes()).toStrictEqual(['Still here']);
+  });
+
+  it.each([
+    { backup: 'gone', next: 'free', when: 'the server fails after it' },
+    { backup: 'unknown', next: 'offline', when: 'the answer is lost' },
+  ] as const)('says that the backup is $backup when $when', async (row) => {
+    const { backup, next } = row;
+
+    write('Still here');
+    await enter('ann@example.com');
+    jest.spyOn(services.auth, 'deleteAccount').mockImplementation(async () => {
+      await supabase.functions.invoke('delete-account', { body: {} });
+      standIn.set(next);
+
+      throw new Error('500');
+    });
+
+    await expect(deleteEverything(true)).rejects.toMatchObject({ backup });
+    expect(getNotes()).toStrictEqual(['Still here']);
+
+    // Trying again finishes it.
+    jest.restoreAllMocks();
+    standIn.set('free');
+
+    await expect(deleteEverything(true)).resolves.toBe('done');
+    expect(getNotes()).toStrictEqual([]);
+  });
+
+  it('says so when copies of photos could not be deleted', async () => {
+    write('Gone soon');
+    jest.mocked(Image.clearDiskCache).mockResolvedValueOnce(false);
+
+    await expect(deleteEverything(false)).resolves.toBe('failed');
+    expect(getNotes()).toStrictEqual([]);
   });
 });

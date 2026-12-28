@@ -1,4 +1,5 @@
-import { addDays, getDay } from '@/rules/days';
+import { getLocal } from '@/clock';
+import { addDays } from '@/rules/days';
 import { getOpenDrafts, selectToday } from '@/store/selectors';
 import { type StretchState } from '@/store/types';
 import { type Entry } from '@/types';
@@ -13,17 +14,18 @@ export const getLeftOpen = (
   state: Pick<StretchState, 'drafts' | 'entries'>,
   now: number,
 ): LeftOpen | undefined => {
-  const [draft] = getOpenDrafts(state) as (Entry | undefined)[];
+  const { day: today, hour } = getLocal(now);
+  const [draft] = getOpenDrafts(state, today) as (Entry | undefined)[];
 
   if (draft) {
     return { entry: draft, hasDraft: true };
   }
 
-  if (new Date(now).getHours() >= NIGHT_ENDS) {
+  if (hour >= NIGHT_ENDS) {
     return undefined;
   }
 
-  const entry = selectToday(state, addDays(getDay(now), -1));
+  const entry = selectToday(state, addDays(today, -1));
 
   return entry?.status === 'active' ? { entry, hasDraft: false } : undefined;
 };

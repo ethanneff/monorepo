@@ -1,6 +1,6 @@
 import { CommonActions } from '@react-navigation/native';
 import { notificationAsync, NotificationFeedbackType } from 'expo-haptics';
-import { Fragment, useCallback, useMemo, useState } from 'react';
+import { Fragment, useCallback, useMemo, useRef, useState } from 'react';
 import { getChallenge } from '@/challenges/library';
 import { now } from '@/clock';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
@@ -24,7 +24,7 @@ const getArrival = (id: string) => {
 
   return {
     challenge: entry && getChallenge(entry.challengeId),
-    draft: findDraft(state, id) ?? '',
+    draft: findDraft(state, id)?.note ?? '',
     isOpen: entry?.status === 'active',
     question:
       entry?.day === getDay(now())
@@ -54,29 +54,38 @@ export const ReflectScreen = ({ route }: ScreenProperties<'Reflect'>) => {
   const [note, setNote] = useState(draft);
   const [problem, setProblem] = useState<Problem>();
   const { uri: photo, ...photoTools } = usePhoto();
+  const isLeavingRef = useRef(false);
 
   const handleNote = useCallback(
     (text: string) => {
       setNote(text);
-      useStretch.getState().actions.saveDraft(entryId, text);
+      useStretch.getState().actions.saveDraft(entryId, { note: text });
     },
     [entryId],
   );
 
   const save = useCallback(
     (keptPhoto: string | undefined) => {
-      const result = finishEntry(entryId, { longer, note, photo: keptPhoto });
-
-      if (result === 'again') {
+      // A second quick tap comes before the screen changes.
+      if (isLeavingRef.current) {
         return;
       }
 
-      if (result !== 'done') {
+      const result = finishEntry(entryId, { longer, note, photo: keptPhoto });
+
+      if (
+        result === 'missing' ||
+        result === 'notSaved' ||
+        result === 'photoFailed'
+      ) {
         setProblem(result);
 
         return;
       }
 
+      // Another phone can have finished it while this was open. The day is then
+      // saved all the same.
+      isLeavingRef.current = true;
       void buzz();
       // Going back from the reward leads to Today, not to a finished form.
       navigation.dispatch((state) =>

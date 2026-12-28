@@ -16,6 +16,7 @@ const today = '2026-12-28';
 const profile: Profile = {
   choices: { comfort: 3, exclusions: ['spending'], interests: ['social'] },
   paces: [{ day: '2026-12-01', pace: 5 }],
+  prefersEasier: true,
   reminder: { hour: 7, minute: 30 },
   seed: 'theirs',
   updatedAt: at(today, 12),
@@ -130,7 +131,7 @@ describe('changes and other phones', () => {
     expect.assertions(2);
 
     const mine = makeEntry(today, { id: 'a', photo: 'a.png' });
-    const drafts = { a: 'Still writing' };
+    const drafts = { a: { note: 'Still writing' } };
 
     store.setState({ drafts, entries: { a: mine } });
     store.getState().actions.mergeRemote({
@@ -144,7 +145,8 @@ describe('changes and other phones', () => {
 
     expect(store.getState().drafts).toStrictEqual(drafts);
     expect([entries.a, entries.b.photo]).toStrictEqual([
-      { ...mine, note: 'There', updatedAt: 9 },
+      // The account does not know of the photo yet, so this is sent.
+      { ...mine, note: 'There', updatedAt: 10 },
       undefined,
     ]);
   });

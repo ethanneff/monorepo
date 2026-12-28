@@ -22,6 +22,7 @@ const theirs: Profile = {
     { day: '2026-12-01', pace: 5 },
     { day: '2026-12-13', pace: 3 },
   ],
+  prefersEasier: true,
   seed: 'theirs',
   updatedAt: 10,
 };

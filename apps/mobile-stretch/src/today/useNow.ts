@@ -1,15 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
-import { now } from '@/clock';
+import { getLocal, now } from '@/clock';
 import { useAppNavigation } from '@/navigation/routes';
 
-const getNextHour = (time: number): number => {
-  const date = new Date(time);
+const MINUTE = 60_000;
 
-  date.setHours(date.getHours() + 1, 0, 0, 0);
-
-  return date.getTime();
-};
+const getNextHour = (time: number): number =>
+  (Math.floor(time / MINUTE) + 60 - getLocal(time).minute) * MINUTE;
 
 /**
 The time, kept fresh each hour, when the app comes to the front, and when the

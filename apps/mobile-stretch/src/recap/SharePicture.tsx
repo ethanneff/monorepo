@@ -12,6 +12,7 @@ import {
   // eslint-disable-next-line no-restricted-imports
   View as NativeView,
   PixelRatio,
+  Platform,
   // The shared package has no wrapper for these two.
   // eslint-disable-next-line no-restricted-imports
   useWindowDimensions,
@@ -19,7 +20,8 @@ import {
 import { captureRef } from 'react-native-view-shot';
 import { track } from '@/analytics';
 import { getChallenge } from '@/challenges/library';
-import { getPhotoUri } from '@/store/photos';
+import { attempt } from '@/store/attempt';
+import { clearCopies, getPhotoUri, holdShared } from '@/store/photos';
 import { ActionButton } from '@/ui/ActionButton';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
@@ -34,6 +36,7 @@ const RADIUS = 20;
 const PREVIEW_SHARE = 0.72;
 /** In pixels, as wide as a story, on every phone. */
 const PICTURE_WIDTH = 1080;
+const FILE_NAME = 'my-week-with-stretch.jpg';
 
 export const SharePicture = ({ recap }: { readonly recap: RecapWeek }) => {
   const { activeDays, bestEntry, categories, days, name } = recap;
@@ -61,16 +64,22 @@ export const SharePicture = ({ recap }: { readonly recap: RecapWeek }) => {
 
     try {
       const uri = await captureRef(pictureRef, {
-        fileName: 'my-week-with-stretch',
         format: 'jpg',
         quality: 0.95,
       });
 
-      await shareAsync(uri, {
+      await shareAsync(holdShared(uri, FILE_NAME), {
         dialogTitle: 'Share your week',
         mimeType: 'image/jpeg',
         UTI: 'public.jpeg',
       });
+
+      // An app on Android can still be reading it. There the next picture, the
+      // next start, or deleting everything removes it.
+      if (Platform.OS === 'ios') {
+        attempt(clearCopies);
+      }
+
       track('recap_shared', { active_days: activeDays });
       setState('idle');
     } catch {

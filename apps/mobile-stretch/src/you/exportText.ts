@@ -1,10 +1,15 @@
 import { getChallenge } from '@/challenges/library';
+import { getLevel } from '@/rules/points';
+import { findDraft, getEntryText, hasDraft } from '@/store/entries';
+import { selectCategoryPoints, selectStreak } from '@/store/selectors';
 import { type StretchState } from '@/store/types';
+import { count } from '@/today/count';
 import { type Category, type Rating } from '@/types';
 import { categories } from '@/ui/categories';
 
 export type ExportDay = {
   category?: Category;
+  /** The version they did, or were shown. */
   challenge: string;
   day: string;
   /** Words that were not saved as a note yet. */
@@ -18,50 +23,80 @@ export type ExportDay = {
   photo?: string;
 };
 
+/** What someone built up, as You shows it. */
+export type Totals = {
+  daysInAll: number;
+  daysInARow: number;
+  level: number;
+  longestRun: number;
+  points: number;
+  pointsByKind: Record<Category, number>;
+};
+
+export const getTotals = (state: StretchState, today: string): Totals => {
+  const { current, longest, total } = selectStreak(state, today);
+  const pointsByKind = selectCategoryPoints(state);
+  const points = Object.values(pointsByKind).reduce((all, one) => all + one, 0);
+
+  return {
+    daysInAll: total,
+    daysInARow: current,
+    level: getLevel(points).level,
+    longestRun: longest,
+    points,
+    pointsByKind,
+  };
+};
+
 export const getExportDays = (
-  { drafts, entries }: Pick<StretchState, 'drafts' | 'entries'>,
+  state: Pick<StretchState, 'drafts' | 'entries' | 'prefersEasier'>,
   hasPhoto: (name: string) => boolean,
 ): ExportDay[] =>
-  Object.values(entries)
+  Object.values(state.entries)
     .filter(
       ({ deletedAt, id, status }) =>
-        deletedAt === undefined &&
-        (status === 'done' || Object.hasOwn(drafts, id)),
+        deletedAt === undefined && (status === 'done' || hasDraft(state, id)),
     )
     .sort(
       (a, b) =>
         b.day.localeCompare(a.day) || (b.finishedAt ?? 0) - (a.finishedAt ?? 0),
     )
-    .map(
-      ({ challengeId, day, finishedAt, id, longer, note, photo, status }) => {
-        const challenge = getChallenge(challengeId);
+    .map((entry) => {
+      const { challengeId, day, finishedAt, id, status } = entry;
+      const draft = findDraft(state, id);
+      const photo = entry.photo ?? draft?.photo;
 
-        return {
-          category: challenge?.category,
-          challenge: challenge?.text ?? challengeId,
-          day,
-          draft: Object.hasOwn(drafts, id) ? drafts[id] : undefined,
-          feltLonger: longer,
-          finished: status === 'done',
-          finishedAt:
-            finishedAt === undefined
-              ? undefined
-              : new Date(finishedAt).toISOString(),
-          note,
-          photo: photo && hasPhoto(photo) ? `photos/${photo}` : undefined,
-        };
-      },
-    );
+      return {
+        category: getChallenge(challengeId)?.category,
+        challenge: getEntryText(entry, state.prefersEasier) ?? challengeId,
+        day,
+        draft: draft?.note,
+        feltLonger: entry.longer ?? draft?.longer,
+        finished: status === 'done',
+        finishedAt:
+          finishedAt === undefined
+            ? undefined
+            : new Date(finishedAt).toISOString(),
+        note: entry.note === '' ? undefined : entry.note,
+        photo: photo && hasPhoto(photo) ? `photos/${photo}` : undefined,
+      };
+    });
 
 /** Everything as data, for another app or a careful look. */
-export const makeData = (state: StretchState, days: ExportDay[]): string =>
+export const makeData = (
+  state: StretchState,
+  days: ExportDay[],
+  totals: Totals,
+): string =>
   JSON.stringify(
     {
       choices: state.choices,
       days,
       howFastWeeksWent: state.paces.map(({ day, pace }) => ({ day, pace })),
       journey: state.journey,
+      prefersEasierVersions: state.prefersEasier,
       reminder: state.reminder,
+      totals,
       whyYouLeftStretchPlus: state.lapse,
     },
     null,
@@ -123,10 +158,29 @@ const makeArticle = ({
     .filter((line) => line !== '')
     .join('\n');
 
+const makeTotals = ({
+  daysInAll,
+  daysInARow,
+  level,
+  longestRun,
+  points,
+  pointsByKind,
+}: Totals): string =>
+  [
+    `<p>Level ${level}, with ${count(points, 'point')}. ${count(daysInAll, 'day')} in all, ${daysInARow} in a row now, and ${longestRun} in the longest run.</p>`,
+    `<p class="quiet">${(Object.keys(categories) as Category[])
+      .map(
+        (kind) =>
+          `${categories[kind].title}: ${count(pointsByKind[kind], 'point')}`,
+      )
+      .join(' · ')}</p>`,
+  ].join('\n');
+
 /** The same as a page anyone can open and read. */
 export const makePage = (
   days: ExportDay[],
   today: string,
+  totals: Totals,
 ): string => `<!doctype html>
 <html lang="en">
 <head>
@@ -139,6 +193,7 @@ export const makePage = (
 <body>
 <h1>Your days in Stretch</h1>
 <p class="quiet">Exported on ${formatDay(today)}. ${days.length === 1 ? '1 entry' : `${days.length} entries`}, newest first.</p>
+${makeTotals(totals)}
 ${days.map((day) => makeArticle(day)).join('\n')}
 </body>
 </html>

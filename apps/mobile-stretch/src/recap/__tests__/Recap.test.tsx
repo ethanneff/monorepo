@@ -7,6 +7,7 @@ import {
   jest,
 } from '@jest/globals';
 import { render, screen, userEvent } from '@testing-library/react-native';
+import { Directory, File, Paths } from 'expo-file-system';
 import { shareAsync } from 'expo-sharing';
 import { captureRef } from 'react-native-view-shot';
 import { services } from '@/services';
@@ -222,6 +223,7 @@ describe('recap', () => {
     });
 
     it('is shared once, and only its number of days is counted', async () => {
+      new File('file:///phone/capture.png').writeSync('picture');
       setBest({ note: secret });
       await open('share');
       await press(/^Add my note/u, 'switch');
@@ -229,13 +231,23 @@ describe('recap', () => {
 
       expect(captureRef).toHaveBeenCalledTimes(1);
       expect(shareAsync).toHaveBeenCalledWith(
-        'file:///phone/capture.png',
+        'file:///phone/cache/shared/my-week-with-stretch.jpg',
         expect.objectContaining({ mimeType: 'image/jpeg' }),
       );
       expect(track.mock.calls).toStrictEqual([
         ['recap_shared', expect.objectContaining({ active_days: 6 })],
       ]);
       expect(JSON.stringify(track.mock.calls)).not.toContain(secret);
+    });
+
+    it('leaves no copy, which can hold a note', async () => {
+      new File('file:///phone/capture.png').writeSync('picture');
+      await open('share');
+      await press('Share this picture');
+
+      expect(shareAsync).toHaveBeenCalledTimes(1);
+      expect(new File('file:///phone/capture.png').exists).toBe(false);
+      expect(new Directory(Paths.cache, 'shared').exists).toBe(false);
     });
 
     it('says so when it could not be made', async () => {

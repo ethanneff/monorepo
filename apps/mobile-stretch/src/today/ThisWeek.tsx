@@ -67,7 +67,7 @@ export const ThisWeek = ({ day }: { readonly day: string }) => {
       />
       <RingMeter
         size="small"
-        value={meter}
+        value={meter ?? 0}
       />
     </View>
   );

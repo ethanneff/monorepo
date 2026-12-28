@@ -7,7 +7,6 @@ const today = '2026-12-28';
 const makeOffers = (
   offers: Partial<StretchState['offers']> = {},
 ): StretchState['offers'] => ({
-  lapseAsked: false,
   recapShown: false,
   ...offers,
 });

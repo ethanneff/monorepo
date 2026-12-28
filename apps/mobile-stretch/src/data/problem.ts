@@ -12,7 +12,7 @@ const networkWords = ['network request failed', 'failed to fetch', 'timed out'];
 
 /** What went wrong with an account, in terms a screen can explain. */
 export const getProblem = (error: unknown): Problem => {
-  const { code, status } = read(error);
+  const { code, isOffline, status } = read(error);
   const { message = '', name = '' } = error instanceof Error ? error : {};
 
   if (name === 'AccessDeniedError') {
@@ -20,6 +20,7 @@ export const getProblem = (error: unknown): Problem => {
   }
 
   if (
+    isOffline === true ||
     networkNames.has(name) ||
     networkWords.some((words) => message.toLowerCase().includes(words))
   ) {

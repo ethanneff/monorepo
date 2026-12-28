@@ -28,14 +28,44 @@ describe('statistics', () => {
     expect(phone.reports).toStrictEqual([]);
   });
 
-  it.each([true, false])('stay %s after everything is deleted', (choice) => {
+  it.each([true, false])(
+    'are undecided for whoever comes after someone who chose %s',
+    (choice) => {
+      const phone = makePhone();
+      const { actions } = phone.open().getState();
+
+      actions.setStatistics(choice);
+      actions.removeAll();
+
+      expect(isOn(phone)).toBeUndefined();
+
+      actions.openAccount('ann');
+      actions.setStatistics(choice);
+      actions.closeAccount();
+
+      expect(isOn(phone)).toBeUndefined();
+
+      actions.openAccount('ben');
+
+      expect(isOn(phone)).toBeUndefined();
+
+      actions.openAccount('ann');
+
+      expect(isOn(phone)).toBe(choice);
+    },
+  );
+
+  it('are what someone answered last, before they signed in again', () => {
     const phone = makePhone();
     const { actions } = phone.open().getState();
 
-    actions.setStatistics(choice);
-    actions.removeAll();
+    actions.openAccount('ann');
+    actions.setStatistics(true);
+    actions.closeAccount();
+    actions.setStatistics(false);
+    actions.openAccount('ann');
 
-    expect(isOn(phone)).toBe(choice);
+    expect(isOn(phone)).toBe(false);
   });
 
   it.each([

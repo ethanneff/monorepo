@@ -3,6 +3,7 @@ import { spacing } from '@shared/utils';
 import { useCallback } from 'react';
 import { formatWeek } from '@/memories/formatWeek';
 import { useAppNavigation } from '@/navigation/routes';
+import { count as formatCount } from '@/today/count';
 import { ActionButton } from '@/ui/ActionButton';
 import { ListRow } from '@/ui/ListRow';
 import { Page } from '@/ui/Page';
@@ -12,7 +13,7 @@ import { Finding } from './Finding';
 import { describeOne } from './findings';
 import { type Insights } from './getInsights';
 import { PeriodRow } from './PeriodRow';
-import { formatCount, SCALE } from './words';
+import { SCALE } from './words';
 
 type Properties = { readonly insights: Insights; readonly today: string };
 

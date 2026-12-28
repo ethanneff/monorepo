@@ -64,7 +64,7 @@ describe('one phone, more than one person', () => {
       entries: {},
       onboarding: { step: 'welcome' },
       owner: 'bob',
-      settings: { statistics: false },
+      settings: {},
     });
     expect(get().seed).not.toBe(seed);
   });

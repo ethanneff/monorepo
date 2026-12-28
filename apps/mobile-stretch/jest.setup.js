@@ -42,6 +42,19 @@ jest.mock('@react-navigation/core', () => {
   };
 });
 
+// The phone's time zone. A test that changes it takes a flight.
+jest.mock('expo-localization', () => ({
+  getCalendars: jest.fn(() => [
+    { timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone },
+  ]),
+}));
+jest.mock('expo-image', () => {
+  const { createElement } = require('react');
+  const Image = (properties) => createElement('Image', properties);
+  Image.clearDiskCache = jest.fn(() => Promise.resolve(true));
+  Image.clearMemoryCache = jest.fn(() => Promise.resolve(true));
+  return { Image };
+});
 jest.mock('expo-splash-screen', () => ({
   hide: jest.fn(),
   preventAutoHideAsync: jest.fn(() => Promise.resolve(true)),

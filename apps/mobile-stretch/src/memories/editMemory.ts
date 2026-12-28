@@ -1,7 +1,12 @@
 import { isFinished } from '@/rules/entries';
 import { attempt } from '@/store/attempt';
 import { getNextTime } from '@/store/entries';
-import { keepPhoto, removePhoto } from '@/store/photos';
+import {
+  clearShown,
+  keepPhoto,
+  removePhoto,
+  removePicked,
+} from '@/store/photos';
 import { report } from '@/store/reporter';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
@@ -26,16 +31,12 @@ const setPhoto = ({ id, updatedAt }: Entry, photo?: string): void => {
 /** Words that are not saved yet, so closing the app loses none of them. */
 export const saveDraft = (id: string, text: string): void => {
   if (findMemory(id)) {
-    useStretch.setState((state) => {
-      state.drafts[id] = text;
-    });
+    useStretch.getState().actions.saveDraft(id, { note: text });
   }
 };
 
 export const discardDraft = (id: string): void => {
-  useStretch.setState((state) => {
-    Reflect.deleteProperty(state.drafts, id);
-  });
+  useStretch.getState().actions.discardDraft(id);
 };
 
 const deletePhoto = (name: string): void => {
@@ -46,6 +47,8 @@ const deletePhoto = (name: string): void => {
   ) {
     report(new Error('Stretch could not delete a photo'));
   }
+
+  void clearShown();
 };
 
 /** Copies a photo into the app and shows it with the memory. */
@@ -65,6 +68,9 @@ export const addPhoto = (id: string, uri: string): 'done' | 'failed' => {
   }
 
   setPhoto(memory, copy.value);
+  attempt(() => {
+    removePicked(uri);
+  });
 
   if (memory.photo) {
     deletePhoto(memory.photo);
@@ -85,6 +91,5 @@ export const dropPhoto = (id: string): void => {
 };
 
 export const deleteMemory = (id: string): void => {
-  discardDraft(id);
   useStretch.getState().actions.removeEntry(id);
 };

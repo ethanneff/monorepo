@@ -1,5 +1,6 @@
 import { getChallenge } from '@/challenges/library';
-import { getLevel, getMeter, getPoints } from '@/rules/points';
+import { getMeter } from '@/rules/meter';
+import { getLevel, getPoints } from '@/rules/points';
 import { getStreak } from '@/rules/streak';
 import { type Category, type Entry } from '@/types';
 
@@ -8,9 +9,10 @@ type Reward = {
   isNewLevel: boolean;
   /** The level of the challenge's category. */
   level: number;
-  meter: number;
+  /** Nothing when no day of the last 7 has an answer. */
+  meter: number | undefined;
   points: number;
-  previousMeter: number;
+  previousMeter: number | undefined;
   restsLeft: number;
   streak: number;
   toNextLevel: number;

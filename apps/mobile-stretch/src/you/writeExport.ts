@@ -1,15 +1,13 @@
-import { Directory, File, Paths } from 'expo-file-system';
+import { Directory, File } from 'expo-file-system';
 import { now } from '@/clock';
 import { getDay } from '@/rules/days';
-import { getPhotoUri } from '@/store/photos';
+import { getExportFolder, getPhotoUri } from '@/store/photos';
 import { useStretch } from '@/store/store';
-import { getExportDays, makeData, makePage } from './exportText';
-
-const getRoot = (): Directory => new Directory(Paths.cache, 'export');
+import { getExportDays, getTotals, makeData, makePage } from './exportText';
 
 /** Deletes what an export left behind. Everything in it is private. */
 export const clearExport = (): void => {
-  const root = getRoot();
+  const root = getExportFolder();
 
   if (root.exists) {
     root.delete();
@@ -22,14 +20,15 @@ export const writeExport = (): string => {
 
   const state = useStretch.getState();
   const today = getDay(now());
-  const folder = new Directory(getRoot(), `Stretch ${today}`);
+  const folder = new Directory(getExportFolder(), `Stretch ${today}`);
   const photos = new Directory(folder, 'photos');
+  const totals = getTotals(state, today);
   const days = getExportDays(
     state,
     (name) => new File(getPhotoUri(name)).exists,
   );
 
-  for (const place of [getRoot(), folder, photos]) {
+  for (const place of [getExportFolder(), folder, photos]) {
     place.create({ idempotent: true, intermediates: true });
   }
 
@@ -41,8 +40,8 @@ export const writeExport = (): string => {
     }
   }
 
-  new File(folder, 'stretch.json').writeSync(makeData(state, days));
-  new File(folder, 'stretch.html').writeSync(makePage(days, today));
+  new File(folder, 'stretch.json').writeSync(makeData(state, days, totals));
+  new File(folder, 'stretch.html').writeSync(makePage(days, today, totals));
 
   return folder.uri;
 };

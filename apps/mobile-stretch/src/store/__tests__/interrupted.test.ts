@@ -17,14 +17,14 @@ const saveDrafts = (phone: ReturnType<typeof makePhone>, texts: string[]) => {
   const { id } = actions.openToday(false);
 
   for (const text of texts) {
-    actions.saveDraft(id, text);
+    actions.saveDraft(id, { note: text });
   }
 
   return { actions, id };
 };
 
 const getDrafts = (phone: ReturnType<typeof makePhone>): string[] =>
-  Object.values(phone.open().getState().drafts);
+  Object.values(phone.open().getState().drafts).map(({ note = '' }) => note);
 
 describe('a save that is cut short', () => {
   beforeEach(() => {
@@ -46,9 +46,9 @@ describe('a save that is cut short', () => {
     // Texts of one length can mix into a text that still looks right.
     const { actions, id } = saveDrafts(phone, ['One marker-word', 'Two']);
 
-    actions.saveDraft(id, 'Six marker-word');
+    actions.saveDraft(id, { note: 'Six marker-word' });
     phone.interrupt(leaves, { share });
-    actions.saveDraft(id, 'Ten');
+    actions.saveDraft(id, { note: 'Ten' });
 
     expect(getDrafts(phone)).toStrictEqual(['Six marker-word']);
     expect(phone.reports).toHaveLength(1);
@@ -91,12 +91,12 @@ describe('a save that is cut short', () => {
       const { actions } = phone.open().getState();
 
       phone.interrupt(leaves);
-      actions.saveDraft(id, 'Lost');
+      actions.saveDraft(id, { note: 'Lost' });
     }
 
     expect(getDrafts(phone)).toStrictEqual(['Kept']);
 
-    phone.open().getState().actions.saveDraft(id, 'Saved');
+    phone.open().getState().actions.saveDraft(id, { note: 'Saved' });
     phone.reports.length = 0;
 
     expect(getDrafts(phone)).toStrictEqual(['Saved']);
@@ -108,7 +108,7 @@ describe('a save that is cut short', () => {
     const { actions, id } = saveDrafts(phone, ['Kept']);
 
     phone.interrupt('mixed');
-    actions.saveDraft(id, 'Lost');
+    actions.saveDraft(id, { note: 'Lost' });
 
     const torn = files.map((file) => phone.files.get(file));
 
@@ -182,7 +182,7 @@ describe('a save that is cut short', () => {
 
       expect(phone.files.get('stretch/stretch')).not.toContain('Kept');
       expect(phone.open().getState()).toMatchObject({
-        drafts: { a: 'Mine' },
+        drafts: { a: { note: 'Mine' } },
         entries: { [entry.id]: entry },
         onboarding: { step: 'interests' },
       });
@@ -204,7 +204,10 @@ describe('a save that is cut short', () => {
         phone.interrupt(leaves, { skip });
         phone.open().getState().actions.goToStep('interests');
 
-        const state = { drafts: { a: 'Mine' }, entries: { [entry.id]: entry } };
+        const state = {
+          drafts: { a: { note: 'Mine' } },
+          entries: { [entry.id]: entry },
+        };
 
         expect(phone.open().getState()).toMatchObject(state);
 

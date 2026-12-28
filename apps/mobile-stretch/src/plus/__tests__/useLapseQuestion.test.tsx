@@ -50,13 +50,28 @@ describe('useLapseQuestion', () => {
       });
 
       await act(() => {
-        useStretch.getState().actions.answerLapse(undefined);
+        useStretch.getState().actions.showLapse();
       });
       await render(<Asker />);
 
       expect(fakeNavigation.navigate).toHaveBeenCalledTimes(1);
     },
   );
+
+  it('says it again when a plan that was bought later ends too', async () => {
+    const day = 24 * 60 * 60 * 1000;
+
+    await setStore('expired');
+    await render(<Asker />);
+    await act(() => {
+      useStretch.getState().actions.showLapse();
+    });
+    await act(() => setStore('plus'));
+    setClockOffset(400 * day);
+    await act(() => setStore('expired'));
+
+    expect(fakeNavigation.navigate).toHaveBeenCalledTimes(2);
+  });
 
   it('knows that a trial ended while another screen was open', async () => {
     await setStore('trial');

@@ -3,6 +3,7 @@ import { spacing } from '@shared/utils';
 import { Image } from 'expo-image';
 import { useCallback } from 'react';
 import { Linking } from 'react-native';
+import { pickerProblems } from '@/memories/usePicker';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { TextAction } from '@/ui/TextAction';
@@ -11,12 +12,6 @@ import { type usePhoto } from './usePhoto';
 
 type Properties = Omit<ReturnType<typeof usePhoto>, 'uri'> & {
   readonly uri?: string;
-};
-
-const problems = {
-  camera: 'The camera didn’t open. You can choose a photo instead.',
-  cameraDenied: 'Stretch isn’t allowed to use the camera.',
-  library: 'Your photos didn’t open. Try once more.',
 };
 
 export const PhotoField = ({
@@ -65,7 +60,7 @@ export const PhotoField = ({
                 ? { onPress: handleSettings, title: 'Open Settings' }
                 : undefined
             }
-            text={problems[problem]}
+            text={pickerProblems[problem]}
             tone="error"
           />
         </View>

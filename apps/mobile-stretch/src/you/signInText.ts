@@ -1,4 +1,4 @@
-import { CODE_LASTS_MS, type SentCode } from '@/data/account';
+import { CODE_LASTS_MS, DeletionError, type SentCode } from '@/data/account';
 import { getProblem } from '@/data/problem';
 import { contact } from '@/legal/contact';
 
@@ -58,6 +58,26 @@ export const explain = (
     }
     default: {
       return 'Something went wrong on our side. Try again in a moment.';
+    }
+  }
+};
+
+/** What is left after deleting failed. The phone's part comes last, so it is. */
+export const explainDeletion = (error: unknown, now: number): string => {
+  const { backup, cause } =
+    error instanceof DeletionError
+      ? error
+      : ({ backup: 'kept', cause: error } as const);
+
+  switch (backup) {
+    case 'gone': {
+      return 'Your backup is deleted, but your sign-in is not yet. Everything on this phone is still here. Try again to finish.';
+    }
+    case 'kept': {
+      return `Nothing was deleted. ${explain(cause, undefined, now)}`;
+    }
+    default: {
+      return `We can’t tell whether your backup was deleted. Everything on this phone is still here. ${explain(cause, undefined, now)}`;
     }
   }
 };

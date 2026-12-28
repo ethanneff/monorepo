@@ -1,7 +1,8 @@
 import { attempt } from './attempt';
-import { isFields, isTexts } from './checks';
+import { isTexts } from './checks';
 import { openSaved } from './migrate';
 import { pack, toSaved, unpack } from './pack';
+import { getPhotoNames } from './photos';
 import { type Disk } from './storage';
 import { type StretchState } from './types';
 
@@ -56,18 +57,7 @@ export const createShelf = (
       }
     },
     getPhotos: () =>
-      getOwners().flatMap((owner) => {
-        const { entries = {}, hidden = {} } = read(owner) ?? {};
-
-        return [...Object.values(entries), ...Object.values(hidden)].flatMap(
-          (entry) =>
-            isFields(entry) &&
-            entry.deletedAt === undefined &&
-            typeof entry.photo === 'string'
-              ? entry.photo
-              : [],
-        );
-      }),
+      getOwners().flatMap((owner) => getPhotoNames(read(owner) ?? {})),
     put: (owner, state) => {
       const text = pack(toSaved(state), 0);
 

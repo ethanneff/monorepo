@@ -4,6 +4,7 @@ import { type Feature, type Routes } from '@/navigation/routes';
 import { addDays, getWeekStart } from '@/rules/days';
 import { isFinished } from '@/rules/entries';
 import { getRecap } from '@/rules/recap';
+import { getNearWeek } from '@/rules/weeks';
 import { type StretchState } from '@/store/types';
 import { type Category, type Entry } from '@/types';
 import { joinWords } from './joinWords';
@@ -95,16 +96,6 @@ const getOwn = (
     : undefined;
 };
 
-const getWeekName = (week: string, today: string): string => {
-  const thisWeek = getWeekStart(today);
-
-  if (week === thisWeek) {
-    return 'this week';
-  }
-
-  return week === addDays(thisWeek, -WEEK) ? 'last week' : 'that week';
-};
-
 const getWeekTitle = (days: number, when: string): string => {
   if (days === 0) {
     return NOTHING_YET;
@@ -156,7 +147,10 @@ export const getOfferCopy = ({
 
     return {
       benefits: list('insights'),
-      title: getWeekTitle(activeDays, getWeekName(week, today)),
+      title: getWeekTitle(
+        activeDays,
+        (getNearWeek(week, today) ?? 'That week').toLowerCase(),
+      ),
     };
   }
 

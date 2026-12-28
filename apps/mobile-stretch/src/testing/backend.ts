@@ -81,6 +81,49 @@ const verify = (email: string, code: string): Response =>
     return answer(makeSession(email, person.id));
   });
 
+const isOpen = ({ status }: Row): boolean =>
+  status === 'active' || status === 'swapped';
+
+/** What a deleted memory loses. */
+const said = {
+  easier: null,
+  finished_at: null,
+  has_photo: false,
+  journey_id: null,
+  longer: null,
+  note: null,
+};
+
+/** The rules of `stretch_push`, which the database tests check. */
+const joinRows = (sent: Row, old: Row | undefined, savedAt: string): Row => {
+  const isDeleted = (row: Row): boolean => typeof row.deleted_at === 'number';
+  const row = { ...sent, ...(isDeleted(sent) && said), saved_at: savedAt };
+
+  if (!old) {
+    return row;
+  }
+
+  const isSame = isOpen(old) === isOpen(sent);
+  const isNewer = isSame ? sent.updated_at > old.updated_at : isOpen(old);
+  const [winner, other] = isNewer ? [row, old] : [old, row];
+
+  if (isDeleted(winner) || isOpen(other)) {
+    return isNewer
+      ? { ...winner, updated_at: Math.max(sent.updated_at, old.updated_at) }
+      : old;
+  }
+
+  const joined = {
+    ...winner,
+    longer: winner.longer ?? other.longer,
+    note: winner.note ?? other.note,
+  };
+  const isChanged =
+    isNewer || joined.longer !== old.longer || joined.note !== old.note;
+
+  return isChanged ? { ...joined, saved_at: savedAt } : old;
+};
+
 const save = (person: Person, { entries, profile }: Body): void => {
   const savedAt = new Date().toISOString();
 
@@ -89,9 +132,7 @@ const save = (person: Person, { entries, profile }: Body): void => {
       ? person.rows[sent.id]
       : undefined;
 
-    if (!old || sent.updated_at > old.updated_at) {
-      person.rows[sent.id] = { ...sent, saved_at: savedAt };
-    }
+    person.rows[sent.id] = joinRows(sent, old, savedAt);
   }
 
   if (!profile) {

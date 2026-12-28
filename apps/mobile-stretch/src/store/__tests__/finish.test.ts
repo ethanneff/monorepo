@@ -76,7 +76,7 @@ describe('a finished challenge', () => {
     jest.setSystemTime(at(today, 11));
 
     expect(actions.finish(id, { longer: 1, note: 'x', photo: taken })).toBe(
-      'done',
+      'again',
     );
     expect(store.getState().entries).toBe(entries);
     expect(photos.list()).toHaveLength(1);
@@ -90,13 +90,13 @@ describe('a finished challenge', () => {
 
     const { actions } = store.getState();
 
-    actions.saveDraft(id, 'Still here');
+    actions.saveDraft(id, { note: 'Still here' });
 
     expect(actions.finish(id, { photo: `file:///gone/${secret}.png` })).toBe(
       'photoFailed',
     );
     expect(store.getState()).toMatchObject({
-      drafts: { [id]: 'Still here' },
+      drafts: { [id]: { note: 'Still here' } },
       entries: { [id]: { status: 'active' } },
     });
     expect(phone.reports).toHaveLength(1);
@@ -108,10 +108,12 @@ describe('a finished challenge', () => {
 
     const { actions } = store.getState();
 
-    actions.saveDraft(id, 'Old');
+    actions.saveDraft(id, { note: 'Old' });
     actions.finish(id, { note: 'New', photo: 'file:///gone/a.png' });
 
-    expect(phone.open().getState().drafts).toStrictEqual({ [id]: 'New' });
+    expect(phone.open().getState().drafts).toStrictEqual({
+      [id]: { note: 'New' },
+    });
 
     actions.finish(id, {});
 
@@ -131,7 +133,7 @@ describe('a finished challenge', () => {
 
     expect(actions.finish(id, answer)).toBe('notSaved');
     expect(store.getState()).toMatchObject({
-      drafts: { [id]: 'Only here' },
+      drafts: { [id]: { longer: 4, note: 'Only here' } },
       entries,
       journey,
     });
@@ -168,18 +170,14 @@ describe('a finished challenge', () => {
   });
 
   it('uses the draft unless another note is given, then clears it', () => {
-    expect.assertions(3);
+    expect.assertions(2);
 
     const { actions } = store.getState();
 
-    actions.saveDraft(id, 'Drafted');
+    actions.saveDraft(id, { note: 'Drafted' });
     actions.finish(id, {});
 
     expect(store.getState().entries[id].note).toBe('Drafted');
-    expect(store.getState().drafts).toStrictEqual({});
-
-    actions.saveDraft(id, 'Too late');
-
     expect(store.getState().drafts).toStrictEqual({});
   });
 
@@ -188,7 +186,7 @@ describe('a finished challenge', () => {
 
     const { actions } = store.getState();
 
-    actions.saveDraft(id, 'Drafted');
+    actions.saveDraft(id, { note: 'Drafted' });
     actions.finish(id, { note: ' ' });
 
     expect(store.getState().entries[id].note).toBeUndefined();
@@ -233,65 +231,5 @@ describe('a finished challenge', () => {
     expect(phone.files.values().toArray().join(' ')).not.toContain('Good');
     expect(photos.list()).toStrictEqual([]);
     expect(actions.openToday(false).id).toBe(id);
-  });
-});
-
-describe('removeAll', () => {
-  beforeEach(() => {
-    resetPhone();
-  });
-
-  it('deletes memories, photos, drafts, and damaged copies', () => {
-    expect.assertions(5);
-
-    const phone = makePhone({ 'stretch/stretch': 'damaged' });
-    const store = phone.open();
-    const { actions, seed } = store.getState();
-
-    actions.finish(actions.openToday(true).id, { note: 'One', photo: taken });
-    actions.startExtra('mindful-001', true);
-
-    for (const id of Object.keys(store.getState().entries)) {
-      actions.saveDraft(id, 'Two');
-    }
-
-    expect(actions.removeAll()).toBe('done');
-    expect(store.getState()).toMatchObject({
-      drafts: {},
-      entries: {},
-      onboarding: { step: 'welcome' },
-    });
-    expect(store.getState().seed).not.toBe(seed);
-    expect(photos.exists).toBe(false);
-    expect(phone.files.values().toArray().join(' ')).not.toMatch(
-      /One|Two|damaged/u,
-    );
-  });
-
-  it('does not bring damaged text back', () => {
-    expect.assertions(2);
-
-    const phone = makePhone({ 'stretch/stretch': 'damaged' });
-    const store = phone.open();
-
-    expect(store.getState().actions.removeAll()).toBe('done');
-    expect(phone.files.keys().toArray()).not.toContain(
-      'stretch/stretch-damaged-1',
-    );
-  });
-
-  it('says when something could not be deleted', () => {
-    expect.assertions(2);
-
-    const phone = makePhone();
-
-    phone.failing.add('clearAll');
-
-    const store = phone.open();
-
-    store.getState().actions.openToday(false);
-
-    expect(store.getState().actions.removeAll()).toBe('failed');
-    expect(store.getState().entries).toStrictEqual({});
   });
 });

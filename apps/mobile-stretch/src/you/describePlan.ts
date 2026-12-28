@@ -10,15 +10,16 @@ type Input = {
 };
 
 /** "January 11", or "January 11, 2027" in another year. */
-const formatDate = (time: number, now: number): string =>
-  new Date(time).toLocaleDateString('en-US', {
+const formatDate = (time: number, now: number): string => {
+  const day = getDay(time);
+
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
     day: 'numeric',
     month: 'long',
-    year:
-      getDay(time).slice(0, 4) === getDay(now).slice(0, 4)
-        ? undefined
-        : 'numeric',
+    timeZone: 'UTC',
+    year: day.slice(0, 4) === getDay(now).slice(0, 4) ? undefined : 'numeric',
   });
+};
 
 const UNKNOWN = 'We can’t check right now';
 

@@ -7,9 +7,6 @@ export const SCALE = '1 is a day that flew by, 5 is one that felt much longer.';
 export const formatLength = (average: number): string =>
   `${average.toFixed(1)} of 5`;
 
-export const formatCount = (count: number, unit: string): string =>
-  `${count} ${unit}${count === 1 ? '' : 's'}`;
-
 /** "December", or "December 2025" in another year. */
 export const formatMonth = (start: string, today: string): string =>
   new Date(`${start}T00:00:00Z`).toLocaleDateString('en-US', {

@@ -1,5 +1,6 @@
 import { type IconName } from '@shared/components';
 import { type Package } from '@shared/services';
+import { getLocal, getTimeAt } from '@/clock';
 import { planTrialReminder } from '@/reminders/plan';
 import { addDays, getDay } from '@/rules/days';
 import { formatDay } from '@/ui/formatDay';
@@ -63,14 +64,13 @@ export const getTrialSteps = ({
     return [];
   }
 
-  const end = new Date(now);
-
-  end.setDate(end.getDate() + trialDays);
+  const { day: today, ...clock } = getLocal(now);
+  const end = addDays(today, trialDays);
 
   const reminder = planTrialReminder({
     now,
     subscription: {
-      endsAt: end.getTime(),
+      endsAt: getTimeAt(end, clock),
       isActive: true,
       isTrial: true,
       willRenew: true,
@@ -97,7 +97,7 @@ export const getTrialSteps = ({
     {
       detail: `You pay ${price} for the ${period}, unless you cancel ${getCancelTime()}.`,
       icon: 'credit-card-outline',
-      title: formatDay(addDays(getDay(now), trialDays)),
+      title: formatDay(end),
     },
   ];
 };

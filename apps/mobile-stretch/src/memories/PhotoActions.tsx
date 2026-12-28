@@ -1,17 +1,15 @@
 import { View } from '@shared/components';
-import { Fragment, useCallback, useRef, useState } from 'react';
+import { Fragment, useCallback, useState } from 'react';
 import { AccessibilityInfo, Linking } from 'react-native';
 import { type Entry } from '@/types';
 import { confirm } from '@/ui/confirm';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { addPhoto, dropPhoto } from './editMemory';
-import { type PhotoSource, pickPhoto } from './pickPhoto';
+import { pickerProblems, usePicker } from './usePicker';
 
 const problems = {
-  camera: 'The camera didn’t open. You can choose a photo instead.',
-  cameraDenied: 'Stretch isn’t allowed to use the camera.',
-  library: 'Your photos didn’t open. Try once more.',
+  ...pickerProblems,
   notKept: 'That photo could not be kept. Try another one.',
 };
 
@@ -22,46 +20,27 @@ const handleSettings = () => {
 /** Adds a photo to a memory, or removes the one it has. */
 export const PhotoActions = ({ entry }: { readonly entry: Entry }) => {
   const { id, photo } = entry;
-  const [problem, setProblem] = useState<keyof typeof problems>();
+  const [isNotKept, setIsNotKept] = useState(false);
 
-  const isPickingRef = useRef(false);
+  const handlePicked = useCallback(
+    (uri: string) => {
+      const hasFailed = addPhoto(id, uri) === 'failed';
 
-  const finish = useCallback(() => {
-    isPickingRef.current = false;
-  }, []);
+      setIsNotKept(hasFailed);
 
-  const add = useCallback(
-    async (source: PhotoSource) => {
-      // A second quick tap would open the picker twice.
-      if (isPickingRef.current) return;
-
-      isPickingRef.current = true;
-      setProblem(undefined);
-
-      const picked = await pickPhoto(source);
-
-      finish();
-
-      if (picked.status === 'done') {
-        if (addPhoto(id, picked.uri) === 'failed') {
-          setProblem('notKept');
-        } else {
-          AccessibilityInfo.announceForAccessibility('Photo added');
-        }
-      } else if (picked.status !== 'cancelled') {
-        setProblem(picked.status);
+      if (!hasFailed) {
+        AccessibilityInfo.announceForAccessibility('Photo added');
       }
     },
-    [finish, id],
+    [id],
   );
 
-  const handleCamera = useCallback(() => {
-    void add('camera');
-  }, [add]);
-
-  const handleLibrary = useCallback(() => {
-    void add('library');
-  }, [add]);
+  const {
+    choose: handleLibrary,
+    problem: pickerProblem,
+    take: handleCamera,
+  } = usePicker(handlePicked);
+  const problem = pickerProblem ?? (isNotKept ? 'notKept' : undefined);
 
   const handleRemove = useCallback(async () => {
     const isSure = await confirm({
@@ -73,10 +52,12 @@ export const PhotoActions = ({ entry }: { readonly entry: Entry }) => {
       title: 'Remove this photo?',
     });
 
-    if (isSure) {
-      dropPhoto(id);
-      AccessibilityInfo.announceForAccessibility('Photo removed');
+    if (!isSure) {
+      return;
     }
+
+    dropPhoto(id);
+    AccessibilityInfo.announceForAccessibility('Photo removed');
   }, [id]);
 
   return (

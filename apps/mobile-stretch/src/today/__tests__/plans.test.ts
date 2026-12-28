@@ -71,8 +71,8 @@ describe('plans', () => {
       finishToday();
       actions().startJourney('courage', false);
 
-      expect(getPromised()).toBe('social-002');
-      expect(openTomorrow().challengeId).toBe('social-002');
+      expect(getPromised()).toBe('social-027');
+      expect(openTomorrow().challengeId).toBe('social-027');
     });
   });
 
@@ -139,7 +139,7 @@ describe('plans', () => {
     it('finds a draft from an earlier day at any time', () => {
       const entry = actions().openToday(false);
 
-      actions().saveDraft(entry.id, 'Half a thought');
+      actions().saveDraft(entry.id, { note: 'Half a thought' });
       jest.setSystemTime(at('2027-01-04'));
 
       expect(leftOpen()).toStrictEqual({ entry, hasDraft: true });

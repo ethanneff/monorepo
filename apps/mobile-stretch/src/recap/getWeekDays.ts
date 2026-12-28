@@ -1,6 +1,6 @@
 import { getChallenge } from '@/challenges/library';
 import { addDays } from '@/rules/days';
-import { isFinished } from '@/rules/entries';
+import { getLength, isFinished } from '@/rules/entries';
 import { type Category, type Entry, type Rating } from '@/types';
 
 export type WeekDay = {
@@ -9,10 +9,6 @@ export type WeekDay = {
   /** How long it felt, or missing when nothing was finished. */
   length?: Rating;
 };
-
-const UNANSWERED: Rating = 3;
-
-const getLength = ({ longer = UNANSWERED }: Entry): Rating => longer;
 
 /** Monday to Sunday, each with the challenge that made it feel longest. */
 export const getWeekDays = (entries: Entry[], week: string): WeekDay[] =>
