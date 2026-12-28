@@ -1,0 +1,36 @@
+import { useEffect, useMemo } from 'react';
+import { type Challenge } from '@/challenges/types';
+import { now } from '@/clock';
+import { getDay } from '@/rules/days';
+import { useStretch } from '@/store/store';
+import { type Category } from '@/types';
+import { pickVaried } from './pickVaried';
+
+type Filter = { category?: Category; minutes?: number };
+
+/** Challenges that fit now and are not today's own. */
+export const useExtras = (
+  { category, minutes }: Filter,
+  isPlus: boolean,
+): Challenge[] => {
+  const choices = useStretch((state) => state.choices);
+  const entries = useStretch((state) => state.entries);
+  const today = getDay(now());
+
+  // Today's challenge is chosen first, so no extra can be the same one.
+  useEffect(() => {
+    useStretch.getState().actions.openToday(isPlus);
+  }, [isPlus, today]);
+
+  return useMemo(
+    () =>
+      pickVaried({
+        category,
+        choices,
+        entries: Object.values(entries),
+        minutes,
+        today,
+      }),
+    [category, choices, entries, minutes, today],
+  );
+};

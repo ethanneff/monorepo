@@ -1,3 +1,9 @@
-import { Placeholder } from '@shared/components';
+import { useAccess } from '@/access';
+import { ExtrasPicker } from './ExtrasPicker';
+import { ExtrasPreview } from './ExtrasPreview';
 
-export const ExtrasScreen = () => <Placeholder title="Extra challenges" />;
+export const ExtrasScreen = () => {
+  const { isPlus } = useAccess();
+
+  return isPlus ? <ExtrasPicker /> : <ExtrasPreview />;
+};
