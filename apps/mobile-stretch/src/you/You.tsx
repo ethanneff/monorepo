@@ -1,9 +1,21 @@
 import { View } from '@shared/components';
 import { useStore } from '@shared/store';
 import { spacing } from '@shared/utils';
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
+// The shared View takes no ref, and moving the focus needs one.
+import {
+  AccessibilityInfo,
+  type LayoutChangeEvent,
+  // eslint-disable-next-line no-restricted-imports
+  View as RNView,
+} from 'react-native';
+import { type KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 import { useAccount } from '@/data/status';
-import { type Routes, useAppNavigation } from '@/navigation/routes';
+import {
+  type Routes,
+  type TabRoutes,
+  useAppNavigation,
+} from '@/navigation/routes';
 import { testTools } from '@/navigation/testTools';
 import { formatTime } from '@/reminders/formatTime';
 import { useStretch } from '@/store/store';
@@ -37,7 +49,14 @@ const handleStatistics = () => {
   actions.setStatistics(!settings.statistics);
 };
 
-export const YouScreen = () => {
+type Properties = {
+  readonly route?: { readonly params?: NonNullable<TabRoutes['You']> };
+};
+
+export const YouScreen = ({ route }: Properties) => {
+  const pageRef = useRef<KeyboardAwareScrollViewRef>(null);
+  const planRef = useRef<React.ComponentRef<typeof RNView>>(null);
+  const isAtPlanRef = useRef(route?.params?.section !== 'plan');
   const navigation = useAppNavigation();
   const { email, state } = useAccount();
   const { permission } = usePermission();
@@ -70,12 +89,30 @@ export const YouScreen = () => {
     [navigation],
   );
 
+  const handlePlanLayout = useCallback(({ nativeEvent }: LayoutChangeEvent) => {
+    if (isAtPlanRef.current || !planRef.current) {
+      return;
+    }
+
+    isAtPlanRef.current = true;
+    pageRef.current?.scrollTo({ animated: false, y: nativeEvent.layout.y });
+    AccessibilityInfo.sendAccessibilityEvent(planRef.current, 'focus');
+  }, []);
+
   const account = accountRows[state];
 
   return (
-    <Page title="You">
+    <Page
+      scrollRef={pageRef}
+      title="You"
+    >
       <Progress />
-      <PlanSection />
+      <RNView
+        onLayout={handlePlanLayout}
+        ref={planRef}
+      >
+        <PlanSection />
+      </RNView>
       <View gap={spacing.$4}>
         <SectionTitle title="Your challenges" />
         <ListRow

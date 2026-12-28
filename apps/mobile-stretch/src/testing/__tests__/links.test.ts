@@ -53,6 +53,17 @@ describe('test links', () => {
     });
   });
 
+  it('opens a tab at the part the link names', async () => {
+    await expect(open('day30?open=You&section=plan')).resolves.toMatchObject({
+      routes: [
+        {
+          name: 'Tabs',
+          state: { routes: [{ name: 'You', params: { section: 'plan' } }] },
+        },
+      ],
+    });
+  });
+
   it.each(onboardingRoutes)(
     'opens $name as onboarding',
     async ({ name, step }) => {

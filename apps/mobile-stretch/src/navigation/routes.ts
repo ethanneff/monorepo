@@ -55,7 +55,8 @@ export type ScreenProperties<Name extends keyof Routes> = StaticScreenProps<
 export type TabRoutes = {
   Memories: undefined;
   Today: undefined;
-  You: undefined;
+  /** With `plan` it opens at Stretch+. */
+  You: undefined | { section?: 'plan' };
 };
 
 export const useAppNavigation = () =>

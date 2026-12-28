@@ -5,6 +5,7 @@ import {
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { hide } from 'expo-splash-screen';
 import { useEffect, useMemo } from 'react';
+import { followReminders } from './followReminders';
 import { getStartState } from './getStartState';
 import { legalScreens } from './groups/legal';
 import { memoriesScreens } from './groups/memories';
@@ -44,6 +45,7 @@ export const Navigation = () => {
   // Only the first one counts, so a finished step never moves the screen.
   const startState = useMemo(() => getStartState(), []);
 
+  useEffect(() => followReminders(navigationRef), []);
   useEffect(() => testTools?.listenForLinks(navigationRef), []);
 
   return (

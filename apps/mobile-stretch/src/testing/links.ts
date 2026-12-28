@@ -128,7 +128,14 @@ const getOpenState = (
   }
 
   if (Object.hasOwn(tabs, open)) {
-    return { routes: [{ name: 'Tabs', state: { routes: [{ name: open }] } }] };
+    return {
+      routes: [
+        {
+          name: 'Tabs',
+          state: { routes: [{ name: open, params: parameters }] },
+        },
+      ],
+    };
   }
 
   if (!isScreen(open)) {

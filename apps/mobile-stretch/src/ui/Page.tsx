@@ -1,10 +1,11 @@
 import { TabBarLayoutContext } from '@react-navigation/bottom-tabs';
 import { HeaderShownContext } from '@react-navigation/elements';
 import { useTheme, View } from '@shared/components';
-import { type ReactNode, use, useCallback, useState } from 'react';
+import { type ReactNode, type Ref, use, useCallback, useState } from 'react';
 import { type LayoutChangeEvent } from 'react-native';
 import {
   KeyboardAwareScrollView,
+  type KeyboardAwareScrollViewRef,
   useReanimatedKeyboardAnimation,
 } from 'react-native-keyboard-controller';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
@@ -20,6 +21,8 @@ type Properties = {
   readonly lead?: string;
   /** `StepRings`, above the title. */
   readonly progress?: ReactNode;
+  /** For a screen that opens further down. */
+  readonly scrollRef?: Ref<KeyboardAwareScrollViewRef>;
   /** False when a list inside does the scrolling. */
   readonly scrolls?: boolean;
   readonly title?: string;
@@ -32,6 +35,7 @@ export const Page = ({
   footer,
   lead,
   progress,
+  scrollRef,
   scrolls = true,
   title,
 }: Properties) => {
@@ -92,6 +96,7 @@ export const Page = ({
           contentContainerStyle={inside}
           indicatorStyle={theme === 'dark' ? 'white' : 'black'}
           keyboardShouldPersistTaps="handled"
+          ref={scrollRef}
           style={{ flex: 1 }}
         >
           {progress}
