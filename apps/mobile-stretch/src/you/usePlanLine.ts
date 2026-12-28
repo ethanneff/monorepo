@@ -3,6 +3,7 @@ import { type Subscription } from '@shared/services';
 import { useCallback, useState } from 'react';
 import { now } from '@/clock';
 import { services } from '@/services';
+import { useStretch } from '@/store/store';
 import { describePlan } from './describePlan';
 
 type Answer = { price?: string; subscription?: Subscription };
@@ -59,9 +60,17 @@ export const usePlanLine = (): string => {
         void load();
       });
 
+      // The app also asks when it comes to the front, and a plan can have ended.
+      const stopAccess = useStretch.subscribe(({ access }, previous) => {
+        if (access !== previous.access) {
+          void load();
+        }
+      });
+
       return () => {
         isCurrent = false;
         stop();
+        stopAccess();
       };
     }, []),
   );

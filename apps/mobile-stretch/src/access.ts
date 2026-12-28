@@ -33,6 +33,18 @@ const end = (subscription?: Subscription): Subscription => ({
   willRenew: false,
 });
 
+/**
+Remembers that what ended was a trial, which the store no longer says. The words
+about the end depend on it, and can come after a restart.
+*/
+const keepTrial = (saved: Saved, next: Subscription): Subscription => {
+  const { endsAt, isTrial = false } = saved?.subscription ?? {};
+
+  return isTrial && !next.isActive && next.endsAt === endsAt
+    ? { ...next, isTrial }
+    : next;
+};
+
 const read = (saved: Saved): Access =>
   saved && isStillOn(saved)
     ? { isPlus: true, subscription: saved.subscription }
@@ -61,7 +73,7 @@ export const refreshAccess = async (): Promise<void> => {
   const turn = turns.started;
 
   try {
-    const subscription = await ask();
+    const answer = await ask();
 
     // An older question can be answered after a newer one.
     if (turn < turns.answered) {
@@ -71,6 +83,7 @@ export const refreshAccess = async (): Promise<void> => {
     turns.answered = turn;
 
     const { access } = useStretch.getState();
+    const subscription = keepTrial(access, answer);
 
     useStretch.setState({
       access:
@@ -87,7 +100,10 @@ export const refreshAccess = async (): Promise<void> => {
       useStretch.setState({
         access: isStillOn(seen)
           ? seen
-          : { ...seen, subscription: end(seen.subscription) },
+          : {
+              ...seen,
+              subscription: keepTrial(seen, end(seen.subscription)),
+            },
       });
     }
 

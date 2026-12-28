@@ -51,17 +51,15 @@ export const LapseScreen = ({ route }: ScreenProperties<'Lapse'>) => {
     }
   }, [isPlus, leave]);
 
-  // Being shown the question is being asked, however someone leaves.
-  useEffect(
-    () => () => {
-      const { actions, offers } = useStretch.getState();
+  // Being shown the question is being asked, however someone leaves. Saving it
+  // on the way out is too late: the screen below would open this one again.
+  useEffect(() => {
+    const { actions, offers } = useStretch.getState();
 
-      if (!offers.lapseAsked) {
-        actions.answerLapse(undefined);
-      }
-    },
-    [],
-  );
+    if (!offers.lapseAsked) {
+      actions.answerLapse(undefined);
+    }
+  }, []);
 
   const choose = useCallback(
     (id: LapseReason) => () => {
