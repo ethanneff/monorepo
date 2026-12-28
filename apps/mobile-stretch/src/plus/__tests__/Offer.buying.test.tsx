@@ -148,6 +148,10 @@ describe('buying from the offer', () => {
     await press('Remind me');
 
     expect(plan).toHaveBeenCalledWith(expect.objectContaining({ id: 'trial' }));
-    expect(screen.getByText(/We’ll remind you two days before/u)).toBeTruthy();
+    expect(
+      screen.getByText(
+        /^We’ll remind you two days before.*cancel in Settings at least 24 hours before/u,
+      ),
+    ).toBeTruthy();
   });
 });

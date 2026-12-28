@@ -1,5 +1,6 @@
 import { Linking } from 'react-native';
 import { Notice } from '@/ui/Notice';
+import { getCancelPlace, getCancelTime } from './storeName';
 import { useReminderPermission } from './useReminderPermission';
 
 type Properties = { readonly trialEnd: string };
@@ -23,7 +24,9 @@ export const TrialReminder = ({ trialEnd }: Properties) => {
     }
     case 'granted': {
       return (
-        <Notice text="We’ll remind you two days before your trial ends. You can cancel in Settings whenever you like." />
+        <Notice
+          text={`We’ll remind you two days before your trial ends. If you don’t want to pay, cancel in ${getCancelPlace()} ${getCancelTime()}.`}
+        />
       );
     }
     case 'unasked': {
