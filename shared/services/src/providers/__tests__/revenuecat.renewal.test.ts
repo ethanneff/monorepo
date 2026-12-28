@@ -127,6 +127,7 @@ describe('revenuecat renewal', () => {
         revenuecat(keys).getSubscription('premium'),
       ).resolves.toStrictEqual({
         ...expected,
+        answeredAt: Date.parse(fetched.requestDate),
         isTrial: false,
         packageId: '$rc_annual',
         willRenew: expected.isActive,
@@ -141,6 +142,52 @@ describe('revenuecat renewal', () => {
         expected.isActive,
       );
       expect(Purchases.getCustomerInfo).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('with a clock that was turned back', () => {
+    const active = customerInfo(
+      { periodType: 'NORMAL' },
+      { requestedAt: now + 2 * day },
+    );
+
+    it('believes the server, not the saved answer', async () => {
+      expect.assertions(1);
+
+      setSavedCustomer(active, () =>
+        Promise.resolve(customerInfo(inactive, { requestedAt: now + 2 * day })),
+      );
+
+      await expect(revenuecat(keys).hasAccess('premium')).resolves.toBe(false);
+    });
+
+    it('believes a yes that is still ahead of the clock', async () => {
+      expect.assertions(2);
+
+      setSavedCustomer(active, () => Promise.resolve(active));
+
+      await expect(revenuecat(keys).hasAccess('premium')).resolves.toBe(true);
+      expect(Purchases.getCustomerInfo).toHaveBeenCalledTimes(2);
+    });
+
+    it('rejects when the server cannot be reached', async () => {
+      expect.assertions(1);
+
+      setSavedCustomer(active, () => Promise.reject(new Error('offline')));
+
+      await expect(revenuecat(keys).hasAccess('premium')).rejects.toThrow(
+        'offline',
+      );
+    });
+
+    it('does not ask again when the clock is only hours off', async () => {
+      expect.assertions(1);
+
+      setSavedCustomer(customerInfo({}, { requestedAt: now + day / 2 }), () =>
+        Promise.reject(new Error('offline')),
+      );
+
+      await expect(revenuecat(keys).hasAccess('premium')).resolves.toBe(true);
     });
   });
 

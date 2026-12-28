@@ -5,6 +5,7 @@ import {
   androidBasePlan,
   androidYearly,
   customerInfo,
+  day,
   iosMonthly,
   iosYearly,
   lifetime,
@@ -36,6 +37,7 @@ const setCustomer = (...info: Parameters<typeof customerInfo>) => {
 
 describe('revenuecat subscription', () => {
   beforeEach(() => {
+    jest.spyOn(Date, 'now').mockReturnValue(trialEnd);
     offer([iosYearly, iosMonthly]);
   });
 
@@ -47,6 +49,7 @@ describe('revenuecat subscription', () => {
     await expect(
       revenuecat(keys).getSubscription('premium'),
     ).resolves.toStrictEqual({
+      answeredAt: trialEnd - day,
       endsAt: trialEnd,
       isActive: true,
       isTrial: true,
@@ -67,6 +70,7 @@ describe('revenuecat subscription', () => {
     await expect(
       revenuecat(keys).getSubscription('premium'),
     ).resolves.toStrictEqual({
+      answeredAt: trialEnd - day,
       endsAt: trialEnd,
       isActive: true,
       isTrial: false,
@@ -83,6 +87,7 @@ describe('revenuecat subscription', () => {
     await expect(
       revenuecat(keys).getSubscription('premium'),
     ).resolves.toStrictEqual({
+      answeredAt: trialEnd + 1000,
       endsAt: trialEnd,
       isActive: false,
       isTrial: false,
@@ -105,6 +110,7 @@ describe('revenuecat subscription', () => {
     await expect(
       revenuecat(keys).getSubscription('premium'),
     ).resolves.toStrictEqual({
+      answeredAt: trialEnd - day,
       isActive: true,
       isTrial: false,
       packageId: '$rc_lifetime',
@@ -136,6 +142,7 @@ describe('revenuecat subscription', () => {
     await expect(
       revenuecat(keys).getSubscription('premium'),
     ).resolves.toStrictEqual({
+      answeredAt: trialEnd - day,
       endsAt: trialEnd,
       isActive: true,
       isTrial: true,
@@ -146,7 +153,7 @@ describe('revenuecat subscription', () => {
   it('does not wait long for slow packages', async () => {
     expect.assertions(1);
 
-    jest.useFakeTimers();
+    jest.useFakeTimers({ now: trialEnd });
     setCustomer({});
     jest.mocked(Purchases.getOfferings).mockReturnValue(new Promise(jest.fn()));
 
@@ -156,6 +163,7 @@ describe('revenuecat subscription', () => {
     jest.useRealTimers();
 
     expect(answered).toHaveBeenCalledWith({
+      answeredAt: trialEnd - day,
       endsAt: trialEnd,
       isActive: true,
       isTrial: true,

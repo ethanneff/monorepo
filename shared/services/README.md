@@ -29,6 +29,9 @@ const hasPremium = await services.purchases.hasAccess('premium');
 - Take the price from `price`, which the store formats. Use `amount` only for sums, such as the price per month.
 - After someone cancels, `getSubscription()` stays `isActive` with `willRenew: false` until `endsAt`. A failed payment also turns `willRenew` off.
 - `hasAccess()` and `getSubscription()` reject when the phone is offline and its saved data can't tell whether a plan renewed. Never treat a rejection as "not subscribed".
+- `purchases` rejects with `OfflineError` when the phone has no connection. Report anything else.
+- Call `analytics.setEnabled(false)` before `services.start()` for someone who opted out, so PostHog is never contacted. A choice made later works too.
+- Purchases are linked to the person in PostHog, with or without an account, until they opt out. RevenueCat's PostHog connection uses the link, which each app's RevenueCat project needs once. See `apps/mobile-stretch/docs/measuring.md`.
 - `reminders.setOnce()` rejects a time that has passed. Start related reminder IDs with the same prefix, such as `trial:`, so `cancelAll('trial:')` removes them together.
 - `reminders.getPermission()` never shows the phone's prompt. `unasked` means the prompt can still appear, which on Android includes people who said no once.
 - Database queries are not here. Put them in the app's `src/data`, using the client from `src/data/client.ts`.

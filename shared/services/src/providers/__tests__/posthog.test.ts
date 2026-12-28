@@ -1,5 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import PostHog from 'posthog-react-native';
+import { type AnalyticsProvider } from '../../types';
 import { posthog } from '../posthog';
 
 const mockClient = {
@@ -31,6 +32,15 @@ const started = () => {
   return provider;
 };
 
+const getUserId = async (provider: AnalyticsProvider) => provider.getUserId?.();
+
+const startedOff = async () => {
+  const provider = posthog({ key: 'phc_1' });
+  await provider.setEnabled(false);
+  await provider.start?.();
+  return provider;
+};
+
 describe('posthog', () => {
   it('does not create a client until start', () => {
     expect.assertions(2);
@@ -43,7 +53,11 @@ describe('posthog', () => {
 
     expect(PostHog).toHaveBeenCalledWith(
       'phc_1',
-      expect.objectContaining({ captureAppLifecycleEvents: true }),
+      expect.objectContaining({
+        captureAppLifecycleEvents: true,
+        disableRemoteFeatureFlags: true,
+        preloadFeatureFlags: false,
+      }),
     );
   });
 
@@ -103,5 +117,69 @@ describe('posthog', () => {
     await started().reset?.();
 
     expect(mockClient.reset).not.toHaveBeenCalled();
+  });
+
+  describe('when it is off before start', () => {
+    it('contacts nobody, whoever signs in', async () => {
+      expect.assertions(2);
+
+      const provider = await startedOff();
+      await provider.identify?.({ id: '1' });
+      await provider.track('done');
+
+      expect(PostHog).not.toHaveBeenCalled();
+      await expect(getUserId(provider)).resolves.toBeUndefined();
+    });
+
+    it('starts once it is turned on, as the person who signed in', async () => {
+      expect.assertions(4);
+
+      const provider = await startedOff();
+      await provider.identify?.({ id: '1' });
+      await provider.setEnabled(true);
+      await provider.setEnabled(true);
+
+      expect(PostHog).toHaveBeenCalledTimes(1);
+      expect(mockClient.identify).toHaveBeenCalledWith('1');
+      expect(mockClient.optIn.mock.invocationCallOrder[0]).toBeLessThan(
+        mockClient.identify.mock.invocationCallOrder[0],
+      );
+      await expect(getUserId(provider)).resolves.toBe('1');
+    });
+
+    it('forgets who signed out meanwhile', async () => {
+      expect.assertions(1);
+
+      const provider = await startedOff();
+      await provider.reset?.();
+      await provider.setEnabled(true);
+
+      expect(mockClient.reset).toHaveBeenCalledTimes(1);
+    });
+
+    it('waits for start when it is turned back on first', async () => {
+      expect.assertions(2);
+
+      const provider = posthog({ key: 'phc_1' });
+      await provider.setEnabled(true);
+
+      expect(PostHog).not.toHaveBeenCalled();
+
+      await provider.start?.();
+
+      expect(mockClient.optIn).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('gives no user ID after an opt-out', async () => {
+    expect.assertions(2);
+
+    const provider = started();
+
+    await expect(getUserId(provider)).resolves.toBe('1');
+
+    await provider.setEnabled(false);
+
+    await expect(getUserId(provider)).resolves.toBeUndefined();
   });
 });

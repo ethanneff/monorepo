@@ -1,4 +1,6 @@
 export type AnalyticsProvider = Linked & {
+  /** Who events are counted for, account or not. Nobody after an opt-out. */
+  getUserId?: () => Promise<string | undefined>;
   screen: (name: string) => Result;
   setEnabled: (enabled: boolean) => Result;
   track: (event: string, properties?: Properties) => Result;
@@ -61,6 +63,8 @@ export type PurchasesProvider = Linked & {
   onChange: (listener: () => void) => () => void;
   purchase: (packageId: string) => Promise<'cancelled' | 'purchased'>;
   restore: () => Promise<void>;
+  /** Lets the store's own reports, such as renewals, reach the same person. */
+  setAnalyticsId?: (id: null | string) => Promise<void>;
 };
 
 export type PushProvider = Linked & {
@@ -100,7 +104,7 @@ export type Services<N extends Names = Names> = {
   };
   purchases: Omit<
     PurchasesProvider,
-    'getSubscription' | 'hasAccess' | keyof Linked
+    'getSubscription' | 'hasAccess' | 'setAnalyticsId' | keyof Linked
   > & {
     getSubscription: (entitlement: N['entitlement']) => Promise<Subscription>;
     hasAccess: (entitlement: N['entitlement']) => Promise<boolean>;
@@ -124,6 +128,8 @@ export type ServicesConfig = {
 };
 
 export type Subscription = {
+  /** When the server said this. Unchanged while the answer is a saved copy. */
+  answeredAt?: number;
   /** When the trial or paid time ends or ended. Left out for lifetime access. */
   endsAt?: number;
   isActive: boolean;

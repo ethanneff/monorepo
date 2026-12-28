@@ -1,20 +1,18 @@
 import { Linking, Platform } from 'react-native';
 import Purchases, {
-  type CustomerInfo,
   type PurchasesEntitlementInfo,
   type PurchasesPackage,
   type PurchasesStoreProduct,
 } from 'react-native-purchases';
 import { type Package, type PurchasesProvider } from '../types';
 import { withTimeout } from '../withTimeout';
+import { getEntitlement } from './revenuecat.entitlement';
+import { reach } from './revenuecat.reach';
 
 type Options = { androidKey: string; iosKey: string };
 
 const APP_STORE_URL = 'https://apps.apple.com/account/subscriptions';
 const PLAY_STORE_URL = 'https://play.google.com/store/account/subscriptions';
-
-/** RevenueCat trusts the phone's clock over data older than this. */
-const CLOCK_LIMIT = 3 * 24 * 60 * 60 * 1000;
 
 const OFFERINGS_WAIT = 1000;
 
@@ -35,7 +33,7 @@ const UNIT_DAYS = new Map([
 ]);
 
 const getAvailable = async () => {
-  const { current } = await Purchases.getOfferings();
+  const { current } = await reach(Purchases.getOfferings());
   return current?.availablePackages ?? [];
 };
 
@@ -124,50 +122,6 @@ const getTrials = async (available: PurchasesPackage[]) => {
     trials.has(product.identifier) ? getDays(product) : undefined;
 };
 
-const findEntitlement = (
-  { entitlements, requestDate, subscriptionsByProductIdentifier }: CustomerInfo,
-  name: string,
-) => {
-  if (!Object.hasOwn(entitlements.all, name)) return undefined;
-  const info = entitlements.all[name];
-  const isActive = Object.hasOwn(entitlements.active, name);
-  const answeredAt = Date.parse(requestDate);
-  const subscription = Object.hasOwn(
-    subscriptionsByProductIdentifier,
-    info.productIdentifier,
-  )
-    ? subscriptionsByProductIdentifier[info.productIdentifier]
-    : undefined;
-  const graceEnd = subscription?.gracePeriodExpiresDate;
-  const endsAt = Math.max(
-    info.expirationDateMillis ?? 0,
-    graceEnd ? Date.parse(graceEnd) : 0,
-  );
-  return {
-    answeredAt,
-    info,
-    isActive,
-    /** It had time left when the server answered, and no refund explains it. */
-    isUnsure: !isActive && !subscription?.refundedAt && endsAt > answeredAt,
-  };
-};
-
-/**
-RevenueCat answers with saved data of any age. After 3 days it compares the
-saved end with the phone's clock, so a renewal since then looks like an end.
-Without the saved data it must ask the server, and rejects if it can't.
-*/
-const getEntitlement = async (name: string) => {
-  const saved = findEntitlement(await Purchases.getCustomerInfo(), name);
-  if (!saved?.isUnsure) return saved;
-  await Purchases.invalidateCustomerInfoCache();
-  const fresh = findEntitlement(await Purchases.getCustomerInfo(), name);
-  if (!fresh?.isUnsure) return fresh;
-  // Only a clock this far ahead makes RevenueCat end what the server did not.
-  const isClockAhead = Date.now() - fresh.answeredAt > CLOCK_LIMIT;
-  return { ...fresh, isActive: isClockAhead };
-};
-
 const findPackageId = async ({
   productIdentifier,
   productPlanIdentifier,
@@ -229,9 +183,10 @@ export const revenuecat = ({
   getSubscription: async (entitlement) => {
     const found = await getEntitlement(entitlement);
     if (!found) return { isActive: false, isTrial: false, willRenew: false };
-    const { info, isActive } = found;
+    const { answeredAt, info, isActive } = found;
     const packageId = await findPackageId(info);
     return {
+      answeredAt,
       isActive,
       isTrial: isActive && info.periodType === 'TRIAL',
       willRenew: isActive && info.willRenew,
@@ -246,7 +201,7 @@ export const revenuecat = ({
     return found?.isActive ?? false;
   },
   identify: async ({ id }) => {
-    await Purchases.logIn(id);
+    await reach(Purchases.logIn(id));
   },
   manage: async () => {
     const storeUrl = Platform.OS === 'ios' ? APP_STORE_URL : PLAY_STORE_URL;
@@ -267,7 +222,7 @@ export const revenuecat = ({
     const item = available.find(({ identifier }) => identifier === packageId);
     if (!item) throw new Error(`Unknown package: ${packageId}`);
     try {
-      await Purchases.purchasePackage(item);
+      await reach(Purchases.purchasePackage(item));
       return 'purchased';
     } catch (error) {
       if (isCancelled(error)) return 'cancelled';
@@ -277,10 +232,14 @@ export const revenuecat = ({
   reset: async () => {
     // RevenueCat rejects a log out when nobody is logged in.
     if (await Purchases.isAnonymous()) return;
-    await Purchases.logOut();
+    await reach(Purchases.logOut());
   },
   restore: async () => {
-    await Purchases.restorePurchases();
+    await reach(Purchases.restorePurchases());
+  },
+  setAnalyticsId: async (id) => {
+    // RevenueCat's PostHog connection reads this name.
+    await Purchases.setAttributes({ $posthogUserId: id });
   },
   start: () => {
     Purchases.configure({

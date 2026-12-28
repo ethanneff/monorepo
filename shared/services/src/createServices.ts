@@ -9,6 +9,7 @@ import {
   type Services,
   type ServicesConfig,
   type UpdatesProvider,
+  type User,
 } from './types';
 import { withTimeout } from './withTimeout';
 
@@ -119,6 +120,27 @@ export const createServices = <N extends Names = Names>({
 
   const linked = [...errors, ...analytics, purchases, push];
   const identity = createIdentity(linked, run);
+  const counter = analytics.find(({ getUserId }) => getUserId);
+  let isStarted = false;
+
+  const linkPurchases = async () => {
+    if (!isStarted || !counter?.getUserId || !purchases.setAnalyticsId) return;
+    try {
+      await Promise.all([
+        identity.settled(counter),
+        identity.settled(purchases),
+      ]);
+    } catch {
+      // Already reported. The wrong person must not be linked.
+      return;
+    }
+    await purchases.setAnalyticsId((await counter.getUserId()) ?? null);
+  };
+
+  const changeUser = (user: null | User) => {
+    identity.change(user);
+    void run(linkPurchases);
+  };
 
   return {
     analytics: {
@@ -127,6 +149,7 @@ export const createServices = <N extends Names = Names>({
       },
       setEnabled: (enabled) => {
         runAll(analytics, (provider) => provider.setEnabled(enabled));
+        void run(linkPurchases);
       },
       track: (event, properties) => {
         runAll(analytics, (provider) => provider.track(event, properties));
@@ -136,7 +159,7 @@ export const createServices = <N extends Names = Names>({
       deleteAccount: async () => {
         // This also deletes the push tokens saved for this app.
         await auth.deleteAccount();
-        identity.change(null);
+        changeUser(null);
       },
       onChange: auth.onChange,
       sendCode: auth.sendCode,
@@ -146,12 +169,12 @@ export const createServices = <N extends Names = Names>({
           withTimeout(push.unregister(), SIGN_OUT_WAIT, 'Turning off push'),
         );
         await auth.signOut();
-        identity.change(null);
+        changeUser(null);
       },
       verifyCode: async (address, code) => {
         const user = await auth.verifyCode(address, code);
         // `onChange` reports this too, but only after the caller continues.
-        identity.change(user);
+        changeUser(user);
         return user;
       },
     },
@@ -190,11 +213,13 @@ export const createServices = <N extends Names = Names>({
     reminders,
     start: () => {
       runAll([...linked, updates], (provider) => provider.start?.());
+      isStarted = true;
+      void run(linkPurchases);
       void run(async () => {
         const status = await updates.check();
         if (status === 'required') await updates.apply();
       });
-      return auth.onChange(identity.change);
+      return auth.onChange(changeUser);
     },
     updates: { apply: updates.apply, check: updates.check },
   };

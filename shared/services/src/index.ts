@@ -1,5 +1,6 @@
 export { createServices, ServiceNotConfiguredError } from './createServices';
 export { AccessDeniedError } from './errors';
+export { OfflineError } from './OfflineError';
 export type {
   AnalyticsProvider,
   AuthProvider,

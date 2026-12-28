@@ -1,8 +1,13 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { Linking, Platform } from 'react-native';
 import Purchases from 'react-native-purchases';
+import { OfflineError } from '../../OfflineError';
 import { revenuecat } from '../revenuecat';
-import { customerInfo, iosMonthly } from '../testing/revenuecatShapes';
+import {
+  customerInfo,
+  iosMonthly,
+  trialEnd,
+} from '../testing/revenuecatShapes';
 
 jest.mock('react-native-purchases', () => ({
   __esModule: true,
@@ -15,8 +20,13 @@ jest.mock('react-native-purchases', () => ({
     logIn: jest.fn(() => Promise.resolve()),
     logOut: jest.fn(() => Promise.resolve()),
     purchasePackage: jest.fn(() => Promise.resolve()),
+    PURCHASES_ERROR_CODE: {
+      NETWORK_ERROR: '10',
+      OFFLINE_CONNECTION_ERROR: '35',
+    },
     removeCustomerInfoUpdateListener: jest.fn(),
     restorePurchases: jest.fn(() => Promise.resolve()),
+    setAttributes: jest.fn(() => Promise.resolve()),
   },
 }));
 
@@ -58,6 +68,7 @@ describe('revenuecat', () => {
     expect.assertions(2);
 
     const provider = revenuecat(keys);
+    jest.spyOn(Date, 'now').mockReturnValue(trialEnd);
     jest
       .mocked(Purchases.getCustomerInfo)
       .mockResolvedValue(customerInfo({}) as never);
@@ -137,6 +148,62 @@ describe('revenuecat', () => {
     await expect(revenuecat(keys).purchase('nope')).rejects.toThrow(
       'Unknown package: nope',
     );
+  });
+
+  it.each([
+    ['getPackages', 'getOfferings', '10'],
+    ['getSubscription', 'getCustomerInfo', '35'],
+    ['identify', 'logIn', '10'],
+    ['purchase', 'purchasePackage', '10'],
+    ['reset', 'logOut', '10'],
+    ['restore', 'restorePurchases', '35'],
+  ] as const)(
+    'tells a missing connection apart in %s',
+    async (method, request, code) => {
+      expect.assertions(2);
+
+      const provider = revenuecat(keys);
+      const ask = async () => {
+        await {
+          getPackages: () => provider.getPackages(),
+          getSubscription: () => provider.getSubscription('premium'),
+          identify: () => provider.identify?.({ id: '1' }),
+          purchase: () => provider.purchase('monthly'),
+          reset: () => provider.reset?.(),
+          restore: () => provider.restore(),
+        }[method]();
+      };
+      const fail = (error: Error) => {
+        jest.spyOn(Purchases, request).mockRejectedValueOnce(error);
+      };
+      offer([monthly]);
+
+      fail(Object.assign(new Error('no network'), { code }));
+
+      await expect(ask()).rejects.toThrow(OfflineError);
+
+      fail(Object.assign(new Error('bad key'), { code: '11' }));
+
+      await expect(ask()).rejects.not.toBeInstanceOf(OfflineError);
+    },
+  );
+
+  it('links someone to their analytics, or not anymore', async () => {
+    expect.assertions(2);
+
+    const provider = revenuecat(keys);
+
+    await provider.setAnalyticsId?.('anonymous-1');
+
+    expect(Purchases.setAttributes).toHaveBeenLastCalledWith({
+      $posthogUserId: 'anonymous-1',
+    });
+
+    await provider.setAnalyticsId?.(null);
+
+    expect(Purchases.setAttributes).toHaveBeenLastCalledWith({
+      $posthogUserId: null,
+    });
   });
 
   it('does not log out an anonymous user', async () => {
