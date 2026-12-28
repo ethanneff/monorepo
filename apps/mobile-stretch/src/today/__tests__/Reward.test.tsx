@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Fragment } from 'react';
 import { now } from '@/clock';
 import { getDay } from '@/rules/days';
 import { selectExtras } from '@/store/selectors';
@@ -7,7 +8,8 @@ import { useStretch } from '@/store/store';
 import { fakeNavigation } from '@/testing/fakeNavigation';
 import { runScenario } from '@/testing/scenarios';
 import { type Rating } from '@/types';
-import { setTextSize } from '@/ui/testing';
+import { ConfirmBox } from '@/ui/ConfirmBox';
+import { answer, pressAndGo, setTextSize } from '@/ui/testing';
 import { ChallengeScreen } from '../Challenge';
 import { RewardScreen } from '../Reward';
 
@@ -116,6 +118,35 @@ describe('challenge', () => {
     expect(fakeNavigation.navigate).toHaveBeenCalledWith('Reflect', {
       entryId,
     });
+  });
+
+  it('puts an extra back, after a question when something was added', async () => {
+    actions().startExtra('social-001', true);
+
+    const [{ id: entryId }] = selectExtras(
+      useStretch.getState(),
+      getDay(now()),
+    );
+
+    actions().saveDraft(entryId, { note: 'Half a thought' });
+    await render(
+      <Fragment>
+        <ChallengeScreen route={{ params: { entryId } }} />
+        <ConfirmBox />
+      </Fragment>,
+    );
+    await pressAndGo(screen.getByRole('button', { name: 'Put it back' }));
+
+    expect(fakeNavigation.goBack).not.toHaveBeenCalled();
+
+    await answer('Put it back and delete it');
+
+    expect(fakeNavigation.goBack).toHaveBeenCalledTimes(1);
+    expect(
+      selectExtras(useStretch.getState(), getDay(now())).filter(
+        ({ status }) => status === 'active',
+      ),
+    ).toStrictEqual([]);
   });
 
   it('shows the memory of one that is finished', async () => {
