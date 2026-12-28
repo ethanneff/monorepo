@@ -28,33 +28,29 @@ import mockRNNetInfo from '@react-native-community/netinfo/jest/netinfo-mock.js'
 import mockRNDeviceInfo from 'react-native-device-info/jest/react-native-device-info-mock';
 
 // Mock react-native-worklets first (required by react-native-reanimated)
-jest.mock('react-native-worklets', () => ({}));
+jest.mock('react-native-worklets', () =>
+  jest.requireActual('react-native-worklets/src/mock'),
+);
 
-// Mock react-native-reanimated so components using Animated work in Jest
-jest.mock('react-native-reanimated', () => {
-  const View = require('react-native').View;
+// Reanimated's own mock jumps straight to the end of every animation.
+jest.mock('react-native-reanimated', () =>
+  jest.requireActual('react-native-reanimated/mock'),
+);
+
+// Animated runs in JavaScript here, so fake timers can move it.
+jest.mock('react-native/src/private/animated/NativeAnimatedHelper', () => {
+  const { default: helper } = jest.requireActual(
+    'react-native/src/private/animated/NativeAnimatedHelper',
+  );
   return {
     __esModule: true,
-    default: { View },
-    interpolate: jest.fn(),
-    useAnimatedStyle: jest.fn(() => ({})),
-    useSharedValue: jest.fn((v) => ({ value: v })),
-    withRepeat: jest.fn((v) => v),
-    withSpring: jest.fn((v) => v),
-    withTiming: jest.fn((v) => v),
-    Easing: {},
-    runOnJS: jest.fn((fn) => fn),
-    FadeIn: View,
-    FadeOut: View,
-    LinearTransition: View,
-    SlideInRight: View,
-    SlideOutLeft: View,
+    default: { ...helper, shouldUseNativeDriver: () => false },
   };
 });
 
 // Mock react-native-gesture-handler
 jest.mock('react-native-gesture-handler', () => {
-  const View = require('react-native/Libraries/Components/View/View');
+  const { View } = require('react-native');
   return {
     Swipeable: View,
     DrawerLayout: View,
@@ -112,13 +108,19 @@ jest.mock('expo-image', () => ({
 jest.mock('@react-native-community/netinfo', () => mockRNNetInfo);
 jest.mock('react-native-device-info', () => mockRNDeviceInfo);
 jest.mock('react-native-safe-area-context', () => {
+  const { createContext } = require('react');
   const inset = { top: 0, right: 0, bottom: 0, left: 0 };
+  const frame = { x: 0, y: 0, width: 400, height: 800 };
   return {
+    initialWindowMetrics: { frame, insets: inset },
+    SafeAreaFrameContext: createContext(frame),
+    SafeAreaInsetsContext: createContext(inset),
     SafeAreaProvider: jest.fn().mockImplementation(({ children }) => children),
     SafeAreaConsumer: jest
       .fn()
       .mockImplementation(({ children }) => children(inset)),
     SafeAreaView: jest.fn().mockImplementation(({ children }) => children),
+    useSafeAreaFrame: jest.fn().mockImplementation(() => frame),
     useSafeAreaInsets: jest.fn().mockImplementation(() => inset),
   };
 });
@@ -152,7 +154,20 @@ jest.mock('@react-navigation/core', () => ({
   }),
 }));
 
-jest.mock('react-native/Libraries/EventEmitter/NativeEventEmitter');
+// The phone sends no events here, and a listener can still be removed.
+jest.mock('react-native/Libraries/EventEmitter/NativeEventEmitter', () => ({
+  __esModule: true,
+  default: class {
+    addListener() {
+      return { remove: () => undefined };
+    }
+    emit() {}
+    listenerCount() {
+      return 0;
+    }
+    removeAllListeners() {}
+  },
+}));
 
 // Mock axios to prevent actual HTTP requests during tests
 jest.mock('axios', () => {
@@ -184,18 +199,23 @@ jest.mock('axios', () => {
 
 jest.mock('expo-crypto', () => ({
   digestStringAsync: jest.fn(),
-  randomUUID: jest.fn(),
+  randomUUID: () => jest.requireActual('node:crypto').randomUUID(),
 }));
 
 // Mock react-native-mmkv (uses Nitro/native modules not available in Jest)
 jest.mock('react-native-mmkv', () => {
-  const storage = new Map();
+  const files = new Map();
   return {
-    createMMKV: () => ({
-      getString: (name) => storage.get(name) ?? undefined,
-      set: (name, value) => storage.set(name, value),
-      remove: (name) => storage.delete(name),
-    }),
+    createMMKV: ({ id = 'mmkv.default' } = {}) => {
+      const storage = files.get(id) ?? new Map();
+      files.set(id, storage);
+      return {
+        clearAll: () => storage.clear(),
+        getString: (name) => storage.get(name) ?? undefined,
+        set: (name, value) => storage.set(name, value),
+        remove: (name) => storage.delete(name),
+      };
+    },
   };
 });
 
