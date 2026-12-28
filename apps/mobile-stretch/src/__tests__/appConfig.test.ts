@@ -34,6 +34,26 @@ describe('appConfig', () => {
     expect(() => appConfig(context)).toThrow('Missing keys');
   });
 
+  it('refuses a release build that a leftover .env.local calls development', () => {
+    expect.assertions(1);
+
+    process.env = Object.assign(process.env, { NODE_ENV: 'production' });
+    process.env.EXPO_PUBLIC_ENVIRONMENT = 'development';
+
+    expect(() => appConfig(context)).toThrow(
+      'EXPO_PUBLIC_ENVIRONMENT must be production or staging',
+    );
+  });
+
+  it('allows missing keys in a staging build', () => {
+    expect.assertions(1);
+
+    process.env = Object.assign(process.env, { NODE_ENV: 'production' });
+    process.env.EXPO_PUBLIC_ENVIRONMENT = 'staging';
+
+    expect(appConfig(context)).toStrictEqual(context.config);
+  });
+
   it('allows missing keys in development', () => {
     expect.assertions(1);
 

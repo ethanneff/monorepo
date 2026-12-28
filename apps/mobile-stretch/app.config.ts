@@ -11,17 +11,26 @@ const keys = [
   'EXPO_PUBLIC_HOT_UPDATER_KEY',
 ];
 
-// A release build that forgets the variable counts as production.
-const isProduction = () =>
-  (process.env.EXPO_PUBLIC_ENVIRONMENT ?? process.env.NODE_ENV) ===
-  'production';
-
-/** Stops a production build that would ship with a service turned off. */
+/** Stops a build that would ship with a service turned off or with test tools. */
 const appConfig = ({ config }: Pick<ConfigContext, 'config'>) => {
-  const missing = keys.filter((key) => !process.env[key]);
+  const isRelease = process.env.NODE_ENV === 'production';
+  // A release build that forgets the variable counts as production.
+  const environment = String(
+    process.env.EXPO_PUBLIC_ENVIRONMENT ?? process.env.NODE_ENV,
+  );
+  const missing = keys.filter((key) => (process.env[key] ?? '') === '');
   // `expo export --platform web` ships no services, so it needs no keys.
   const isWeb = process.argv.includes('web');
-  if (isProduction() && !isWeb && missing.length > 0) {
+  // `pnpm check:bundle` proves that this stop is not the only one.
+  const isAllowed =
+    ['production', 'staging'].includes(environment) ||
+    process.env.CHECK_BUNDLE === 'true';
+  if (isRelease && !isWeb && !isAllowed) {
+    throw new Error(
+      `EXPO_PUBLIC_ENVIRONMENT must be production or staging in a release build, not "${environment}". Check .env.local.`,
+    );
+  }
+  if (environment === 'production' && !isWeb && missing.length > 0) {
     throw new Error(`Missing keys: ${missing.join(', ')}`);
   }
   return config as ExpoConfig;

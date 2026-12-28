@@ -1,7 +1,8 @@
 #!/bin/sh
 
-# Exports a production bundle and fails if test code is inside. To see it fail,
-# run it as `check-bundle.sh staging`.
+# Exports release bundles and fails if test code is inside: one for production,
+# and one with the environment a leftover .env.local gives. To see it fail, run
+# it as `check-bundle.sh staging`.
 
 set -e
 
@@ -14,26 +15,37 @@ sed -n 's/^\(EXPO_PUBLIC_[A-Z_]*\)=$/\1/p' .env.example >"$folder/keys"
 while read -r key; do
   export "$key=placeholder"
 done <"$folder/keys"
-export EXPO_PUBLIC_ENVIRONMENT="${1:-production}"
+export CHECK_BUNDLE=true
 
-# Minified code would hide the names below.
-pnpm exec expo export --clear --platform ios --platform android \
-  --no-bytecode --no-minify --output-dir "$folder/bundle"
+check() {
+  export EXPO_PUBLIC_ENVIRONMENT="$1"
 
-for platform in ios android; do
-  bundle=$(find "$folder/bundle/_expo/static/js/$platform" -name '*.js')
+  # Minified code would hide the names below.
+  pnpm exec expo export --clear --platform ios --platform android \
+    --no-bytecode --no-minify --output-dir "$folder/$1"
 
-  # Text every bundle has, so a missing bundle can't pass.
-  if ! grep -q '30 Days of Courage' "$bundle"; then
-    echo "The $platform bundle has no app code in it" >&2
-    exit 1
-  fi
+  for platform in ios android; do
+    bundle=$(find "$folder/$1/_expo/static/js/$platform" -name '*.js')
 
-  found=$(grep -Eo 'standInStore|TestMenu|GalleryScreen|stretch://test' "$bundle" | sort -u)
-  if [ -n "$found" ]; then
-    echo "The $platform bundle has test code in it:" "$found" >&2
-    exit 1
-  fi
-done
+    # Text every bundle has, so a missing bundle can't pass.
+    if ! grep -q '30 Days of Courage' "$bundle"; then
+      echo "The $platform bundle for $1 has no app code in it" >&2
+      exit 1
+    fi
 
-echo 'No test code in the production bundles'
+    found=$(grep -Eo 'standInStore|TestMenu|GalleryScreen|stretch://test' "$bundle" | sort -u)
+    if [ -n "$found" ]; then
+      echo "The $platform bundle for $1 has test code in it:" "$found" >&2
+      exit 1
+    fi
+  done
+}
+
+if [ -n "$1" ]; then
+  check "$1"
+else
+  check production
+  check development
+fi
+
+echo 'No test code in the release bundles'

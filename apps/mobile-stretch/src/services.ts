@@ -29,8 +29,7 @@ const {
 // Metro leaves out a `require` that can never run, but only when the check is
 // written out here in full. `pnpm check:bundle` proves it.
 const testStore =
-  (process.env.EXPO_PUBLIC_ENVIRONMENT ?? __DEV__) &&
-  process.env.EXPO_PUBLIC_ENVIRONMENT !== 'production'
+  __DEV__ || process.env.EXPO_PUBLIC_ENVIRONMENT === 'staging'
     ? (require('@/testing/purchases') as typeof import('@/testing/purchases'))
     : undefined;
 
