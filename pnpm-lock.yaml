@@ -559,6 +559,9 @@ importers:
       expo-web-browser:
         specifier: 58.1.0
         version: 58.1.0(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))
+      immer:
+        specifier: 11.2.16
+        version: 11.2.16
       lottie-react-native:
         specifier: 7.5.2
         version: 7.5.2(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
@@ -607,6 +610,9 @@ importers:
       react-native-worklets:
         specifier: 0.13.3
         version: 0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      zustand:
+        specifier: 5.1.0
+        version: 5.1.0(@types/react@19.3.4)(immer@11.2.16)(react@19.3.0)(use-sync-external-store@1.7.0(react@19.3.0))
     devDependencies:
       '@hot-updater/expo':
         specifier: 1.2.12
