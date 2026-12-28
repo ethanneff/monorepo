@@ -120,21 +120,53 @@ The pages are in `apps/web-eneff-com`, and go online when they are merged. Open 
 | Terms of use (Apple, in the description)                | `https://eneff.com/stretch/terms`          |
 | Delete account URL (Google, in the Data safety form)    | `https://eneff.com/stretch/delete-account` |
 
-## The first five screenshots
+## The pictures
 
-The pictures come later, from the finished app with made-up content. Portrait, 1320 by 2868 for the iPhone and 1080 by 1920 for Android. Apple shows the first three in search, so those must make sense alone. The words above each picture are large, at most six, and say one thing.
+Five for each store, in this order, and Google's wide picture. The first two say what Stretch does, and why someone would want it. All of them are screens of the app itself, with made-up content.
 
-| #   | Screen                                   | Words above it                | What it must show                                                      |
-| --- | ---------------------------------------- | ----------------------------- | ---------------------------------------------------------------------- |
-| 1   | Challenge, light                         | One new thing today           | A short, inviting challenge, its category, and how long it takes       |
-| 2   | Memories, with about ten entries         | Weeks you can remember        | Real-looking days with notes and photos we have the rights to          |
-| 3   | Weekly recap                             | See your week open up         | Active days, the best memory, and how the week compared with the start |
-| 4   | Choices: comfort and things to leave out | As gentle or bold as you like | The comfort scale and at least one thing left out                      |
-| 5   | Journeys, dark                           | 30 days of courage            | The three journeys, with "Needs Stretch+" in the picture's words       |
+| #   | Words above it                                                                     | What it shows                                          | Description for people who can't see it (Google, 140 at most)                                          |
+| --- | ---------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| 1   | One small new thing a day                                                          | A challenge, its kind, and how long it takes           | Today's challenge: draw your front door from memory, then circle what you got wrong. 6 minutes         |
+| 2   | So your weeks stop blurring                                                        | The memory of that day, with a photo and a note        | A saved memory: a drawing of a front door, the forgotten mail slot circled in red, and a note          |
+| 3   | See which days felt long                                                           | The weekly recap                                       | A week as seven bars. The taller the day, the longer it felt                                           |
+| 4   | Gentle or bold, you choose                                                         | The comfort scale, and things to leave out             | Three levels: gentle, curious, and bold. Below them, things to leave out, such as talking to strangers |
+| 5   | 30 days of courage. The full journeys need Stretch+, a paid subscription           | The three journeys, in dark                            | Three journeys: 30 Days of Courage, Noticing, and Play                                                 |
+|     | Google's wide picture: One small new thing a day. Draw your front door from memory | Days that look alike, and the one with something in it | Seven days side by side. One is wide, and holds a drawing of a front door                              |
 
-Rules for the pictures: real screens only, no other phone brands, no prices, no "best" or "new", and nothing paid without saying so.
+| Where                                      | Files                                                    | Size         |
+| ------------------------------------------ | -------------------------------------------------------- | ------------ |
+| Apple, iPhone with Dynamic Island (large)  | [pictures/apple-1320x2868](./pictures/apple-1320x2868)   | 1320 by 2868 |
+| Apple, iPhone with Dynamic Island (medium) | [pictures/apple-1206x2622](./pictures/apple-1206x2622)   | 1206 by 2622 |
+| Google, phone                              | [pictures/google-1080x1920](./pictures/google-1080x1920) | 1080 by 1920 |
+| Google, feature graphic                    | [play-feature.png](./play-feature.png)                   | 1024 by 500  |
+| Google, app icon                           | [play-icon.png](./play-icon.png)                         | 512 by 512   |
 
-Google Play also needs a [512-pixel icon](./play-icon.png) and a [1024 by 500 picture](./play-feature.png). Both are here.
+[Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) requires at least one for the medium iPhone, and makes smaller sizes from the large one. From April 2027 it also requires pictures for the iPhone Duo when the app is built with the iOS 27.1 tools or later. [Google](https://support.google.com/googleplay/android-developer/answer/9866151) requires two, and wants four to show an app in its collections. The app is for phones only, so neither store needs tablet pictures.
+
+**Rules for the pictures:** real screens only, no prices, awards, numbers of users, or calls to install, and nothing paid without saying so. The words take at most a fifth of the picture, as Google asks. The status bar is drawn over the phone's own, with a full battery and signal.
+
+### Make the pictures again
+
+After a change to a screen in the table. You need a Mac with Chrome, Node 24, an iPhone 18 Pro simulator, and an Android emulator 1644 pixels wide (Sony_Xperia).
+
+1. Install a release build with test links on both phones (`EXPO_PUBLIC_ENVIRONMENT=staging`, see the [README](../README.MD#build-a-release)). Open `stretch://test` once and allow it.
+2. Put `pictures/source/door.jpg` in each phone's photos, as the newest one: `xcrun simctl addmedia <device> <file>`, or `adb push <file> /sdcard/Pictures/`, then `adb shell content call --uri content://media --method scan_volume --arg external_primary`.
+3. In `apps/mobile-stretch`, take the screens. The device command is [agent-device](https://www.npmjs.com/package/agent-device) with its options for that phone. Add names, such as `week journeys`, to take only those.
+
+   ```sh
+   node store/pictures/shoot.ts apple "<device command>"
+   node store/pictures/shoot.ts google "<device command>"
+   ```
+
+4. Make the pictures, which takes 10 seconds. The words and colors are at the top of `make.ts`.
+
+   ```sh
+   node store/pictures/make.ts
+   ```
+
+5. Look at every one, also as small as in search results, about 120 points wide.
+
+The door is our own drawing. To change it, edit `pictures/source/door.html`, and save it as a JPEG of 1200 by 1200.
 
 ## Subscriptions
 

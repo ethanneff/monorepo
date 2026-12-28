@@ -15,30 +15,32 @@ For App Review Information in App Store Connect, and App access in Play Console.
 Stretch gives an adult one small, new thing to do each day, and keeps what they did as a memory. No account is needed, and everything except sign-in and buying works offline.
 
 FIRST VISIT (about 2 minutes)
-1. Tap "Get started". Pick some interests, a comfort level, and how fast last week went.
-2. Do the one-minute challenge, tap "Done it", and answer. The app then asks whether it may count usage. Both choices, and none, let you go on.
-3. Pick a reminder time. Declining notifications is fine.
-4. The Stretch+ offer opens. "Stay on the free plan" closes it.
+1. Tap "Get started". Pick some interests, then a comfort level, then how fast last week went. "Continue" leads on.
+2. Tap "Show me", then "Done it". You don't need to do the challenge. Pick an answer, and tap "Save this minute".
+3. The app asks whether it may count usage. "Yes, count mine", "No thanks", and no answer all let you go on. Tap "Continue".
+4. Pick a reminder time, or tap "Not now". Declining notifications is fine.
+5. The Stretch+ offer opens. "Stay on the free plan" closes it.
 
 STRETCH+ (auto-renewable subscription, monthly or yearly)
-The yearly plan has a free trial for new subscribers. To see the offer again, tap any paid feature. The offer also has "Restore purchases", "Terms", and "Privacy".
+The yearly plan has a free trial for new subscribers. To see the offer again: You tab, scroll down to "Stretch+", "Your plan". Scroll down in the offer for "Restore purchases", "Terms", and "Privacy".
+After subscribing, the same place on the You tab has "Manage subscription" and "Restore purchases". "Restore purchases" is also on the very first screen.
 
 HOW TO REACH EACH PAID FEATURE after subscribing in the sandbox
-Follow this order. Swaps show only before today's challenge is done, and extras and journeys only after.
+Follow this order. Swaps show only before today's challenge is done, and extras and journeys only after. The one-minute challenge of the first visit doesn't count as today's.
 1. Three swaps a day: Today tab, "Swap it for another".
-2. Finish today's challenge: tap "Done it", choose how the day felt, then tap "Save this day" and "See you tomorrow". You don't need to do the challenge.
+2. Finish today's challenge: tap "Done it", then "Save this day", then "See you tomorrow". You don't need to do the challenge.
 3. Extra challenges: Today tab, scroll down to "If you want more", "Extra challenges".
 4. All journeys: the same place, "Journeys". Free: the first three days of one.
 At any time:
-- Search: Memories tab, the search field at the top.
+- Search: Memories tab, "Search your memories".
 - Insights: Memories tab, "Insights". It fills in as days are rated.
-- Memories older than 30 days: Memories tab. A new install has none, so please use the demo account.
+- Memories older than 30 days: Memories tab, further down the list. A new install has none, so please use the demo account.
 
 DEMO ACCOUNT (has 60 days of memories)
-You tab, "Sign in". Email: {demo email}. We send a 6-digit code to that address. Read it at {mailbox address} with the password in the sign-in fields.
+"Sign in" on the very first screen, or later on the You tab under "Account and data". Email: {demo email}. Tap "Email me a code". We send a 6-digit code to that address. Read it at {mailbox address} with the password in the sign-in fields.
 
 ACCOUNT DELETION
-You tab, "Delete account". It removes the account's data from our server and the phone, and asks our service providers to delete theirs. It does not cancel a subscription, and the app says so.
+Sign in, then You tab, scroll down to "Account and data", "Delete account", "Delete my account", "Delete". It removes the account's data from our server and the phone, and asks our service providers to delete theirs. It does not cancel a subscription, and the app says so. Please try this with an email address of your own, because it would delete the demo account for good. Without an account, the same place has "Delete everything".
 
 PERMISSIONS
 Camera and photos: only when adding a photo to a memory. Photos never leave the phone unless the person shares them. Notifications: a daily reminder and a notice before a trial ends, both scheduled on the phone.
@@ -65,7 +67,7 @@ OTHER
 | 2.1(b) Purchases work in review               | Stretch+                      | Products must be ready to review and sent with the first version                                                                                                                          | **Missing**                                                    |
 | 2.3 Accurate listing                          | Every app                     | Every sentence in the listing is something the app does                                                                                                                                   | Met, check again on the final build                            |
 | 2.3.2 Say what costs extra                    | Stretch+                      | The description has a Stretch+ part, and picture 5 says it                                                                                                                                | Met                                                            |
-| 2.3.3 Real screenshots                        | Every app                     | The plan uses real screens only                                                                                                                                                           | **Missing**: the pictures                                      |
+| 2.3.3 Real screenshots                        | Every app                     | Five for each store, all of them the app's own screens. See the [listing](./listing.md#the-pictures)                                                                                      | Met, make them again if a screen in them changes               |
 | 2.3.6 Age rating                              | Every app                     | Answers in the [listing](./listing.md#age-rating), raised to 18+                                                                                                                          | Met                                                            |
 | 2.3.7 Unique name, no prices                  | Every app                     | No price or other app in the texts                                                                                                                                                        | The name is the **risk**. See the [listing](./listing.md#name) |
 | 2.3.8 Listing fit for everyone                | Rated 18+                     | Nothing adult in it                                                                                                                                                                       | Met                                                            |
@@ -106,7 +108,7 @@ Apple also requires [these details on the offer](https://developer.apple.com/app
 | Subscriptions: free trials                                                                                                       | Says how long it lasts, when it becomes paid, the price, and how to cancel                                                                | Met. The place to cancel is Settings on an iPhone and Google Play on Android |
 | Subscriptions: a close button, and no taps in the same spot that end in buying                                                   | "Stay on the free plan" and a close button                                                                                                | Met                                                                          |
 | Subscriptions: honest product names                                                                                              | "Stretch+ Yearly" and "Stretch+ Monthly", not "Free trial"                                                                                | Met                                                                          |
-| Subscriptions: a way to cancel in the account settings                                                                           | "Manage your plan" under You opens Google's page                                                                                          | Met                                                                          |
+| Subscriptions: a way to cancel in the account settings                                                                           | "Manage subscription" under You opens Google's page                                                                                       | Met                                                                          |
 | Subscriptions: lasting value                                                                                                     | Extras every day, and journeys, memories, and insights throughout                                                                         | Met                                                                          |
 | Subscriptions: price and terms in the same language                                                                              | The app is in English only. Prices come from the store in the local currency                                                              | Met where the listing is in English                                          |
 | [Payments](https://support.google.com/googleplay/android-developer/answer/9858738)                                               | Google Play billing only                                                                                                                  | Met                                                                          |
@@ -121,7 +123,7 @@ Apple also requires [these details on the offer](https://developer.apple.com/app
 | [Photos](https://support.google.com/googleplay/android-developer/answer/14115180)                                                | The phone's own picker, without the broad photo permission                                                                                | Met                                                                          |
 | Advertising ID                                                                                                                   | Permission removed and collection off                                                                                                     | Met                                                                          |
 | [Updates outside Google Play](https://support.google.com/googleplay/android-developer/answer/9888379)                            | JavaScript only, which the policy allows, and never native code                                                                           | Met                                                                          |
-| [Listing](https://support.google.com/googleplay/android-developer/answer/9898842)                                                | No rankings, prices, or calls to install                                                                                                  | Met                                                                          |
+| [Listing](https://support.google.com/googleplay/android-developer/answer/9898842)                                                | No rankings, prices, or calls to install, also not in the pictures                                                                        | Met                                                                          |
 | [Target age](https://support.google.com/googleplay/android-developer/answer/9867159)                                             | 18 and over, minors restricted                                                                                                            | Ready to enter                                                               |
 | [Target Android version](https://support.google.com/googleplay/android-developer/answer/11926878)                                | Android 16 (API 36) or later has been required since August 31, 2026                                                                      | Met                                                                          |
 | [AI-generated content](https://support.google.com/googleplay/android-developer/answer/13985936)                                  | It covers apps that generate content while they run. Stretch's texts are fixed                                                            | Doesn't apply                                                                |
