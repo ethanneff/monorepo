@@ -140,7 +140,7 @@ export const androidPlan = (
 
 export const trialEnd = Date.UTC(2027, 0, 10);
 
-export const iosEntitlement = {
+const iosEntitlement = {
   expirationDateMillis: trialEnd,
   identifier: 'premium',
   isActive: true,
