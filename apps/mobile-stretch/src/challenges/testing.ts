@@ -1,0 +1,61 @@
+import { type Category, type Comfort, type Exclusion } from '@/types';
+import { type Challenge, type Choices } from './types';
+
+const categories: Category[] = [
+  'adventurous',
+  'creative',
+  'mindful',
+  'reflective',
+  'social',
+];
+const levels: Comfort[] = [1, 2, 3];
+const tags: Exclusion[] = ['goingOut', 'physical', 'spending', 'strangers'];
+
+const make = (
+  category: Category,
+  name: string,
+  overrides: Partial<Challenge>,
+): Challenge => ({
+  category,
+  comfort: 1,
+  cost: 'free',
+  exclusions: [],
+  id: `${category}-${name}`,
+  minutes: 5,
+  text: name,
+  why: name,
+  ...overrides,
+});
+
+/** Made-up challenges that stand in for the library in tests. */
+export const challenges: Challenge[] = categories.flatMap((category) => [
+  ...levels.flatMap((comfort) =>
+    Array.from({ length: 8 }, (_, index) =>
+      make(category, `plain-${comfort}-${index}`, {
+        comfort,
+        minutes: index + 1,
+      }),
+    ),
+  ),
+  ...tags.map((tag) => make(category, tag, { exclusions: [tag] })),
+  make(category, 'summer', { season: 'summer' }),
+  make(category, 'winter', { season: 'winter' }),
+]);
+
+export const getChallenge = (id: string): Challenge | undefined =>
+  challenges.find((challenge) => challenge.id === id);
+
+export const everything: Choices = {
+  comfort: 3,
+  exclusions: [],
+  interests: [],
+};
+
+export const narrowest: Choices = {
+  comfort: 1,
+  exclusions: tags,
+  interests: [],
+};
+
+/** What the narrowest choices leave outside summer and winter. */
+export const narrowPool = challenges.filter(({ id }) => id.includes('plain-1'));
