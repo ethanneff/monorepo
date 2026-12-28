@@ -17,17 +17,17 @@ const getPolicyPoints = (): readonly string[] => {
 
 export const VENDORS = `We also ask ${WHO} to delete what they hold under your account. Most of it is gone within days, and Google’s part within about two months.`;
 
-/** What nobody deletes right away, and for how long it stays. */
-export const getWhatStays = (hasAccount: boolean): readonly string[] => [
+/** What carries no name, so nobody can delete it by hand, and when it goes. */
+export const NAMELESS: readonly string[] = [
   ...getPolicyPoints(),
-  'the random number Google gave this copy of the app, until nobody has opened it for about 9 months',
-  ...(hasAccount
-    ? []
-    : [
-        'RevenueCat’s record of a plan you bought, until you write to us with the order number on your receipt',
-      ]),
-  'what Apple or Google keeps about the things you buy',
+  'the random number Google gave this copy of the app, once nobody has opened it for about 9 months',
 ];
+
+/** Who keeps a record of what someone bought. */
+export const describeRecords = (hasAccount: boolean): string =>
+  hasAccount
+    ? 'Apple and Google keep their own records of what you buy.'
+    : 'If you bought Stretch+, RevenueCat keeps a record of it until you write to us with the order number on your receipt. Apple and Google keep their own records of what you buy.';
 
 export const describeDeleted = (hasAccount: boolean): string =>
   hasAccount

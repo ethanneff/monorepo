@@ -6,7 +6,7 @@ import { useAppNavigation } from '@/navigation/routes';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { TextAction } from '@/ui/TextAction';
 import { Words } from '@/ui/Words';
-import { getWhatStays, VENDORS } from './deletionText';
+import { describeRecords, NAMELESS, VENDORS } from './deletionText';
 
 /** What deleting does not reach at once, as the privacy policy says it. */
 export const WhatStays = ({ hasAccount }: { readonly hasAccount: boolean }) => {
@@ -20,15 +20,16 @@ export const WhatStays = ({ hasAccount }: { readonly hasAccount: boolean }) => {
     <View gap={spacing.$12}>
       <SectionTitle title="What stays for a while" />
       {hasAccount ? <Words title={VENDORS} /> : null}
-      <Words title="Some things carry only a random number, so we can’t tell which are yours. These stay:" />
+      <Words title="Some things carry only a random number, so we can’t tell which are yours. They go away by themselves:" />
       <View gap={spacing.$8}>
-        {getWhatStays(hasAccount).map((point) => (
+        {NAMELESS.map((point) => (
           <Point
             key={point}
             words={point}
           />
         ))}
       </View>
+      <Words title={describeRecords(hasAccount)} />
       <TextAction
         onPress={handlePolicy}
         title="Read the privacy policy"

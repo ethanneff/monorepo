@@ -18,7 +18,7 @@ const written: [challengeId: string, note?: string][] = [
   ['mindful-010', 'She breathes right before the word “home,” every time.'],
   [
     'social-006',
-    'Sent Dana the song from the road trip. She called me back, singing it.',
+    'Dana and I are “Late to Everything.” Her tagline: “They missed the first half.”',
   ],
   [
     'adventurous-002',
@@ -33,7 +33,7 @@ const written: [challengeId: string, note?: string][] = [
   ['social-003', 'My brother is now “Answers on the First Ring.”'],
   [
     'adventurous-008',
-    'The Indian Ocean, mostly. The nearest town has one road and a lighthouse.',
+    'The hallway got longer, and I could hear the kitchen clock from the couch.',
   ],
   ['reflective-004', 'I sat on the third stair. Always the third stair.'],
   ['creative-007', 'Burnt toast, blue sky, no regrets.'],
@@ -41,7 +41,7 @@ const written: [challengeId: string, note?: string][] = [
   ['social-012', 'A fox, a borrowed ladder, the moon. Mei wants part two.'],
   ['adventurous-010'],
   ['reflective-012', 'Bike. Creek. Ask for a dog again.'],
-  ['creative-010', 'A tin heron. It’s guarding the coffee.'],
+  ['creative-010', 'A tiny foil couch, for the week I finally sat down.'],
   ['mindful-014', 'Keys, a receipt, a chestnut I picked up in October.'],
   [
     'social-008',
