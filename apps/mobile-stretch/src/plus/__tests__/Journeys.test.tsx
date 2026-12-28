@@ -7,9 +7,12 @@ import {
   jest,
 } from '@jest/globals';
 import { screen } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
 import { getAccess } from '@/access';
+import { journeys } from '@/challenges/journeys';
 import { now, setClockOffset } from '@/clock';
-import { getDay } from '@/rules/days';
+import { addDays, getDay } from '@/rules/days';
+import { makeEntry } from '@/rules/testing';
 import { selectToday } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import {
@@ -111,8 +114,40 @@ describe('journeys', () => {
     await openJourneys();
 
     expect(
-      screen.getByText(/of the 30 days are changed to skip/u),
+      screen.getByText(/of the 30 days are changed to fit your choices/u),
     ).toBeTruthy();
+  });
+
+  it('says that days are new because of what was done lately', async () => {
+    const [first, second] = journeys[0].days;
+    const yesterday = addDays(getDay(now()), -1);
+
+    useStretch.setState({
+      entries: Object.fromEntries(
+        [first, second].map((challengeId) => [
+          challengeId,
+          makeEntry(yesterday, { challengeId, id: challengeId }),
+        ]),
+      ),
+    });
+    await openJourneys();
+
+    expect(
+      screen.getByText(
+        '2 days are new, because you did their challenges lately.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('says when a journey has started', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+
+    await openJourneys();
+    await press('Start the free three days');
+
+    expect(announce).toHaveBeenCalledWith(
+      'Journey started. Day 1 is today’s challenge.',
+    );
   });
 
   it('starts tomorrow when today is already done', async () => {

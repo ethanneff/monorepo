@@ -10,6 +10,8 @@ export type JourneyView = {
   before: number;
   done: number;
   length: number;
+  /** How many days ahead were changed because they were done lately. */
+  renewed: number;
   /**
   `active` is under way, `paused` waits for Stretch+ after the free days,
   `locked` needs Stretch+ to start, and `open` can be started now.
@@ -27,11 +29,11 @@ export const getJourneyView = (
   { id, isPlus, today }: { id: string; isPlus: boolean; today: string },
 ): JourneyView => {
   const { entries, journey } = state;
-  const { adapted, days } = getJourneyPlan(id, state);
+  const { adapted, days, renewed } = getJourneyPlan(id, state);
   const finished = Object.values(entries).filter(
     ({ source, status }) => source === 'journey' && status === 'done',
   );
-  const shared = { adapted, length: days.length };
+  const shared = { adapted, length: days.length, renewed };
 
   if (journey?.id !== id) {
     return {

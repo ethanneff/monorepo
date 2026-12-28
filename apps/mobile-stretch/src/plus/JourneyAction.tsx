@@ -1,8 +1,11 @@
 import { useCallback } from 'react';
+import { AccessibilityInfo } from 'react-native';
+import { now } from '@/clock';
 import { useAppNavigation } from '@/navigation/routes';
+import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
-import { type JourneyView } from './getJourneyView';
+import { getJourneyView, type JourneyView } from './getJourneyView';
 
 type Properties = {
   readonly id: string;
@@ -20,6 +23,16 @@ export const JourneyAction = ({ id, isPlus, status, title }: Properties) => {
       navigation.popTo('Tabs', { screen: 'Today' });
     } else if (status === 'open') {
       useStretch.getState().actions.startJourney(id, isPlus);
+
+      const { when } = getJourneyView(useStretch.getState(), {
+        id,
+        isPlus,
+        today: getDay(now()),
+      });
+
+      AccessibilityInfo.announceForAccessibility(
+        `Journey started. Day 1 ${when === 'today' ? 'is today’s challenge' : 'comes tomorrow'}.`,
+      );
     } else {
       navigation.navigate('Offer', { feature: 'journeys', trigger: 'feature' });
     }

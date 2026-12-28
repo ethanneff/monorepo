@@ -6,12 +6,19 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { screen } from '@testing-library/react-native';
-import { getChallenge } from '@/challenges/library';
+import { act, screen } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
+import { challenges, getChallenge } from '@/challenges/library';
+import * as offers from '@/challenges/pickExtras';
 import { now } from '@/clock';
-import { getDay } from '@/rules/days';
+import { addDays, getDay } from '@/rules/days';
+import { makeEntry } from '@/rules/testing';
 import { selectExtras, selectToday } from '@/store/selectors';
 import { useStretch } from '@/store/store';
+import { type Rating } from '@/types';
+import { useQuestions } from '@/ui/confirm';
+import { pressAndGo } from '@/ui/testing';
+import { describeExtra, getExtraText } from '../describeExtra';
 import {
   openScreens,
   press,
@@ -21,6 +28,8 @@ import {
 } from '../testing';
 
 const START = 'Take this one';
+const withEasier = challenges.filter(({ easier }) => easier !== undefined);
+const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
 
 const openExtras = () => openScreens([{ name: 'Tabs' }, { name: 'Extras' }]);
 
@@ -28,6 +37,18 @@ const getStarted = () => selectExtras(useStretch.getState(), getDay(now()));
 
 const getChosen = () =>
   getStarted().map(({ challengeId }) => getChallenge(challengeId));
+
+const getPutBack = () => `Put it back, ${getChosen()[0]?.text}`;
+
+const getOffered = () => {
+  const { choices, entries } = useStretch.getState();
+
+  return offers.offerExtras({
+    choices,
+    entries: Object.values(entries),
+    today: getDay(now()),
+  }).fresh;
+};
 
 describe('extra challenges', () => {
   beforeEach(startOver);
@@ -72,7 +93,7 @@ describe('extra challenges', () => {
     await setStore('plus');
     await openExtras();
     await pressRadio('Reflective');
-    await pressRadio('5 min');
+    await pressRadio('Up to 5 min');
     await press(START);
 
     const [challenge] = getChosen();
@@ -89,7 +110,7 @@ describe('extra challenges', () => {
     await press(START);
     await goBack();
 
-    expect(screen.getByText('You can take 2 more today.')).toBeTruthy();
+    expect(screen.getByText(/^You can take 2 more today\./u)).toBeTruthy();
 
     await press(START);
     await goBack();
@@ -105,5 +126,152 @@ describe('extra challenges', () => {
       name: 'Challenge',
       params: { entryId: getStarted()[0].id },
     });
+  });
+
+  it('gives each choice a name of its own', async () => {
+    await setStore('plus');
+    await openExtras();
+
+    const names = screen
+      .getAllByRole('radio')
+      .map(({ props }) => String(props.accessibilityLabel));
+
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it('puts one back, which frees its place', async () => {
+    await setStore('plus');
+
+    const { goBack } = await openExtras();
+
+    await press(START);
+    await goBack();
+
+    await press(getPutBack());
+
+    expect(getStarted()).toHaveLength(0);
+    expect(screen.queryByText('Your extras today')).toBeNull();
+    expect(announce).toHaveBeenCalledWith(
+      'Put back. You can take 3 more today.',
+    );
+  });
+
+  it('asks before it drops what was written about one', async () => {
+    await setStore('plus');
+
+    const { goBack } = await openExtras();
+
+    await press(START);
+    await goBack();
+    useStretch
+      .getState()
+      .actions.saveDraft(getStarted()[0].id, { note: 'Half a' });
+
+    const name = getPutBack();
+
+    await pressAndGo(screen.getByRole('button', { name }));
+    await act(() => {
+      useQuestions.getState()[0].answer(false);
+    });
+
+    expect(getStarted()).toHaveLength(1);
+
+    await pressAndGo(screen.getByRole('button', { name }));
+    await act(() => {
+      useQuestions.getState()[0].answer(true);
+    });
+
+    expect(getStarted()).toHaveLength(0);
+  });
+
+  it('says when a challenge needs a trip, which its easier version never does', () => {
+    const trips = withEasier.filter(({ trip }) => trip);
+    const list = (isEasier: boolean) =>
+      trips.map((trip) => describeExtra(trip, isEasier)).join('\n');
+
+    expect(list(false)).toMatch(/, plus the trip$/u);
+    expect(list(true)).not.toContain('trip');
+  });
+
+  it('shows the easier version to someone who wants it first', async () => {
+    useStretch.getState().actions.setPrefersEasier(true);
+    await setStore('plus');
+    await openExtras();
+
+    const words = getOffered().map((challenge) =>
+      getExtraText(challenge, true),
+    );
+
+    expect(
+      words.filter((text) => screen.queryByText(text) === null),
+    ).toStrictEqual([]);
+  });
+});
+
+/** Everything a gentle person can do was done, each on a day of its own. */
+const finishAll = (longer: Rating) => {
+  const today = getDay(now());
+
+  useStretch.setState({
+    choices: { comfort: 1, exclusions: [], interests: [] },
+    entries: Object.fromEntries(
+      challenges
+        .filter(({ comfort }) => comfort === 1)
+        .map(({ id }, index) => [
+          id,
+          makeEntry(addDays(today, -31 - (index % 50)), {
+            challengeId: id,
+            id,
+            longer,
+            source: 'extra',
+          }),
+        ]),
+    ),
+  });
+};
+
+describe('extra challenges when little is left', () => {
+  beforeEach(startOver);
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('offers a step bolder, and what felt long before', async () => {
+    finishAll(5);
+    await setStore('plus');
+    await openExtras();
+
+    expect(screen.queryByText(/try another kind/iu)).toBeNull();
+    expect(screen.getByText('A step bolder')).toBeTruthy();
+    expect(screen.getByText('These felt long before')).toBeTruthy();
+
+    await press(START);
+
+    expect(getChosen()[0]?.comfort).toBe(2);
+  });
+
+  it('calls nothing a favorite that did not feel long', async () => {
+    finishAll(3);
+    await setStore('plus');
+    await openExtras();
+
+    expect(screen.queryByText('These felt long before')).toBeNull();
+    expect(screen.getByText('Worth doing again')).toBeTruthy();
+  });
+
+  it('takes the filters off when nothing fits them', async () => {
+    jest.spyOn(offers, 'offerExtras').mockReturnValue({ fresh: [] });
+    await setStore('plus');
+    await openExtras();
+    await pressRadio('Social');
+
+    expect(screen.getByText('Nothing fits that right now')).toBeTruthy();
+
+    await press('Show every kind and length');
+
+    expect(screen.getByRole('radio', { name: 'Any kind' })).toBeChecked();
+    expect(screen.queryByText('Nothing fits that right now')).toBeNull();
+    expect(screen.getByText('That’s all for now')).toBeTruthy();
   });
 });

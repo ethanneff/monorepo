@@ -7,10 +7,19 @@ export type Action = {
   readonly title: string;
 };
 
+type Properties = Action & {
+  /** Tells apart actions with the same title. It starts with that title. */
+  readonly accessibilityLabel?: string;
+};
+
 /** A quiet action inside a part. */
-export const TextAction = ({ onPress, title }: Action) => (
+export const TextAction = ({
+  accessibilityLabel,
+  onPress,
+  title,
+}: Properties) => (
   <Touchable
-    accessibilityLabel={title}
+    accessibilityLabel={accessibilityLabel ?? title}
     accessibilityRole="button"
     activeOpacity={0.6}
     onPress={onPress}

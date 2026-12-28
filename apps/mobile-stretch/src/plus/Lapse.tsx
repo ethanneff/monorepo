@@ -13,6 +13,7 @@ import { Announcement } from '@/ui/Announcement';
 import { OptionTile } from '@/ui/OptionTile';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
+import { TextAction } from '@/ui/TextAction';
 import { Words } from '@/ui/Words';
 import { FactList } from './FactList';
 import { getLapse } from './getLapse';
@@ -81,35 +82,19 @@ export const LapseScreen = ({ route }: ScreenProperties<'Lapse'>) => {
   return (
     <Page
       footer={
-        isAsking ? (
-          <ActionButton
-            disabled={reason === undefined}
-            onPress={handleAnswer}
-            title="Answer"
-          />
-        ) : (
+        reason === undefined || isAnswered ? (
           <ActionButton
             onPress={leave}
             title="Carry on with the free plan"
           />
+        ) : (
+          <ActionButton
+            onPress={handleAnswer}
+            title="Answer"
+          />
         )
       }
       lead={lead}
-      second={
-        isAsking ? (
-          <ActionButton
-            kind="quiet"
-            onPress={leave}
-            title="Skip"
-          />
-        ) : (
-          <ActionButton
-            kind="quiet"
-            onPress={handleOffer}
-            title="See Stretch+ again"
-          />
-        )
-      }
       title={title}
     >
       <View gap={spacing.$12}>
@@ -145,6 +130,10 @@ export const LapseScreen = ({ route }: ScreenProperties<'Lapse'>) => {
           />
         </Fragment>
       ) : null}
+      <TextAction
+        onPress={handleOffer}
+        title="See Stretch+ again"
+      />
     </Page>
   );
 };

@@ -1,18 +1,17 @@
 import { useEffect, useMemo } from 'react';
-import { type Challenge } from '@/challenges/types';
+import { type ExtrasOffer, offerExtras } from '@/challenges/pickExtras';
 import { now } from '@/clock';
 import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { type Category } from '@/types';
-import { pickVaried } from './pickVaried';
 
 type Filter = { category?: Category; minutes?: number };
 
-/** Challenges that fit now and are not today's own. */
+/** Challenges that fit now and are not today's own, and what else there is when few are left. */
 export const useExtras = (
   { category, minutes }: Filter,
   isPlus: boolean,
-): Challenge[] => {
+): ExtrasOffer => {
   const choices = useStretch((state) => state.choices);
   const entries = useStretch((state) => state.entries);
   const today = getDay(now());
@@ -24,7 +23,7 @@ export const useExtras = (
 
   return useMemo(
     () =>
-      pickVaried({
+      offerExtras({
         category,
         choices,
         entries: Object.values(entries),

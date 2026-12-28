@@ -22,6 +22,8 @@ import {
 
 const track = jest.spyOn(services.analytics, 'track');
 
+const STAY = 'Carry on with the free plan';
+
 const openLapse = () => openScreens([{ name: 'Tabs' }, { name: 'Lapse' }]);
 
 describe('lapse', () => {
@@ -40,7 +42,26 @@ describe('lapse', () => {
     expect(screen.getByText('Your Stretch+ plan has ended')).toBeTruthy();
     expect(screen.getByText(/All 25 of your memories/u)).toBeTruthy();
     expect(screen.getAllByRole('radio')).toHaveLength(5);
-    expect(screen.getByRole('button', { name: 'Answer' })).toBeDisabled();
+  });
+
+  it('never opens with a button that does nothing', async () => {
+    const { getPath } = await openLapse();
+
+    expect(screen.queryByRole('button', { name: 'Answer' })).toBeNull();
+
+    await pressRadio('It costs too much');
+
+    expect(screen.getByRole('button', { name: 'Answer' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: STAY })).toBeNull();
+    expect(getPath()).toStrictEqual(['Tabs', 'Lapse']);
+  });
+
+  it('shows the way back without an answer', async () => {
+    const { getRoute } = await openLapse();
+
+    await press('See Stretch+ again');
+
+    expect(getRoute()).toMatchObject({ name: 'Offer' });
   });
 
   it('keeps the answer, thanks, and shows the way back', async () => {
@@ -63,7 +84,7 @@ describe('lapse', () => {
     });
   });
 
-  it.each(['Skip', 'Close'])('asks only once after %s', async (name) => {
+  it.each([STAY, 'Close'])('asks only once after %s', async (name) => {
     const { getPath } = await openLapse();
 
     await press(name);
@@ -79,9 +100,7 @@ describe('lapse', () => {
     await openLapse();
 
     expect(screen.queryByRole('radio')).toBeNull();
-    expect(
-      screen.getByRole('button', { name: 'Carry on with the free plan' }),
-    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: STAY })).toBeTruthy();
   });
 
   it('has nothing to say to someone whose plan is on', async () => {

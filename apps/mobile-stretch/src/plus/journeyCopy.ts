@@ -16,21 +16,29 @@ type Copy = {
 };
 
 const getFacts = (
-  { adapted, before, done, length, status, when }: JourneyView,
+  { adapted, before, done, length, renewed, status, when }: JourneyView,
   { isPlus, other }: Context,
 ): Fact[] => {
-  const changed: Fact[] =
-    adapted === 0
-      ? []
-      : [
-          {
-            icon: 'tune-variant',
-            text:
-              adapted === 1
-                ? 'One day is changed to skip what you left out in your choices.'
-                : `${adapted} of the ${length} days are changed to skip what you left out in your choices.`,
-          },
-        ];
+  const changed: Fact[] = [
+    {
+      count: adapted,
+      icon: 'tune-variant' as const,
+      text:
+        adapted === 1
+          ? 'One day is changed to fit your choices.'
+          : `${adapted} of the ${length} days are changed to fit your choices.`,
+    },
+    {
+      count: renewed,
+      icon: 'autorenew' as const,
+      text:
+        renewed === 1
+          ? 'One day is new, because you did its challenge lately.'
+          : `${renewed} days are new, because you did their challenges lately.`,
+    },
+  ]
+    .filter(({ count }) => count > 0)
+    .map(({ icon, text }) => ({ icon, text }));
 
   switch (status) {
     case 'active': {

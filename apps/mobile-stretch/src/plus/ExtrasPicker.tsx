@@ -1,7 +1,6 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { useCallback, useState } from 'react';
-import { type Challenge } from '@/challenges/types';
+import { useCallback, useMemo, useState } from 'react';
 import { now } from '@/clock';
 import { useAppNavigation } from '@/navigation/routes';
 import { getDay } from '@/rules/days';
@@ -11,18 +10,19 @@ import { useStretch } from '@/store/store';
 import { type Category } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
 import { categories } from '@/ui/categories';
+import { ChangeAnnouncement } from '@/ui/ChangeAnnouncement';
 import { EmptyState } from '@/ui/EmptyState';
-import { OptionTile } from '@/ui/OptionTile';
 import { Page } from '@/ui/Page';
-import { SectionTitle } from '@/ui/SectionTitle';
 import { Words } from '@/ui/Words';
-import { describeExtra } from './describeExtra';
+import { getExtraText } from './describeExtra';
+import { getGroups } from './extrasCopy';
+import { ExtrasGroups } from './ExtrasGroups';
 import { ExtrasToday } from './ExtrasToday';
 import { FilterChips } from './FilterChips';
 import { useExtras } from './useExtras';
 
 const kinds: { title: string; value: Category | undefined }[] = [
-  { title: 'Any', value: undefined },
+  { title: 'Any kind', value: undefined },
   ...Object.entries(categories).map(([value, { title }]) => ({
     title,
     value: value as Category,
@@ -30,10 +30,10 @@ const kinds: { title: string; value: Category | undefined }[] = [
 ];
 
 const times: { title: string; value: number | undefined }[] = [
-  { title: 'Any', value: undefined },
-  { title: '3 min', value: 3 },
-  { title: '5 min', value: 5 },
-  { title: '10 min', value: 10 },
+  { title: 'Any length', value: undefined },
+  { title: 'Up to 3 min', value: 3 },
+  { title: 'Up to 5 min', value: 5 },
+  { title: 'Up to 10 min', value: 10 },
 ];
 
 /** Extra challenges for someone with Stretch+. */
@@ -44,33 +44,41 @@ export const ExtrasPicker = () => {
   const [category, setCategory] = useState<Category>();
   const [minutes, setMinutes] = useState<number>();
   const [picked, setPicked] = useState<string>();
-  const extras = useExtras({ category, minutes }, true);
+  const prefersEasier = useStretch((state) => state.prefersEasier);
+  const offer = useExtras({ category, minutes }, true);
+  const { extras, groups } = useMemo(() => {
+    const found = getGroups(offer);
+
+    return {
+      extras: found.flatMap(({ challenges }) => challenges),
+      groups: found,
+    };
+  }, [offer]);
+  const hasFilter = category !== undefined || minutes !== undefined;
   const chosen = extras.find(({ id }) => id === picked) ?? extras.at(0);
+  const chosenId = chosen?.id;
   const left = EXTRAS_A_DAY - started.length;
 
-  const choose = useCallback(
-    ({ id }: Challenge) =>
-      () => {
-        setPicked(id);
-      },
-    [],
-  );
+  const handleReset = useCallback(() => {
+    setCategory(undefined);
+    setMinutes(undefined);
+  }, []);
 
   const handleStart = useCallback(() => {
-    if (!chosen) {
+    if (chosenId === undefined) {
       return;
     }
 
-    useStretch.getState().actions.startExtra(chosen.id, true);
+    useStretch.getState().actions.startExtra(chosenId, true);
 
     const entry = selectExtras(useStretch.getState(), getDay(now())).find(
-      ({ challengeId }) => challengeId === chosen.id,
+      ({ challengeId }) => challengeId === chosenId,
     );
 
     if (entry) {
       navigation.navigate('Challenge', { entryId: entry.id });
     }
-  }, [chosen, navigation]);
+  }, [chosenId, navigation]);
 
   if (left <= 0) {
     return (
@@ -101,50 +109,54 @@ export const ExtrasPicker = () => {
         title={
           left === EXTRAS_A_DAY
             ? 'Take up to three a day, on top of today’s challenge.'
-            : `You can take ${left} more today.`
+            : `You can take ${left} more today. What you took is below.`
+        }
+      />
+      <View gap={spacing.$8}>
+        <FilterChips
+          onChange={setCategory}
+          options={kinds}
+          title="What kind?"
+          value={category}
+        />
+        <FilterChips
+          onChange={setMinutes}
+          options={times}
+          title="How long, at most?"
+          value={minutes}
+        />
+      </View>
+      {chosen ? (
+        <ExtrasGroups
+          chosen={chosen}
+          groups={groups}
+          onChoose={setPicked}
+        />
+      ) : (
+        <EmptyState
+          action={
+            hasFilter
+              ? { onPress: handleReset, title: 'Show every kind and length' }
+              : undefined
+          }
+          detail={
+            hasFilter
+              ? 'There can be more of another kind, or with a little more time.'
+              : 'What you did comes back after a while, and there’s a new challenge every day.'
+          }
+          title={
+            hasFilter ? 'Nothing fits that right now' : 'That’s all for now'
+          }
+        />
+      )}
+      <ChangeAnnouncement
+        text={
+          chosen
+            ? `${extras.length} to pick from. First: ${getExtraText(extras[0], prefersEasier)}`
+            : 'Nothing fits that right now'
         }
       />
       <ExtrasToday entries={started} />
-      <FilterChips
-        onChange={setCategory}
-        options={kinds}
-        title="What kind?"
-        value={category}
-      />
-      <FilterChips
-        onChange={setMinutes}
-        options={times}
-        title="How long, at most?"
-        value={minutes}
-      />
-      {chosen ? (
-        <View gap={spacing.$12}>
-          <SectionTitle title="Pick one" />
-          <View
-            accessibilityLabel="Pick one"
-            accessibilityRole="radiogroup"
-            gap={spacing.$12}
-          >
-            {extras.map((challenge) => (
-              <OptionTile
-                checked={challenge === chosen}
-                detail={describeExtra(challenge)}
-                icon={categories[challenge.category].icon}
-                iconColor={categories[challenge.category].color}
-                key={challenge.id}
-                onPress={choose(challenge)}
-                role="radio"
-                title={challenge.text}
-              />
-            ))}
-          </View>
-        </View>
-      ) : (
-        <EmptyState
-          detail="Try another kind, or give it a little more time."
-          title="Nothing new fits both"
-        />
-      )}
     </Page>
   );
 };
