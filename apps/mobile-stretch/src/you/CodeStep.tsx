@@ -13,6 +13,7 @@ import { Words } from '@/ui/Words';
 import { Field } from './Field';
 import { CODE_LENGTH, explain, readCode, RESEND_MS } from './signInText';
 import { useCountdown } from './useCountdown';
+import { useProblem } from './useProblem';
 
 type Properties = {
   readonly onOtherEmail: () => void;
@@ -28,7 +29,7 @@ export const CodeStep = ({
   sent,
 }: Properties) => {
   const [code, setCode] = useState('');
-  const [problem, setProblem] = useState<string>();
+  const { clearProblem, problem, showProblem } = useProblem();
   const [task, setTask] = useState<'checking' | 'sending'>();
   const [isResent, setIsResent] = useState(false);
   const isBusyRef = useRef(false);
@@ -46,19 +47,19 @@ export const CodeStep = ({
       }
 
       isBusyRef.current = true;
-      setProblem(undefined);
+      clearProblem();
       setIsResent(false);
       setTask(next);
 
       try {
         await work();
       } catch (error) {
-        setProblem(explain(error, sent, now()));
+        showProblem(explain(error, sent, now()));
       }
 
       release();
     },
-    [release, sent],
+    [clearProblem, release, sent, showProblem],
   );
 
   const check = useCallback(
@@ -81,22 +82,22 @@ export const CodeStep = ({
       const next = readCode(isNew ? text.slice(CODE_LENGTH) : text);
 
       setCode(next);
-      setProblem(undefined);
+      clearProblem();
 
       if (next !== code && next.length === CODE_LENGTH) {
         void check(next);
       }
     },
-    [check, code],
+    [check, clearProblem, code],
   );
 
   const handleCheck = useCallback(() => {
     if (code.length === CODE_LENGTH) {
       void check(code);
     } else {
-      setProblem(`The code has ${CODE_LENGTH} digits. Check the email again.`);
+      showProblem(`The code has ${CODE_LENGTH} digits. Check the email again.`);
     }
-  }, [check, code]);
+  }, [check, code, showProblem]);
 
   const handleResend = useCallback(
     () =>

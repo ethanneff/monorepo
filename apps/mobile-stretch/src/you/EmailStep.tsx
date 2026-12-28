@@ -7,6 +7,7 @@ import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { Field } from './Field';
 import { explain, isEmail, NOT_AN_EMAIL } from './signInText';
+import { useProblem } from './useProblem';
 import { WhatIsKept } from './WhatIsKept';
 
 type Properties = {
@@ -24,14 +25,14 @@ export const EmailStep = ({
 }: Properties) => {
   const { state } = useAccount();
   const [isSending, setIsSending] = useState(false);
-  const [problem, setProblem] = useState<string>();
+  const { clearProblem, problem, showProblem } = useProblem();
 
   const handleChange = useCallback(
     (text: string) => {
-      setProblem(undefined);
+      clearProblem();
       onChange(text);
     },
-    [onChange],
+    [clearProblem, onChange],
   );
 
   const handleSend = useCallback(async () => {
@@ -42,21 +43,21 @@ export const EmailStep = ({
     const address = email.trim();
 
     if (!isEmail(address)) {
-      setProblem(NOT_AN_EMAIL);
+      showProblem(NOT_AN_EMAIL);
 
       return;
     }
 
-    setProblem(undefined);
+    clearProblem();
     setIsSending(true);
 
     try {
       onSent(await sendCode(address));
     } catch (error) {
-      setProblem(explain(error, undefined, now()));
+      showProblem(explain(error, undefined, now()));
       setIsSending(false);
     }
-  }, [email, isSending, onSent]);
+  }, [clearProblem, email, isSending, onSent, showProblem]);
 
   return (
     <Page
