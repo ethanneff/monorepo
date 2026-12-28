@@ -115,3 +115,10 @@ apple-key.p8
 
 # Misc
 *.orig.*
+
+# Supabase CLI
+**/supabase/.temp/
+
+# Firebase app settings. The repo is public, so copy these by hand.
+google-services.json
+GoogleService-Info.plist

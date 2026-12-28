@@ -84,7 +84,7 @@ Ethan chose one Supabase project for all apps, on free plans. What that means:
 
 - **One login, with access per app.** The same email is the same user in every app. `app_access` records which apps they can use, and database rules check it. Signing in to an app grants access to it. Access can be revoked for one app without affecting the others.
 - **Push tokens** record their app, because each app sends through its own Firebase project.
-- **Emails** name the app that asked for them, such as `Stretch <stretch@apps.eneff.com>`. The sign-in code email is shared and names no app.
+- **Emails** name the app that asked for them, such as `Stretch <stretch@emails.eneff.com>`. The sign-in code email is shared and names no app.
 - **Updates** use one Hot Updater setup, with a separate channel for each app.
 - **PostHog** also uses one project, because its free plan allows one. Events carry the app's bundle ID.
 

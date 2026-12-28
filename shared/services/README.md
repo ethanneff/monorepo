@@ -44,7 +44,7 @@ Use `apps/mobile-stretch` as the example.
    - `src/__tests__/appConfig.test.ts`
 3. **Name the app.** Set `APP` in `src/services.ts` and add it to `supabase/functions/_shared/apps.ts` in this package, and to the `apps` table with a new migration. In `app.json`, set the Hot Updater channel to `<app>-production`. The channel is what keeps one app's updates away from another.
 4. **Update `app.json`** with the service plugins, the two `googleServicesFile` paths and the push entitlement. Call `services.start()` in `index.tsx`. Show the Services screen only outside production. If the app hides its headers, copy the screen from Legacy, which clears the status bar.
-5. **Create the vendor projects.** Each app gets its own Firebase, Sentry and RevenueCat projects. Every app uses the same Supabase, PostHog, Hot Updater and Resend. Save `google-services.json` and `GoogleService-Info.plist` in the app folder. Native builds fail without them.
+5. **Create the vendor projects.** Each app gets its own Firebase, Sentry and RevenueCat projects. Every app uses the same Supabase, PostHog, Hot Updater and Resend. Name a project `eneff-<app>` when one app owns it, and `eneff-apps` when they share it. Save `google-services.json` and `GoogleService-Info.plist` in the app folder. Native builds fail without them. Git ignores both, so download them again from Firebase on a new computer.
 6. **Fill in `.env.local`** from `.env.example`. Copy the PostHog, Supabase and Hot Updater values from another app. These values ship inside the app, so use public keys only.
 7. **Set up Hot Updater.** Remove `expo-updates` first, then run `pnpm exec hot-updater init` in the app folder. Choose Expo, the shared Supabase project and the fingerprint strategy. Publish with `--channel <app>-production`.
 8. **Set up purchases.** Add the In-App Purchase capability in Xcode. On Android, RevenueCat recommends the `singleTop` launch mode, because the default can cancel a purchase while someone verifies a payment in another app.
@@ -52,11 +52,11 @@ Use `apps/mobile-stretch` as the example.
 
 ## The shared backend
 
-Set this up once. All three apps use the same project, which fits Supabase's free plan. Free projects pause after a week without use.
+This is already set up. All three apps use the same project, which fits Supabase's free plan. Free projects pause after a week without use.
 
 Run these from the repo root:
 
-- **Migrations:** `supabase db push --workdir shared/services`. Hot Updater adds its own migrations to the same project. If the push says remote migrations are missing here, run `supabase migration fetch --workdir shared/services` first.
+- **Migrations:** `supabase link --workdir shared/services --project-ref <project>`, then `supabase db push --linked --workdir shared/services`. Hot Updater adds its own migrations to the same project. If the push says remote migrations are missing here, run `supabase migration fetch --workdir shared/services` first.
 - **Functions:** `supabase functions deploy --workdir shared/services --project-ref <project>`. Set the `RESEND_API_KEY` and `EMAIL_DOMAIN` secrets. Each app sends from `<app>@<EMAIL_DOMAIN>`.
 - **Sign-in email:** set Resend as the SMTP provider, and show `{{ .Token }}`. Every app sends this same email, so don't name one app in it.
 - **JWT signing keys:** use asymmetric keys, or the functions reject every user.
