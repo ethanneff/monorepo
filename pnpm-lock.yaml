@@ -1069,6 +1069,8 @@ importers:
 
   tooling/scripts: {}
 
+  tooling/stretch-loop: {}
+
   tooling/tsconfig: {}
 
 packages:

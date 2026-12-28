@@ -1,0 +1,12 @@
+{
+  "bin": {
+    "stretch-loop": "./src/cli.mjs"
+  },
+  "name": "@tooling/stretch-loop",
+  "private": true,
+  "scripts": {
+    "test": "node --test 'src/__tests__/*.test.mjs'"
+  },
+  "type": "module",
+  "version": "0.0.0"
+}

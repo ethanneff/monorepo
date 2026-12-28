@@ -1,0 +1,121 @@
+---
+name: stretch-loop
+description: Build, grade, and improve loop for the Stretch app. Use when starting, resuming, or closing a Stretch round, or when Ethan asks for its scores or what to fix next.
+---
+
+# Stretch loop
+
+You are the **lead**. Agents build, walk, grade, and verify; you run the round and keep the record. Everything worth keeping goes in the record, so the loop survives losing your context.
+
+- **Design:** `docs/superpowers/specs/2026-12-27-stretch-loop-design.md`. Part 1 is the app.
+- **Rubric:** `tooling/stretch-loop/RUBRIC.md`. Benchmarks sit beside it.
+- **Record:** `node tooling/stretch-loop/src/cli.mjs`; `--help` lists the commands. It keeps scores, problems, and evidence in `~/Documents/eneff/stretch-loop/`. The repo is public, so scores, open problems, and the LTV model stay there.
+
+Run `status` first. If a round is open, continue it at the first unfinished step. If the answer is `pause` or `done`, go to [Stop](#stop).
+
+Use Node 24 (`nvm use 24`). Start every agent fresh, give it only its brief, and wrap each step in `step start NAME` and `step end NAME`.
+
+## The round
+
+### 1. Build
+
+`open` the round. In round 1, build `docs/superpowers/plans/2026-12-27-stretch-round-1.md`. In later rounds, take the top of `rank`: everything that stops, loses, or misleads people, then as much of the rest as fits in one batch of 10 to 30 problems.
+
+Group the problems by the files they touch, and give each group to one builder. Builders running at the same time never share a file. Builder brief: the problems, the design section, `AGENTS.md`, and "write a failing test first, then fix the cause; reply with the commit and what you could not fix".
+
+Done when every group is committed and `CI=true pnpm turbo lint test --parallel` and `CI=true pnpm format` pass. Then run `fixed` with the problems that were fixed.
+
+### 2. Check
+
+Build the app once and reuse it unless native code changed. Checkers walk the tasks on an iPhone SE, an iPhone 18 Pro, and a small Android phone, one checker per device. Each opens its device with `device_open` and saves pictures and logs in the round's `evidence` folder, named `<task>-<step>-<device>-<light|dark|large>`.
+
+**Tasks:**
+
+1. First visit to first challenge
+2. An ordinary day
+3. Coming back after a missed week
+4. Start a trial, cancel it, and lapse
+5. Buy, delete the app, and restore
+6. Sign in on a second phone
+7. A full day offline
+8. Delete the account
+
+A partial round walks the tasks its changes can reach. A full or confirming round walks all eight in light, dark, and the largest text.
+
+Done when every task has evidence or a written reason it could not be walked.
+
+### 3. Grade
+
+A full or confirming round grades all 11 categories. A partial round grades each category that had a fix, plus any other the changes could have made worse; when unsure, include it.
+
+Start one grader per category, all at once. The brief holds the rubric's Grading section and that category, Part 1 of the design, the evidence folder, the app's path, the settled problems, and the reply format below. Leave out earlier scores, open problems, the target, and what changed: each of these pulls a grade toward the answer. Graders read and walk but never edit.
+
+```json
+{
+  "grader": "round-3-revenue",
+  "checks": [
+    { "id": "R1", "status": "pass", "evidence": "evidence/buy-3-se-light.png" }
+  ],
+  "problems": [
+    {
+      "check": "R3",
+      "severity": "hurts",
+      "harm": "misleads",
+      "hits": "most",
+      "ltv": "high",
+      "effort": "S",
+      "place": "Offer screen",
+      "problem": "what is wrong and what it does to the person",
+      "evidence": "evidence/offer-1-se-light.png"
+    }
+  ]
+}
+```
+
+`add` each reply. Done when `grade` lists every category this round needs.
+
+### 4. Verify
+
+Give the reported problems to verifiers who graded nothing this round, with the evidence and the open problems in the same categories. Each tries to disprove the problem, then replies with a verdict:
+
+```json
+[{ "id": "P012", "by": "round-3-verifier-1", "verdict": "open", "reason": "" }]
+```
+
+- `false`: the evidence does not show it. Say why.
+- `duplicate`: the same cause is already recorded. Name it.
+- `settled`: true, but right to leave. Only polish, or what the design or Ethan chose, with `"decidedBy": "design"` or `"ethan"`.
+- `waiting`: only Ethan can unblock it. Say what he must do.
+- `open`: everything else. Change `severity` here, with a reason, when it is wrong.
+
+Done when `close` would find nothing unverified.
+
+### 5. Speed up
+
+Look at the time per step and pick the slowest. Make one change that shortens it for the next round and leaves every check, task, and piece of evidence in place. If last round's change did not shorten its step, undo it. Write a lasting change into this file or the tool.
+
+### 6. Close
+
+```json
+{
+  "speed": "what changed, and what last round's change did",
+  "notCovered": ["A real phone"]
+}
+```
+
+`close` writes the scorecard. Then commit, push, and update the draft PR's Before / After pictures. Send Ethan the scorecard's first line, what improved, what comes next, and anything he needs to do. Continue with the next round.
+
+## Changing the rubric
+
+Add or tighten checks when Ethan or a real user finds something the graders missed. Add the general form of the miss, not the single case. Scores are worked out again from the record, so earlier rounds stay comparable. Never remove a check or lower a severity's points.
+
+## Limits
+
+Ask Ethan first before you apply a database change to the shared Supabase project, merge, publish an update, submit to a store, or spend money. Use test accounts and test purchases.
+
+Shared packages serve Legacy and MindLoop too, so run the whole repo's checks after changing one.
+
+## Stop
+
+- **`pause`:** tell Ethan the reason, the lowest categories, what was tried, and your recommendation. Run `resume` when he says to go on.
+- **`done`:** report the final scores, everything still waiting on him, and what was not covered. Say that the scores are a forecast until real people use the app.
