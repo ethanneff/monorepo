@@ -85,4 +85,12 @@ describe('hotUpdater', () => {
 
     await expect(hotUpdater(options).check()).rejects.toThrow('offline');
   });
+
+  it('has no expo-updates, which PostHog would load and crash on', () => {
+    expect.assertions(1);
+
+    expect(() => {
+      jest.requireActual('expo-updates');
+    }).toThrow('Cannot find module');
+  });
 });
