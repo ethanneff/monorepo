@@ -11,26 +11,34 @@ export type LegalText = {
   updated: string;
 };
 
+type Name = (typeof names)[number];
+
+const names = ['privacy', 'terms'] as const;
+
 const isPublishing = () =>
   process.env.NODE_ENV === 'production' && process.env.VERCEL_ENV !== 'preview';
 
-/**
-The same file the Stretch app shows. Publishing stops while the file has a
-`[TO FILL IN]` blank. Previews may have one.
-*/
-export const readLegal = (name: 'privacy' | 'terms'): LegalText => {
-  const file = path.join(
-    process.cwd(),
-    '../mobile-stretch/legal',
-    `${name}.md`,
-  );
-  const markdown = readFileSync(file, 'utf8').trim();
+const readMarkdown = (name: Name): string =>
+  readFileSync(
+    path.join(process.cwd(), '../mobile-stretch/legal', `${name}.md`),
+    'utf8',
+  ).trim();
 
-  if (isPublishing() && markdown.includes('[TO FILL IN')) {
-    throw new Error(
-      `Fill in the [TO FILL IN] blank in apps/mobile-stretch/legal/${name}.md before publishing.`,
-    );
-  }
+/**
+The legal texts with a `[TO FILL IN]` blank, which must not be published. While
+there is one, the site goes out without the Stretch pages. A preview and
+development show them, blank and all, so there this finds nothing.
+*/
+export const findBlanks = (): string[] =>
+  isPublishing()
+    ? names
+        .filter((name) => readMarkdown(name).includes('[TO FILL IN'))
+        .map((name) => `apps/mobile-stretch/legal/${name}.md`)
+    : [];
+
+/** The same file the Stretch app shows. */
+export const readLegal = (name: Name): LegalText => {
+  const markdown = readMarkdown(name);
 
   const [head, ...sections] = markdown.split('\n\n## ');
   const [title, updated] = head.split('\n\n', 2);

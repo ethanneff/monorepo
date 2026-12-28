@@ -33,7 +33,7 @@ const help = [
   },
   {
     answer:
-      'On the new phone, use the same store account. In Stretch, open You, then tap Restore Stretch+.',
+      'On the new phone, use the same store account. In Stretch, open You, then tap Restore purchases.',
     question: 'Stretch+ is missing on a new phone',
   },
   {

@@ -22,6 +22,7 @@ export const stretch = {
     { path: '/stretch/terms', title: 'Terms' },
     { path: '/stretch/delete-account', title: 'Delete account' },
   ],
+  picture: { height: 630, width: 1200 },
 } as const;
 
 export type StretchPath = (typeof stretch.pages)[number]['path'];
@@ -36,7 +37,12 @@ export const getStretchMetadata = ({
   description,
   openGraph: {
     description,
-    images: '/stretch/opengraph-image',
+    images: {
+      ...stretch.picture,
+      alt: `${stretch.name}: ${stretch.description}`,
+      type: 'image/png',
+      url: '/stretch/opengraph-image',
+    },
     locale: 'en_US',
     siteName: site.name,
     title,

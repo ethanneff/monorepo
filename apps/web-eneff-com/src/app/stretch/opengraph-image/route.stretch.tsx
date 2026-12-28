@@ -2,13 +2,15 @@ import { ImageResponse } from 'next/og';
 import { StretchIcon } from '@/src/components/StretchIcon';
 import { stretch } from '@/src/utils/stretch';
 
-/* eslint-disable react-refresh/only-export-components -- Next.js reads these exports */
-export const alt = `${stretch.name}: ${stretch.description}`;
-export const contentType = 'image/png';
-export const size = { height: 630, width: 1200 };
-/* eslint-enable react-refresh/only-export-components */
+// Made once, with the build.
+// eslint-disable-next-line react-refresh/only-export-components -- Next.js reads this export
+export const dynamic = 'force-static';
 
-const OpenGraphImage = () =>
+/**
+The picture a link to Stretch shows. Next.js finds a file called
+`opengraph-image.tsx` by itself, but not with the ending of these pages.
+*/
+export const GET = () =>
   new ImageResponse(
     <div
       style={{
@@ -30,7 +32,5 @@ const OpenGraphImage = () =>
         {stretch.description}
       </div>
     </div>,
-    size,
+    stretch.picture,
   );
-
-export default OpenGraphImage;

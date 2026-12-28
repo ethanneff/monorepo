@@ -1,12 +1,14 @@
-import { describe, expect, it } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { render, screen, within } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
+import { PHASE_PRODUCTION_BUILD } from 'next/constants';
+import fs, { readFileSync } from 'node:fs';
 import path from 'node:path';
+import getConfig from '../../../../next.config';
 import sitemap from '../../sitemap';
-import DeleteAccountPage from '../delete-account/page';
-import StretchPage from '../page';
-import PrivacyPage from '../privacy/page';
-import TermsPage from '../terms/page';
+import DeleteAccountPage from '../delete-account/page.stretch';
+import StretchPage from '../page.stretch';
+import PrivacyPage from '../privacy/page.stretch';
+import TermsPage from '../terms/page.stretch';
 
 const readLines = (name: string) =>
   readFileSync(
@@ -74,6 +76,58 @@ describe('the delete account page', () => {
 
     expect(deleted).toContain('your email address, which we use');
     expect(kept).toContain('error reports, after about 90 days');
+  });
+});
+
+describe('publishing', () => {
+  const { env } = process;
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    process.env = env;
+  });
+
+  const publish = (terms: string) => {
+    process.env = { ...env, NODE_ENV: 'production' };
+    jest.spyOn(fs, 'readFileSync').mockReturnValue(terms);
+
+    return getConfig(PHASE_PRODUCTION_BUILD).pageExtensions;
+  };
+
+  it('leaves the Stretch pages out while a legal text has a blank', () => {
+    expect.assertions(3);
+
+    const warn = jest.spyOn(console, 'warn').mockReturnValue();
+
+    expect(publish('# Terms\n\n[TO FILL IN: address]')).toStrictEqual([
+      'tsx',
+      'ts',
+    ]);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('leaves out eneff.com/stretch'),
+    );
+    expect(sitemap().map(({ url }) => url)).toStrictEqual([
+      'https://eneff.com',
+    ]);
+  });
+
+  it('brings them back once it is filled in', () => {
+    expect.assertions(2);
+
+    expect(publish('# Terms\n\n1 Main Street')).toContain('stretch.tsx');
+    expect(sitemap()).toHaveLength(5);
+  });
+
+  it('gives every file of the Stretch pages the ending that does this', () => {
+    expect.assertions(1);
+
+    const files = fs.globSync('src/app/stretch/**/*.*', {
+      exclude: ['**/__tests__/**'],
+    });
+
+    expect(
+      files.filter((name) => !name.endsWith('.stretch.tsx')),
+    ).toStrictEqual([]);
   });
 });
 

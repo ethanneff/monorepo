@@ -9,7 +9,7 @@ import {
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { getPolicyPoints, readLegal } from '../readLegal';
+import { findBlanks, getPolicyPoints, readLegal } from '../readLegal';
 
 const { env } = process;
 const blank = '[TO FILL IN: postal address]';
@@ -68,22 +68,24 @@ describe('legal texts', () => {
     });
   });
 
-  it('stops publishing while a blank is left', () => {
+  it('finds the texts that keep Stretch from being published', () => {
     expect.assertions(1);
 
     process.env = { ...env, NODE_ENV: 'production', VERCEL_ENV: 'production' };
 
-    expect(() => readLegal('terms')).toThrow(
-      'Fill in the [TO FILL IN] blank in apps/mobile-stretch/legal/terms.md',
-    );
+    expect(findBlanks()).toStrictEqual([
+      'apps/mobile-stretch/legal/privacy.md',
+      'apps/mobile-stretch/legal/terms.md',
+    ]);
   });
 
-  it('publishes once the blank is filled in', () => {
-    expect.assertions(1);
+  it('finds nothing once the blanks are filled in', () => {
+    expect.assertions(2);
 
     write(terms.replace(blank, '1 Main Street'));
     process.env = { ...env, NODE_ENV: 'production' };
 
+    expect(findBlanks()).toStrictEqual([]);
     expect(readLegal('terms').sections[0].blocks.at(-1)).toBe('1 Main Street');
   });
 
@@ -92,7 +94,7 @@ describe('legal texts', () => {
 
     process.env = { ...env, NODE_ENV: 'production', VERCEL_ENV: 'preview' };
 
-    expect(() => readLegal('terms')).not.toThrow();
+    expect(findBlanks()).toStrictEqual([]);
   });
 
   it('stops when the policy no longer has the list', () => {
