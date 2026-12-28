@@ -33,6 +33,19 @@ describe('journeys', () => {
     expect(new Set(journeys.flatMap(({ days }) => days)).size).toBe(90);
   });
 
+  it('asks for a little courage from the free days on', () => {
+    expect.assertions(1);
+
+    const gentle = getDays('courage')
+      .slice(0, 10)
+      .filter(({ comfort }) => comfort === 1);
+
+    // A gentle day still reaches out to someone.
+    expect(new Set(gentle.map(({ category }) => category))).toStrictEqual(
+      new Set(['social']),
+    );
+  });
+
   describe.each(journeys.map(({ id }) => id))('%s', (id) => {
     const days = getDays(id);
 
@@ -48,6 +61,17 @@ describe('journeys', () => {
 
       expect(days.filter(({ season }) => season !== undefined)).toStrictEqual(
         [],
+      );
+    });
+
+    it('asks for nothing a day may not have, and no special trip', () => {
+      expect.assertions(2);
+
+      expect(new Set(days.map(({ needs }) => needs))).toStrictEqual(
+        new Set([undefined]),
+      );
+      expect(new Set(days.map(({ trip }) => trip))).toStrictEqual(
+        new Set([undefined]),
       );
     });
 
