@@ -49,9 +49,9 @@ export const terms: LegalPage = {
         'Stretch is free to use. Stretch+ is an optional subscription, by the month or by the year. The app lists what it adds, and shows the full price, before you subscribe.',
         [
           'Apple or Google charges you through your store account when you confirm. If you start a free trial, the charge comes when the trial ends.',
-          'It renews by itself for the same length of time until you cancel. Cancel at least 24 hours before the trial or the current period ends, or you may be charged for the next one.',
+          'It renews by itself for the same length of time until you cancel. Apple asks you to cancel a trial at least 24 hours before it ends, and may charge up to 24 hours before a new period starts. On Google Play, cancel before the trial or period ends.',
           'A free trial is for people who haven’t had one before. The store decides whether you can get it.',
-          'You can cancel at any time in your store account. In Stretch, open You, then Manage your plan.',
+          'You can cancel at any time in Settings on an iPhone, or in Google Play on Android. In Stretch, open You, then Manage your plan.',
           'After you cancel, Stretch+ stays on until the time you paid for ends.',
           'Deleting the app or your account does not cancel the subscription.',
         ],

@@ -101,7 +101,7 @@ Stretch+ (optional subscription)
 - All your memories, with search
 - Insights by category and over time
 
-Stretch+ is billed by the year or by the month, through your store account. The yearly plan starts with a free trial if you haven't had one. It renews by itself until you cancel, at least 24 hours before the period ends. The price is shown before you subscribe. If Stretch+ ends, you keep everything you wrote.
+Stretch+ is billed by the year or by the month, through your store account. The yearly plan starts with a free trial if you haven't had one. It renews by itself every year or month until you cancel in your store account. The price is shown before you subscribe. If Stretch+ ends, you keep everything you wrote.
 
 Stretch is for adults. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Ask a health professional for medical advice.
 

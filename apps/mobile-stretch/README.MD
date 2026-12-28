@@ -33,6 +33,8 @@ This makes the native project, builds the app, installs it on the phone you pick
 
 Build again only when a native package, `app.json`, `firebase.json`, or a picture in `src/assets/images` changes. `ios/` and `android/` are made from those files and ignored by Git, so never edit them by hand. To start them over, run `pnpm build:mobile`.
 
+**Usage statistics are off until someone says yes,** which the app asks on the first challenge's reward. Until then `track` keeps events in memory. Error reports are always on and never hold what someone wrote.
+
 **Keep test data out of the live statistics.** All apps share one PostHog project. If your `.env.local` has its key, start Metro with it empty:
 
 ```sh
@@ -98,8 +100,6 @@ cd ../android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a 
 ```
 
 RevenueCat's test key crashes release builds on purpose, so those two keys stay empty. The last part of the Android command keeps a test build from sending its code map to Firebase.
-
-Don't commit while a build runs. The commit hook deletes empty folders in the whole repo, and a build that needs one stops with "no such file or directory". Run it again, or commit with `CI=true git commit`.
 
 **For the stores**, set `EXPO_PUBLIC_ENVIRONMENT=production`, fill in every key, sign with the store's certificates, and archive in Xcode or run `./gradlew bundleRelease`. That has not been done yet. [Review notes](./store/review-notes.md) list what is missing.
 

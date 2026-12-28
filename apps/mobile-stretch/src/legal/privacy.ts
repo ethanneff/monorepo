@@ -9,7 +9,7 @@ export const privacy: LegalPage = {
           'You can use Stretch without an account. Then what you write stays on your phone.',
           'Your photos are never uploaded.',
           'There are no ads. We don’t sell your data or follow you across other apps.',
-          'Stretch counts how it is used so we can improve it. You can turn that off.',
+          'We count how Stretch is used only if you say yes, and you can change your mind at any time.',
         ],
         `Stretch is made by ${contact.name}. “We” and “us” in this policy mean ${contact.name}.`,
       ],
@@ -40,16 +40,17 @@ export const privacy: LegalPage = {
     },
     {
       blocks: [
-        'Unless you turn it off, Stretch counts things like opening the app, finishing or swapping a challenge, viewing your weekly recap, and viewing, buying, renewing, or ending Stretch+. If you tell us why you left Stretch+, it includes the reason you pick. It never includes your notes, your photos, or how your days and weeks felt.',
+        'After your first challenge, Stretch asks whether it may count how you use it. Nothing is sent unless you say yes. Until you answer, counts wait in the app’s memory and are never saved. A yes sends them, and a no deletes them.',
+        'If you say yes, Stretch counts things like opening the app, finishing or swapping a challenge, viewing your weekly recap, and viewing or buying Stretch+. If you tell us why you left Stretch+, it includes the reason you pick. It never includes your notes, your photos, or how your days and weeks felt.',
         'Each count comes with a random number for this copy of the app, the type of phone, its system and language, the app’s version, and your rough location, such as your city, worked out from your internet address. If you’re signed in, it also comes with your account’s number, not your email.',
-        'To stop it, open You and turn off usage statistics. Nothing more is counted from then on.',
+        'To change your answer, open You and turn usage statistics on or off. Once they are off, Stretch counts nothing more. Subscriptions are the one exception. See “When you buy Stretch+”.',
       ],
       title: 'What we count',
     },
     {
       blocks: [
         'If Stretch crashes or fails, it sends a report so we can fix it. It says what went wrong and where in the app, and includes the type of phone, its system, the app’s version, your internet address, a random number for this copy of the app, and your account’s number if you’re signed in.',
-        'We build these reports to leave out what you write. They are sent even when usage statistics are off.',
+        'We build these reports to leave out what you write. They are sent whether or not usage statistics are on.',
       ],
       title: 'When something breaks',
     },
@@ -57,6 +58,7 @@ export const privacy: LegalPage = {
       blocks: [
         'Apple or Google takes your payment. We never see your card.',
         'RevenueCat keeps a record of your subscription for us: the plan, its dates, the store’s country, and a random number or your account’s number. We use it to turn on Stretch+ and to see how many people subscribe.',
+        'RevenueCat also tells PostHog when a trial or subscription starts, renews, is cancelled, is refunded, or ends, with the plan, the price, and the same number. This happens for everyone who subscribes, also when usage statistics are off.',
       ],
       title: 'When you buy Stretch+',
     },
@@ -78,7 +80,7 @@ export const privacy: LegalPage = {
           'Supabase: accounts, saved progress, and app updates',
           'Resend: sign-in emails',
           'Google Firebase: usage statistics, crash reports, and notifications',
-          'PostHog: usage statistics',
+          'PostHog: usage statistics and subscription records',
           'Sentry: error reports',
           'RevenueCat: subscriptions',
         ],

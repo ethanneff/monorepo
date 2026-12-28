@@ -6,7 +6,7 @@ How to follow someone from install to renewal in PostHog. The app counts what pe
 
 Only the owner of both accounts can do this, once. Do it before launch: until then, PostHog never hears about a renewal, a cancellation, or a refund.
 
-First check that the [privacy policy](../legal/privacy.md) says that RevenueCat sends purchases to PostHog, also for people who turned statistics off.
+The [privacy policy](../legal/privacy.md) says that RevenueCat sends purchases to PostHog for everyone, also with statistics off. Keep it that way.
 
 1. In PostHog, open [Settings > Project](https://app.posthog.com/settings/project) and copy the **Project token** (also called the project API key). It starts with `phc_`. A personal API key is not needed.
 2. In [RevenueCat](https://app.revenuecat.com), open the Stretch project, then **Integrations > PostHog**.
@@ -29,7 +29,14 @@ RevenueCat's guide: [Send RevenueCat events to PostHog](https://www.revenuecat.c
 
 There is nothing to set up. The app gives RevenueCat the person's PostHog ID as `$posthogUserId`, with or without an account, and again when they sign in or out. The code is `linkPurchases` in `shared/services/src/createServices.ts`.
 
-Someone who turns statistics off is unlinked, and the app sends PostHog nothing more. Their purchases still arrive from RevenueCat. Without an account, they look like a new person who never installed the app.
+Someone who never said yes to statistics is never linked. Someone who turns them off is unlinked, and the app sends PostHog nothing more. Their purchases still arrive from RevenueCat. Without an account, they look like a new person who never installed the app.
+
+## Only people who said yes
+
+Statistics are off until someone says yes on their first challenge's reward. What happened before waits in memory and is then sent all at once, so:
+
+- Every step up to that reward has the time of the yes, a moment before `Application Installed`. Don't read how long they took, and don't put the install first in a funnel that has them.
+- Someone who leaves before the reward, says no, or doesn't answer is never counted. The funnel starts with people who said yes, so its first steps look better than they are. For all installs, use the stores' own numbers and RevenueCat's charts.
 
 ## The events
 
@@ -37,7 +44,7 @@ Every event from the app also has `day_number`: calendar days since the first th
 
 | Event                                                       | Properties                                                                                                                                 | When                                                                          |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| `Application Installed`                                     |                                                                                                                                            | The first launch. PostHog sends it                                            |
+| `Application Installed`                                     |                                                                                                                                            | The yes to statistics. PostHog sends it                                       |
 | `onboarding_step_finished`                                  | `step`: `welcome`, `interests`, `comfort`, `pace`, `challenge`, `reminder`, `offer`                                                        | Someone moves on                                                              |
 | `challenge_finished`                                        | `category`, `challenge_id`, `source`: `first`, `daily`, `extra`, `journey`                                                                 | A challenge is done                                                           |
 | `challenge_swapped`                                         | `category`, `challenge_id`                                                                                                                 | It is changed for another                                                     |
@@ -67,9 +74,9 @@ Every app shares one PostHog project. Add the filter **App namespace = `com.etha
 
 In PostHog, choose **Product analytics > New insight > Funnel** ([guide](https://posthog.com/docs/product-analytics/funnels)), and use the **Sequential** order. The date range covers every step, so end it late enough for the last one.
 
-**1. From install to the offer.** Where people give up before they see a price. Window: 7 days.
+**1. From install to the offer.** Where people who said yes give up before they see a price. Window: 7 days.
 
-`Application Installed` → `onboarding_step_finished` once for each step, filtered by `step` → `offer_viewed` with `trigger = onboarding`
+`onboarding_step_finished` once for each step, filtered by `step` → `offer_viewed` with `trigger = onboarding`. Choose **Any order** for this one, because the first steps share one time.
 
 **2. From the offer to a payment.** Window: 45 days, because a trial takes 14. Break it down by `trigger`.
 
@@ -89,7 +96,7 @@ For plans without a trial, end with `rc_initial_purchase_event` instead of the l
 
 ## Numbers that decide what a customer is worth
 
-RevenueCat has a ready chart for each of these. Use the charts for money and PostHog for where people stop, because PostHog misses everyone who turned statistics off.
+RevenueCat has a ready chart for each of these. Use the charts for money and PostHog for where people stop, because PostHog misses everyone who didn't say yes to statistics.
 
 | Number                                     | Where in RevenueCat's charts                                                                                                                                      |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |

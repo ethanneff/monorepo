@@ -11,14 +11,18 @@ What to answer in App Store Connect under App Privacy, and in Play Console under
 | Supabase                                                                                                    | A code for sending notifications to this phone                                                                                                             | Signed in, with notifications allowed          | `supabasePushTokens`                                  |
 | Supabase                                                                                                    | App version and platform, to look for an update                                                                                                            | Every launch                                   | `hotUpdater`                                          |
 | Resend                                                                                                      | Email address and the sign-in code                                                                                                                         | Signing in                                     | Set up in Supabase                                    |
-| [Google Analytics](https://support.google.com/analytics/answer/10285841)                                    | The events in `src/services.types.ts`, sessions, purchases, an ID for this copy of the app, account ID, device details, rough location from the IP address | While usage statistics are on                  | `firebaseAnalytics`, `firebase.json`                  |
-| [PostHog](https://posthog.com/docs/libraries/react-native)                                                  | The same events, app opens, an ID for this copy, account ID, device details, rough location from the IP address                                            | While usage statistics are on                  | `posthog`                                             |
+| [Google Analytics](https://support.google.com/analytics/answer/10285841)                                    | The events in `src/services.types.ts`, sessions, purchases, an ID for this copy of the app, account ID, device details, rough location from the IP address | After someone says yes to usage statistics     | `firebaseAnalytics`, `firebase.json`                  |
+| [PostHog](https://posthog.com/docs/libraries/react-native)                                                  | The same events, app opens, an ID for this copy, account ID, device details, rough location from the IP address                                            | After someone says yes to usage statistics     | `posthog`                                             |
 | [Firebase Crashlytics](https://firebase.google.com/docs/ios/app-store-data-collection)                      | Crashes and errors, device details, an ID for this copy, account ID                                                                                        | When something fails, even with statistics off | `crashlytics`                                         |
 | [Sentry](https://docs.sentry.io/platforms/react-native/data-management/data-collected/)                     | Errors and the steps before them, device details, IP address, account ID                                                                                   | When something fails, even with statistics off | `sentry`                                              |
 | [Firebase Cloud Messaging](https://firebase.google.com/docs/ios/app-store-data-collection)                  | A code for sending notifications, an ID for this copy, device model, language, time zone, versions                                                         | Every launch                                   | `messaging`                                           |
 | [RevenueCat](https://www.revenuecat.com/docs/platform-resources/apple-platform-resources/apple-app-privacy) | Purchase history, a random or account ID, country, and the PostHog ID while statistics are on                                                              | Every launch                                   | `revenuecat`                                          |
 
-Notes, photos, answers, and searches never go to analytics or error reports.
+Usage statistics start undecided and off. The app asks on the first challenge's reward. Until the answer, events wait in memory: a yes sends them, a no drops them.
+
+RevenueCat also sends every subscription event to PostHog, for everyone who subscribes, also with statistics off: trials, payments, renewals, cancellations, and refunds, with the plan, the amount, and a random or account ID. This starts once [the two are connected](../docs/measuring.md#connect-revenuecat-to-posthog).
+
+Notes, photos, searches, and how days or weeks felt never go to analytics or error reports. One answer does go to analytics, after a yes: the reason someone picks for leaving Stretch+.
 
 ## App Store Connect
 
@@ -59,7 +63,7 @@ For every type: collected, **not shared**, and not processed only in passing. Go
 | App info and performance: Diagnostics      | Required           | Analytics                                        |
 | Device or other IDs                        | Required           | App functionality, Analytics                     |
 
-"Required" means it can't be turned off. Purchase history, location, and IDs go to RevenueCat and Firebase even when statistics are off.
+"Required" means it can't be turned off. Purchase history, location, and IDs go to RevenueCat and Firebase even when statistics are off, and purchase history from there to PostHog.
 
 ## True only if
 
