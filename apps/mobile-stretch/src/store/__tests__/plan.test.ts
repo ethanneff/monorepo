@@ -8,6 +8,7 @@ import {
 } from '@jest/globals';
 import { journeys } from '@/challenges/journeys';
 import { getChallenge } from '@/challenges/library';
+import { isPossible } from '@/challenges/pickPool';
 import { type Choices } from '@/challenges/types';
 import { addDays } from '@/rules/days';
 import { type Exclusion } from '@/types';
@@ -15,7 +16,13 @@ import { getJourneyPlan } from '../journey';
 import { at, makePhone } from '../testing';
 
 const today = '2026-12-28';
-const tags: Exclusion[] = ['goingOut', 'physical', 'spending', 'strangers'];
+const tags: Exclusion[] = [
+  'company',
+  'goingOut',
+  'physical',
+  'spending',
+  'strangers',
+];
 
 const sets = Array.from({ length: 2 ** tags.length }, (_, set) =>
   tags.filter((_tag, index) => Math.floor(set / 2 ** index) % 2 === 1),
@@ -37,11 +44,17 @@ const find = (id: string) => {
   return challenge;
 };
 
-const plan = (seed: string) =>
-  getJourneyPlan('courage', choose(['strangers']), seed);
+const makePlan = (exclusions: Exclusion[], seed: string, id = 'courage') =>
+  getJourneyPlan(id, {
+    choices: choose(exclusions),
+    entries: {},
+    seed,
+  });
+
+const plan = (seed: string) => makePlan(['strangers'], seed);
 
 const breaks = (id: string, exclusions: Exclusion[]): boolean =>
-  find(id).exclusions.some((tag) => exclusions.includes(tag));
+  !isPossible(find(id), choose(exclusions));
 
 /** Whether a challenge may stand in for one of a journey's days. */
 const mayReplace = (id: string, old: string, exclusions: Exclusion[]) => {
@@ -64,7 +77,7 @@ describe('getJourneyPlan', () => {
     expect.assertions(4);
 
     const plans = ['one', 'two', 'three'].map((seed) =>
-      getJourneyPlan(journey.id, choose(exclusions), seed),
+      makePlan(exclusions, seed, journey.id),
     );
     const days = plans.flatMap((each) => each.days);
     const swaps = days
@@ -109,9 +122,10 @@ describe('getJourneyPlan', () => {
   it('has no days for a journey that does not exist', () => {
     expect.assertions(1);
 
-    expect(getJourneyPlan('unknown', choose([]), 'one')).toStrictEqual({
+    expect(makePlan([], 'one', 'unknown')).toStrictEqual({
       adapted: 0,
       days: [],
+      renewed: 0,
     });
   });
 });
@@ -146,7 +160,9 @@ describe('a journey of someone who left things out', () => {
       return challengeId;
     });
 
-    expect(days).toStrictEqual(getJourneyPlan('courage', choices, seed).days);
+    expect(days).toStrictEqual(
+      getJourneyPlan('courage', { choices, entries: {}, seed }).days,
+    );
     expect(store.getState().journey).toBeUndefined();
   });
 });

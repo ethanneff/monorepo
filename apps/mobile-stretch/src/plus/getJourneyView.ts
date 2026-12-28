@@ -26,8 +26,8 @@ export const getJourneyView = (
   state: State,
   { id, isPlus, today }: { id: string; isPlus: boolean; today: string },
 ): JourneyView => {
-  const { choices, entries, journey, seed } = state;
-  const { adapted, days } = getJourneyPlan(id, choices, seed);
+  const { entries, journey } = state;
+  const { adapted, days } = getJourneyPlan(id, state);
   const finished = Object.values(entries).filter(
     ({ source, status }) => source === 'journey' && status === 'done',
   );
@@ -43,7 +43,7 @@ export const getJourneyView = (
     };
   }
 
-  const { challengeId } = getProgress(state, true);
+  const { done } = getProgress(state, true);
   const entry = selectToday(state, today);
   const isLater =
     journey.startedOn >= addDays(today, 1) || entry?.status === 'done';
@@ -51,7 +51,7 @@ export const getJourneyView = (
   return {
     ...shared,
     before: 0,
-    done: challengeId === undefined ? days.length : days.indexOf(challengeId),
+    done,
     status:
       getProgress(state, isPlus).challengeId === undefined
         ? 'paused'
