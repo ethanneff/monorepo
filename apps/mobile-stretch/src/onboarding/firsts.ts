@@ -1,4 +1,5 @@
 import { challenges } from '@/challenges/library';
+import { isPossible } from '@/challenges/pickPool';
 import { type Challenge, type Choices } from '@/challenges/types';
 import { useStretch } from '@/store/store';
 import {
@@ -29,6 +30,7 @@ export const exclusions: { id: Exclusion; title: string }[] = [
   { id: 'physical', title: 'Physical activity' },
   { id: 'spending', title: 'Spending money' },
   { id: 'goingOut', title: 'Going out' },
+  { id: 'company', title: 'Needing other people around' },
 ];
 
 /** Each category's first challenge takes a minute and suits everyone. */
@@ -67,17 +69,14 @@ export const followInterests = (): void => {
 };
 
 /** A challenge these choices could bring, the interests first. */
-export const getExample = ({
-  comfort,
-  exclusions: left,
-  interests,
-}: Choices): Challenge | undefined => {
+export const getExample = (choices: Choices): Challenge | undefined => {
+  const { comfort, interests } = choices;
   const fitting = challenges.filter(
     (challenge) =>
       challenge.comfort === comfort &&
       challenge.season === undefined &&
       challenge.id !== getFirst(challenge.category).id &&
-      challenge.exclusions.every((exclusion) => !left.includes(exclusion)),
+      isPossible(challenge, choices),
   );
 
   return (
@@ -109,9 +108,11 @@ export const describeChoices = ({
   );
 
   const often = kinds === '' ? '' : `, often ${kinds}`;
+  // The picker does this, so nobody wonders whether it heard them.
+  const gentler = comfort === 1 ? '' : ', and now and then a gentler one';
 
   return [
-    `Next come ${level} challenges${often}.`,
+    `Next come ${level} challenges${often}${gentler}.`,
     without === '' ? '' : `We’ll leave out ${without}.`,
   ]
     .filter((sentence) => sentence !== '')

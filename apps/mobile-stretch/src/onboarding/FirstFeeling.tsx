@@ -3,6 +3,7 @@ import { spacing } from '@shared/utils';
 import { useCallback, useState } from 'react';
 import { track } from '@/analytics';
 import { getChallenge } from '@/challenges/library';
+import { findDraft } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { type Entry, type Rating } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
@@ -17,8 +18,15 @@ const TITLE = 'Did that minute feel longer?';
 type Properties = { readonly entry: Entry };
 
 export const FirstFeeling = ({ entry: { challengeId, id } }: Properties) => {
-  const [longer, setLonger] = useState<Rating>();
+  const longer = useStretch((state) => findDraft(state, id)?.longer);
   const [hasFailed, setHasFailed] = useState(false);
+
+  const handleChange = useCallback(
+    (rating: Rating) => {
+      useStretch.getState().actions.saveDraft(id, { longer: rating });
+    },
+    [id],
+  );
 
   const handleSave = useCallback(() => {
     const { actions, entries } = useStretch.getState();
@@ -28,7 +36,7 @@ export const FirstFeeling = ({ entry: { challengeId, id } }: Properties) => {
       return;
     }
 
-    const result = actions.finish(id, { longer });
+    const result = actions.finish(id, {});
     const category = getChallenge(challengeId)?.category;
 
     setHasFailed(result !== 'done');
@@ -41,7 +49,7 @@ export const FirstFeeling = ({ entry: { challengeId, id } }: Properties) => {
 
     track('challenge_finished', { ...challenge, source: 'first' });
     track('reflection_answered', challenge);
-  }, [challengeId, id, longer]);
+  }, [challengeId, id]);
 
   return (
     <Page
@@ -64,7 +72,7 @@ export const FirstFeeling = ({ entry: { challengeId, id } }: Properties) => {
         accessibilityLabel={TITLE}
         high="Much longer"
         low="It flew by"
-        onChange={setLonger}
+        onChange={handleChange}
         value={longer}
       />
       {hasFailed ? (

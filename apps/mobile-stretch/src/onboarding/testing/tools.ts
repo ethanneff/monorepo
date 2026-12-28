@@ -21,7 +21,12 @@ import { Elsewhere } from './Elsewhere';
 
 const Navigation = createStaticNavigation(
   createNativeStackNavigator({
-    screens: { ...onboardingScreens, Offer: Elsewhere, SignIn: Elsewhere },
+    screens: {
+      ...onboardingScreens,
+      Account: Elsewhere,
+      Offer: Elsewhere,
+      SignIn: Elsewhere,
+    },
   }),
 );
 

@@ -6,8 +6,8 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { act, cleanup, screen } from '@testing-library/react-native';
-import { forgetHeld, startAnalytics } from '@/analytics';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
 import { services } from '@/services';
 import { selectDone } from '@/store/selectors';
 import { useStretch } from '@/store/store';
@@ -20,19 +20,10 @@ const getStep = () => state().onboarding.step;
 const getStarted = () =>
   Object.values(state().entries).map(({ challengeId }) => challengeId);
 
-const finishFirst = async () => {
-  await openOnboarding('challenge');
-  await press('Show me');
-  await press('Done it');
-  await tap('radio', /^4 of 5/u);
-  await press('Save this minute');
-};
-
 describe('first visit', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     setTextSize(1);
-    forgetHeld();
     state().actions.removeAll();
     useStretch.setState({ settings: {} });
   });
@@ -62,7 +53,7 @@ describe('first visit', () => {
 
     expect(
       screen.getByText(
-        'Next come bold challenges, often mindful. We’ll leave out spending money.',
+        'Next come bold challenges, often mindful, and now and then a gentler one. We’ll leave out spending money.',
       ),
     ).toBeTruthy();
 
@@ -83,82 +74,6 @@ describe('first visit', () => {
       { challengeId: 'mindful-001', longer: 4, source: 'first' },
     ]);
     expect(screen.getByText('Offer {"trigger":"onboarding"}')).toBeTruthy();
-  });
-
-  it('counts each step and the first challenge after a yes', async () => {
-    const track = jest.spyOn(services.analytics, 'track');
-    const stop = startAnalytics();
-
-    await openOnboarding();
-    await press('Get started');
-    await press('Surprise me');
-    await press('Continue');
-    await tap('radio', /^2 of 5/u);
-    await press('Continue');
-    await press('Show me');
-    await press('Done it');
-    await tap('radio', /^4 of 5/u);
-    await press('Save this minute');
-
-    expect(track).not.toHaveBeenCalled();
-
-    await press('Yes, count mine');
-    await press('Continue');
-    await press('Not now');
-    stop();
-
-    const challenge = { category: 'creative', challenge_id: 'creative-001' };
-
-    expect(track.mock.calls).toMatchObject([
-      ['onboarding_step_finished', { step: 'welcome' }],
-      ['onboarding_step_finished', { step: 'interests' }],
-      ['onboarding_step_finished', { step: 'comfort' }],
-      ['onboarding_step_finished', { step: 'pace' }],
-      ['challenge_finished', { ...challenge, source: 'first' }],
-      ['reflection_answered', challenge],
-      ['onboarding_step_finished', { step: 'challenge' }],
-      ['onboarding_step_finished', { step: 'reminder' }],
-    ]);
-  });
-
-  it('counts nothing after a no, and says where to change it', async () => {
-    const track = jest.spyOn(services.analytics, 'track');
-    const stop = startAnalytics();
-
-    await finishFirst();
-    await press('No thanks');
-
-    expect(state().settings.statistics).toBe(false);
-    expect(
-      screen.getByText('Then we won’t. You can change this in You.'),
-    ).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'No thanks' })).toBeNull();
-
-    await press('Continue');
-    stop();
-
-    expect(track).not.toHaveBeenCalled();
-  });
-
-  it('stays off for someone who moves on without an answer', async () => {
-    const track = jest.spyOn(services.analytics, 'track');
-    const stop = startAnalytics();
-
-    await finishFirst();
-    await press('Continue');
-    stop();
-
-    expect(getStep()).toBe('reminder');
-    expect(state().settings.statistics).toBeUndefined();
-    expect(track).not.toHaveBeenCalled();
-  });
-
-  it('never asks someone who answered before', async () => {
-    state().actions.setStatistics(false);
-    await finishFirst();
-
-    expect(screen.getByText('Your first memory')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'No thanks' })).toBeNull();
   });
 
   it.each<[OnboardingStep, string]>([
@@ -228,6 +143,72 @@ describe('first visit', () => {
     expect(getStep()).toBe('challenge');
   });
 
+  it('keeps the question open and its answer after the app closed', async () => {
+    await openOnboarding('challenge');
+    await press('Show me');
+    await press('Done it');
+    await openOnboarding();
+
+    expect(screen.getByText('Did that minute feel longer?')).toBeTruthy();
+
+    await tap('radio', /^4 of 5/u);
+    await openOnboarding();
+
+    expect(
+      screen.getByRole('radio', { checked: true, name: /^4 of 5/u }),
+    ).toBeTruthy();
+
+    await press('Save this minute');
+
+    expect(selectDone(state())).toMatchObject([{ longer: 4, source: 'first' }]);
+  });
+
+  it('forgets the answer of someone who went back, so they can swap', async () => {
+    await openOnboarding('challenge');
+    await press('Show me');
+    await press('Done it');
+    await tap('radio', /^4 of 5/u);
+    await goBack();
+    await press('Swap it for another');
+
+    expect(getStarted()).toStrictEqual(['mindful-001']);
+  });
+
+  it('takes a quick second tap on "Show me" for one tap', async () => {
+    await openOnboarding('challenge');
+    await fireEvent.press(screen.getByRole('button', { name: 'Show me' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done it' }));
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Swap it for another' }),
+    );
+
+    expect(screen.getByRole('button', { name: 'Done it' })).toBeTruthy();
+    expect(getStarted()).toStrictEqual(['creative-001']);
+  });
+
+  it('reads out what an answer changed, and nothing on arrival', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+
+    await openOnboarding('comfort');
+
+    expect(announce).not.toHaveBeenCalled();
+
+    await tap('radio', /^Bold/u);
+
+    expect(announce).toHaveBeenLastCalledWith(
+      expect.stringMatching(/^One you could get: /u),
+    );
+
+    await press('Continue');
+    announce.mockClear();
+    await tap('radio', /^2 of 5/u);
+
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith(
+      expect.stringMatching(/^Weeks that look alike/u),
+    );
+  });
+
   it('gives a challenge without an interest, and swaps it', async () => {
     await openOnboarding('interests');
     await press('Surprise me');
@@ -282,12 +263,5 @@ describe('first visit', () => {
     expect(
       track.mock.calls.filter(([event]) => event === 'challenge_finished'),
     ).toHaveLength(1);
-  });
-
-  it('opens sign-in for someone with an account', async () => {
-    await openOnboarding();
-    await press('I already have an account');
-
-    expect(screen.getByText('SignIn {}')).toBeTruthy();
   });
 });

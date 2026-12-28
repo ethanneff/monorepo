@@ -31,7 +31,7 @@ export const CountQuestion = () => {
   if (statistics !== undefined) {
     const thanks = statistics
       ? 'Thank you. You can change this in You.'
-      : 'Then we won’t. You can change this in You.';
+      : 'Then we won’t. If Stretch breaks, it still sends a report, without your name. You can change this in You.';
 
     return (
       <Fragment>

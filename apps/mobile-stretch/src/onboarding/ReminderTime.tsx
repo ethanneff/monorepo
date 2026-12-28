@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react';
 import { Linking } from 'react-native';
 import { now } from '@/clock';
-import { turnOnReminders } from '@/reminders';
+import { usePermission } from '@/permission';
 import { formatTime } from '@/reminders/formatTime';
 import { planReminders } from '@/reminders/plan';
 import { TimePicker } from '@/reminders/TimePicker';
-import { services } from '@/services';
 import { useStretch } from '@/store/store';
+import { type Reminder } from '@/store/types';
 import { ActionButton } from '@/ui/ActionButton';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
@@ -19,19 +19,18 @@ const openSettings = () => {
   void Linking.openSettings();
 };
 
-const isBlocked = async (): Promise<boolean> => {
-  try {
-    return (await services.reminders.getPermission()) === 'denied';
-  } catch {
-    return false;
-  }
+const handleChange = (time: Reminder) => {
+  useStretch.getState().actions.setReminderDraft(time);
 };
 
 export const ReminderTimeScreen = () => {
-  const [time, setTime] = useState(
-    () => useStretch.getState().reminder ?? NINE,
+  const time = useStretch(
+    ({ reminder = NINE, reminderDraft = reminder }) => reminderDraft,
   );
-  const [state, setState] = useState<'asking' | 'blocked' | 'idle'>('idle');
+  const { permission, turnOn } = usePermission();
+  const [isAsking, setIsAsking] = useState(false);
+  const [wasBlocked, setWasBlocked] = useState(false);
+  const isBlocked = wasBlocked && permission === 'denied';
   const moveOn = useStep('reminder');
   const entries = useStretch((store) => store.entries);
   const [note] = planReminders({
@@ -41,37 +40,41 @@ export const ReminderTimeScreen = () => {
   });
 
   const handleRemind = useCallback(async () => {
-    setState('asking');
     useStretch.getState().actions.setReminder(time);
 
     // The phone asks only once. After an earlier no, a tap would do nothing.
-    if (await isBlocked()) {
-      setState('blocked');
+    if (permission === 'denied') {
+      setWasBlocked(true);
 
       return;
     }
 
-    await turnOnReminders();
-    setState('idle');
+    setIsAsking(true);
+    await turnOn();
+    setIsAsking(false);
     moveOn();
-  }, [moveOn, time]);
+  }, [moveOn, permission, time, turnOn]);
 
   const handleSkip = useCallback(() => {
-    useStretch.getState().actions.setReminder(undefined);
+    const { actions } = useStretch.getState();
+
+    actions.setReminder(undefined);
+    // For later, when they turn it on in You.
+    actions.setReminderDraft(time);
     moveOn();
-  }, [moveOn]);
+  }, [moveOn, time]);
 
   return (
     <Page
       footer={
-        state === 'blocked' ? (
+        isBlocked ? (
           <ActionButton
             onPress={moveOn}
             title="Continue"
           />
         ) : (
           <ActionButton
-            loading={state === 'asking'}
+            loading={isAsking}
             onPress={handleRemind}
             title={`Remind me at ${formatTime(time)}`}
           />
@@ -79,9 +82,9 @@ export const ReminderTimeScreen = () => {
       }
       lead="New things are easy to forget on a busy day. We’ll send one short note a day."
       second={
-        state === 'blocked' ? undefined : (
+        isBlocked ? undefined : (
           <ActionButton
-            disabled={state === 'asking'}
+            disabled={isAsking}
             kind="quiet"
             onPress={handleSkip}
             title="Not now"
@@ -91,10 +94,10 @@ export const ReminderTimeScreen = () => {
       title="When should we nudge you?"
     >
       <TimePicker
-        onChange={setTime}
+        onChange={handleChange}
         value={time}
       />
-      {state === 'blocked' ? (
+      {isBlocked ? (
         <Notice
           action={{ onPress: openSettings, title: 'Open settings' }}
           text="Your phone is blocking notifications from Stretch. You can allow them in its settings, now or later."

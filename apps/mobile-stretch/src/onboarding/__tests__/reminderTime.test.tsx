@@ -10,7 +10,7 @@ import { cleanup, screen } from '@testing-library/react-native';
 import { services } from '@/services';
 import { useStretch } from '@/store/store';
 import { setTextSize } from '@/ui/testing';
-import { openOnboarding, press } from '../testing/tools';
+import { goBack, openOnboarding, press } from '../testing/tools';
 
 const { reminders } = services;
 
@@ -72,6 +72,7 @@ describe('the reminder step', () => {
 
   it('says so when the phone already blocks notifications', async () => {
     jest.mocked(reminders.getPermission).mockResolvedValue('denied');
+    await openOnboarding('reminder');
     await press('Remind me at 9:00 AM');
 
     expect(screen.getByRole('alert')).toBeTruthy();
@@ -81,6 +82,28 @@ describe('the reminder step', () => {
     await press('Continue');
 
     expect(hasOffer()).toBe(true);
+  });
+
+  it('keeps a picked time when someone goes back or the app closes', async () => {
+    await press('Half an hour later');
+    await goBack();
+    await openOnboarding('reminder');
+
+    expect(getReminder()).toBeUndefined();
+
+    await press('Remind me at 9:30 AM');
+
+    expect(getReminder()).toStrictEqual({ hour: 9, minute: 30 });
+  });
+
+  it('keeps the time of someone who says not now, for later', async () => {
+    await press('Half an hour later');
+    await press('Not now');
+
+    expect(useStretch.getState().reminderDraft).toStrictEqual({
+      hour: 9,
+      minute: 30,
+    });
   });
 
   it('plans nothing for someone who wants no reminders', async () => {

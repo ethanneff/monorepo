@@ -74,6 +74,18 @@ describe('getExample', () => {
       [],
     ]);
   });
+
+  it('never shows what someone’s days don’t have', () => {
+    const examples = levels.flatMap((comfort) =>
+      all.map((interest) =>
+        getExample({ comfort, exclusions: ['company'], interests: [interest] }),
+      ),
+    );
+
+    expect(examples.map((example) => example?.needs)).toStrictEqual(
+      examples.map(() => undefined),
+    );
+  });
 });
 
 describe('describeChoices', () => {
@@ -85,11 +97,11 @@ describe('describeChoices', () => {
         interests: ['creative', 'social', 'mindful'],
       }),
     ).toBe(
-      'Next come bold challenges, often creative, social and mindful. We’ll leave out talking to strangers and spending money.',
+      'Next come bold challenges, often creative, social and mindful, and now and then a gentler one. We’ll leave out talking to strangers and spending money.',
     );
   });
 
-  it('stays short without interests or exclusions', () => {
+  it('stays short at the first level, without interests or exclusions', () => {
     expect(describeChoices({ comfort: 1, exclusions: [], interests: [] })).toBe(
       'Next come gentle challenges.',
     );

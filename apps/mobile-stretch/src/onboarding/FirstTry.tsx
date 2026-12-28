@@ -1,6 +1,8 @@
-import { useCallback } from 'react';
+import { View } from '@shared/components';
+import { useCallback, useRef } from 'react';
 import { track } from '@/analytics';
 import { getChallenge } from '@/challenges/library';
+import { now } from '@/clock';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
@@ -9,7 +11,11 @@ import { categories } from '@/ui/categories';
 import { ChallengeCard } from '@/ui/ChallengeCard';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
+import { useTextSize } from '@/ui/useTextSize';
 import { getFirsts } from './firsts';
+
+/** How long the card takes to open. A tap in that time was meant for the cover. */
+const REVEAL_MS = 400;
 
 type Properties = {
   /** Missing until the challenge is revealed. */
@@ -18,6 +24,8 @@ type Properties = {
 };
 
 export const FirstTry = ({ entry, onDone }: Properties) => {
+  const { isShort } = useTextSize();
+  const revealedAtRef = useRef(0);
   const interests = useStretch(({ choices }) => choices.interests);
   const firsts = getFirsts(interests);
   const [next] = firsts;
@@ -25,25 +33,60 @@ export const FirstTry = ({ entry, onDone }: Properties) => {
   const { category, id, minutes, text } = challenge;
   const kind = categories[category].title.toLowerCase();
 
+  const isRevealing = useCallback(
+    () => now() - revealedAtRef.current < REVEAL_MS,
+    [],
+  );
+
   const handleReveal = useCallback(() => {
+    revealedAtRef.current = now();
     useStretch.getState().actions.startFirst(id);
   }, [id]);
 
+  const handleDone = useCallback(() => {
+    if (!isRevealing()) {
+      onDone();
+    }
+  }, [isRevealing, onDone]);
+
   const handleSwap = useCallback(() => {
+    if (isRevealing()) {
+      return;
+    }
+
     const index = firsts.findIndex((first) => first.id === id);
 
     track('challenge_swapped', { category, challenge_id: id });
     useStretch
       .getState()
       .actions.startFirst(firsts[(index + 1) % firsts.length].id);
-  }, [category, firsts, id]);
+  }, [category, firsts, id, isRevealing]);
+
+  const swap = (
+    <ActionButton
+      kind="quiet"
+      onPress={handleSwap}
+      title="Swap it for another"
+    />
+  );
+  // On a short screen it shares a line with the main action and takes no room.
+  const swapRoom = isShort ? undefined : (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      opacity={0}
+      pointerEvents="none"
+    >
+      {swap}
+    </View>
+  );
 
   return (
     <Page
       footer={
         entry ? (
           <ActionButton
-            onPress={onDone}
+            onPress={handleDone}
             title="Done it"
           />
         ) : (
@@ -53,15 +96,7 @@ export const FirstTry = ({ entry, onDone }: Properties) => {
           />
         )
       }
-      second={
-        entry ? (
-          <ActionButton
-            kind="quiet"
-            onPress={handleSwap}
-            title="Swap it for another"
-          />
-        ) : undefined
-      }
+      second={entry ? swap : swapRoom}
     >
       <SectionTitle
         title={

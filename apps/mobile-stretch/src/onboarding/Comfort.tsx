@@ -3,6 +3,7 @@ import { spacing } from '@shared/utils';
 import { useStretch } from '@/store/store';
 import { type Comfort, type Exclusion } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
+import { ChangeAnnouncement } from '@/ui/ChangeAnnouncement';
 import { OptionTile } from '@/ui/OptionTile';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
@@ -32,6 +33,7 @@ export const ComfortScreen = () => {
   const choices = useStretch((state) => state.choices);
   const moveOn = useStep('comfort');
   const example = getExample(choices);
+  const spoken = example && `One you could get: ${example.text}`;
 
   return (
     <Page
@@ -60,10 +62,10 @@ export const ComfortScreen = () => {
             />
           ))}
         </View>
+        <ChangeAnnouncement text={spoken} />
         {example ? (
           <View
-            accessibilityLabel={`One you could get: ${example.text}`}
-            accessibilityLiveRegion="polite"
+            accessibilityLabel={spoken}
             accessible
             gap={spacing.$4}
           >

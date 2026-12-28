@@ -1,6 +1,7 @@
 import { usePreventRemove } from '@react-navigation/native';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { useAppNavigation } from '@/navigation/routes';
+import { findDraft } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { FirstFeeling } from './FirstFeeling';
 import { FirstMemory } from './FirstMemory';
@@ -11,17 +12,22 @@ import { FirstTry } from './FirstTry';
 export const FirstChallengeScreen = () => {
   const navigation = useAppNavigation();
   const entry = useStretch(({ entries }) => findFirstEntry(entries));
-  const [isAsking, setIsAsking] = useState(false);
+  // The question is open while its draft exists, also after the app closed.
+  const isAsking = useStretch(
+    (state) => entry !== undefined && findDraft(state, entry.id) !== undefined,
+  );
   const isDone = entry?.status === 'done';
 
   const handleDone = useCallback(() => {
-    setIsAsking(true);
-  }, []);
+    if (entry) {
+      useStretch.getState().actions.saveDraft(entry.id, {});
+    }
+  }, [entry]);
 
   // Back from the question leads to the challenge, not to the step before.
   usePreventRemove(isAsking && !isDone, ({ data: { action } }) => {
-    if (action.type === 'GO_BACK' || action.type === 'POP') {
-      setIsAsking(false);
+    if (entry && (action.type === 'GO_BACK' || action.type === 'POP')) {
+      useStretch.getState().actions.discardDraft(entry.id);
     } else {
       navigation.dispatch(action);
     }

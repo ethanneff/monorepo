@@ -1,0 +1,117 @@
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from '@jest/globals';
+import { screen } from '@testing-library/react-native';
+import { forgetHeld, startAnalytics } from '@/analytics';
+import { services } from '@/services';
+import { useStretch } from '@/store/store';
+import { setTextSize } from '@/ui/testing';
+import { openOnboarding, press, tap } from '../testing/tools';
+
+const state = () => useStretch.getState();
+
+const finishFirst = async () => {
+  await openOnboarding('challenge');
+  await press('Show me');
+  await press('Done it');
+  await tap('radio', /^4 of 5/u);
+  await press('Save this minute');
+};
+
+describe('whether usage may be counted', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    setTextSize(1);
+    forgetHeld();
+    state().actions.removeAll();
+    useStretch.setState({ settings: {} });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  it('counts each step and the first challenge after a yes', async () => {
+    const track = jest.spyOn(services.analytics, 'track');
+    const stop = startAnalytics();
+
+    await openOnboarding();
+    await press('Get started');
+    await press('Surprise me');
+    await press('Continue');
+    await tap('radio', /^2 of 5/u);
+    await press('Continue');
+    await press('Show me');
+    await press('Done it');
+    await tap('radio', /^4 of 5/u);
+    await press('Save this minute');
+
+    expect(track).not.toHaveBeenCalled();
+
+    await press('Yes, count mine');
+    await press('Continue');
+    await press('Not now');
+    stop();
+
+    const challenge = { category: 'creative', challenge_id: 'creative-001' };
+
+    expect(track.mock.calls).toMatchObject([
+      ['onboarding_step_finished', { step: 'welcome' }],
+      ['onboarding_step_finished', { step: 'interests' }],
+      ['onboarding_step_finished', { step: 'comfort' }],
+      ['onboarding_step_finished', { step: 'pace' }],
+      ['challenge_finished', { ...challenge, source: 'first' }],
+      ['reflection_answered', challenge],
+      ['onboarding_step_finished', { step: 'challenge' }],
+      ['onboarding_step_finished', { step: 'reminder' }],
+    ]);
+  });
+
+  it('counts nothing after a no, and says where to change it', async () => {
+    const track = jest.spyOn(services.analytics, 'track');
+    const stop = startAnalytics();
+
+    await finishFirst();
+    await press('No thanks');
+
+    expect(state().settings.statistics).toBe(false);
+    expect(
+      screen.getByText(
+        'Then we won’t. If Stretch breaks, it still sends a report, without your name. You can change this in You.',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'No thanks' })).toBeNull();
+
+    await press('Continue');
+    stop();
+
+    expect(track).not.toHaveBeenCalled();
+  });
+
+  it('stays off for someone who moves on without an answer', async () => {
+    const track = jest.spyOn(services.analytics, 'track');
+    const stop = startAnalytics();
+
+    await finishFirst();
+    await press('Continue');
+    stop();
+
+    expect(state().onboarding.step).toBe('reminder');
+    expect(state().settings.statistics).toBeUndefined();
+    expect(track).not.toHaveBeenCalled();
+  });
+
+  it('never asks someone who answered before', async () => {
+    state().actions.setStatistics(false);
+    await finishFirst();
+
+    expect(screen.getByText('Your first memory')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'No thanks' })).toBeNull();
+  });
+});

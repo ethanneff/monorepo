@@ -1,7 +1,7 @@
-import { View } from '@shared/components';
 import { useStretch } from '@/store/store';
 import { type Rating } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
+import { ChangeAnnouncement } from '@/ui/ChangeAnnouncement';
 import { Page } from '@/ui/Page';
 import { RatingScale } from '@/ui/RatingScale';
 import { Words } from '@/ui/Words';
@@ -26,6 +26,7 @@ const handleChange = (pace: Rating) => {
 export const PaceScreen = () => {
   const pace = useStretch(({ paces }) => paces.at(0)?.pace);
   const moveOn = useStep('pace');
+  const answer = pace && getAnswer(pace);
 
   return (
     <Page
@@ -47,9 +48,8 @@ export const PaceScreen = () => {
         onChange={handleChange}
         value={pace}
       />
-      <View accessibilityLiveRegion="polite">
-        {pace === undefined ? null : <Words title={getAnswer(pace)} />}
-      </View>
+      <ChangeAnnouncement text={answer} />
+      {answer ? <Words title={answer} /> : null}
     </Page>
   );
 };
