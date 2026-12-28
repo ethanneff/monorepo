@@ -6,6 +6,7 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { getJourney } from '@/challenges/journeys';
 import { at, makePhone } from '@/store/testing';
 import { getJourneyLine } from '../getJourneyLine';
 import { getLeftOpen } from '../getLeftOpen';
@@ -16,6 +17,7 @@ jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
 
 const today = '2026-12-28';
 const tomorrow = '2026-12-29';
+const [first] = getJourney('courage')?.days ?? [];
 const phone = { store: makePhone().open() };
 
 const getState = () => phone.store.getState();
@@ -68,11 +70,32 @@ describe('plans', () => {
     });
 
     it('knows a journey that starts tomorrow', () => {
-      finishToday();
+      const { id } = actions().openToday(false);
+
+      // A journey replaces what was just done, so today must not be its first.
+      phone.store.setState((state) => {
+        state.entries[id].challengeId = 'creative-001';
+      });
+      actions().finish(id, { longer: 4 });
       actions().startJourney('courage', false);
 
-      expect(getPromised()).toBe('social-027');
-      expect(openTomorrow().challengeId).toBe('social-027');
+      expect(getPromised()).toBe(first);
+      expect(openTomorrow().challengeId).toBe(first);
+    });
+
+    it('knows that a journey replaces what was done today', () => {
+      const { id } = actions().openToday(false);
+
+      phone.store.setState((state) => {
+        state.entries[id].challengeId = first;
+      });
+      actions().finish(id, { longer: 4 });
+      actions().startJourney('courage', false);
+
+      const promised = getPromised();
+
+      expect(promised).not.toBe(first);
+      expect(openTomorrow().challengeId).toBe(promised);
     });
   });
 
