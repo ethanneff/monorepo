@@ -41,11 +41,31 @@ describe('the offer', () => {
     expect(screen.getByText('$39.99')).toBeTruthy();
     expect(
       screen.getByText(
-        '14 days free, then $39.99 a year.\nRenews every year until you cancel in Settings.',
+        '14 days free, then $39.99 a year.\nRenews yearly until you cancel in iPhone Settings.',
       ),
     ).toBeTruthy();
     expect(screen.getByText('How the free days work')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();
+  });
+
+  it('says what Stretch+ opens before what it costs', async () => {
+    await openOffer();
+
+    const words = screen
+      .getAllByText(/./u)
+      .map(({ children }) => children.map(String).join(''));
+    const price = words.indexOf('$39.99');
+
+    for (const benefit of [
+      'Up to three extra challenges a day',
+      'See which days feel longest to you',
+      'All three 30-day journeys',
+      'All your memories, with search',
+    ]) {
+      expect(words.indexOf(benefit)).toBeLessThan(price);
+    }
+
+    expect(words.indexOf('How the free days work')).toBeGreaterThan(price);
   });
 
   it('drops the trial for the monthly plan', async () => {
@@ -57,7 +77,7 @@ describe('the offer', () => {
     expect(screen.queryByText('How the free days work')).toBeNull();
     expect(
       screen.getByText(
-        '$9.99 a month.\nRenews every month until you cancel in Settings.',
+        '$9.99 a month.\nRenews monthly until you cancel in iPhone Settings.',
       ),
     ).toBeTruthy();
   });
@@ -83,7 +103,7 @@ describe('the offer', () => {
       ),
     ).toBeTruthy();
     expect(
-      screen.getByText('Renews every year until you cancel in Settings.'),
+      screen.getByText('Renews yearly until you cancel in iPhone Settings.'),
     ).toBeTruthy();
   });
 

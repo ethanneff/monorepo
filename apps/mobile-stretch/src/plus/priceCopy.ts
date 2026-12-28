@@ -37,15 +37,16 @@ const getPerMonth = ({ amount, currency }: Package): string => {
 /** Every price comes from the store. */
 export const getPlanCopy = (item: Package): PlanCopy => {
   const { period, price, trialDays } = item;
+  const title = period === 'year' ? 'Yearly' : 'Monthly';
   const free = trialDays ? `${trialDays} days free, then ` : '';
 
   return {
     action: trialDays ? `Try ${trialDays} days free` : 'Subscribe',
     ...(period === 'year' && { perMonth: getPerMonth(item) }),
-    renewal: `Renews every ${period} until you cancel in ${getCancelPlace()}.`,
+    renewal: `Renews ${title.toLowerCase()} until you cancel in ${getCancelPlace()}.`,
     short: `${free}${price} every ${period} until you cancel.`,
     terms: `${free}${price} a ${period}.`,
-    title: period === 'year' ? 'Yearly' : 'Monthly',
+    title,
   };
 };
 

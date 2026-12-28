@@ -7,6 +7,7 @@ import {
   jest,
 } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { AppState } from 'react-native';
 import { getAccess } from '@/access';
 import { services } from '@/services';
 import { standIn } from '@/testing/purchases';
@@ -100,6 +101,57 @@ describe('buying from the offer', () => {
     expect(screen.getByText(WELCOME)).toBeTruthy();
   });
 
+  it('has a calm state for a payment that waits to be approved', async () => {
+    await setStore('pending');
+
+    const { getPath } = await openOffer();
+
+    await press(TRY);
+
+    expect(screen.getByText('Your payment is on its way')).toBeTruthy();
+    expect(screen.queryByText(/didn’t go through|try again/iu)).toBeNull();
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(track.mock.calls.map(([name]) => name)).toStrictEqual([
+      'offer_viewed',
+      'purchase_started',
+      'purchase_pending',
+    ]);
+
+    await press('Carry on with the free plan');
+
+    expect(getPath()).toStrictEqual(['Tabs']);
+  });
+
+  it('opens Stretch+ by itself once the payment is approved', async () => {
+    await setStore('pending');
+    await openOffer();
+    await press(TRY);
+    await act(() => setStore('trial'));
+    await settle();
+
+    expect(screen.getByText(WELCOME)).toBeTruthy();
+  });
+
+  it('has the way to restore in the message that names it', async () => {
+    await setStore('failing');
+    await openOffer();
+    await press(TRY);
+
+    const names = screen
+      .getAllByRole('button')
+      .map(({ props }) => String(props.accessibilityLabel));
+
+    // In the footer, not only at the end of the page.
+    expect(names.lastIndexOf('Restore purchases')).toBeGreaterThan(
+      names.indexOf('Privacy'),
+    );
+
+    await act(() => setStore('trialUsed'));
+    await press('Restore purchases');
+
+    expect(screen.getByText(WELCOME)).toBeTruthy();
+  });
+
   it('restores a plan bought on another phone', async () => {
     await setStore('trialUsed');
     await openOffer();
@@ -150,8 +202,28 @@ describe('buying from the offer', () => {
     expect(plan).toHaveBeenCalledWith(expect.objectContaining({ id: 'trial' }));
     expect(
       screen.getByText(
-        /^We’ll remind you two days before.*cancel in Settings at least 24 hours before/u,
+        /^We’ll remind you two days before.*cancel in iPhone Settings at least 24 hours before/u,
       ),
     ).toBeTruthy();
+  });
+
+  it('sees notifications that were allowed in the phone’s settings', async () => {
+    const listeners = jest.spyOn(AppState, 'addEventListener');
+    const permission = jest.spyOn(services.reminders, 'getPermission');
+
+    permission.mockResolvedValue('denied');
+    await openOffer();
+    await press(TRY);
+
+    expect(screen.getByRole('button', { name: 'Open settings' })).toBeTruthy();
+
+    permission.mockResolvedValue('granted');
+    await act(() => {
+      for (const [, listener] of listeners.mock.calls) listener('active');
+    });
+    await settle();
+
+    expect(screen.getByText(/^We’ll remind you two days before/u)).toBeTruthy();
+    expect(screen.queryByText(/is blocking notifications/u)).toBeNull();
   });
 });

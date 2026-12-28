@@ -31,6 +31,7 @@ const sections: {
       { link: 'expired', title: 'Expired yesterday' },
       { link: 'refunded', title: 'Refunded' },
       { link: 'failing', title: 'Payments fail' },
+      { link: 'pending', title: 'Payments wait to be approved' },
       { link: 'offline', title: 'Store is offline' },
       { link: 'realStore', title: 'Use the real store' },
     ],

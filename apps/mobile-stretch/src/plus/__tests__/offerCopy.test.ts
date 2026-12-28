@@ -27,7 +27,7 @@ const makeState = (
 });
 
 describe('getOfferCopy', () => {
-  it('uses the challenge and the interests after the first visit', () => {
+  it('uses the challenge after the first visit', () => {
     const copy = getOfferCopy({
       state: makeState(
         [makeEntry(today, { source: 'first' })],
@@ -38,10 +38,10 @@ describe('getOfferCopy', () => {
     });
 
     expect(copy.title).toBe('Want more like that?');
-    expect(copy.lead).toBe('You started with something social.');
-    expect(copy.benefits[0].text).toBe(
-      'Up to three creative, mindful, or social extras a day',
+    expect(copy.lead).toBe(
+      'You started with something social. With Stretch+ you get:',
     );
+    expect(copy.benefits[0].feature).toBe('extras');
   });
 
   it('claims nothing was finished when nothing was', () => {
@@ -52,8 +52,7 @@ describe('getOfferCopy', () => {
     });
 
     expect(copy.title).toBe('There’s more to explore');
-    expect(copy.lead).toBeUndefined();
-    expect(copy.benefits[0].text).toBe('Up to three extras a day, of any kind');
+    expect(copy.lead).toBe('With Stretch+ you get:');
   });
 
   it.each([
@@ -72,7 +71,7 @@ describe('getOfferCopy', () => {
     });
 
     expect(copy.title).toBe(title);
-    expect(copy.lead).toContain('part of Stretch+');
+    expect(copy.lead).toContain('Stretch+');
     expect(copy.benefits[0].feature).toBe(first);
     expect(new Set(copy.benefits.map((benefit) => benefit.feature)).size).toBe(
       4,

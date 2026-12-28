@@ -26,6 +26,7 @@ export type StandIn =
   | 'failing'
   | 'free'
   | 'offline'
+  | 'pending'
   | 'plus'
   | 'refunded'
   | 'trial'

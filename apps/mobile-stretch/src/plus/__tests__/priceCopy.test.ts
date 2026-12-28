@@ -24,7 +24,7 @@ describe('prices in words', () => {
     it('says how long is free, then the full price, and that it renews', () => {
       expect(getPlanCopy(makePackage({ trialDays: 14 }))).toMatchObject({
         action: 'Try 14 days free',
-        renewal: 'Renews every year until you cancel in Settings.',
+        renewal: 'Renews yearly until you cancel in iPhone Settings.',
         short: '14 days free, then $39.99 every year until you cancel.',
         terms: '14 days free, then $39.99 a year.',
       });
@@ -42,7 +42,7 @@ describe('prices in words', () => {
       jest.replaceProperty(Platform, 'OS', 'android');
 
       expect(getPlanCopy(makePackage()).renewal).toBe(
-        'Renews every year until you cancel in Google Play.',
+        'Renews yearly until you cancel in Google Play.',
       );
     });
 

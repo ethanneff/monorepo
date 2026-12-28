@@ -126,8 +126,9 @@ const describe = ({
 
 /**
 A made-up store. A year starts with the trial for someone who is `free`,
-`failing` sells nothing, `offline` answers nothing, and for `trialUsed`,
-restoring finds a plan bought on another phone.
+`failing` sells nothing, `pending` waits for a payment to be approved, `offline`
+answers nothing, and for `trialUsed`, restoring finds a plan bought on another
+phone.
 */
 export const standInStore = ({
   ask = () => Promise.resolve(true),
@@ -164,7 +165,7 @@ export const standInStore = ({
   };
 
   const hasTrial = (): boolean =>
-    memory.saved.state === 'free' || memory.saved.state === 'failing';
+    ['failing', 'free', 'pending'].includes(memory.saved.state);
 
   const getSubscription = async (): Promise<Subscription> => {
     await reach('ask');
@@ -220,6 +221,10 @@ export const standInStore = ({
 
       if (!(await ask(`${terms}${item.price} a ${item.period}`, 'Subscribe'))) {
         return 'cancelled';
+      }
+
+      if (memory.saved.state === 'pending') {
+        return 'pending';
       }
 
       change({

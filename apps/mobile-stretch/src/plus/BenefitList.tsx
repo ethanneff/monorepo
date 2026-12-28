@@ -5,11 +5,14 @@ import { Glyph } from '@/ui/Glyph';
 import { Words } from '@/ui/Words';
 import { type Benefit } from './offerCopy';
 
-type Properties = { readonly benefits: Benefit[] };
+type Properties = {
+  readonly benefits: Benefit[];
+  readonly isCompact?: boolean;
+};
 
 /** What Stretch+ opens, on the bright surface. */
-export const BenefitList = ({ benefits }: Properties) => (
-  <View gap={spacing.$12}>
+export const BenefitList = ({ benefits, isCompact = false }: Properties) => (
+  <View gap={isCompact ? spacing.$4 : spacing.$12}>
     {benefits.map(({ feature, icon, text }) => (
       <View
         accessibilityLabel={text}

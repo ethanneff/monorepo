@@ -8,12 +8,13 @@ import {
 import { Words } from '@/ui/Words';
 
 type Properties = {
+  readonly isCompact: boolean;
   /** Whether a screen reader goes here when it appears. */
   readonly isFocused: boolean;
   readonly title: string;
 };
 
-export const HeroTitle = ({ isFocused, title }: Properties) => {
+export const HeroTitle = ({ isCompact, isFocused, title }: Properties) => {
   const focus = useCallback(
     (view: null | React.ComponentRef<typeof RNView>) => {
       if (view) {
@@ -32,7 +33,7 @@ export const HeroTitle = ({ isFocused, title }: Properties) => {
     >
       <Words
         isOnGradient
-        size="title"
+        size={isCompact ? 'section' : 'title'}
         title={title}
       />
     </RNView>

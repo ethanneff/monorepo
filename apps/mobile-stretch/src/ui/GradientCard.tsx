@@ -14,6 +14,8 @@ type Properties = {
   readonly fills?: boolean;
   /** Rings open over it once, for something finished. */
   readonly hasRings?: boolean;
+  /** With less room inside, for a card that shares a short screen. */
+  readonly isCompact?: boolean;
   readonly justifyContent?: ViewStyle['justifyContent'];
   readonly minHeight?: number;
 };
@@ -25,6 +27,7 @@ export const GradientCard = ({
   colors = 'dusk',
   fills = false,
   hasRings = false,
+  isCompact = false,
   justifyContent,
   minHeight,
 }: Properties) => (
@@ -32,10 +35,10 @@ export const GradientCard = ({
     accessibilityLabel={accessibilityLabel}
     accessible={accessibilityLabel !== undefined}
     flexGrow={fills ? 1 : 0}
-    gap={spacing.$16}
+    gap={isCompact ? spacing.$12 : spacing.$16}
     justifyContent={justifyContent}
     minHeight={minHeight}
-    padding={spacing.$24}
+    padding={isCompact ? spacing.$16 : spacing.$24}
     stops={gradients[colors]}
     style={cardShape}
   >

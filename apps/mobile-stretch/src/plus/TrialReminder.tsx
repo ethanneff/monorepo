@@ -1,7 +1,7 @@
 import { Linking } from 'react-native';
+import { usePermission } from '@/permission';
 import { Notice } from '@/ui/Notice';
 import { getCancelPlace, getCancelTime } from './storeName';
-import { useReminderPermission } from './useReminderPermission';
 
 type Properties = { readonly trialEnd: string };
 
@@ -11,7 +11,7 @@ const openSettings = () => {
 
 /** Whether the promised reminder will come, and how to get it if not. */
 export const TrialReminder = ({ trialEnd }: Properties) => {
-  const { permission, turnOn } = useReminderPermission();
+  const { permission, turnOn } = usePermission();
 
   switch (permission) {
     case 'denied': {

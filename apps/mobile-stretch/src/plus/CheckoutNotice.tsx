@@ -1,46 +1,28 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { Notice } from '@/ui/Notice';
-import { storeName } from './storeName';
+import { words } from '@/words';
+import { checkoutCopy } from './checkoutCopy';
 import { type CheckoutStatus } from './useCheckout';
-
-const messages: Partial<
-  Record<CheckoutStatus, { text: string; tone: 'error' | 'info' }>
-> = {
-  cancelled: {
-    text: 'No problem. You haven’t subscribed, and there’s nothing to pay.',
-    tone: 'info',
-  },
-  failed: {
-    text: 'That didn’t go through, so Stretch+ isn’t on. Try again, or tap Restore purchases if you were charged.',
-    tone: 'error',
-  },
-  notFound: {
-    text: `${storeName === 'Google Play' ? storeName : 'The App Store'} has no Stretch+ plan for the account on this phone.`,
-    tone: 'info',
-  },
-  restoreFailed: {
-    text: `We couldn’t reach ${storeName} to look for your plan. Check your connection and try again.`,
-    tone: 'error',
-  },
-  restoring: { text: 'Looking for a plan you already have', tone: 'info' },
-  unconfirmed: {
-    text: `Thank you. Your purchase went through, and ${storeName} still has to confirm it. There’s no need to buy again.`,
-    tone: 'info',
-  },
-};
 
 /** How buying or restoring went, close to the button that started it. */
 export const CheckoutNotice = ({
+  onRestore,
   status,
 }: {
+  readonly onRestore: () => void;
   readonly status: CheckoutStatus;
 }) => {
-  const message = messages[status];
+  const message = checkoutCopy[status];
 
   return message ? (
     <View paddingBottom={spacing.$8}>
       <Notice
+        action={
+          message.canRestore
+            ? { onPress: onRestore, title: words.restore }
+            : undefined
+        }
         isNew
         text={message.text}
         tone={message.tone}

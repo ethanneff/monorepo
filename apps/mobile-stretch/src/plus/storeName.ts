@@ -4,9 +4,9 @@ import { Platform } from 'react-native';
 export const storeName =
   Platform.OS === 'android' ? 'Google Play' : 'the App Store';
 
-/** Where the phone lets people cancel. */
+/** Where the phone lets people cancel. Stretch has no page called Settings. */
 export const getCancelPlace = (): string =>
-  Platform.OS === 'android' ? 'Google Play' : 'Settings';
+  Platform.OS === 'android' ? 'Google Play' : 'iPhone Settings';
 
 /**
 When to cancel a trial at the latest. Apple asks for 24 hours

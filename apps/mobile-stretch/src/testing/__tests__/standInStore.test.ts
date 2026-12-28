@@ -107,6 +107,15 @@ describe('standInStore', () => {
     await expect(store.restore()).rejects.toThrow('failed');
   });
 
+  it('waits for an approval when pending', async () => {
+    const store = standInStore();
+
+    store.set('pending');
+
+    await expect(store.purchase('$rc_annual')).resolves.toBe('pending');
+    await expect(read(store)).resolves.toMatchObject({ isActive: false });
+  });
+
   it('starts the trial with a year, and tells listeners', async () => {
     const store = standInStore();
     const listener = jest.fn();

@@ -13,6 +13,8 @@ export type CheckoutStatus =
   | 'failed'
   | 'idle'
   | 'notFound'
+  /** Paid, and waiting for a bank, a parent, or cash. */
+  | 'pending'
   | 'restoreFailed'
   | 'restoring'
   /** Bought, but the store can't say yet that Stretch+ is on. */
@@ -29,10 +31,12 @@ const buyItem = async (
   track('purchase_started', sale);
 
   try {
-    if ((await services.purchases.purchase(item.id)) === 'cancelled') {
-      track('purchase_cancelled', sale);
+    const result = await services.purchases.purchase(item.id);
 
-      return 'cancelled';
+    if (result !== 'purchased') {
+      track(`purchase_${result}`, sale);
+
+      return result;
     }
   } catch (error) {
     reportStore(error);
