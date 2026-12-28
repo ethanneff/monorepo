@@ -1,4 +1,4 @@
-import { type Subscription } from '@shared/services';
+import { OfflineError, type Subscription } from '@shared/services';
 import { now } from '@/clock';
 import { services } from '@/services';
 import { useStretch } from '@/store/store';
@@ -12,11 +12,19 @@ const GRACE = 3 * 24 * 60 * 60 * 1000;
 
 const turns = { answered: 0, started: 0 };
 
-const isStillOn = ({ checkedAt, subscription }: NonNullable<Saved>): boolean =>
-  subscription.isActive &&
-  (subscription.endsAt === undefined ||
+/** The latest time this phone has shown, so turning it back gains nothing. */
+const getTime = (saved: Saved): number => Math.max(now(), saved?.seenAt ?? 0);
+
+const isStillOn = (saved: NonNullable<Saved>): boolean =>
+  saved.subscription.isActive &&
+  (saved.subscription.endsAt === undefined ||
     // The store can say it is active after the end, so its answer counts too.
-    now() <= Math.max(subscription.endsAt, checkedAt) + GRACE);
+    getTime(saved) <=
+      Math.max(saved.subscription.endsAt, saved.checkedAt) + GRACE);
+
+/** Whether the store only repeated what it had saved on the phone. */
+const isCopy = (saved: Saved, { answeredAt }: Subscription): boolean =>
+  answeredAt !== undefined && answeredAt === saved?.subscription.answeredAt;
 
 const end = (subscription?: Subscription): Subscription => ({
   ...subscription,
@@ -30,6 +38,19 @@ const read = (saved: Saved): Access =>
     ? { isPlus: true, subscription: saved.subscription }
     : { isPlus: false, subscription: end(saved?.subscription) };
 
+const ask = async (): Promise<Subscription> => {
+  const subscription = await services.purchases.getSubscription('premium');
+  const { access } = useStretch.getState();
+
+  // The time ran out, so a saved yes is not enough.
+  return access &&
+    subscription.isActive &&
+    isCopy(access, subscription) &&
+    !isStillOn({ ...access, subscription })
+    ? services.purchases.getSubscription('premium', { skipSaved: true })
+    : subscription;
+};
+
 /**
 Asks the store about Stretch+ again. Never rejects: without an answer, the last
 one stands. Call it after a purchase or a restore.
@@ -40,7 +61,7 @@ export const refreshAccess = async (): Promise<void> => {
   const turn = turns.started;
 
   try {
-    const subscription = await services.purchases.getSubscription('premium');
+    const subscription = await ask();
 
     // An older question can be answered after a newer one.
     if (turn < turns.answered) {
@@ -48,14 +69,30 @@ export const refreshAccess = async (): Promise<void> => {
     }
 
     turns.answered = turn;
-    useStretch.setState({ access: { checkedAt: now(), subscription } });
-  } catch {
+
     const { access } = useStretch.getState();
 
-    if (access?.subscription.isActive && !isStillOn(access)) {
+    useStretch.setState({
+      access:
+        access && isCopy(access, subscription)
+          ? { ...access, seenAt: getTime(access), subscription }
+          : { checkedAt: now(), seenAt: now(), subscription },
+    });
+  } catch (error) {
+    const { access } = useStretch.getState();
+
+    if (access) {
+      const seen = { ...access, seenAt: getTime(access) };
+
       useStretch.setState({
-        access: { ...access, subscription: end(access.subscription) },
+        access: isStillOn(seen)
+          ? seen
+          : { ...seen, subscription: end(seen.subscription) },
       });
+    }
+
+    if (!(error instanceof OfflineError)) {
+      services.errors.capture(error);
     }
   }
 };

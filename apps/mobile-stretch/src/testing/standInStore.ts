@@ -1,4 +1,5 @@
 import {
+  OfflineError,
   type Package,
   type PurchasesProvider,
   type Subscription,
@@ -154,7 +155,7 @@ export const standInStore = ({
     const { state } = memory.saved;
 
     if (state === 'offline') {
-      throw new Error('The stand-in store is offline');
+      throw new OfflineError();
     }
 
     if (state === 'failing' && task === 'sell') {

@@ -6,7 +6,7 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { type Subscription } from '@shared/services';
+import { OfflineError, type Subscription } from '@shared/services';
 import { act, renderHook } from '@testing-library/react-native';
 import { getAccess, refreshAccess, useAccess } from '../access';
 import { now, setClockOffset } from '../clock';
@@ -25,6 +25,7 @@ const make = (overrides: Partial<Subscription> = {}): Subscription => ({
 });
 
 const ask = jest.spyOn(services.purchases, 'getSubscription');
+const capture = jest.spyOn(services.errors, 'capture');
 
 const answer = async (subscription: Subscription) => {
   ask.mockResolvedValueOnce(subscription);
@@ -32,7 +33,7 @@ const answer = async (subscription: Subscription) => {
 };
 
 const goOffline = async () => {
-  ask.mockRejectedValueOnce(new Error('offline'));
+  ask.mockRejectedValueOnce(new OfflineError());
   await refreshAccess();
 };
 
@@ -107,6 +108,49 @@ describe('access', () => {
     expect(getAccess().isPlus).toBe(true);
   });
 
+  it('does not trust a saved yes after the clock goes back', async () => {
+    const saved = make({ answeredAt: now() });
+
+    await answer(saved);
+    setClockOffset(14 * DAY);
+    await goOffline();
+    setClockOffset(5 * DAY);
+    ask.mockResolvedValueOnce(saved);
+    await goOffline();
+
+    expect(ask).toHaveBeenLastCalledWith('premium', { skipSaved: true });
+    expect(getAccess().isPlus).toBe(false);
+  });
+
+  it('forgives a clock that was far ahead once the server answers', async () => {
+    const saved = make({ answeredAt: now() });
+
+    await answer(saved);
+    setClockOffset(400 * DAY);
+    ask.mockResolvedValueOnce(saved);
+    await goOffline();
+
+    expect(getAccess().isPlus).toBe(false);
+
+    setClockOffset(0);
+    ask.mockResolvedValueOnce(saved);
+    await answer(make({ answeredAt: now() + 1 }));
+
+    expect(getAccess().isPlus).toBe(true);
+  });
+
+  it('reports what went wrong, unless it is only the connection', async () => {
+    await goOffline();
+
+    expect(capture).not.toHaveBeenCalled();
+
+    const problem = new Error('bad key');
+    ask.mockRejectedValueOnce(problem);
+    await refreshAccess();
+
+    expect(capture).toHaveBeenCalledWith(problem);
+  });
+
   it('believes a fresh yes, however late the clock says it is', async () => {
     await answer(make({ endsAt: now() - 30 * DAY }));
 
@@ -163,6 +207,12 @@ describe('access', () => {
 
     phone.open().setState({
       access: { ...access, checkedAt: 'soon' as unknown as number },
+    });
+
+    expect(phone.open().getState().access).toBeUndefined();
+
+    phone.open().setState({
+      access: { ...access, seenAt: 'soon' as unknown as number },
     });
 
     expect(phone.open().getState().access).toBeUndefined();
