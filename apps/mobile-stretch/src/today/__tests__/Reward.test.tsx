@@ -63,7 +63,7 @@ describe('reward', () => {
 
     expect(
       screen.getByRole('progressbar', {
-        name: /(?:Up|Down) \d+ with this day/u,
+        name: /(?:Down|Up) \d+ with this day/u,
       }),
     ).toBeTruthy();
   });
