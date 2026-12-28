@@ -13,9 +13,8 @@ const keys = [
 
 // A release build that forgets the variable counts as production.
 const isProduction = () =>
-  process.env.EXPO_PUBLIC_ENVIRONMENT === undefined
-    ? process.env.NODE_ENV === 'production'
-    : process.env.EXPO_PUBLIC_ENVIRONMENT === 'production';
+  (process.env.EXPO_PUBLIC_ENVIRONMENT ?? process.env.NODE_ENV) ===
+  'production';
 
 /** Stops a production build that would ship with a service turned off. */
 const appConfig = ({ config }: Pick<ConfigContext, 'config'>) => {
