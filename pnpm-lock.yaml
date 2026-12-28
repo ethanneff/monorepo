@@ -481,6 +481,9 @@ importers:
       '@shared/services':
         specifier: workspace:*
         version: link:../../shared/services
+      '@shared/store':
+        specifier: workspace:*
+        version: link:../../shared/store
       '@shared/utils':
         specifier: workspace:*
         version: link:../../shared/utils

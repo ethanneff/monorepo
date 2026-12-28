@@ -15,6 +15,7 @@
     "@shared/components": "workspace:*",
     "@shared/features": "workspace:*",
     "@shared/services": "workspace:*",
+    "@shared/store": "workspace:*",
     "@shared/utils": "workspace:*",
     "@supabase/supabase-js": "2.121.0",
     "axios": "1.22.0",

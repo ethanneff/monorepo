@@ -1,0 +1,75 @@
+import { useStore } from '@shared/store';
+import { type ColorName, type Theme } from '@shared/utils';
+
+export const palette = {
+  dark: {
+    accent: '#52304f',
+    accentForeground: '#fbefe6',
+    background: '#1d1024',
+    border: '#47304f',
+    card: '#2b1933',
+    cardForeground: '#fbefe6',
+    chart1: '#ff8a70',
+    chart2: '#f587b0',
+    chart3: '#cf9bea',
+    chart4: '#f2b45c',
+    chart5: '#a79cf0',
+    destructive: '#ff9a8b',
+    foreground: '#fbefe6',
+    input: '#47304f',
+    muted: '#372240',
+    mutedForeground: '#c9b0c2',
+    popover: '#2b1933',
+    popoverForeground: '#fbefe6',
+    primary: '#ddb0f2',
+    primaryForeground: '#25122e',
+    ring: '#ddb0f2',
+    secondary: '#372240',
+    secondaryForeground: '#fbefe6',
+  },
+  light: {
+    accent: '#fbdccf',
+    accentForeground: '#2e1a35',
+    background: '#fff6ec',
+    border: '#ebd9ce',
+    card: '#fffdfa',
+    cardForeground: '#2e1a35',
+    chart1: '#c8452f',
+    chart2: '#b8366e',
+    chart3: '#7c3c94',
+    chart4: '#a86400',
+    chart5: '#5b4fa8',
+    destructive: '#b3261e',
+    foreground: '#2e1a35',
+    input: '#ebd9ce',
+    muted: '#f8e8dc',
+    mutedForeground: '#6e5468',
+    popover: '#fffdfa',
+    popoverForeground: '#2e1a35',
+    primary: '#7c3c94',
+    primaryForeground: '#ffffff',
+    ring: '#7c3c94',
+    secondary: '#f8e8dc',
+    secondaryForeground: '#2e1a35',
+  },
+} satisfies Record<Theme, Partial<Record<ColorName, string>>>;
+
+/** Color stops, first to last. `dusk` is the day's challenge, the rest are categories. */
+export const gradients = {
+  adventurous: ['#c8402f', '#9c2f5c'],
+  creative: ['#bf3a6b', '#8a3a9c'],
+  dusk: ['#c8472f', '#a8386f', '#6b3fa0'],
+  mindful: ['#9a4a72', '#5f4a9e'],
+  reflective: ['#7a3b6c', '#46296b'],
+  social: ['#a35a00', '#bc432c'],
+};
+
+/** The text color on every gradient, in both themes. */
+export const gradientForeground = '#ffffff';
+
+/** Uses the phone's light or dark setting until the person picks one. */
+export const followPhoneOnFirstLaunch = () => {
+  const { actions, appOpenCount } = useStore.getState().application;
+  if (appOpenCount === 0) actions.setThemePreference('system');
+  actions.incrementAppOpenCount();
+};
