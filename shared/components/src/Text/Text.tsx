@@ -3,13 +3,12 @@ import { type ColorName } from '@shared/utils';
 import { Text as RNText, type TextProps, type TextStyle } from 'react-native';
 import { useTypography } from '../Text/useTypography';
 import { useTheme } from '../Theme/useTheme';
-import { type FontFamily, type Variant } from './utilities';
+import { type Variant } from './utilities';
 
 type Properties = {
   readonly accessible?: boolean;
   readonly color?: ColorName;
   readonly ellipsizeMode?: TextProps['ellipsizeMode'];
-  readonly fontFamily?: FontFamily;
   readonly numberOfLines?: TextProps['numberOfLines'];
   readonly selectable?: boolean;
   readonly style?: TextStyle;
@@ -26,7 +25,6 @@ export const Text = ({
   accessible,
   color = 'foreground',
   ellipsizeMode,
-  fontFamily,
   numberOfLines,
   selectable = false,
   style,
@@ -50,7 +48,6 @@ export const Text = ({
       style={{
         ...typography,
         color: colors[color],
-        fontFamily,
         textAlign,
         textDecorationColor,
         textDecorationLine,

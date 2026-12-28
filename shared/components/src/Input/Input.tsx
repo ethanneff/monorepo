@@ -9,6 +9,8 @@ import {
 } from 'react-native';
 import { Icon, type IconName } from '../Icon/Icon';
 import { Text } from '../Text/Text';
+import { getFont } from '../Theme/fonts';
+import { getTapSize } from '../Theme/getTapSize';
 import { useTheme } from '../Theme/useTheme';
 import { Touchable } from '../Touchable/Touchable';
 import { View } from '../View/View';
@@ -40,13 +42,15 @@ type RequiredTextInputProperties = Required<
   >
 >;
 
-const getIcon = (
-  hasValue: boolean,
+const getAction = (
   secureTextEntry: boolean | undefined,
-): IconName => {
-  if (!hasValue || secureTextEntry === undefined) return 'close';
-  if (secureTextEntry) return 'eye';
-  return 'eye-off';
+): { icon: IconName; name: string } => {
+  if (secureTextEntry === undefined) {
+    return { icon: 'close', name: 'Clear text' };
+  }
+  return secureTextEntry
+    ? { icon: 'eye', name: 'Show password' }
+    : { icon: 'eye-off', name: 'Hide password' };
 };
 
 const iconSize = 16;
@@ -110,7 +114,8 @@ export const Input = ({
   );
 
   const showIcon = value.length > 0;
-  const icon = getIcon(showIcon, isSecureTextEntry);
+  const action = getAction(isSecureTextEntry);
+  const tapSize = getTapSize();
 
   return (
     <View gap={spacing.$4}>
@@ -143,6 +148,7 @@ export const Input = ({
           selectionColor={colors.primary}
           style={[
             {
+              ...getFont('body', 'regular'),
               backgroundColor: colors.background,
               borderColor: error ? colors.destructive : colors.border,
               borderRadius: spacing.$8,
@@ -162,13 +168,25 @@ export const Input = ({
             bottom={0}
             justifyContent="center"
             position="absolute"
-            right={spacing.$8}
+            right={0}
             top={0}
           >
-            <Touchable onPress={handleIconPress}>
+            <Touchable
+              accessibilityLabel={action.name}
+              accessibilityRole="button"
+              disabled={!editable}
+              onPress={handleIconPress}
+              style={{
+                alignItems: 'flex-end',
+                height: tapSize,
+                justifyContent: 'center',
+                paddingRight: spacing.$8,
+                width: tapSize,
+              }}
+            >
               <Icon
                 color={colors.mutedForeground}
-                name={icon}
+                name={action.icon}
                 size={iconSize}
               />
             </Touchable>

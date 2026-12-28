@@ -2,12 +2,13 @@
 
 import { useCallback, useState } from 'react';
 // eslint-disable-next-line no-restricted-imports
-import { Platform, Pressable, type ViewStyle } from 'react-native';
+import { Pressable, type ViewStyle } from 'react-native';
 import { type ButtonSize, type ButtonVariant } from '../Button/types';
 import { useButtonStyles } from '../Button/useButtonStyles';
 import { Icon, type IconName } from '../Icon/Icon';
 import { Loader } from '../Loader/Loader';
 import { Text } from '../Text/Text';
+import { getTapSize } from '../Theme/getTapSize';
 import { useTheme } from '../Theme/useTheme';
 import { View } from '../View/View';
 
@@ -38,7 +39,7 @@ export const Button = ({
   const [isPressed, setIsPressed] = useState(false);
   const isDisabled = disabled || loading;
   const isLarge = size === 'large';
-  const minimumTapSize = Platform.OS === 'android' ? spacing.$48 : spacing.$44;
+  const tapSize = getTapSize();
   const { backgroundColor, borderColor, color } = useButtonStyles(variant);
 
   const togglePressed = useCallback(
@@ -53,12 +54,12 @@ export const Button = ({
       return {
         cursor: isDisabled ? 'auto' : 'pointer',
         justifyContent: 'center',
-        minHeight: minimumTapSize,
-        minWidth: minimumTapSize,
+        minHeight: tapSize,
+        minWidth: tapSize,
         opacity: pressed ? 0.25 : 1,
       };
     },
-    [isDisabled, minimumTapSize],
+    [isDisabled, tapSize],
   );
 
   return (

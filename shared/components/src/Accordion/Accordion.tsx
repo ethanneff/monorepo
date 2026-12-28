@@ -42,7 +42,7 @@ export const AccordionItem = ({
   value,
   withDivider,
 }: AccordionItemProperties) => {
-  const { spacing } = useTheme();
+  const { colors, spacing } = useTheme();
   const context = use(AccordionContext);
   if (!context) throw new Error('AccordionItem must be used within Accordion');
 
@@ -89,7 +89,7 @@ export const AccordionItem = ({
           </View>
           <Animated.View style={chevronStyle}>
             <Icon
-              color="black"
+              color={colors.foreground}
               name="chevron-down"
               size={20}
             />

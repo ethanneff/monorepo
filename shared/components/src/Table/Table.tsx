@@ -1,4 +1,5 @@
 import { Text } from '../Text/Text';
+import { getFont } from '../Theme/fonts';
 import { useTheme } from '../Theme/useTheme';
 import { View } from '../View/View';
 
@@ -28,7 +29,7 @@ export const Table = ({ headers, rows }: TableProperties) => {
           >
             <View padding={spacing.$4}>
               <Text
-                fontFamily="Geist-Bold"
+                style={getFont('body', 'bold')}
                 title={header}
               />
             </View>

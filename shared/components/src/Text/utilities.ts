@@ -1,13 +1,3 @@
-export type FontFamily =
-  | 'Geist-Bold'
-  | 'Geist-ExtraBold'
-  | 'Geist-Light'
-  | 'Geist-Medium'
-  | 'Geist-Regular'
-  | 'Geist-SemiBold'
-  | 'GeistMono-Bold'
-  | 'GeistMono-Regular';
-
 export type Variant =
   | 'blockquote'
   | 'code'
@@ -40,9 +30,6 @@ type TextSize =
   | 'xl'
   | 'xs';
 
-type TextWeight =
-  'bold' | 'extrabold' | 'light' | 'medium' | 'regular' | 'semibold';
-
 export const textSize: Record<
   TextSize,
   { fontSize: number; lineHeight: number }
@@ -72,25 +59,4 @@ export const letterSpacing: Record<
   wide: { letterSpacing: 0.04 },
   wider: { letterSpacing: 0.08 },
   widest: { letterSpacing: 1.6 },
-};
-
-export const geistFontFamily: Record<TextWeight, { fontFamily: FontFamily }> = {
-  bold: { fontFamily: 'Geist-Bold' },
-  extrabold: { fontFamily: 'Geist-ExtraBold' },
-  light: { fontFamily: 'Geist-Light' },
-  medium: { fontFamily: 'Geist-Medium' },
-  regular: { fontFamily: 'Geist-Regular' },
-  semibold: { fontFamily: 'Geist-SemiBold' },
-};
-
-export const geistMonoFontFamily: Record<
-  TextWeight,
-  { fontFamily: FontFamily }
-> = {
-  bold: { fontFamily: 'GeistMono-Bold' },
-  extrabold: { fontFamily: 'GeistMono-Bold' },
-  light: { fontFamily: 'GeistMono-Regular' },
-  medium: { fontFamily: 'GeistMono-Regular' },
-  regular: { fontFamily: 'GeistMono-Regular' },
-  semibold: { fontFamily: 'GeistMono-Bold' },
 };
