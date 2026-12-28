@@ -15,6 +15,8 @@ export type ScenarioOptions = {
   /** Moves the clock, by the calendar. */
   days?: number;
   hours?: number;
+  /** Makes the picker choose the same on the same day, so pictures can be compared. */
+  seed?: number;
   /** What the store says, on top of a day. */
   store?: StandIn;
 };

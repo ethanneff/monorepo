@@ -201,7 +201,7 @@ export const getLinkState = async (
     return openOnTop({ name: 'Gallery', params: values });
   }
 
-  const { days, hours, open, store, ...parameters } = values;
+  const { days, hours, open, seed, store, ...parameters } = values;
 
   if (!isName(name)) {
     throw new Error(`No scenario is called ${name}`);
@@ -218,6 +218,7 @@ export const getLinkState = async (
   await runScenario(name, {
     days: toNumber(days),
     hours: toNumber(hours),
+    seed: seed === undefined ? undefined : toNumber(seed),
     store,
   });
 

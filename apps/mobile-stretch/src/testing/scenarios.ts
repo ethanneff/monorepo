@@ -137,7 +137,7 @@ const startOver = (): void => {
 /** Puts the app in a state at once, without the network. */
 export const runScenario = async (
   name: ScenarioName,
-  { days = 0, hours = 0, store }: ScenarioOptions = {},
+  { days = 0, hours = 0, seed, store }: ScenarioOptions = {},
 ): Promise<void> => {
   switch (name) {
     case 'clock': {
@@ -178,6 +178,10 @@ export const runScenario = async (
 
       standIn.set(name);
     }
+  }
+
+  if (seed !== undefined) {
+    useStretch.setState({ seed: `seed-${seed}` });
   }
 
   await refreshAccess();

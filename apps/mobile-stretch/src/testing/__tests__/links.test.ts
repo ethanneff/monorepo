@@ -8,6 +8,17 @@ const open = (link: string) => getLinkState(`stretch://test/${link}`);
 
 const getEntries = () => useStretch.getState().entries;
 
+const pick = async (link: string) => {
+  await open(link);
+
+  const { openToday, swap } = useStretch.getState().actions;
+  const first = openToday(false);
+
+  swap(first.id, false);
+
+  return [first.challengeId, openToday(false).challengeId];
+};
+
 describe('test links', () => {
   beforeEach(() => {
     useStretch.getState().actions.removeAll();
@@ -108,6 +119,13 @@ describe('test links', () => {
     });
   });
 
+  it('picks the same challenges for the same seed', async () => {
+    const picks = await pick('day14?open=Challenge&seed=1');
+
+    await expect(pick('day14?seed=1')).resolves.toStrictEqual(picks);
+    await expect(pick('day14?seed=2')).resolves.not.toStrictEqual(picks);
+  });
+
   it('changes nothing when part of the link is wrong', async () => {
     await expect(open('day30?open=Nowhere')).rejects.toThrow('Nowhere');
 
@@ -119,5 +137,6 @@ describe('test links', () => {
     await expect(open('day2?open=Nowhere')).rejects.toThrow('Nowhere');
     await expect(open('day2?store=rich')).rejects.toThrow('rich');
     await expect(open('clock?days=soon')).rejects.toThrow('soon');
+    await expect(open('day2?seed=any')).rejects.toThrow('any');
   });
 });
