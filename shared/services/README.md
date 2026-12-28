@@ -50,7 +50,7 @@ Use `apps/mobile-stretch` as the example.
 2. **Copy the setup files:**
    - `app.config.ts`, `metro.config.js`, `tsconfig.json`, `.env.example`
    - `src/config.ts`, `src/services.ts`, `src/services.types.ts`, `src/services.web.ts`, `src/data/client.ts`
-   - `src/navigation/screens/Services.tsx`
+   - `src/testing/Services.tsx`
    - `src/__tests__/appConfig.test.ts`
 3. **Name the app.** Set `APP` in `src/services.ts` and add it to `supabase/functions/_shared/apps.ts` in this package, and to the `apps` table with a new migration. In `app.json`, set the Hot Updater channel to `<app>-production`. The channel is what keeps one app's updates away from another.
 4. **Update `app.json`** with the service plugins, the two `googleServicesFile` paths and the push entitlement. Call `services.start()` in `index.tsx`. Show the Services screen only outside production. If the app hides its headers, copy the screen from Legacy, which clears the status bar.

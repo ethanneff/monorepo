@@ -108,4 +108,4 @@ After a native change, run `pnpm exec hot-updater fingerprint create` and commit
 ## Change the icon or the legal texts
 
 - **Icon and launch screen:** edit the SVG files in `src/assets/images/source`, save each as a PNG of the same name one folder up, then run `pnpm build:mobile`. For example: `pnpm dlx sharp-cli@6.1.1 -i src/assets/images/source/icon.svg -o src/assets/images/icon.png`.
-- **Terms and privacy policy:** the app shows `src/legal/terms.ts` and `privacy.ts`, and `legal/*.md` are for the web. Change both. A test fails when they differ.
+- **Terms and privacy policy:** change `legal/terms.md` or `legal/privacy.md`, then run `node src/legal/generate.ts`, which makes the text the app shows. A test fails while they differ. [eneff.com/stretch](../web-eneff-com/src/app/stretch) publishes the same files, and its production build fails while one has a `[TO FILL IN]` blank.

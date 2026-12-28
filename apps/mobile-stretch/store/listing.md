@@ -71,7 +71,7 @@ The same for both stores. Apple advises against prices in the text, because they
 ```text
 Do weeks blur together? Stretch gives you one small challenge a day, so today has something new in it.
 
-Draw your front door from memory. Let a coin make your next five small choices. Ask someone out with their dog how it got its name. None takes more than 15 minutes, and you choose how bold they are.
+Draw your front door from memory. Let a coin make your next five small choices. Ask a dog walker how their dog got its name. Doing one never takes more than 15 minutes, and you choose how bold they are.
 
 How it works
 - See today's challenge. Not for you? Swap it.
@@ -105,11 +105,20 @@ Stretch+ is billed by the year or by the month, through your store account. The 
 
 Stretch is for adults. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Ask a health professional for medical advice.
 
-Terms of use: {terms address}
-Privacy policy: {privacy address}
+Terms of use: https://eneff.com/stretch/terms
+Privacy policy: https://eneff.com/stretch/privacy
 ```
 
-Fill in the two addresses before sending. See "Missing" in [review-notes.md](./review-notes.md).
+## Web addresses
+
+The pages are in `apps/web-eneff-com`, and go online when they are merged. Open each one before sending the listing.
+
+| Asked for as                                            | Address                                    |
+| ------------------------------------------------------- | ------------------------------------------ |
+| Support URL and marketing URL (Apple), website (Google) | `https://eneff.com/stretch`                |
+| Privacy policy (both)                                   | `https://eneff.com/stretch/privacy`        |
+| Terms of use (Apple, in the description)                | `https://eneff.com/stretch/terms`          |
+| Delete account URL (Google, in the Data safety form)    | `https://eneff.com/stretch/delete-account` |
 
 ## The first five screenshots
 

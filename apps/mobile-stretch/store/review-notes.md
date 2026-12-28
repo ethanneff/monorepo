@@ -24,9 +24,12 @@ STRETCH+ (auto-renewable subscription, monthly or yearly)
 The yearly plan has a free trial for new subscribers. To see the offer again, tap any paid feature. The offer also has "Restore purchases", "Terms", and "Privacy".
 
 HOW TO REACH EACH PAID FEATURE after subscribing in the sandbox
-- Extra challenges: Today tab, "Extra challenges", under "If you want more".
-- Three swaps a day: Today tab, "Swap it for another".
-- All journeys: Today tab, "Journeys". Free: the first three days of one.
+Follow this order. Swaps show only before today's challenge is done, and extras and journeys only after.
+1. Three swaps a day: Today tab, "Swap it for another".
+2. Finish today's challenge: tap "Done it", choose how the day felt, then tap "Save this day" and "See you tomorrow". You don't need to do the challenge.
+3. Extra challenges: Today tab, scroll down to "If you want more", "Extra challenges".
+4. All journeys: the same place, "Journeys". Free: the first three days of one.
+At any time:
 - Search: Memories tab, the search field at the top.
 - Insights: Memories tab, "Insights". It fills in as days are rated.
 - Memories older than 30 days: Memories tab. A new install has none, so please use the demo account.
@@ -55,7 +58,7 @@ OTHER
 | 1.2 User-generated content                    | People write notes            | Private to each person, with no way to publish them in the app, so moderation doesn't apply                                                                                               | Met                                                            |
 | 1.4.1 Medical apps                            | It talks about how time feels | No health measurements or claims. The terms and description say it is not a medical device                                                                                                | Met                                                            |
 | 1.4.5 Challenges that risk harm               | Challenges are the product    | No dangerous ones. People can leave out physical activity, strangers, or going out. The terms say to skip anything unsafe                                                                 | Met                                                            |
-| 1.5 Contact information                       | Every app                     | The terms and privacy policy have a "Write to" button                                                                                                                                     | Met in the app. Support web page **missing**                   |
+| 1.5 Contact information                       | Every app                     | The terms and privacy policy have a "Write to" button. `eneff.com/stretch` has help and an email address                                                                                  | Met once the web page is online                                |
 | 1.6 Data security                             | Accounts                      | Encrypted connections, rows locked to their owner, no secret key in the app                                                                                                               | Check, after the database change is live                       |
 | 2.1(a) Complete                               | Every app                     | No placeholder screens or text                                                                                                                                                            | Check. The terms still have one blank                          |
 | 2.1(a) Demo account                           | Sign-in                       | A code by email needs a mailbox the reviewer can open                                                                                                                                     | **Missing**                                                    |
@@ -81,7 +84,7 @@ OTHER
 | 4.2 Enough to do                              | Every app                     | 500 challenges, journeys, memories, recap                                                                                                                                                 | Met                                                            |
 | 4.5.4 Notifications                           | Reminders                     | Optional, and no promotions                                                                                                                                                               | Met                                                            |
 | 4.8 Login services                            | Sign-in                       | Only our own email code, so no other login is needed                                                                                                                                      | Met                                                            |
-| 5.1.1(i) Privacy policy                       | Every app                     | In the app. Says what is collected, who gets it, how long, and how to delete it                                                                                                           | Met in the app. Web address **missing**                        |
+| 5.1.1(i) Privacy policy                       | Every app                     | In the app. Says what is collected, who gets it, how long, and how to delete it                                                                                                           | Met in the app. On the web once the page is online             |
 | 5.1.1(ii) Consent for usage data              | Usage statistics              | Off until someone says yes. The first challenge's reward asks, with two equal choices. Until then events stay in memory. Error reports stay on, without personal content, and You says so | Met                                                            |
 | 5.1.1(iii), (iv) Least data                   | Camera, photos                | The phone's own picker. Everything works without them                                                                                                                                     | Met                                                            |
 | 5.1.1(v) Use without login, delete in the app | Accounts                      | Optional sign-in, and deletion under You                                                                                                                                                  | Met                                                            |
@@ -110,11 +113,11 @@ Apple also requires [these details on the offer](https://developer.apple.com/app
 | [Health](https://support.google.com/googleplay/android-developer/answer/16679511): declaration                                   | Every app must fill it in. Answer in the [listing](./listing.md#other-store-questions)                                                    | Ready to enter                                                               |
 | Health: no misleading claims                                                                                                     | None. The description says it is not a medical device and to ask a professional                                                           | Met                                                                          |
 | Health: organization account                                                                                                     | Needed for medical and research apps, which Stretch is not                                                                                | Met, if Google agrees with the declaration                                   |
-| [User data](https://support.google.com/googleplay/android-developer/answer/10144311): privacy policy                             | In the app, with a contact, named "Privacy policy", and naming the developer                                                              | Met in the app. Web address **missing**                                      |
+| [User data](https://support.google.com/googleplay/android-developer/answer/10144311): privacy policy                             | In the app, with a contact, named "Privacy policy", and naming the developer                                                              | Met in the app. On the web once the page is online                           |
 | User data: prominent disclosure and consent                                                                                      | The app asks about usage statistics on the first visit and sends none before a yes                                                        | Met                                                                          |
 | User data: Data safety                                                                                                           | [Answers](./privacy-labels.md) match the policy                                                                                           | Ready to enter                                                               |
 | User data: no selling, encrypted                                                                                                 | No selling. HTTPS only                                                                                                                    | Met                                                                          |
-| User data: [account deletion](https://support.google.com/googleplay/android-developer/answer/13327111) in the app and on the web | In the app. The policy says how to ask without the app                                                                                    | Met in the app. Web page **missing**                                         |
+| User data: [account deletion](https://support.google.com/googleplay/android-developer/answer/13327111) in the app and on the web | In the app, and by email from `eneff.com/stretch/delete-account`, which says what is deleted, what is kept, and how long it takes         | Met once the web page is online                                              |
 | [Photos](https://support.google.com/googleplay/android-developer/answer/14115180)                                                | The phone's own picker, without the broad photo permission                                                                                | Met                                                                          |
 | Advertising ID                                                                                                                   | Permission removed and collection off                                                                                                     | Met                                                                          |
 | [Updates outside Google Play](https://support.google.com/googleplay/android-developer/answer/9888379)                            | JavaScript only, which the policy allows, and never native code                                                                           | Met                                                                          |
@@ -128,7 +131,7 @@ Apple also requires [these details on the offer](https://developer.apple.com/app
 
 **In the app**
 
-1. **Fill in the address and phone number** in `src/legal/contact.ts` and `legal/terms.md`.
+1. **Fill in the address and phone number** in `legal/terms.md`, then run `node src/legal/generate.ts`. Until then the production build of eneff.com fails on purpose.
 2. **Check everything marked "Check"** on the final build.
 3. **Decide how Android handles a payment check in a bank's app.** RevenueCat recommends the `singleTop` launch mode. Expo builds `singleTask`, which can cancel the purchase.
 
@@ -137,10 +140,11 @@ Apple also requires [these details on the offer](https://developer.apple.com/app
 1. Choose the name, and have it checked for trademarks.
 2. Approve the price, the terms, and the privacy policy, and have a lawyer look at both texts. Ask about: the law that applies and where disputes go, the limit on responsibility, legal reasons for using data in Europe, and California's privacy law.
 3. Open the Apple and Google developer accounts. Apple shows an individual's own name as the seller. Sign the paid apps agreement, and add bank and tax details. In the EU, Apple and Google also publish a seller's address and phone number.
-4. Put four pages on the web: terms, privacy policy, support, and how to delete an account. `eneff.com` could hold them.
-5. Create the products as in the [listing](./listing.md#subscriptions), and connect them to RevenueCat.
-6. Make a mailbox and a demo account with 60 days of memories.
-7. Set the vendor settings and accept the agreements under ["True only if"](./privacy-labels.md#true-only-if).
-8. Find 12 people for Google's closed test.
+4. Put the four pages online by merging them: support, terms, privacy policy, and how to delete an account. Then open each address in the [listing](./listing.md#web-addresses) in a private window, without a "checking your browser" page in front, which would also stop the stores' own checks.
+5. Answer deletion requests that come by email within 30 days, as the page and the policy promise.
+6. Create the products as in the [listing](./listing.md#subscriptions), and connect them to RevenueCat.
+7. Make a mailbox and a demo account with 60 days of memories.
+8. Set the vendor settings and accept the agreements under ["True only if"](./privacy-labels.md#true-only-if).
+9. Find 12 people for Google's closed test.
 
 **If Europe can wait:** launching in the United States first removes the seller address rule and most of the lawyer's list.
