@@ -42,10 +42,13 @@ export const sweepPhotos = (kept: Set<unknown>): void => {
   }
 };
 
-export const removePhotos = (): void => {
+/** Deletes every photo, except those of people whose data was put away. */
+export const removePhotos = (kept: string[]): void => {
   const folder = getFolder();
 
-  if (folder.exists) {
+  if (kept.length > 0) {
+    sweepPhotos(new Set(kept));
+  } else if (folder.exists) {
     folder.delete();
   }
 };

@@ -3,35 +3,35 @@ import { createEntryActions } from './entryActions';
 import { removePhotos } from './photos';
 import { createProfileActions } from './profileActions';
 import { createStartActions } from './startActions';
-import { createSyncActions } from './syncActions';
-import {
-  type Actions,
-  type Creator,
-  type Report,
-  type StretchState,
-} from './types';
-
-type Input = {
-  clearDisk: () => void;
-  isSaved: () => boolean;
-  makeState: () => StretchState;
-  report: Report;
-};
+import { createSyncActions, type Input } from './syncActions';
+import { type Actions, type Creator } from './types';
 
 export const createActions =
-  ({ clearDisk, isSaved, makeState, report }: Input): Creator<Actions> =>
+  ({ clearDisk, isSaved, makeState, report, shelf }: Input): Creator<Actions> =>
   (...api) => ({
     ...createEntryActions({ isSaved, report })(...api),
     ...createProfileActions(...api),
     ...createStartActions(...api),
-    ...createSyncActions(...api),
+    ...createSyncActions({ clearDisk, isSaved, makeState, report, shelf })(
+      ...api,
+    ),
     removeAll: () => {
       const [set, get] = api;
-      const hasFailed = [attempt(clearDisk), attempt(removePhotos)].some(
-        (step) => step.hasFailed,
-      );
+      const { owner } = get();
+      const hasFailed = [
+        attempt(clearDisk),
+        attempt(() => {
+          if (owner !== undefined) shelf.drop(owner);
+        }),
+        attempt(() => {
+          removePhotos(shelf.getPhotos());
+        }),
+      ].some((step) => step.hasFailed);
 
-      set({ ...makeState(), actions: get().actions }, true);
+      const { actions, settings } = get();
+
+      // Deleting everything must not turn statistics back on.
+      set({ ...makeState(), actions, settings }, true);
 
       if (hasFailed) {
         report(new Error('Stretch could not delete everything'));

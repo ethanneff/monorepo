@@ -21,7 +21,9 @@ const values: Shape = {
   access: isMaybe(
     isShaped({
       checkedAt: isTime,
+      seenAt: isMaybe(isTime),
       subscription: isShaped({
+        answeredAt: isMaybe(isTime),
         endsAt: isMaybe(isTime),
         isActive: isFlag,
         isTrial: isFlag,
@@ -63,6 +65,12 @@ const shapes: Record<string, Shape> = {
   },
   reminder: { hour: isTime, minute: isTime },
   settings: { statistics: isFlag },
+  synced: {
+    after: isMaybe(isShaped({ id: isText, time: isText })),
+    entries: (value) =>
+      isFields(value) && Object.values(value).every((time) => isTime(time)),
+    profile: isMaybe(isTime),
+  },
 };
 
 const entryShape: Shape = {
@@ -75,6 +83,7 @@ const entryShape: Shape = {
   longer: isMaybe(isRating),
   note: isMaybe(isText),
   photo: isMaybe(isText),
+  photoElsewhere: isMaybe(isFlag),
   source: isText,
   status: isText,
   updatedAt: isTime,
@@ -167,13 +176,16 @@ const openPaces = (
 
 type Opened = { isDamaged: boolean; state: StretchState };
 
-/** Checks what was saved. What is missing or damaged starts at its default. */
+/**
+Checks what was saved. What is missing or damaged starts at its default, except
+that statistics are then off: someone may have turned them off.
+*/
 export const openSaved = (
-  { state, version }: Save,
+  { state, version }: Pick<Save, 'state' | 'version'>,
   defaults: StretchState,
 ): Opened => {
-  const saved: Fields = { ...defaults, ...state };
-  const usual: Fields = defaults;
+  const usual: Fields = { ...defaults, settings: { statistics: false } };
+  const saved: Fields = { ...usual, ...state };
   const { entries, hidden, isDamaged } = openEntries(saved.entries);
   const checked: Record<string, { isDamaged: boolean; value?: unknown }> = {
     drafts: openDrafts(saved.drafts),

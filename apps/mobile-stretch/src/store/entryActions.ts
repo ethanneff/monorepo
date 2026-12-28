@@ -39,7 +39,7 @@ export const createEntryActions =
         return 'photoFailed';
       }
 
-      const { drafts, journey } = get();
+      const { drafts, journey, profileUpdatedAt } = get();
       const text = note ?? findDraft(get(), id) ?? '';
 
       set((state) => {
@@ -53,9 +53,12 @@ export const createEntryActions =
         });
         Reflect.deleteProperty(state.drafts, id);
 
-        if (state.journey && getProgress(state, true).isFinished) {
-          state.journey = undefined;
+        if (!state.journey || !getProgress(state, true).isFinished) {
+          return;
         }
+
+        state.journey = undefined;
+        state.profileUpdatedAt = getNextTime(state.profileUpdatedAt);
       });
 
       if (isSaved()) {
@@ -68,6 +71,7 @@ export const createEntryActions =
         state.drafts = note === undefined ? drafts : { ...drafts, [id]: note };
         state.entries[id] = entry;
         state.journey = journey;
+        state.profileUpdatedAt = profileUpdatedAt;
       });
 
       if (name) {
@@ -92,6 +96,7 @@ export const createEntryActions =
           deletedAt: now(),
           note: undefined,
           photo: undefined,
+          photoElsewhere: undefined,
           updatedAt: getNextTime(entry.updatedAt),
         });
       });

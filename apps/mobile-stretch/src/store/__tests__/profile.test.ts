@@ -142,18 +142,22 @@ describe('what a person chose', () => {
     expect(store.getState().profileUpdatedAt).toBe(at(today) + 4);
   });
 
-  it('remembers whose data it is', () => {
-    expect.assertions(2);
+  it('marks when onboarding ends and a journey starts, for other phones', () => {
+    expect.assertions(3);
 
     const { actions } = store.getState();
 
-    actions.setOwner('person-1');
+    actions.finishOnboarding();
 
-    expect(store.getState().owner).toBe('person-1');
+    expect(store.getState().profileUpdatedAt).toBe(at(today));
 
-    actions.setOwner();
+    actions.finishOnboarding();
 
-    expect(store.getState().owner).toBeUndefined();
+    expect(store.getState().profileUpdatedAt).toBe(at(today));
+
+    actions.startJourney('courage', false);
+
+    expect(store.getState().profileUpdatedAt).toBe(at(today) + 1);
   });
 
   it('remembers onboarding, offers, the lapse, and statistics', () => {

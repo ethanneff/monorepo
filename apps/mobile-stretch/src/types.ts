@@ -14,6 +14,8 @@ export type Entry = {
   longer?: Rating;
   note?: string;
   photo?: string;
+  /** Its photo is on the phone it was added on. */
+  photoElsewhere?: boolean;
   source: 'daily' | 'extra' | 'first' | 'journey';
   status: 'active' | 'done' | 'swapped';
   updatedAt: number;

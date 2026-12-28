@@ -144,3 +144,18 @@ export const selectRecapDue = (
 
   return isActive && !wasShown ? week : undefined;
 };
+
+const findUnsent = remember(
+  (entries: Entries, synced: StretchState['synced']): Entry[] =>
+    Object.values(entries).filter(
+      ({ id, updatedAt }) =>
+        !Object.hasOwn(synced.entries, id) || synced.entries[id] !== updatedAt,
+    ),
+);
+
+/** What the account does not have yet. */
+export const selectUnsent = ({
+  entries,
+  synced,
+}: Pick<StretchState, 'entries' | 'synced'>): Entry[] =>
+  findUnsent(entries, synced);

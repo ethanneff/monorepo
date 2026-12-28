@@ -14,14 +14,32 @@ const SWAPS_FREE = 1;
 const SWAPS_PLUS = 3;
 const EXTRAS_PLUS = 3;
 
-const makeEntry = (
-  entry: Pick<Entry, 'challengeId' | 'day' | 'journeyId' | 'source'>,
-): Entry => ({
+type Start = Pick<Entry, 'challengeId' | 'day' | 'journeyId' | 'source'>;
+
+const makeEntry = (entry: Start): Entry => ({
   ...entry,
   id: randomUUID(),
   status: 'active',
   updatedAt: now(),
 });
+
+/**
+The day's challenge. Two phones of one person pick it apart from each other, so
+its id is the same on both, and it only counts as changed once they use it.
+*/
+const makeToday = ({ entries, seed }: StretchState, entry: Start): Entry => {
+  const earlier = Object.values(entries).filter(
+    ({ day, source }) =>
+      day === entry.day && (source === 'daily' || source === 'journey'),
+  ).length;
+
+  return {
+    ...entry,
+    id: `${seed}-${entry.day}-${earlier + 1}`,
+    status: 'active',
+    updatedAt: 0,
+  };
+};
 
 const pick = (
   { choices, entries, seed }: StretchState,
@@ -69,11 +87,14 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
           : undefined;
 
       if (journey !== state.journey) {
-        set({ journey });
+        set({
+          journey,
+          profileUpdatedAt: getNextTime(state.profileUpdatedAt),
+        });
       }
 
       return add(
-        makeEntry({
+        makeToday(state, {
           challengeId: next ?? pick(state, today),
           day: today,
           ...(next === undefined
@@ -157,6 +178,7 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
           id,
           startedOn: isWaiting ? addDays(today, 1) : today,
         };
+        draft.profileUpdatedAt = getNextTime(draft.profileUpdatedAt);
 
         const { challengeId } = getProgress(draft, isPlus);
 
@@ -199,7 +221,7 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
         return 'hasDraft';
       }
 
-      const fresh = makeEntry({
+      const fresh = makeToday(get(), {
         challengeId: pick(get(), day),
         day,
         source,

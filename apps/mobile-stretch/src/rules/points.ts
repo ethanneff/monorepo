@@ -16,7 +16,9 @@ export const getPoints = (entry: Entry): number => {
 
   const answered = entry.longer === undefined ? 0 : POINTS_ANSWERED;
   const kept =
-    (entry.note ?? '').trim() === '' && !entry.photo ? 0 : POINTS_KEPT;
+    (entry.note ?? '').trim() === '' && !entry.photo && !entry.photoElsewhere
+      ? 0
+      : POINTS_KEPT;
 
   return POINTS_FINISHED + answered + kept;
 };

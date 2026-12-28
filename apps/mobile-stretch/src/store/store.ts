@@ -6,8 +6,10 @@ import { immer } from 'zustand/middleware/immer';
 import { createActions } from './actions';
 import { attempt } from './attempt';
 import { type Fields, isFields } from './checks';
+import { toSaved } from './pack';
 import { sweepPhotos } from './photos';
 import { report as reportLater } from './reporter';
+import { createShelf } from './shelf';
 import { createStorage, type OpenDisk } from './storage';
 import { type Report, type StretchState, type StretchStore } from './types';
 
@@ -24,6 +26,7 @@ const makeState = (): StretchState => ({
   profileUpdatedAt: 0,
   seed: randomUUID(),
   settings: { statistics: true },
+  synced: { entries: {} },
   version: 1,
 });
 
@@ -36,6 +39,8 @@ export const createStretch = ({
 }) => {
   const storage = createStorage({ makeState, name: NAME, openDisk, report });
 
+  const shelf = createShelf(openDisk(`${NAME}-kept`), makeState);
+
   const store = create<StretchStore>()(
     persist(
       immer((...api) => ({
@@ -47,15 +52,12 @@ export const createStretch = ({
           isSaved: storage.isSaved,
           makeState,
           report,
+          shelf,
         })(...api),
       })),
       {
         name: NAME,
-        partialize: ({ hidden, ...state }) => ({
-          ...state,
-          actions: undefined,
-          entries: { ...hidden, ...state.entries } as StretchState['entries'],
-        }),
+        partialize: (state) => ({ ...toSaved(state), actions: undefined }),
         storage,
         version: 1,
       },
@@ -70,7 +72,7 @@ export const createStretch = ({
       .map((entry) => (entry as Fields).photo);
 
     attempt(() => {
-      sweepPhotos(new Set(kept));
+      sweepPhotos(new Set([...kept, ...shelf.getPhotos()]));
     });
   }
 

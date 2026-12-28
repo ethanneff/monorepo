@@ -17,6 +17,7 @@ const profile: Profile = {
   choices: { comfort: 3, exclusions: ['spending'], interests: ['social'] },
   paces: [{ day: '2026-12-01', pace: 5 }],
   reminder: { hour: 7, minute: 30 },
+  seed: 'theirs',
   updatedAt: at(today, 12),
 };
 
@@ -38,31 +39,24 @@ describe('changes and other phones', () => {
   });
 
   it('gives every change to an entry a later time, whatever the clock says', () => {
-    expect.assertions(5);
+    expect.assertions(3);
 
     const { actions } = store.getState();
     const { id } = actions.openToday(true);
-    const start = at(today);
     const getTime = (entryId: string) =>
       store.getState().entries[entryId].updatedAt;
 
-    jest.setSystemTime(at('2026-12-27', 23));
     actions.finish(id, { note: 'Mine' });
 
-    expect(getTime(id)).toBe(start + 1);
+    const finished = getTime(id);
 
+    jest.setSystemTime(at('2026-12-27', 23));
     actions.removeEntry(id);
 
-    expect(getTime(id)).toBe(start + 2);
-
-    jest.setSystemTime(at('2026-12-29'));
-
-    const next = actions.openToday(true);
+    expect(finished).toBe(at(today));
+    expect(getTime(id)).toBe(finished + 1);
 
     jest.setSystemTime(at(today));
-    actions.swap(next.id, true);
-
-    expect(getTime(next.id)).toBe(at('2026-12-29') + 1);
 
     const first = actions.startFirst('mindful-001');
 
@@ -70,13 +64,23 @@ describe('changes and other phones', () => {
     actions.startFirst('mindful-002');
 
     expect(getTime(first.id)).toBe(at(today) + 1);
+  });
 
-    const daily = actions.openToday(true);
+  it('is the same entry on two phones of one person, until one uses it', () => {
+    expect.assertions(3);
 
-    jest.setSystemTime(at('2026-12-20', 1));
-    actions.startJourney('courage', true);
+    const saved = { 'stretch/stretch': '{"state":{"seed":"one"}}' };
+    const first = makePhone(saved).open().getState().actions;
+    const second = makePhone(saved).open().getState().actions;
+    const { id } = first.openToday(true);
 
-    expect(getTime(daily.id)).toBe(at('2026-12-20') + 1);
+    expect(second.openToday(true)).toStrictEqual(first.openToday(true));
+
+    first.swap(id, true);
+    second.swap(id, true);
+
+    expect(second.openToday(true)).toStrictEqual(first.openToday(true));
+    expect(first.openToday(true).id).not.toBe(id);
   });
 
   it('keeps a note finished after the clock went back', () => {
@@ -118,7 +122,7 @@ describe('changes and other phones', () => {
       missing: make('missing', 1, 'There'),
       newer: make('newer', 5, 'Here'),
       older: make('older', 6, 'There'),
-      same: make('same', 5, 'Here'),
+      same: make('same', 5, 'There'),
     });
   });
 

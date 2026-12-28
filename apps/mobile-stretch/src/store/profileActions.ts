@@ -33,7 +33,12 @@ export const createProfileActions: Creator<ProfileActions> = (set) => ({
   },
   finishOnboarding: () => {
     set((state) => {
-      state.onboarding.finishedAt ??= now();
+      if (state.onboarding.finishedAt !== undefined) {
+        return;
+      }
+
+      state.onboarding.finishedAt = now();
+      state.profileUpdatedAt = getNextTime(state.profileUpdatedAt);
     });
   },
   goToStep: (step) => {

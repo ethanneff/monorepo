@@ -35,7 +35,7 @@ describe('today', () => {
         day: today,
         source: 'daily',
         status: 'active',
-        updatedAt: at(today),
+        updatedAt: 0,
       });
 
       jest.setSystemTime(at(today, 22));

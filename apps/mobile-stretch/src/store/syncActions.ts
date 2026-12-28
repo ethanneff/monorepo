@@ -1,54 +1,178 @@
+import { mergeEntries } from '@/data/entries';
 import { type Entry } from '@/types';
-import { type Fields, isFields } from './checks';
-import { findEntry } from './entries';
+import { attempt } from './attempt';
+import { hasDraft } from './entries';
 import { isFromLater } from './migrate';
-import { type Creator, type SyncActions } from './types';
+import { getProfile, mergeProfiles } from './profile';
+import { type Shelf } from './shelf';
+import {
+  type Creator,
+  type Report,
+  type StretchState,
+  type SyncActions,
+  type Synced,
+} from './types';
 
-const getTime = ({ updatedAt }: Fields): number =>
-  typeof updatedAt === 'number' ? updatedAt : 0;
+export type Input = {
+  clearDisk: () => void;
+  isSaved: () => boolean;
+  makeState: () => StretchState;
+  report: Report;
+  shelf: Shelf;
+};
 
-export const createSyncActions: Creator<SyncActions> = (set) => ({
-  mergeRemote: ({ entries, profile }) => {
-    set((state) => {
-      for (const entry of entries) {
-        const { id } = entry;
-        const mine: unknown = findEntry(state, id) ?? state.hidden[id];
-        const known = isFields(mine) ? mine : undefined;
+/** A pick nobody used yet. Another phone's pick for the day can replace it. */
+const isUntouched = (state: StretchState, entry: Entry): boolean =>
+  entry.status === 'active' &&
+  entry.updatedAt === 0 &&
+  !hasDraft(state, entry.id);
 
-        if (known && getTime(known) >= entry.updatedAt) {
-          continue;
+const getTimes = (entries: Entry[]): Synced['entries'] =>
+  Object.fromEntries(entries.map(({ id, updatedAt }) => [id, updatedAt]));
+
+export const createSyncActions =
+  ({
+    clearDisk,
+    isSaved,
+    makeState,
+    report,
+    shelf,
+  }: Input): Creator<SyncActions> =>
+  (set, get) => {
+    const show = (state: Partial<StretchState>): void => {
+      const { actions, settings } = get();
+
+      // Statistics are the phone's setting, whoever uses it.
+      set({ ...makeState(), ...state, actions, settings }, true);
+    };
+
+    /** Puts the owner's data away, so the phone can show someone else's. */
+    const putAway = (): boolean => {
+      const { owner } = get();
+      const { hasFailed } = attempt(() => {
+        if (owner === undefined) {
+          throw new Error('Nobody owns this');
         }
 
-        // A photo is only on the phone it was added on.
-        const merged = { ...entry, photo: known?.photo };
-
-        Reflect.deleteProperty(state.entries, id);
-        Reflect.deleteProperty(state.hidden, id);
-
-        if (isFromLater(merged)) {
-          state.hidden[id] = merged;
-        } else {
-          state.entries[id] = merged as Entry;
-        }
-      }
-
-      if (!profile || profile.updatedAt <= state.profileUpdatedAt) {
-        return;
-      }
-
-      const { choices, paces, reminder, updatedAt } = profile;
-
-      Object.assign(state, {
-        choices,
-        paces,
-        profileUpdatedAt: updatedAt,
-        reminder,
+        shelf.put(owner, get());
       });
-    });
-  },
-  setOwner: (owner) => {
-    set((state) => {
-      state.owner = owner;
-    });
-  },
-});
+
+      if (hasFailed) {
+        report(new Error('Stretch could not put its data away'));
+
+        return false;
+      }
+
+      attempt(clearDisk);
+
+      return true;
+    };
+
+    return {
+      closeAccount: () => {
+        if (!putAway()) {
+          return 'failed';
+        }
+
+        show({});
+
+        return 'done';
+      },
+      markSent: ({ entries, profile }) => {
+        set((state) => {
+          Object.assign(state.synced.entries, getTimes(entries));
+
+          if (profile) {
+            state.synced.profile = profile.updatedAt;
+          }
+        });
+      },
+      mergeRemote: ({ after, entries, profile }) => {
+        const state = get();
+        const { synced } = state;
+        const merged = profile
+          ? mergeProfiles(
+              getProfile(state),
+              profile,
+              synced.profile !== undefined,
+            )
+          : getProfile(state);
+        const hasNewSeed = merged.seed !== state.seed;
+        const mine = [
+          ...Object.values(state.entries),
+          ...(Object.values(state.hidden) as Entry[]),
+        ].filter((entry) => !hasNewSeed || !isUntouched(state, entry));
+        const all = mergeEntries(mine, entries).map(
+          (entry) => [entry.id, entry] as const,
+        );
+
+        set({
+          choices: merged.choices,
+          entries: Object.fromEntries(
+            all.filter(([, entry]) => !isFromLater(entry)),
+          ),
+          hidden: Object.fromEntries(
+            all.filter(([, entry]) => isFromLater(entry)),
+          ),
+          journey: merged.journey,
+          onboarding: {
+            ...state.onboarding,
+            finishedAt: state.onboarding.finishedAt ?? merged.finishedAt,
+          },
+          paces: merged.paces,
+          profileUpdatedAt: merged.updatedAt,
+          reminder: merged.reminder,
+          seed: merged.seed,
+          synced: {
+            after: after ?? synced.after,
+            entries: { ...synced.entries, ...getTimes(entries) },
+            profile: profile?.updatedAt ?? synced.profile,
+          },
+        });
+      },
+      openAccount: (owner) => {
+        const state = get();
+
+        if (state.owner === owner) {
+          // The account can have been emptied since, so everything is sent again.
+          set({ synced: { entries: {}, profile: state.synced.profile } });
+
+          return 'done';
+        }
+
+        const kept = attempt(() => shelf.read(owner));
+
+        if (kept.hasFailed) {
+          report(new Error('Stretch could not read what it put away'));
+        }
+
+        const theirs = kept.hasFailed ? undefined : kept.value;
+
+        if (state.owner !== undefined && !putAway()) {
+          return 'failed';
+        }
+
+        const found = state.owner === undefined ? state : undefined;
+
+        if (theirs) {
+          show({
+            ...theirs,
+            drafts: { ...theirs.drafts, ...found?.drafts },
+            entries: { ...theirs.entries, ...found?.entries },
+            hidden: { ...theirs.hidden, ...found?.hidden },
+            synced: { entries: {}, profile: theirs.synced.profile },
+          });
+        } else {
+          show({ ...found, owner, synced: { entries: {} } });
+        }
+
+        if (theirs && isSaved()) {
+          attempt(() => {
+            shelf.drop(owner);
+          });
+        }
+
+        return 'done';
+      },
+    };
+  };

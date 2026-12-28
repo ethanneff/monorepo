@@ -151,7 +151,10 @@ export const createStorage = ({
       status.rescues = [];
 
       const { best, problems } = search();
-      const opened = best && openSaved(best, makeState());
+      // When all of it is lost, what was chosen is lost too.
+      const save =
+        best ?? (problems.size > 0 ? { state: {}, version: 1 } : undefined);
+      const opened = save && openSaved(save, makeState());
 
       if (best) {
         status.next = best.next;

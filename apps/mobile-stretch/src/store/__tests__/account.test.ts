@@ -1,0 +1,162 @@
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from '@jest/globals';
+import { File } from 'expo-file-system';
+import { getPhotoUri } from '../photos';
+import { getProfile } from '../profile';
+import { selectUnsent } from '../selectors';
+import { at, clearPhotos, makePhone } from '../testing';
+
+const today = '2026-12-28';
+const taken = 'file:///phone/cache/taken.png';
+
+describe('one phone, more than one person', () => {
+  let phone = makePhone();
+  let store = phone.open();
+
+  const get = () => store.getState();
+  const finishToday = (note: string) => {
+    get().actions.finish(get().actions.openToday(true).id, {
+      longer: 4,
+      note,
+      photo: taken,
+    });
+  };
+
+  beforeEach(() => {
+    jest.useFakeTimers({ now: at(today) });
+    clearPhotos();
+    new File(taken).writeSync('picture');
+    phone = makePhone();
+    store = phone.open();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('gives what nobody owned to the first person who signs in', () => {
+    expect.assertions(3);
+
+    finishToday('Mine');
+
+    expect(get().actions.openAccount('ann')).toBe('done');
+    expect(get().owner).toBe('ann');
+    expect(Object.values(get().entries)).toMatchObject([{ note: 'Mine' }]);
+  });
+
+  it('hides one person’s data from another', () => {
+    expect.assertions(3);
+
+    get().actions.openAccount('ann');
+    finishToday('Ann wrote this');
+    get().actions.setStatistics(false);
+
+    const { seed } = get();
+
+    expect(get().actions.openAccount('bob')).toBe('done');
+    expect(get()).toMatchObject({
+      entries: {},
+      onboarding: { step: 'welcome' },
+      owner: 'bob',
+      settings: { statistics: false },
+    });
+    expect(get().seed).not.toBe(seed);
+  });
+
+  it('gives a person’s data back whole after someone else used the phone', () => {
+    expect.assertions(5);
+
+    get().actions.openAccount('ann');
+    finishToday('Ann wrote this');
+
+    const { entries, seed } = get();
+    const [{ photo = '' }] = Object.values(entries);
+
+    get().actions.openAccount('bob');
+    finishToday('Bob wrote this');
+    store = phone.open();
+
+    expect(new File(getPhotoUri(photo)).exists).toBe(true);
+
+    get().actions.removeAll();
+
+    expect(new File(getPhotoUri(photo)).exists).toBe(true);
+
+    get().actions.openAccount('ann');
+
+    expect(get()).toMatchObject({ entries, owner: 'ann', seed });
+
+    store = phone.open();
+
+    expect(get().entries).toStrictEqual(entries);
+    expect(phone.files.has('stretch-kept/ann')).toBe(false);
+  });
+
+  it('puts data away on signing out, and leaves none of it in view', () => {
+    expect.assertions(5);
+
+    get().actions.openAccount('ann');
+    finishToday('Ann wrote this');
+
+    expect(get().actions.closeAccount()).toBe('done');
+    expect(get()).toMatchObject({
+      entries: {},
+      onboarding: { step: 'welcome' },
+    });
+    expect(get().owner).toBeUndefined();
+    expect(
+      [...phone.files]
+        .filter(([, text]) => text.includes('Ann wrote'))
+        .map(([path]) => path),
+    ).toStrictEqual(['stretch-kept/ann']);
+
+    finishToday('A guest');
+    get().actions.openAccount('ann');
+
+    expect(
+      Object.values(get().entries)
+        .map(({ note = '' }) => note)
+        .sort((a, b) => a.localeCompare(b)),
+    ).toStrictEqual(['A guest', 'Ann wrote this']);
+  });
+
+  it('changes nothing when the data cannot be put away', () => {
+    expect.assertions(4);
+
+    get().actions.openAccount('ann');
+    finishToday('Ann wrote this');
+
+    const { entries } = get();
+
+    phone.failing.add('set');
+
+    expect(get().actions.closeAccount()).toBe('failed');
+    expect(get().actions.openAccount('bob')).toBe('failed');
+    expect(get()).toMatchObject({ entries, owner: 'ann' });
+    expect(phone.reports).toHaveLength(2);
+  });
+
+  it('sends everything again after signing in again', () => {
+    expect.assertions(3);
+
+    get().actions.openAccount('ann');
+    finishToday('Mine');
+    get().actions.markSent({
+      entries: Object.values(get().entries),
+      profile: getProfile(get()),
+    });
+
+    expect(selectUnsent(get())).toHaveLength(0);
+
+    get().actions.openAccount('ann');
+
+    expect(selectUnsent(get())).toHaveLength(1);
+    expect(get().synced.profile).toBe(get().profileUpdatedAt);
+  });
+});

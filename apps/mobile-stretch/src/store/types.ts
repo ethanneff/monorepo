@@ -48,8 +48,13 @@ export type Pace = {
   pace: Rating;
 };
 
-/** What an account keeps besides entries. */
-export type Profile = Pick<StretchState, 'choices' | 'paces' | 'reminder'> & {
+/** What an account keeps besides entries. With the seed and the journey, every phone picks the same challenge. */
+export type Profile = Pick<
+  StretchState,
+  'choices' | 'journey' | 'paces' | 'reminder' | 'seed'
+> & {
+  /** When they finished onboarding, so another phone can skip it. */
+  finishedAt?: number;
   updatedAt: number;
 };
 
@@ -73,7 +78,7 @@ export type ProfileActions = {
 /** Receives an error that never holds anything a person wrote. */
 export type Report = (error: Error) => void;
 
-/** What is written to the phone. Hidden entries go back among the others. */
+/** What is written to the phone. */
 export type SavedState = Omit<StretchState, 'hidden'>;
 
 export type StartActions = {
@@ -100,7 +105,12 @@ export type StartActions = {
 
 export type StretchState = {
   /** What the store last said about Stretch+, and when. */
-  access?: { checkedAt: number; subscription: Subscription };
+  access?: {
+    checkedAt: number;
+    /** The latest time the phone has shown since that answer. */
+    seenAt?: number;
+    subscription: Subscription;
+  };
   choices: Choices;
   drafts: Record<string, string>;
   entries: Record<string, Entry>;
@@ -123,6 +133,8 @@ export type StretchState = {
   /** Makes this person's daily challenges their own. */
   seed: string;
   settings: { statistics: boolean };
+  /** What the account already has, so only changes are sent. */
+  synced: Synced;
   /** The newest version of the app that saved this. */
   version: number;
 };
@@ -131,10 +143,36 @@ export type StretchStore = StretchState & { actions: Actions };
 
 export type SyncActions = {
   /**
-  Takes each entry, and the profile, that changed later than the phone's own.
-  Photos and drafts stay as they are.
+  Puts what is on the phone away for its owner, and starts empty. Nothing
+  changes when it `failed`.
   */
-  mergeRemote: (remote: { entries: Entry[]; profile?: Profile }) => void;
-  /** Sets the account this data belongs to, or none. */
-  setOwner: (owner?: string) => void;
+  closeAccount: () => 'done' | 'failed';
+  /** Remembers that the account now has these. */
+  markSent: (sent: { entries: Entry[]; profile?: Profile }) => void;
+  /**
+  Takes what changed later in the account than on the phone. Photos and drafts
+  stay as they are.
+  */
+  mergeRemote: (remote: {
+    /** The last row that arrived, to ask for the ones after it. */
+    after?: Cursor;
+    entries: Entry[];
+    profile?: Profile;
+  }) => void;
+  /**
+  Shows this account's data. What nobody owns becomes theirs, and what someone
+  else owns is put away until they are back.
+  */
+  openAccount: (owner: string) => 'done' | 'failed';
 };
+
+export type Synced = {
+  after?: Cursor;
+  /** The time of the change the account has, by entry. */
+  entries: Record<string, number>;
+  /** The same for the profile. Missing until this phone has met the account. */
+  profile?: number;
+};
+
+/** The place of a row in the account, by the server's time. */
+type Cursor = { id: string; time: string };
