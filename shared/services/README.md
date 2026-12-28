@@ -56,7 +56,7 @@ Some vendors report each opening of the app by themselves, before the app can as
 | Crashlytics        | Reports carry the account ID                       | `crashlytics({ isAnonymous: true })`                                        |
 | Sentry             | Reports each opening. Reports carry the account ID | `sentry({ isAnonymous: true })`, which also shortens web addresses          |
 | PostHog            | Counts from `start()`                              | `analytics.setEnabled(false)` before it, and `posthog({ canForget: true })` |
-| RevenueCat         | Can be told the person's PostHog ID                | `revenuecat({ isLinkedToAnalytics: false })`                                |
+| RevenueCat         | Is told the person's PostHog ID                    | `revenuecat({ isLinkedToAnalytics: false })`                                |
 
 Crashlytics still asks Google for its settings when the app opens, with an installation ID and the phone's model. That can't be turned off without losing reports.
 
@@ -132,6 +132,14 @@ An app opts in through `askingApps` in `supabase/functions/delete-account/vendor
 - All apps share one PostHog project, so deleting an account in Stretch also deletes what PostHog counted for that person in the other apps.
 - Someone who still pays gets a new, empty record in RevenueCat the next time the store reports a payment.
 - Crashlytics and Sentry are not asked. Stretch's reports don't say who they are about.
+
+**When someone asks by email,** which `eneff.com/stretch/delete-account` offers, do the same by hand within 30 days:
+
+1. Check that the email comes from the address of the account.
+2. In the Supabase dashboard, find that address under Authentication and copy the user's ID.
+3. Delete the row in `app_access` with that `user_id` and the app `stretch`. That deletes everything Stretch stored. If the person has no other row there, delete the user too.
+4. Delete the same ID in Google Analytics, PostHog, and RevenueCat.
+5. Write back that it's done.
 
 ## Replace a vendor
 

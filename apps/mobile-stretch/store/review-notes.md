@@ -38,7 +38,7 @@ DEMO ACCOUNT (has 60 days of memories)
 You tab, "Sign in". Email: {demo email}. We send a 6-digit code to that address. Read it at {mailbox address} with the password in the sign-in fields.
 
 ACCOUNT DELETION
-You tab, "Delete account". It removes the account's data from our server and the phone. It does not cancel a subscription, and the app says so.
+You tab, "Delete account". It removes the account's data from our server and the phone, and asks our service providers to delete theirs. It does not cancel a subscription, and the app says so.
 
 PERMISSIONS
 Camera and photos: only when adding a photo to a memory. Photos never leave the phone unless the person shares them. Notifications: a daily reminder and a notice before a trial ends, both scheduled on the phone.
@@ -141,7 +141,7 @@ Apple also requires [these details on the offer](https://developer.apple.com/app
 2. Approve the price, the terms, and the privacy policy, and have a lawyer look at both texts. Ask about: the law that applies and where disputes go, the limit on responsibility, legal reasons for using data in Europe, and California's privacy law.
 3. Open the Apple and Google developer accounts. Apple shows an individual's own name as the seller. Sign the paid apps agreement, and add bank and tax details. In the EU, Apple and Google also publish a seller's address and phone number.
 4. Put the four pages online by merging them: support, terms, privacy policy, and how to delete an account. Then open each address in the [listing](./listing.md#web-addresses) in a private window, without a "checking your browser" page in front, which would also stop the stores' own checks.
-5. Answer deletion requests that come by email within 30 days, as the page and the policy promise.
+5. Set the [secrets for deletion](../../../shared/services/README.md#deleting-someone-at-the-vendors), and answer deletion requests that come by email within 30 days, as the page and the policy promise. The same guide says how.
 6. Create the products as in the [listing](./listing.md#subscriptions), and connect them to RevenueCat.
 7. Make a mailbox and a demo account with 60 days of memories.
 8. Set the vendor settings and accept the agreements under ["True only if"](./privacy-labels.md#true-only-if).
