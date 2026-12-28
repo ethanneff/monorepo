@@ -1,5 +1,5 @@
 import { usePreventRemove } from '@react-navigation/native';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useRef } from 'react';
 import { track } from '@/analytics';
 import {
   type Feature,
@@ -40,35 +40,49 @@ someone takes, so there even the phone's own back leads to the tabs.
 */
 export const useLeaveOffer = (trigger: Routes['Offer']['trigger']) => {
   const navigation = useAppNavigation();
-  const [destination, setDestination] = useState<Destination>();
+  const isLeavingRef = useRef(false);
   const isOnboarding = trigger === 'onboarding';
+
+  const leaveFor = useCallback(
+    (destination: Destination) => {
+      if (isLeavingRef.current) {
+        return;
+      }
+
+      isLeavingRef.current = true;
+
+      if (isOnboarding) {
+        useStretch.getState().actions.finishOnboarding();
+        track('onboarding_step_finished', { step: 'offer' });
+      }
+
+      navigation.reset(destination);
+    },
+    [isOnboarding, navigation],
+  );
 
   const close = useCallback(() => {
     if (isOnboarding || !navigation.canGoBack()) {
-      setDestination(tabs);
+      leaveFor(tabs);
     } else {
       navigation.goBack();
     }
-  }, [isOnboarding, navigation]);
+  }, [isOnboarding, leaveFor, navigation]);
 
-  const openFeature = useCallback((feature: Feature) => {
-    setDestination(destinations[feature]);
-  }, []);
+  const openFeature = useCallback(
+    (feature: Feature) => {
+      leaveFor(destinations[feature]);
+    },
+    [leaveFor],
+  );
 
-  usePreventRemove(isOnboarding && destination === undefined, close);
-
-  useEffect(() => {
-    if (!destination) {
-      return;
+  usePreventRemove(isOnboarding, ({ data }) => {
+    if (isLeavingRef.current) {
+      navigation.dispatch(data.action);
+    } else {
+      leaveFor(tabs);
     }
-
-    if (isOnboarding) {
-      useStretch.getState().actions.finishOnboarding();
-      track('onboarding_step_finished', { step: 'offer' });
-    }
-
-    navigation.reset(destination);
-  }, [destination, isOnboarding, navigation]);
+  });
 
   return { close, openFeature };
 };

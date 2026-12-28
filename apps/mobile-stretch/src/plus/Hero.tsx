@@ -1,15 +1,10 @@
 import { Gradient } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { type ReactNode, useEffect, useRef } from 'react';
-// The shared View takes no ref, and moving the focus needs one.
-import {
-  AccessibilityInfo,
-  // eslint-disable-next-line no-restricted-imports
-  View as RNView,
-} from 'react-native';
+import { type ReactNode } from 'react';
 import { gradients } from '@/theme';
 import { OpeningRings } from '@/ui/OpeningRings';
 import { Words } from '@/ui/Words';
+import { HeroTitle } from './HeroTitle';
 
 type Properties = {
   readonly children?: ReactNode;
@@ -23,14 +18,6 @@ const RADIUS = 28;
 
 /** The one bright surface of a Stretch+ screen, with its title. */
 export const Hero = ({ children, isNew = false, lead, title }: Properties) => {
-  const titleRef = useRef<React.ComponentRef<typeof RNView>>(null);
-
-  useEffect(() => {
-    if (isNew && titleRef.current) {
-      AccessibilityInfo.sendAccessibilityEvent(titleRef.current, 'focus');
-    }
-  }, [isNew]);
-
   return (
     <Gradient
       borderCurve="continuous"
@@ -40,18 +27,10 @@ export const Hero = ({ children, isNew = false, lead, title }: Properties) => {
       padding={spacing.$24}
       stops={gradients.dusk}
     >
-      <RNView
-        accessibilityLabel={title}
-        accessibilityRole="header"
-        accessible
-        ref={titleRef}
-      >
-        <Words
-          isOnGradient
-          size="title"
-          title={title}
-        />
-      </RNView>
+      <HeroTitle
+        isFocused={isNew}
+        title={title}
+      />
       {lead === undefined ? null : (
         <Words
           isOnGradient
