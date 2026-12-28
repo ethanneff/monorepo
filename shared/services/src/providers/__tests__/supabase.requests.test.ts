@@ -48,14 +48,16 @@ describe('a request to Supabase', () => {
 
   it('ends after 30 seconds without an answer, on the phone too', async () => {
     const { isEnded, send } = getSend(() => new Promise(noop));
-    const failed = expect(send(URL)).rejects.toThrow('timed out');
 
-    await jest.advanceTimersByTimeAsync(29_000);
+    const wait = async () => {
+      await jest.advanceTimersByTimeAsync(29_000);
 
-    expect(isEnded()).toBe(false);
+      expect(isEnded()).toBe(false);
 
-    await jest.advanceTimersByTimeAsync(1000);
-    await failed;
+      await jest.advanceTimersByTimeAsync(1000);
+    };
+
+    await Promise.all([expect(send(URL)).rejects.toThrow('timed out'), wait()]);
 
     expect(isEnded()).toBe(true);
   });
