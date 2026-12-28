@@ -5,9 +5,17 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#ffffff",
-        "foregroundImage": "src/assets/images/adaptive-icon.png"
+        "backgroundColor": "#a8386f",
+        "backgroundImage": "src/assets/images/android-background.png",
+        "foregroundImage": "src/assets/images/android-foreground.png",
+        "monochromeImage": "src/assets/images/android-monochrome.png"
       },
+      "blockedPermissions": [
+        "com.google.android.gms.permission.AD_ID",
+        "android.permission.ACCESS_ADSERVICES_AD_ID",
+        "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
       "package": "com.ethanneff.mobile.stretch",
       "googleServicesFile": "./google-services.json"
     },
@@ -18,6 +26,14 @@
       "googleServicesFile": "./GoogleService-Info.plist",
       "entitlements": {
         "aps-environment": "production"
+      },
+      "icon": {
+        "light": "src/assets/images/icon.png",
+        "dark": "src/assets/images/icon-dark.png",
+        "tinted": "src/assets/images/icon-tinted.png"
+      },
+      "config": {
+        "usesNonExemptEncryption": false
       }
     },
     "name": "Stretch",
@@ -78,8 +94,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#ffffff",
-          "image": "src/assets/images/splash-icon.png"
+          "backgroundColor": "#fff6ec",
+          "dark": {
+            "backgroundColor": "#1d1024",
+            "image": "src/assets/images/splash-dark.png"
+          },
+          "image": "src/assets/images/splash-light.png",
+          "imageWidth": 140
         }
       ],
       "expo-localization",
@@ -108,11 +129,17 @@
         {
           "cameraPermission": "Stretch uses the camera when you take a photo to keep with a challenge.",
           "microphonePermission": false,
-          "photosPermission": "Stretch opens your photos when you pick one to keep with a challenge. It stays on this phone."
+          "photosPermission": "Stretch opens your photos when you pick one to keep with a challenge. It is never uploaded."
         }
       ],
       "expo-sharing",
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "color": "#a8386f",
+          "icon": "src/assets/images/notification.png"
+        }
+      ],
       [
         "@hot-updater/expo",
         {
