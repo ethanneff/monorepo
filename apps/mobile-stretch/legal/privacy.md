@@ -35,27 +35,37 @@ The same sign-in works in the other apps we make. They can’t see what you wrot
 
 ## What we count
 
-After your first challenge, Stretch asks whether it may count how you use it. Nothing is sent unless you say yes. Until you answer, counts wait in the app’s memory and are never saved. A yes sends them, and a no deletes them.
+After your first challenge, Stretch asks whether it may count how you use it. Nothing is counted unless you say yes, not even that you opened the app. Until you answer, counts wait in the app’s memory and are never saved. A yes sends them, and a no deletes them.
 
 If you say yes, Stretch counts things like opening the app, finishing or swapping a challenge, viewing your weekly recap, and viewing or buying Stretch+. If you tell us why you left Stretch+, it includes the reason you pick. It never includes your notes, your photos, or how your days and weeks felt.
 
 Each count comes with a random number for this copy of the app, the type of phone, its system and language, the app’s version, and your rough location, such as your city, worked out from your internet address. If you’re signed in, it also comes with your account’s number, not your email.
 
-To change your answer, open You and turn usage statistics on or off. Once they are off, Stretch counts nothing more. Subscriptions are the one exception. See “When you buy Stretch+”.
+To change your answer, open You and turn usage statistics on or off. Once they are off, Stretch counts nothing more.
+
+The answer is yours, not the phone’s. When you sign out or delete everything, Stretch forgets it, takes a new random number, and asks the next person again.
+
+## What Stretch asks for when you open it
+
+Stretch can’t work without a few requests. It makes them when you open it, whatever you answered about usage statistics, and we don’t use them to count you.
+
+- Our server at Supabase: whether there is an update. It hears the app’s version and whether you have an iPhone or an Android phone. If you’re signed in, your progress is saved there too.
+- RevenueCat: whether you have Stretch+. It hears a random number or your account’s number, the type of phone, its system and language, the app’s version, and your store’s country. On an iPhone it also hears a number Apple gives to our apps on that phone.
+- Google Firebase: how to send crash reports. It hears a random number for this copy of the app, the type of phone, its system and language, and which app it is.
+
+Each of them also sees your internet address, as every server you reach does.
 
 ## When something breaks
 
-If Stretch crashes or fails, it sends a report so we can fix it. It says what went wrong and where in the app, and includes the type of phone, its system, the app’s version, your internet address, a random number for this copy of the app, and your account’s number if you’re signed in.
+If Stretch crashes or fails, it sends a report to Google Firebase and Sentry so we can fix it. It says what went wrong and where in the app, what the app did just before, the type of phone, its system, the app’s version, and a random number for this copy of the app.
 
-We build these reports to leave out what you write. They are sent whether or not usage statistics are on.
+The report leaves out your account’s number and your email, so we can’t tell that it’s about you. We build it to leave out what you write too. Reports are sent whether or not usage statistics are on, and you can’t turn them off.
 
 ## When you buy Stretch+
 
 Apple or Google takes your payment. We never see your card.
 
-RevenueCat keeps a record of your subscription for us: the plan, its dates, the store’s country, and a random number or your account’s number. We use it to turn on Stretch+ and to see how many people subscribe.
-
-RevenueCat also tells PostHog when a trial or subscription starts, renews, is cancelled, is refunded, or ends, with the plan, the price, and the same number. This happens for everyone who subscribes, also when usage statistics are off.
+RevenueCat keeps a record of your subscription for us: the plan, its dates, the price, the store’s country, and a random number or your account’s number. We use it to turn on Stretch+ and to see how many people subscribe. RevenueCat doesn’t pass it on to the companies that count usage.
 
 ## What your phone asks you
 
@@ -71,8 +81,8 @@ These companies handle data for us, only to do this work:
 
 - Supabase: accounts, saved progress, and app updates
 - Resend: sign-in emails
-- Google Firebase: usage statistics, crash reports, and notifications
-- PostHog: usage statistics and subscription records
+- Google Firebase: crash reports, notifications, and usage statistics if you say yes
+- PostHog: usage statistics if you say yes
 - Sentry: error reports
 - RevenueCat: subscriptions
 
@@ -85,18 +95,26 @@ We share data with anyone else only if the law requires it, or if someone takes 
 - On your phone: until you delete it, or delete the app.
 - In your account: until you delete the account.
 - Error reports: about 90 days.
-- Usage statistics: until they are no longer useful to us, or you ask us to delete yours.
-- Purchase records: as long as tax and accounting law requires.
+- Usage statistics: up to 14 months, or until you delete your account.
+- Subscription records at RevenueCat: until you delete your account. Without an account, until you ask us.
+- The random number Google gives this copy of the app: until nobody has opened it for about 9 months.
 
 ## Delete your account and data
 
 You can delete your account in the app: open You, then Delete account. This removes your account’s saved progress from our server and everything Stretch keeps on this phone. If you use another app we make, your sign-in stays for that app.
 
+We then ask Google, PostHog, and RevenueCat to delete what they hold under your account’s number. PostHog and RevenueCat usually do it within days, and Google within about two months. If one of them doesn’t confirm it, we delete it there ourselves within 30 days. PostHog keeps one record for all our apps, so this also deletes what it counted in the others.
+
 If you no longer have the app, write to ethan.t.neff@gmail.com from the email address of your account. We’ll delete it within 30 days.
 
-Usage statistics, error reports, and purchase records are kept apart from your account. Ask us at the same address to delete those that we don’t have to keep.
+Some things carry only a random number, so we can’t tell which are yours. They go away by themselves:
 
-Deleting your account does not cancel a subscription. Cancel that in your store account.
+- error reports, after about 90 days
+- usage statistics from before you signed in, or without an account, after 14 months at most
+
+If you bought Stretch+ without an account, write to us with the order number on your receipt from Apple or Google. We’ll use it to find and delete RevenueCat’s record. Apple and Google keep their own records of what you buy.
+
+Deleting your account does not cancel a subscription. Cancel that in your store account. If a plan goes on, RevenueCat starts a new record of it, without your account’s number.
 
 When you delete one memory, its note and photo are gone. We keep its date and challenge, so your other phones know to remove it and you don’t get the same challenge again soon.
 

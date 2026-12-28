@@ -1,3 +1,4 @@
+import { configure } from '@react-native-community/netinfo';
 import { createServices } from '@shared/services';
 import { crashlytics } from '@shared/services/crashlytics';
 import { expoNotifications } from '@shared/services/expo-notifications';
@@ -38,8 +39,13 @@ const realStore =
     ? revenuecat({
         androidKey: revenuecatAndroidKey,
         iosKey: revenuecatIosKey,
+        isLinkedToAnalytics: false,
       })
     : undefined;
+
+// It asks Google once a minute whether the internet works. Only whether the
+// phone is connected is used, which the phone itself knows.
+configure({ reachabilityShouldRun: () => false });
 
 /** This app's name in the backend that every app shares. */
 const APP = 'stretch';
@@ -48,13 +54,15 @@ const APP = 'stretch';
 export const services = createServices<ServiceNames>({
   analytics: [
     firebaseAnalytics(),
-    ...(posthogKey ? [posthog({ key: posthogKey })] : []),
+    ...(posthogKey ? [posthog({ canForget: true, key: posthogKey })] : []),
   ],
   auth: supabase && supabaseAuth(supabase, APP),
   email: supabase && supabaseEmail(supabase, APP),
   errors: [
-    crashlytics(),
-    ...(sentryDsn ? [sentry({ dsn: sentryDsn, environment })] : []),
+    crashlytics({ isAnonymous: true }),
+    ...(sentryDsn
+      ? [sentry({ dsn: sentryDsn, environment, isAnonymous: true })]
+      : []),
   ],
   purchases: testStore ? testStore.switchStores(realStore) : realStore,
   push: supabase && messaging(supabasePushTokens(supabase, APP)),

@@ -16,6 +16,8 @@ export type Events = {
   purchase_cancelled: Sale;
   purchase_failed: Sale;
   purchase_finished: Sale;
+  /** It waits for a bank, a parent, or cash. RevenueCat hears how it ends. */
+  purchase_pending: Sale;
   /** Someone tapped the button. One of the others follows. */
   purchase_started: Sale;
   recap_shared: { active_days: number };

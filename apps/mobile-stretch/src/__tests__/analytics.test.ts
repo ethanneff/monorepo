@@ -9,6 +9,7 @@ import { useStretch } from '../store/store';
 
 const send = jest.spyOn(services.analytics, 'track');
 const enable = jest.spyOn(services.analytics, 'setEnabled');
+const forget = jest.spyOn(services.analytics, 'forget');
 
 const actions = () => useStretch.getState().actions;
 
@@ -30,6 +31,7 @@ const events: Required<Events> = {
   purchase_cancelled: { plan: 'month', trigger: 'recap' },
   purchase_failed: { plan: 'month', trigger: 'recap' },
   purchase_finished: { plan: 'month', trigger: 'recap' },
+  purchase_pending: { plan: 'year', trigger: 'feature' },
   purchase_started: { plan: 'year', trigger: 'onboarding' },
   recap_shared: { active_days: 5 },
   recap_viewed: { active_days: 5 },
@@ -173,6 +175,41 @@ describe('analytics', () => {
     setStatistics(false);
 
     expect(enable).toHaveBeenCalledTimes(2);
+  });
+
+  describe('when the answer is gone, for the next person', () => {
+    it('forgets the last one and stops counting', () => {
+      const stop = startAnalytics();
+
+      useStretch.setState({ settings: {} });
+      track('recap_viewed', { active_days: 4 });
+      stop();
+
+      expect(forget).toHaveBeenCalledTimes(1);
+      expect(send).not.toHaveBeenCalled();
+    });
+
+    it('never sends what happened to the last one', () => {
+      const stop = waitForAnswer();
+
+      track('recap_viewed', { active_days: 4 });
+      useStretch.setState({ settings: {} });
+      setStatistics(true);
+      stop();
+
+      expect(forget).toHaveBeenCalledTimes(1);
+      expect(send).not.toHaveBeenCalled();
+    });
+
+    it('forgets nobody while the same person goes on', () => {
+      const stop = waitForAnswer();
+
+      actions().goToStep('pace');
+      setStatistics(true);
+      stop();
+
+      expect(forget).not.toHaveBeenCalled();
+    });
   });
 
   it('stays off after everything is deleted', () => {

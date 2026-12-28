@@ -6,6 +6,7 @@
     "analytics_default_allow_ad_user_data": false,
     "google_analytics_adid_collection_enabled": false,
     "google_analytics_registration_with_ad_network_enabled": false,
-    "google_analytics_ssaid_collection_enabled": false
+    "google_analytics_ssaid_collection_enabled": false,
+    "messaging_auto_init_enabled": false
   }
 }

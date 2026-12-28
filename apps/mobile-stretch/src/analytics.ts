@@ -122,7 +122,8 @@ export const forgetHeld = (): void => {
 
 /**
 Turns the services' own counting on and off with the person's setting. Call it
-before the services start, so nothing is counted before a yes.
+before the services start, so nothing is counted before a yes. An answer that is
+gone means someone else can be here now, who is not counted as the last one.
 */
 export const startAnalytics = (): (() => void) => {
   services.analytics.setEnabled(
@@ -131,6 +132,14 @@ export const startAnalytics = (): (() => void) => {
 
   return useStretch.subscribe(({ settings }, previous) => {
     const { statistics } = settings;
+
+    // New settings without an answer start over, also when there was none.
+    if (statistics === undefined && settings !== previous.settings) {
+      forgetHeld();
+      services.analytics.forget();
+
+      return;
+    }
 
     if (statistics === previous.settings.statistics) {
       return;
