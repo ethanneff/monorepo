@@ -7,7 +7,6 @@ import { ActionButton } from '@/ui/ActionButton';
 import { Announcement } from '@/ui/Announcement';
 import { categories } from '@/ui/categories';
 import { ChallengeCard } from '@/ui/ChallengeCard';
-import { FooterActions } from '@/ui/FooterActions';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { getFirsts } from './firsts';
@@ -43,20 +42,9 @@ export const FirstTry = ({ entry, onDone }: Properties) => {
     <Page
       footer={
         entry ? (
-          <FooterActions
-            main={
-              <ActionButton
-                onPress={onDone}
-                title="Done it"
-              />
-            }
-            second={
-              <ActionButton
-                kind="quiet"
-                onPress={handleSwap}
-                title="Swap it for another"
-              />
-            }
+          <ActionButton
+            onPress={onDone}
+            title="Done it"
           />
         ) : (
           <ActionButton
@@ -64,6 +52,15 @@ export const FirstTry = ({ entry, onDone }: Properties) => {
             title="Show me"
           />
         )
+      }
+      second={
+        entry ? (
+          <ActionButton
+            kind="quiet"
+            onPress={handleSwap}
+            title="Swap it for another"
+          />
+        ) : undefined
       }
     >
       <SectionTitle

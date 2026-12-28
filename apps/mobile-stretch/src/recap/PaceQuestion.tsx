@@ -5,7 +5,6 @@ import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { type Rating } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
-import { FooterActions } from '@/ui/FooterActions';
 import { Page } from '@/ui/Page';
 import { RatingScale } from '@/ui/RatingScale';
 import { Words } from '@/ui/Words';
@@ -34,25 +33,21 @@ export const PaceQuestion = ({ onAnswered, week }: Properties) => {
   return (
     <Page
       footer={
-        <FooterActions
-          main={
-            <ActionButton
-              disabled={pace === undefined}
-              onPress={handleShow}
-              title="Show my week"
-            />
-          }
-          second={
-            <ActionButton
-              kind="quiet"
-              onPress={onAnswered}
-              title="Skip this"
-            />
-          }
+        <ActionButton
+          disabled={pace === undefined}
+          onPress={handleShow}
+          title="Show my week"
         />
       }
       isQuestion
       lead="Go with your first thought. Then we’ll look back at it together."
+      second={
+        <ActionButton
+          kind="quiet"
+          onPress={onAnswered}
+          title="Skip this"
+        />
+      }
       title={question}
     >
       <RatingScale

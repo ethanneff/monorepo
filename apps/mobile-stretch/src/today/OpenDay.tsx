@@ -11,7 +11,6 @@ import { type Entry } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
 import { Announcement } from '@/ui/Announcement';
 import { confirm } from '@/ui/confirm';
-import { FooterActions } from '@/ui/FooterActions';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { Words } from '@/ui/Words';
@@ -142,16 +141,12 @@ export const OpenDay = ({
   return (
     <Page
       footer={
-        <FooterActions
-          main={
-            <ActionButton
-              onPress={handleDone}
-              title="Done it"
-            />
-          }
-          second={swapPart}
+        <ActionButton
+          onPress={handleDone}
+          title="Done it"
         />
       }
+      second={swapPart}
     >
       <Greeting
         day={day}

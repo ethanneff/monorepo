@@ -5,7 +5,6 @@ import { type Entry } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
 import { confirm } from '@/ui/confirm';
 import { Field } from '@/ui/Field';
-import { FooterActions } from '@/ui/FooterActions';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { discardDraft, saveDraft } from './editMemory';
@@ -52,10 +51,12 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
         title: 'Discard your changes?',
       }));
 
-    if (isSure) {
-      discardDraft(id);
-      onClose();
+    if (!isSure) {
+      return;
     }
+
+    discardDraft(id);
+    onClose();
   }, [id, note, onClose, text]);
 
   return (
@@ -68,22 +69,18 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
               tone="error"
             />
           ) : null}
-          <FooterActions
-            main={
-              <ActionButton
-                onPress={handleSave}
-                title={hasFailed ? 'Try again' : 'Save note'}
-              />
-            }
-            second={
-              <ActionButton
-                kind="quiet"
-                onPress={handleCancel}
-                title="Cancel"
-              />
-            }
+          <ActionButton
+            onPress={handleSave}
+            title={hasFailed ? 'Try again' : 'Save note'}
           />
         </Fragment>
+      }
+      second={
+        <ActionButton
+          kind="quiet"
+          onPress={handleCancel}
+          title="Cancel"
+        />
       }
       title="What do you want to remember?"
     >

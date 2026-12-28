@@ -10,7 +10,6 @@ import { getCancelPlace } from '@/plus/storeName';
 import { services } from '@/services';
 import { ActionButton } from '@/ui/ActionButton';
 import { confirm } from '@/ui/confirm';
-import { FooterActions } from '@/ui/FooterActions';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
@@ -93,25 +92,21 @@ export const DeleteAccountScreen = () => {
   return (
     <Page
       footer={
-        <FooterActions
-          main={
-            <ActionButton
-              loading={isDeleting}
-              onPress={handleDelete}
-              title={hasAccount ? 'Delete my account' : 'Delete everything'}
-            />
-          }
-          second={
-            <ActionButton
-              disabled={isDeleting}
-              kind="quiet"
-              onPress={handleKeep}
-              title="Keep it"
-            />
-          }
+        <ActionButton
+          loading={isDeleting}
+          onPress={handleDelete}
+          title={hasAccount ? 'Delete my account' : 'Delete everything'}
         />
       }
       lead={`This deletes your notes, photos, points, and choices ${hasAccount ? 'from this phone and from your account' : 'from this phone'}. It can’t be undone.`}
+      second={
+        <ActionButton
+          disabled={isDeleting}
+          kind="quiet"
+          onPress={handleKeep}
+          title="Keep it"
+        />
+      }
       title={hasAccount ? 'Delete your account?' : 'Delete everything?'}
     >
       <View gap={spacing.$4}>

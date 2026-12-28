@@ -9,11 +9,17 @@ import {
 import { TabBarLayoutContext } from '@react-navigation/bottom-tabs';
 import { HeaderShownContext } from '@react-navigation/elements';
 import { Button, Text } from '@shared/components';
-import { render, screen } from '@testing-library/react-native';
+import { render, screen, within } from '@testing-library/react-native';
 import { type ReactElement } from 'react';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import { Page } from '../Page';
-import { getStyles, noop, setInsets, setTextSize } from '../testing';
+import {
+  getStyles,
+  LARGEST_TEXT,
+  noop,
+  setInsets,
+  setTextSize,
+} from '../testing';
 
 const footer = (
   <Button
@@ -72,6 +78,30 @@ describe('page', () => {
     expect(screen.getByText('Inside')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Done it' })).toBeTruthy();
   });
+
+  it.each([
+    [1, 'beside the main one', 0],
+    [LARGEST_TEXT, 'after the page', 1],
+  ])(
+    'at %s times the text, has the second action %s',
+    async (size, _where, count) => {
+      setTextSize(size);
+      await render(
+        <Page
+          footer={footer}
+          second={<Text title="Not now" />}
+        >
+          <Text title="Inside" />
+        </Page>,
+      );
+      const [scroll] = screen.container.queryAll(
+        ({ type }) => type === 'RCTScrollView',
+      );
+
+      expect(within(scroll).queryAllByText('Not now')).toHaveLength(count);
+      expect(screen.getByText('Not now')).toBeTruthy();
+    },
+  );
 
   it('starts below the clock', async () => {
     await renderPage();

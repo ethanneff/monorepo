@@ -10,7 +10,6 @@ import { selectDone, selectLapseShown } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
 import { Announcement } from '@/ui/Announcement';
-import { FooterActions } from '@/ui/FooterActions';
 import { OptionTile } from '@/ui/OptionTile';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
@@ -83,41 +82,34 @@ export const LapseScreen = ({ route }: ScreenProperties<'Lapse'>) => {
     <Page
       footer={
         isAsking ? (
-          <FooterActions
-            main={
-              <ActionButton
-                disabled={reason === undefined}
-                onPress={handleAnswer}
-                title="Answer"
-              />
-            }
-            second={
-              <ActionButton
-                kind="quiet"
-                onPress={leave}
-                title="Skip"
-              />
-            }
+          <ActionButton
+            disabled={reason === undefined}
+            onPress={handleAnswer}
+            title="Answer"
           />
         ) : (
-          <FooterActions
-            main={
-              <ActionButton
-                onPress={leave}
-                title="Carry on with the free plan"
-              />
-            }
-            second={
-              <ActionButton
-                kind="quiet"
-                onPress={handleOffer}
-                title="See Stretch+ again"
-              />
-            }
+          <ActionButton
+            onPress={leave}
+            title="Carry on with the free plan"
           />
         )
       }
       lead={lead}
+      second={
+        isAsking ? (
+          <ActionButton
+            kind="quiet"
+            onPress={leave}
+            title="Skip"
+          />
+        ) : (
+          <ActionButton
+            kind="quiet"
+            onPress={handleOffer}
+            title="See Stretch+ again"
+          />
+        )
+      }
       title={title}
     >
       <View gap={spacing.$12}>

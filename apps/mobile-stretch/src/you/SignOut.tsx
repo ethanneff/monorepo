@@ -10,7 +10,6 @@ import { selectUnsent } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { count } from '@/today/count';
 import { ActionButton } from '@/ui/ActionButton';
-import { FooterActions } from '@/ui/FooterActions';
 import { Notice } from '@/ui/Notice';
 import { OptionTile } from '@/ui/OptionTile';
 import { Page } from '@/ui/Page';
@@ -74,22 +73,18 @@ export const SignOutScreen = () => {
   return (
     <Page
       footer={
-        <FooterActions
-          main={
-            <ActionButton
-              loading={isLeaving}
-              onPress={handleSignOut}
-              title={choice === 'keep' ? 'Sign out' : 'Sign out and remove'}
-            />
-          }
-          second={
-            <ActionButton
-              disabled={isLeaving}
-              kind="quiet"
-              onPress={handleStay}
-              title="Stay signed in"
-            />
-          }
+        <ActionButton
+          loading={isLeaving}
+          onPress={handleSignOut}
+          title={choice === 'keep' ? 'Sign out' : 'Sign out and remove'}
+        />
+      }
+      second={
+        <ActionButton
+          disabled={isLeaving}
+          kind="quiet"
+          onPress={handleStay}
+          title="Stay signed in"
         />
       }
       title={TITLE}

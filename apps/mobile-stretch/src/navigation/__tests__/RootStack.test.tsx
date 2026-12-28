@@ -7,7 +7,7 @@ import {
   jest,
 } from '@jest/globals';
 import { act, render } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 import { LARGEST_TEXT, setTextSize } from '@/ui/testing';
 import { RootStack } from '../RootStack';
 
@@ -58,7 +58,14 @@ describe('rootStack', () => {
     setTextSize(LARGEST_TEXT);
 
     await expect(open()).resolves.toMatchObject({
-      headerTitleStyle: { fontSize: 17 * 1.4 },
+      headerTitleStyle: { fontSize: expect.closeTo(17 * 1.4) },
+    });
+
+    // Android multiplies it by the person's text size.
+    jest.replaceProperty(Platform, 'OS', 'android');
+
+    await expect(open()).resolves.toMatchObject({
+      headerTitleStyle: { fontSize: expect.closeTo((17 * 1.4) / LARGEST_TEXT) },
     });
   });
 });

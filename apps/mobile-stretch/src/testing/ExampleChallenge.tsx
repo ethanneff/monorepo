@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 import { ActionButton } from '@/ui/ActionButton';
 import { ChallengeCard } from '@/ui/ChallengeCard';
-import { FooterActions } from '@/ui/FooterActions';
 import { Page } from '@/ui/Page';
 
 const noop = () => undefined;
@@ -18,20 +17,9 @@ export const ExampleChallenge = () => {
     <Page
       footer={
         isOpen ? (
-          <FooterActions
-            main={
-              <ActionButton
-                onPress={noop}
-                title="Done it"
-              />
-            }
-            second={
-              <ActionButton
-                kind="quiet"
-                onPress={noop}
-                title="Swap it for another"
-              />
-            }
+          <ActionButton
+            onPress={noop}
+            title="Done it"
           />
         ) : (
           <ActionButton
@@ -39,6 +27,15 @@ export const ExampleChallenge = () => {
             title="Show me today’s"
           />
         )
+      }
+      second={
+        isOpen ? (
+          <ActionButton
+            kind="quiet"
+            onPress={noop}
+            title="Swap it for another"
+          />
+        ) : undefined
       }
     >
       <ChallengeCard

@@ -18,11 +18,9 @@ const MOST_TITLE = 1.4;
 /** How every screen comes in, and the bar above it. */
 export const RootStack = ({ Navigator }: Properties) => {
   const { colors } = useTheme();
-  const { fontScale } = useTextSize();
+  const { fit, fontScale } = useTextSize();
   const isReduced = useReducedMotion();
-  // An iPhone never grows this title by itself. Android always does.
-  const scale =
-    Platform.OS === 'ios' ? Math.min(MOST_TITLE, Math.max(1, fontScale)) : 1;
+  const { fontSize } = fit(TITLE_SIZE, TITLE_SIZE, MOST_TITLE);
 
   return (
     <Navigator
@@ -33,7 +31,8 @@ export const RootStack = ({ Navigator }: Properties) => {
         headerStyle: { backgroundColor: colors.background },
         headerTitleStyle: {
           fontFamily: fonts.headings.semibold,
-          fontSize: TITLE_SIZE * scale,
+          // Android grows this title by itself, and an iPhone never does.
+          fontSize: Platform.OS === 'ios' ? fontSize * fontScale : fontSize,
           fontWeight: '600',
         },
       }}

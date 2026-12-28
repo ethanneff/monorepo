@@ -1,4 +1,3 @@
-import { TabBarLayoutContext } from '@react-navigation/bottom-tabs';
 import { HeaderShownContext } from '@react-navigation/elements';
 import { useTheme, View } from '@shared/components';
 import { type ReactNode, type Ref, use, useCallback, useState } from 'react';
@@ -6,16 +5,14 @@ import { type LayoutChangeEvent } from 'react-native';
 import {
   KeyboardAwareScrollView,
   type KeyboardAwareScrollViewRef,
-  useReanimatedKeyboardAnimation,
 } from 'react-native-keyboard-controller';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FooterEdge } from './FooterEdge';
-import { Heading } from './Heading';
+import { PageFooter } from './PageFooter';
+import { PageTitle } from './PageTitle';
 import { RevealContext } from './reveal';
+import { useFooterRoom } from './useFooterRoom';
 import { useScrollRoom } from './useScrollRoom';
 import { useTextSize } from './useTextSize';
-import { Words } from './Words';
 
 type Properties = {
   readonly children?: ReactNode;
@@ -25,39 +22,38 @@ type Properties = {
   readonly isQuestion?: boolean;
   /** A sentence under the title. */
   readonly lead?: string;
-  /** `StepRings`, above the title. */
-  readonly progress?: ReactNode;
   /** For a screen that opens further down. */
   readonly scrollRef?: Ref<KeyboardAwareScrollViewRef>;
   /** False when a list inside does the scrolling. */
   readonly scrolls?: boolean;
+  /**
+  A quiet action after the main one. At large text on a short screen it comes
+  after the page instead, so there is room to read.
+  */
+  readonly second?: ReactNode;
   readonly title?: string;
 };
 
 /** The most room above a question, as a share of the screen. */
 const ABOVE_QUESTION = 0.15;
-const SPACE_ON_KEYBOARD = 12;
 
 export const Page = ({
   children,
   footer,
   isQuestion = false,
   lead,
-  progress,
   scrollRef,
   scrolls = true,
+  second,
   title,
 }: Properties) => {
   const { colors, spacing, theme } = useTheme();
-  const { height: screenHeight, isShort } = useTextSize();
+  const { height: screenHeight, isLarge, isShort } = useTextSize();
+  const isSecondInside = isLarge && isShort;
   const insets = useSafeAreaInsets();
   const hasHeader = use(HeaderShownContext);
-  const tabBar = use(TabBarLayoutContext);
   const [footerHeight, setFooterHeight] = useState(0);
-  const { height, progress: keyboard } = useReanimatedKeyboardAnimation();
-  const bottom = tabBar === undefined ? insets.bottom : 0;
-  const footerBottom = Math.max(bottom, isShort ? spacing.$12 : spacing.$16);
-  const covered = (tabBar?.height ?? 0) + footerBottom - SPACE_ON_KEYBOARD;
+  const { bottom, covered, footerBottom } = useFooterRoom();
   const paddingBottom = footer ? spacing.$32 : bottom + spacing.$24;
 
   const { below, reveal, revealAgain, scrollProperties } = useScrollRoom({
@@ -65,10 +61,6 @@ export const Page = ({
     paddingBottom,
     scrollRef,
   });
-
-  const footerStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: height.value + covered * keyboard.value }],
-  }));
 
   const handleFooterLayout = useCallback(
     ({ nativeEvent }: LayoutChangeEvent) => {
@@ -80,18 +72,10 @@ export const Page = ({
 
   const heading =
     title === undefined ? null : (
-      <View gap={spacing.$8}>
-        <Heading
-          size="title"
-          title={title}
-        />
-        {lead === undefined ? null : (
-          <Words
-            color="mutedForeground"
-            title={lead}
-          />
-        )}
-      </View>
+      <PageTitle
+        lead={lead}
+        title={title}
+      />
     );
 
   const inside = {
@@ -125,9 +109,9 @@ export const Page = ({
                 maxHeight={screenHeight * ABOVE_QUESTION}
               />
             ) : null}
-            {progress}
             {heading}
             {children}
+            {isSecondInside ? second : null}
           </RevealContext>
         </KeyboardAwareScrollView>
       ) : (
@@ -135,27 +119,19 @@ export const Page = ({
           flex={1}
           style={{ ...inside, paddingBottom: 0 }}
         >
-          {progress}
           {heading}
           {children}
         </View>
       )}
       {footer ? (
-        <Animated.View
+        <PageFooter
+          below={below}
+          covered={covered}
+          main={footer}
           onLayout={handleFooterLayout}
-          style={footerStyle}
-        >
-          <View
-            backgroundColor={colors.background}
-            gap={spacing.$4}
-            paddingBottom={footerBottom}
-            paddingHorizontal={spacing.$24}
-            paddingTop={spacing.$8}
-          >
-            {footer}
-          </View>
-          <FooterEdge below={below} />
-        </Animated.View>
+          paddingBottom={footerBottom}
+          second={isSecondInside ? undefined : second}
+        />
       ) : null}
     </View>
   );

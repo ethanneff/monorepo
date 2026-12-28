@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 import { FocusedTitle } from '@/onboarding/FocusedTitle';
 import { ActionButton } from '@/ui/ActionButton';
-import { FooterActions } from '@/ui/FooterActions';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { Words } from '@/ui/Words';
@@ -25,22 +24,18 @@ export const SignedInStep = ({ onContinue, onRetry, result }: Properties) => {
   return result === 'waiting' ? (
     <Page
       footer={
-        <FooterActions
-          main={
-            <ActionButton
-              loading={isTrying}
-              onPress={handleRetry}
-              title="Try again"
-            />
-          }
-          second={
-            <ActionButton
-              disabled={isTrying}
-              kind="quiet"
-              onPress={onContinue}
-              title="Start without them for now"
-            />
-          }
+        <ActionButton
+          loading={isTrying}
+          onPress={handleRetry}
+          title="Try again"
+        />
+      }
+      second={
+        <ActionButton
+          disabled={isTrying}
+          kind="quiet"
+          onPress={onContinue}
+          title="Start without them for now"
         />
       }
     >

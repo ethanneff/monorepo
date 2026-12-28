@@ -7,7 +7,6 @@ import { count } from '@/today/count';
 import { ActionButton } from '@/ui/ActionButton';
 import { Announcement } from '@/ui/Announcement';
 import { Field } from '@/ui/Field';
-import { FooterActions } from '@/ui/FooterActions';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { TextAction } from '@/ui/TextAction';
@@ -113,40 +112,36 @@ export const CodeStep = ({
   return (
     <Page
       footer={
-        <FooterActions
-          main={
-            <ActionButton
-              disabled={task === 'sending'}
-              loading={task === 'checking'}
-              onPress={handleCheck}
-              title="Sign in"
-            />
-          }
-          second={
-            seconds > 0 ? (
-              <View
-                justifyContent="center"
-                minHeight={spacing.$48}
-              >
-                <Words
-                  color="mutedForeground"
-                  textAlign="center"
-                  title={`New code in ${count(seconds, 'second')}`}
-                />
-              </View>
-            ) : (
-              <ActionButton
-                disabled={task === 'checking'}
-                kind="quiet"
-                loading={task === 'sending'}
-                onPress={handleResend}
-                title="Send a new code"
-              />
-            )
-          }
+        <ActionButton
+          disabled={task === 'sending'}
+          loading={task === 'checking'}
+          onPress={handleCheck}
+          title="Sign in"
         />
       }
       lead={`We sent a code to ${sent.email}. It may take a minute, or be in your spam.`}
+      second={
+        seconds > 0 ? (
+          <View
+            justifyContent="center"
+            minHeight={spacing.$48}
+          >
+            <Words
+              color="mutedForeground"
+              textAlign="center"
+              title={`New code in ${count(seconds, 'second')}`}
+            />
+          </View>
+        ) : (
+          <ActionButton
+            disabled={task === 'checking'}
+            kind="quiet"
+            loading={task === 'sending'}
+            onPress={handleResend}
+            title="Send a new code"
+          />
+        )
+      }
       title="Check your email"
     >
       <Field

@@ -12,7 +12,6 @@ import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
 import { Announcement } from '@/ui/Announcement';
-import { FooterActions } from '@/ui/FooterActions';
 import { GradientCard } from '@/ui/GradientCard';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
@@ -56,23 +55,19 @@ export const LookBack = ({ onAskAgain, recap }: Properties) => {
   return (
     <Page
       footer={
-        <FooterActions
-          main={
-            <ActionButton
-              onPress={handleShare}
-              title="Share my week"
-            />
-          }
-          second={
-            <ActionButton
-              kind="quiet"
-              onPress={handleDone}
-              title="Done"
-            />
-          }
+        <ActionButton
+          onPress={handleShare}
+          title="Share my week"
         />
       }
       lead={lead}
+      second={
+        <ActionButton
+          kind="quiet"
+          onPress={handleDone}
+          title="Done"
+        />
+      }
       title={title}
     >
       <Announcement text={title} />
