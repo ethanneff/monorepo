@@ -1,254 +1,111 @@
-⏳ Stretch – The App That Makes Time Feel Longer
+# Stretch
 
-Tagline: “New experiences, every day. Because newness slows time.”
+One small new thing to do each day, and a place to remember it. An Expo app for iPhone and Android.
 
-⸻
+- What it should do: [design, Part 1](../../docs/superpowers/specs/2026-12-27-stretch-loop-design.md)
+- Where the idea came from: [the first brief](./docs/brief.md). Where they differ, the design wins.
+- For the stores: [listing](./store/listing.md), [privacy labels](./store/privacy-labels.md), [review notes](./store/review-notes.md)
 
-🧭 1. Overview
+## Set up once
 
-Core Insight
+You need a Mac with Node 24, pnpm 10, Xcode and its command line tools, CocoaPods, and, for Android, Android Studio with a virtual phone and Java 17.
 
-Time doesn’t just pass — it’s felt through novelty, attention, and memory.
-When every day feels the same, weeks blur together. When we experience something new, life feels longer and richer.
+1. From the root of the repo:
 
-Stretch helps users live more vividly by delivering one daily, personalized challenge that pushes them into new, meaningful experiences.
+   ```sh
+   nvm use 24
+   pnpm install
+   cd apps/mobile-stretch
+   cp .env.example .env.local
+   ```
 
-⸻
+2. Download two files from the Stretch project in the [Firebase console](https://console.firebase.google.com) and put them in this folder: `GoogleService-Info.plist` for iPhone and `google-services.json` for Android. Git ignores both, and native builds fail without them.
 
-🎯 2. Goals & Objectives
+That is enough to run the app. Every service without a key is off, and buying uses a made-up store. To turn on accounts, statistics, or real purchases, fill in `.env.local`. Its comments say what each key is for. **Those values end up inside the app, so never put a secret there.**
 
-Goal Description Success Metrics
-Increase life richness Encourage daily novelty and mindfulness ≥70% of users report “days feel longer”
-Habit formation Build a 5-min daily ritual like Duolingo or Headspace D7 retention ≥25%, D30 ≥15%
-Positive psychology impact Improve well-being through small, achievable adventures 80% of daily challenges completed
-Scalable habit product Gamified + personalized challenge system 50K+ MAU within 6 months
+## Run it
 
-⸻
+```sh
+pnpm dev:ios       # or: pnpm dev:android
+```
 
-👤 3. Target Users
+This makes the native project, builds the app, installs it on the phone you pick, and starts Metro. The first build takes a few minutes. After that, `pnpm dev` starts Metro alone, and changes to TypeScript appear in the app as you save.
 
-Primary Segments
-• Millennials / Gen Z seeking meaning beyond productivity apps
-• Professionals with repetitive routines craving novelty
-• Mindfulness & wellness seekers exploring positive psychology tools
+Build again only when a native package, `app.json`, `firebase.json`, or a picture in `src/assets/images` changes. `ios/` and `android/` are made from those files and ignored by Git, so never edit them by hand. To start them over, run `pnpm build:mobile`.
 
-Personas 1. The Routine Breaker – feels life is flying by; wants to “slow down.” 2. The Curious Explorer – loves small, new adventures. 3. The Reflective Learner – enjoys journaling and introspection.
+**Keep test data out of the live statistics.** All apps share one PostHog project. If your `.env.local` has its key, start Metro with it empty:
 
-⸻
+```sh
+EXPO_PUBLIC_POSTHOG_KEY= EXPO_PUBLIC_SENTRY_DSN= pnpm dev
+```
 
-🧠 4. Psychological & Scientific Foundation
+## Jump to any day or plan
 
-Concept Description Research Basis
-Novelty effect New experiences create denser memory encoding, expanding perceived time. Wittmann & Lehnhoff, 2005; Eagleman, 2009
-Memory density theory More unique memories = richer perception of time. BBC Horizon: Do You See What I See?
-Reflection Reviewing and labeling experiences cements memory. Neuroscience of reflection & encoding
-Gamified habit loops Rewards and streaks sustain engagement. BJ Fogg, Duolingo behavior design
+In development, these links open any state of the app. Launch the app first.
 
-⸻
+```sh
+xcrun simctl openurl booted 'stretch://test'                      # the test menu
+xcrun simctl openurl booted 'stretch://test/day30'                # 30 days of memories
+xcrun simctl openurl booted 'stretch://test/day14?store=trial'    # with a trial
+xcrun simctl openurl booted 'stretch://test/new?open=Comfort'     # one step of the first visit
+```
 
-🧩 5. Core Product Concept
+On Android: `adb shell am start -a android.intent.action.VIEW -d 'stretch://test'`. All names are in `src/testing/links.ts`. Production builds have none of this, and `pnpm check:bundle` proves it.
 
-“A daily challenge that stretches your perception of time.”
+## Test it
 
-Every morning, Stretch delivers a single, achievable novelty challenge based on your interests, comfort level, and context.
-Users complete it, reflect briefly, and earn XP toward their “Time Expansion Meter.”
+```sh
+pnpm test                       # all tests
+pnpm exec jest src/today        # one folder
+CI=true pnpm lint               # types and lint, without fixing
+pnpm check:bundle               # no test tools in a production build
+```
 
-⸻
+## Find your way around
 
-🧭 6. User Flow 1. Onboarding
-• Select interest categories (social, creative, mindful, adventurous)
-• Choose comfort level (introvert-friendly → bold)
-• Set daily reminder time 2. Daily Challenge
-• Receive today’s unique prompt:
-“Ask a stranger what made them smile today.”
-“Eat breakfast somewhere new.”
-“Sketch something you’ve never drawn.” 3. Do the Challenge
-• Optionally take a photo or write 1–2 line note 4. Reflect
-• Quick check-in: “Did today feel longer?” (slider or emoji scale)
-• Optional short journal or mood tracker 5. Progress & Rewards
-• XP for completion
-• Streak counter (days of novelty)
-• Categories leveled up (“Courage,” “Curiosity,” “Connection”)
+| Folder                                                                             | What is in it                                                                             |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `src/challenges`                                                                   | The 500 challenges, the journeys, and how one is picked                                   |
+| `src/rules`                                                                        | Days, streaks, points, and recaps, as plain functions                                     |
+| `src/store`                                                                        | What the phone remembers                                                                  |
+| `src/onboarding`, `today`, `memories`, `recap`, `insights`, `plus`, `you`, `legal` | The screens                                                                               |
+| `src/ui`                                                                           | The parts screens are built from                                                          |
+| `src/navigation`                                                                   | Which screen opens which                                                                  |
+| `src/services.ts`                                                                  | The only file that names a vendor. See [shared services](../../shared/services/README.md) |
+| `src/data`                                                                         | Saving to an account                                                                      |
+| `src/testing`                                                                      | Test links and the made-up store                                                          |
 
-⸻
+Only `src/clock.ts` reads the real time, so tests and the test menu can move it.
 
-🎮 7. Core Game Loop
+## Build a release
 
-Challenge → Experience → Reflect → Reward → Repeat
+Release builds need `EXPO_PUBLIC_ENVIRONMENT`. `staging` keeps the test links and allows missing keys. `production` stops if a key is missing.
 
-Loop Element Description
-Core Drive Novelty + curiosity
-Motivation Hook “How will you stretch time today?”
-Reward XP, badges, streaks, “Time Expansion Meter”
-Retention Trigger Personalized notifications, challenge reveal animations
-Progression Levels per theme (Social, Creative, Adventurous, Reflective)
+**To try one on a simulator:**
 
-⸻
+```sh
+export EXPO_PUBLIC_ENVIRONMENT=staging EXPO_PUBLIC_STAND_IN_STORE=true SENTRY_DISABLE_AUTO_UPLOAD=true
+export EXPO_PUBLIC_POSTHOG_KEY= EXPO_PUBLIC_SENTRY_DSN= EXPO_PUBLIC_REVENUECAT_IOS_KEY= EXPO_PUBLIC_REVENUECAT_ANDROID_KEY=
+pnpm build:mobile
 
-🌍 8. Example Challenges by Category
+cd ios && xcodebuild -workspace Stretch.xcworkspace -scheme Stretch -configuration Release \
+  -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath build ARCHS=arm64 -quiet build
+# ios/build/Build/Products/Release-iphonesimulator/Stretch.app
 
-Category Sample Challenges
-Social Compliment someone unexpectedly.
-Creative Write a 3-line story about your day.
-Mindful Watch the sunrise and describe it in one word.
-Adventurous Visit a street you’ve never walked down.
-Reflective Write about the first thing you remember doing this morning.
+cd ../android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+# android/app/build/outputs/apk/release/app-release.apk
+```
 
-Each task is bite-sized (1–15 min), but designed to shift perception.
+RevenueCat's test key crashes release builds on purpose, so those two keys stay empty.
 
-⸻
+Don't commit while a build runs. The commit hook deletes empty folders in the whole repo, and a build that needs one stops with "no such file or directory". Run it again, or commit with `CI=true git commit`.
 
-💰 9. Monetization Strategy
+**For the stores**, set `EXPO_PUBLIC_ENVIRONMENT=production`, fill in every key, sign with the store's certificates, and archive in Xcode or run `./gradlew bundleRelease`. That has not been done yet. [Review notes](./store/review-notes.md) list what is missing.
 
-Model Description Price
-Freemium 1 daily challenge, basic streak tracking $0
-Premium (Stretch+) Unlimited themed challenges, reflection journal, insights $4.99/mo
-Seasonal packs e.g., “Summer of Curiosity,” “30 Days of Courage” $2.99 one-time
-Partnerships Brand collabs for “experiential” challenges (travel, wellness) Rev share
+After a native change, run `pnpm exec hot-updater fingerprint create` and commit `fingerprint.json`. It stops an over-the-air update from reaching an app it doesn't fit.
 
-⸻
+## Change the icon or the legal texts
 
-📊 10. Market Landscape
-
-Competitor Focus Differentiator
-Headspace / Calm Mindfulness & meditation Static content, not experiential
-Finch / Stoic Self-reflection Internal focus, not outward exploration
-BeReal Authentic daily capture Social, not personal growth
-Duolingo Habit formation Single-skill focus
-Stretch Experiential novelty + memory shaping Unique psychological premise
-
-Opportunity: Own the category of “time perception wellness.”
-
-⸻
-
-📈 11. Market Opportunity
-
-Metric Estimate Source
-Global mindfulness/wellness app market $4–6 B Allied Market Research
-Habit/gamified learning apps $2–3 B App Annie, Sensor Tower
-Experience economy (Gen Z & Millennials) $8–10 B+ Deloitte Insights
-
-Targetable Audience:
-• 18–40yo, English-speaking, mobile-first, wellness-focused.
-• TAM: ~300M potential users (US + EU + APAC urban markets).
-
-⸻
-
-⚙️ 12. Technical Requirements
-
-Layer Stack
-Frontend React Native (cross-platform)
-Backend Firebase / Node.js
-Database Firestore (challenges, reflections, progress)
-AI Engine GPT-based challenge generator + personalization
-Analytics Mixpanel / Amplitude
-Push Notifications Firebase Cloud Messaging
-
-⸻
-
-🧱 13. MVP Scope
-
-MVP Feature Description
-Daily challenge generator 500 curated prompts + randomization
-Challenge completion logging Checkbox, optional reflection
-Streak tracker & XP system Simple progress ring + leaderboard
-Push notification Daily prompt reveal
-Feedback survey “Did today feel longer?” tracking
-
-Stretch 1.0 = novelty journaling meets habit gamification.
-
-⸻
-
-🧪 14. Validation Plan
-
-Hypothesis Test KPI
-People crave novelty for emotional well-being Landing page + waitlist ≥500 signups pre-launch
-Users find challenges engaging Closed beta (100 users) ≥60% daily completion
-Novelty improves perceived time Self-report surveys ≥70% report “days feel longer” after 14 days
-Habit loop sticks Retention analytics D7 ≥25%, D30 ≥15%
-
-⸻
-
-💸 15. Early Unit Economics (Estimates)
-
-Metric Value Notes
-CAC $1–3 (TikTok/organic acquisition) Wellness niches convert well
-LTV $25–40 Assuming 5% paid conversion
-Gross Margin 80%+ Digital content model
-Break-even ~30K active users Sustainable subscription model
-
-⸻
-
-🧩 16. Brand & Design Direction
-
-Element Tone / Style
-Visual style Soft gradients, subtle motion (feel of time flow)
-Voice Curious, gentle, inspiring (“Try something new today…”)
-Emotion Discovery + mindfulness + warmth
-Iconography Clocks, waves, expanding rings (metaphor for stretched time)
-
-⸻
-
-🧠 17. Behavioral Design Framework
-
-Stage Trigger Action Reward Investment
-Cue Daily challenge notification Open app See new challenge Curiosity
-Routine Do challenge Log reflection XP + streak Satisfaction
-Variable Reward New type of challenge next day - Novelty dopamine
-Investment Log streaks, reflections Personalized feed Ownership
-
-(Based on Nir Eyal’s “Hooked” model.)
-
-⸻
-
-🌟 18. Vision Roadmap
-
-Phase Focus Example Features
-V1 (MVP) Daily challenges + reflection Core novelty loop
-V2 AI personalization Mood-aware challenge generator
-V3 Social sharing “Show your Stretch moment”
-V4 AR / location integration “Find something new nearby”
-V5 Community quests Group novelty journeys & leaderboards
-
-⸻
-
-🔐 19. Ethical & Safety Considerations
-• Challenges designed for safety, inclusivity, and accessibility (no risk-taking).
-• Opt-out filters (e.g., “No social interaction” or “No physical activity” modes).
-• AI moderation to avoid inappropriate prompts.
-• Privacy-first reflection storage (local encryption optional).
-
-⸻
-
-💡 20. Elevator Pitch
-
-“Stretch is a daily novelty app that helps you make time feel slower by doing something new every day.
-Each morning, you get a small, doable challenge — a moment of curiosity that makes life richer and more memorable.”
-
-⸻
-
-🧮 21. Success Metrics
-
-KPI Target
-Waitlist signups pre-launch 2,000+
-D7 retention ≥25%
-Avg. daily open rate ≥60%
-Self-reported “time feels longer” ≥70%
-Monthly revenue (month 6) $10K ARR
-
-⸻
-
-🚀 22. Long-Term Vision
-
-“Help people live longer — not in years, but in moments remembered.”
-
-Stretch evolves into the first platform for time perception wellness:
-• AI “time coach” that measures and improves perceived time richness
-• Integration with wearables (mood, steps, novelty score)
-• Partnerships with mental wellness programs
-• Eventually → “Life in 10,000 New Moments” movement
-
-⸻
-
-Would you like me to visualize this PRD (flow + loops + value proposition diagram), similar to the MindLoop chart I made earlier?
-That would be perfect for pitching or sharing with a designer.
+- **Icon and launch screen:** edit the SVG files in `src/assets/images/source`, save each as a PNG of the same name one folder up, then run `pnpm build:mobile`. For example: `pnpm dlx sharp-cli@6.1.1 -i src/assets/images/source/icon.svg -o src/assets/images/icon.png`.
+- **Terms and privacy policy:** the app shows `src/legal/terms.ts` and `privacy.ts`, and `legal/*.md` are for the web. Change both. A test fails when they differ.
