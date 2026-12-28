@@ -44,7 +44,6 @@ export const Text = ({
   return (
     <RNText
       accessible={accessible}
-      allowFontScaling={false}
       ellipsizeMode={ellipsizeMode}
       numberOfLines={numberOfLines}
       selectable={selectable}

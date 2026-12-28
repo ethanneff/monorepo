@@ -8,10 +8,12 @@ export const getMockStore = () => {
       actions: {
         incrementAppOpenCount: jest.fn(),
         setTheme: jest.fn(),
+        setThemePreference: jest.fn(),
         toggleTheme: jest.fn(),
       },
       appOpenCount: 0,
       theme: 'light',
+      themePreference: 'light',
     },
     auth: {
       actions: {
