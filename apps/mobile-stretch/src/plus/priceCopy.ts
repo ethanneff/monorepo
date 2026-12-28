@@ -8,11 +8,14 @@ type PlanCopy = {
   action: string;
   /** A yearly price by the month. Shown small, beside the full price. */
   perMonth?: string;
+  /** What it costs, and when. `CANCEL` follows it. */
   terms: string;
   title: string;
 };
 
 type Step = { detail: string; icon: IconName; title: string };
+
+export const CANCEL = 'Cancel anytime in Settings.';
 
 const MONTHS = 12;
 
@@ -41,8 +44,8 @@ export const getPlanCopy = (item: Package): PlanCopy => {
     action: trialDays ? `Try ${trialDays} days free` : 'Subscribe',
     ...(period === 'year' && { perMonth: getPerMonth(item) }),
     terms: trialDays
-      ? `${trialDays} days free, then ${price} a ${period}. Cancel anytime in Settings.`
-      : `${price} a ${period}, renewed every ${period}. Cancel anytime in Settings.`,
+      ? `${trialDays} days free, then ${price} a ${period}.`
+      : `${price} a ${period}, renewed every ${period}.`,
     title: getTitle(item),
   };
 };

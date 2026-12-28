@@ -12,6 +12,7 @@ import { getDay } from '@/rules/days';
 import { services } from '@/services';
 import { useStretch } from '@/store/store';
 import { standIn } from '@/testing/purchases';
+import { LARGEST_TEXT, setTextSize } from '@/ui/testing';
 import { openOffer, press, setStore, settle, startOver } from '../testing';
 
 const track = jest.spyOn(services.analytics, 'track');
@@ -71,6 +72,14 @@ describe('the offer', () => {
       expect(screen.queryByText(/days free|trial/iv)).toBeNull();
     },
   );
+
+  it('keeps the price by the button at the largest text', async () => {
+    setTextSize(LARGEST_TEXT);
+    await openOffer();
+
+    expect(screen.getByText('14 days free, then $39.99 a year.')).toBeTruthy();
+    expect(screen.getByText('Cancel anytime in Settings.')).toBeTruthy();
+  });
 
   it('remembers that it was shown', async () => {
     await openOffer({ trigger: 'recap' });

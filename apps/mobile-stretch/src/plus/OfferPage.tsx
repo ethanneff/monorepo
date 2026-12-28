@@ -10,13 +10,14 @@ import { ActionButton } from '@/ui/ActionButton';
 import { Page } from '@/ui/Page';
 import { TextAction } from '@/ui/TextAction';
 import { useTextSize } from '@/ui/useTextSize';
+import { Words } from '@/ui/Words';
 import { BenefitList } from './BenefitList';
 import { CheckoutNotice } from './CheckoutNotice';
 import { Hero } from './Hero';
 import { getOfferCopy } from './offerCopy';
 import { PlanList } from './PlanList';
 import { PlanTerms } from './PlanTerms';
-import { getPlanCopy } from './priceCopy';
+import { CANCEL, getPlanCopy } from './priceCopy';
 import { TrialSteps } from './TrialSteps';
 import { useCheckout } from './useCheckout';
 import { useOfferCount } from './useOfferCount';
@@ -101,8 +102,7 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
     );
   };
 
-  // At the largest text these would fill the screen, so they scroll with it.
-  const terms = chosen && !isUnconfirmed ? <PlanTerms item={chosen} /> : null;
+  // At the largest text this would fill the screen, so it scrolls with it.
   const freePlan = isUnconfirmed ? null : (
     <ActionButton
       kind="quiet"
@@ -117,7 +117,12 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
         <Fragment>
           <CheckoutNotice status={status} />
           {getMain()}
-          {isLarge ? null : terms}
+          {chosen && !isUnconfirmed ? (
+            <PlanTerms
+              isShort={isLarge}
+              item={chosen}
+            />
+          ) : null}
           {isLarge ? null : freePlan}
         </Fragment>
       }
@@ -135,7 +140,7 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
           plans={plans}
         />
       )}
-      {isLarge ? terms : null}
+      {isLarge && chosen && !isUnconfirmed ? <Words title={CANCEL} /> : null}
       {chosen && !isUnconfirmed ? (
         <TrialSteps
           canRemind={permission === 'granted'}

@@ -18,7 +18,7 @@ describe('getPlanCopy', () => {
   it('says how long is free, then the full price', () => {
     expect(getPlanCopy(makePackage({ trialDays: 14 }))).toMatchObject({
       action: 'Try 14 days free',
-      terms: '14 days free, then $39.99 a year. Cancel anytime in Settings.',
+      terms: '14 days free, then $39.99 a year.',
     });
   });
 
@@ -26,9 +26,7 @@ describe('getPlanCopy', () => {
     const copy = getPlanCopy(makePackage());
 
     expect(copy.action).toBe('Subscribe');
-    expect(copy.terms).toBe(
-      '$39.99 a year, renewed every year. Cancel anytime in Settings.',
-    );
+    expect(copy.terms).toBe('$39.99 a year, renewed every year.');
     expect(Object.values(copy).join(' ')).not.toMatch(/free|trial/iv);
   });
 
@@ -42,7 +40,7 @@ describe('getPlanCopy', () => {
 
     expect(getPlanCopy(yen)).toMatchObject({
       perMonth: 'about ¥484/month',
-      terms: '7 days free, then ¥5,800 a year. Cancel anytime in Settings.',
+      terms: '7 days free, then ¥5,800 a year.',
     });
   });
 
@@ -58,7 +56,7 @@ describe('getPlanCopy', () => {
 
     expect(getPlanCopy(month).perMonth).toBeUndefined();
     expect(getPlanCopy(month).terms).toBe(
-      '$9.99 a month, renewed every month. Cancel anytime in Settings.',
+      '$9.99 a month, renewed every month.',
     );
   });
 });
