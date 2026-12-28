@@ -115,14 +115,17 @@ export const supabaseAuth = (client: SupabaseClient): AuthProvider => {
 };
 
 /** Email goes through a server function, because its key must stay secret. */
-export const supabaseEmail = (client: SupabaseClient): EmailProvider => ({
+export const supabaseEmail = (
+  client: SupabaseClient,
+  app: string,
+): EmailProvider => ({
   send: async (template) => {
-    await invoke(client, 'send-email', { body: { template } });
+    await invoke(client, 'send-email', { body: { app, template } });
   },
 });
 
 /** Links this phone to the signed-in user. See the push token migration. */
-export const supabasePushTokens = (client: SupabaseClient) => {
+export const supabasePushTokens = (client: SupabaseClient, app: string) => {
   const call = async (name: string, input: Record<string, string>) => {
     const { error } = await client.rpc(name, input);
     // Database errors are plain objects, which would be reported unreadably.
@@ -132,6 +135,7 @@ export const supabasePushTokens = (client: SupabaseClient) => {
   return {
     removeToken: (token: string) =>
       call('remove_push_token', { old_token: token }),
-    saveToken: (token: string) => call('save_push_token', { new_token: token }),
+    saveToken: (token: string) =>
+      call('save_push_token', { app_id: app, new_token: token }),
   };
 };

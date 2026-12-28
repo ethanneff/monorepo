@@ -62,21 +62,31 @@ Legacy, MindLoop and Stretch need the same outside services. Set the pattern up 
 - **Identity follows login.** A new user is identified in errors, analytics and purchases. Those reset only when a signed-in user signs out, never on a signed-out launch, which would give PostHog a new visitor every time.
 - **Sign-out unregisters push first,** while the user is still allowed to delete their token.
 - **Email:** the app sends only a template name. The server takes the recipient from the signed-in user.
-- **One Supabase project and one Firebase project per app.**
+- **One Supabase project for every app; one Firebase project per app.** See "One backend" below.
 - **Updates** download on launch and apply on the next launch, unless marked required.
 
-- **Deleting an account** removes the Supabase user and every row that references it. It does not cancel a store subscription or erase vendor analytics; the app's screen must say so about the subscription.
+- **Deleting an account** removes the Supabase user and every row that references it, in every app. It does not cancel a store subscription or erase vendor analytics; the app's screen must say so about the subscription.
 - **Reminders belong to the phone,** so signing out leaves them on. An app can cancel them itself.
 
 ## Changed while building
 
 - **RevenueCat stays on version 11.** Version 12 needs every native library on Swift Package Manager, and ours still use CocoaPods.
-- **Server functions live once** in `shared/services/supabase` and deploy to each app's project. Migrations stay in each app.
+- **Server functions live once** in `shared/services/supabase`, with the migrations.
 - **`start()` also checks for updates,** so each app doesn't repeat it.
 - **Push follows login.** The phone's token is saved again at sign-in when notifications are already allowed.
 - **Signing out affects this phone only.**
 - **Signing out keeps a PostHog opt-out.** PostHog's reset would otherwise turn tracking back on.
 - **`expo-notifications` asks for notification permission** for both push and reminders, because Firebase deprecated its own.
+
+## One backend
+
+Ethan chose one Supabase project for all apps, on free plans. What that means:
+
+- **One login.** The same email is the same user in every app, and deleting the account deletes it everywhere. Deleting only one app's data would need a list of which apps each person uses. Nothing needs that yet.
+- **Push tokens** record their app, because each app sends through its own Firebase project.
+- **Emails** name the app that asked for them, such as `Stretch <stretch@apps.eneff.com>`. The sign-in code email is shared and names no app.
+- **Updates** use one Hot Updater setup, with a separate channel for each app.
+- **PostHog** also uses one project, because its free plan allows one. Events carry the app's bundle ID.
 
 ## Replacing a vendor
 

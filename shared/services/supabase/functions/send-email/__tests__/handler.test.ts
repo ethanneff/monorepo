@@ -9,10 +9,9 @@ const setup = (status = 200) => {
   const handle = (body: unknown, user: { email?: string; id: string }) =>
     handleSendEmail({
       apiKey: 're_1',
-      appName: 'Stretch',
       body,
+      domain: 'apps.example.com',
       fetch: send,
-      from: 'Stretch <hello@example.com>',
       user,
     });
   return { handle, send };
@@ -27,7 +26,7 @@ describe('handleSendEmail', () => {
     const { handle, send } = setup();
 
     const response = await handle(
-      { template: 'welcome', to: 'other@x.com' },
+      { app: 'stretch', template: 'welcome', to: 'other@x.com' },
       user,
     );
     const [url, request] = send.mock.lastCall ?? [];
@@ -35,22 +34,22 @@ describe('handleSendEmail', () => {
     expect(response.status).toBe(200);
     expect(url).toBe('https://api.resend.com/emails');
     expect(JSON.parse(request?.body as string)).toMatchObject({
-      from: 'Stretch <hello@example.com>',
+      from: 'Stretch <stretch@apps.example.com>',
       subject: 'Welcome to Stretch',
       to: 'a@b.c',
     });
   });
 
-  it('sends each template at most once a day per user', async () => {
+  it('sends each template at most once a day per user and app', async () => {
     expect.assertions(1);
 
     const { handle, send } = setup();
 
-    await handle({ template: 'welcome' }, user);
+    await handle({ app: 'stretch', template: 'welcome' }, user);
 
     expect(send.mock.lastCall?.[1]?.headers).toMatchObject({
       Authorization: 'Bearer re_1',
-      'Idempotency-Key': 'welcome/1',
+      'Idempotency-Key': 'stretch/welcome/1',
     });
   });
 
@@ -58,9 +57,11 @@ describe('handleSendEmail', () => {
     null,
     'welcome',
     {},
-    { template: 'nope' },
-    { template: 'constructor' },
-  ])('rejects an unknown template: %j', async (body) => {
+    { app: 'stretch', template: 'nope' },
+    { app: 'stretch', template: 'constructor' },
+    { template: 'welcome' },
+    { app: 'nope', template: 'welcome' },
+  ])('rejects an unknown app or template: %j', async (body) => {
     expect.assertions(2);
 
     const { handle, send } = setup();
@@ -76,7 +77,10 @@ describe('handleSendEmail', () => {
 
     const { handle, send } = setup();
 
-    const response = await handle({ template: 'welcome' }, { id: '1' });
+    const response = await handle(
+      { app: 'stretch', template: 'welcome' },
+      { id: '1' },
+    );
 
     expect(response.status).toBe(400);
     expect(send).not.toHaveBeenCalled();
@@ -87,7 +91,10 @@ describe('handleSendEmail', () => {
 
     const { handle } = setup(422);
 
-    const response = await handle({ template: 'welcome' }, user);
+    const response = await handle(
+      { app: 'stretch', template: 'welcome' },
+      user,
+    );
 
     expect(response.status).toBe(502);
     await expect(response.text()).resolves.not.toContain('secret detail');

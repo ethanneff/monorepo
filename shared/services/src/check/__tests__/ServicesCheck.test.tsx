@@ -82,7 +82,7 @@ describe('servicesCheck', () => {
 
     expect(calls).not.toContain('auth.deleteAccount');
 
-    await press('Really delete account');
+    await press('Really delete my account in every app');
 
     expect(calls).toContain('auth.deleteAccount');
   });

@@ -26,6 +26,8 @@ const hasPremium = await services.purchases.hasAccess('premium');
 - Add new event, entitlement and email names to the app's `src/services.types.ts`.
 - Analytics and errors never throw. Handle rejections from `auth`, `purchases`, `push`, `email`, `reminders` and `updates`.
 - Database queries are not here. Put them in the app's `src/data`, using the client from `src/data/client.ts`.
+- The apps share one Supabase project, so a person has one login for all of them. `auth.deleteAccount()` deletes that login and its data in **every** app. The app's screen must say so.
+- Start an app's own table names with the app's name, such as `stretch_challenges`.
 - Never put private content, such as a journal entry, in event properties or error context.
 
 ## Add services to an app
@@ -37,20 +39,27 @@ Use `apps/mobile-stretch` as the example.
    - `app.config.ts`, `metro.config.js`, `tsconfig.json`, `.env.example`
    - `src/config.ts`, `src/services.ts`, `src/services.types.ts`, `src/services.web.ts`, `src/data/client.ts`
    - `src/navigation/screens/Services.tsx`
-   - `supabase/migrations`
    - `src/__tests__/appConfig.test.ts`
-3. **Update `app.json`** with the service plugins, the two `googleServicesFile` paths and the push entitlement. Call `services.start()` in `index.tsx`. Show the Services screen only outside production. If the app hides its headers, copy the screen from Legacy, which clears the status bar.
-4. **Create the vendor projects.** Each app gets its own Firebase and Supabase projects. Save `google-services.json` and `GoogleService-Info.plist` in the app folder. Native builds fail without them.
-5. **Fill in `.env.local`** from `.env.example`. These values ship inside the app, so use public keys only.
-6. **Set up Supabase:**
-   - Run the app's migrations with `supabase db push`.
-   - Deploy both functions: `supabase functions deploy --workdir shared/services --project-ref <project>`.
-   - Set the `RESEND_API_KEY`, `EMAIL_FROM` and `APP_NAME` function secrets.
-   - Set Resend as the SMTP provider, and show `{{ .Token }}` in the sign-in email.
-   - Turn on asymmetric JWT signing keys, or the functions reject every user.
-7. **Set up Hot Updater.** Remove `expo-updates` first, then run `pnpm exec hot-updater init` in the app folder. Choose Expo, Supabase and the fingerprint strategy.
+3. **Name the app.** Set `APP` in `src/services.ts` and add it to `supabase/functions/send-email/apps.ts` in this package. In `app.json`, set the Hot Updater channel to `<app>-production`. The channel is what keeps one app's updates away from another.
+4. **Update `app.json`** with the service plugins, the two `googleServicesFile` paths and the push entitlement. Call `services.start()` in `index.tsx`. Show the Services screen only outside production. If the app hides its headers, copy the screen from Legacy, which clears the status bar.
+5. **Create the vendor projects.** Each app gets its own Firebase, Sentry and RevenueCat projects. Every app uses the same Supabase, PostHog, Hot Updater and Resend. Save `google-services.json` and `GoogleService-Info.plist` in the app folder. Native builds fail without them.
+6. **Fill in `.env.local`** from `.env.example`. Copy the PostHog, Supabase and Hot Updater values from another app. These values ship inside the app, so use public keys only.
+7. **Set up Hot Updater.** Remove `expo-updates` first, then run `pnpm exec hot-updater init` in the app folder. Choose Expo, the shared Supabase project and the fingerprint strategy. Publish with `--channel <app>-production`.
 8. **Set up purchases.** Add the In-App Purchase capability in Xcode. On Android, RevenueCat recommends the `singleTop` launch mode, because the default can cancel a purchase while someone verifies a payment in another app.
 9. **Check it on a phone** with a release build and the app's "Check services" button. It is hidden when `EXPO_PUBLIC_ENVIRONMENT` is `production`.
+
+## The shared backend
+
+Set this up once. All three apps use the same project, which fits Supabase's free plan. Free projects pause after a week without use.
+
+Run these from the repo root:
+
+- **Migrations:** `supabase db push --workdir shared/services`. Hot Updater adds its own migrations to the same project. If the push says remote migrations are missing here, run `supabase migration fetch --workdir shared/services` first.
+- **Functions:** `supabase functions deploy --workdir shared/services --project-ref <project>`. Set the `RESEND_API_KEY` and `EMAIL_DOMAIN` secrets. Each app sends from `<app>@<EMAIL_DOMAIN>`.
+- **Sign-in email:** set Resend as the SMTP provider, and show `{{ .Token }}`. Every app sends this same email, so don't name one app in it.
+- **JWT signing keys:** use asymmetric keys, or the functions reject every user.
+
+In PostHog, filter by the `App namespace` property to see one app.
 
 ## Replace a vendor
 

@@ -58,7 +58,7 @@
       [
         "@hot-updater/expo",
         {
-          "channel": "production"
+          "channel": "legacy-production"
         }
       ]
     ],

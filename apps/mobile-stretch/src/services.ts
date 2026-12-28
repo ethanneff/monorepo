@@ -26,6 +26,9 @@ const {
   sentryDsn,
 } = config;
 
+/** This app's name in the backend that every app shares. */
+const APP = 'stretch';
+
 /** The only place this app names its vendors. A vendor without a key is off. */
 export const services = createServices<ServiceNames>({
   analytics: [
@@ -33,7 +36,7 @@ export const services = createServices<ServiceNames>({
     ...(posthogKey ? [posthog({ key: posthogKey })] : []),
   ],
   auth: supabase && supabaseAuth(supabase),
-  email: supabase && supabaseEmail(supabase),
+  email: supabase && supabaseEmail(supabase, APP),
   errors: [
     crashlytics(),
     ...(sentryDsn ? [sentry({ dsn: sentryDsn, environment })] : []),
@@ -45,7 +48,7 @@ export const services = createServices<ServiceNames>({
           iosKey: revenuecatIosKey,
         })
       : undefined,
-  push: supabase && messaging(supabasePushTokens(supabase)),
+  push: supabase && messaging(supabasePushTokens(supabase, APP)),
   reminders: expoNotifications(),
   updates:
     hotUpdaterKey && hotUpdaterUrl

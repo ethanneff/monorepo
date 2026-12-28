@@ -5,10 +5,9 @@ export default {
   fetch: withSupabase({ auth: 'user' }, async (request, { userClaims }) =>
     handleSendEmail({
       apiKey: Deno.env.get('RESEND_API_KEY') ?? '',
-      appName: Deno.env.get('APP_NAME') ?? '',
       body: await request.json().catch(() => null),
+      domain: Deno.env.get('EMAIL_DOMAIN') ?? '',
       fetch,
-      from: Deno.env.get('EMAIL_FROM') ?? '',
       user: { email: userClaims?.email, id: userClaims?.id ?? '' },
     }),
   ),

@@ -220,15 +220,15 @@ describe('supabaseAuth', () => {
 });
 
 describe('supabaseEmail', () => {
-  it('sends only the template name', async () => {
+  it('sends only the app and template names', async () => {
     expect.assertions(1);
 
     const { client, functions } = fakeClient();
 
-    await supabaseEmail(client).send('welcome');
+    await supabaseEmail(client, 'stretch').send('welcome');
 
     expect(functions.invoke).toHaveBeenCalledWith('send-email', {
-      body: { template: 'welcome' },
+      body: { app: 'stretch', template: 'welcome' },
     });
   });
 
@@ -238,7 +238,9 @@ describe('supabaseEmail', () => {
     const { client, functions } = fakeClient();
     functions.invoke.mockResolvedValue({ error: failure });
 
-    await expect(supabaseEmail(client).send('welcome')).rejects.toBe(failure);
+    await expect(supabaseEmail(client, 'stretch').send('welcome')).rejects.toBe(
+      failure,
+    );
   });
 });
 
@@ -247,13 +249,13 @@ describe('supabasePushTokens', () => {
     expect.assertions(1);
 
     const { client, rpc } = fakeClient();
-    const tokens = supabasePushTokens(client);
+    const tokens = supabasePushTokens(client, 'stretch');
 
     await tokens.saveToken('token-1');
     await tokens.removeToken('token-1');
 
     expect(rpc.mock.calls).toStrictEqual([
-      ['save_push_token', { new_token: 'token-1' }],
+      ['save_push_token', { app_id: 'stretch', new_token: 'token-1' }],
       ['remove_push_token', { old_token: 'token-1' }],
     ]);
   });
@@ -265,7 +267,7 @@ describe('supabasePushTokens', () => {
     rpc.mockResolvedValue({ error: { code: '42501', message: 'denied' } });
 
     await expect(
-      supabasePushTokens(client).saveToken('token-1'),
+      supabasePushTokens(client, 'stretch').saveToken('token-1'),
     ).rejects.toThrow('denied');
   });
 });
