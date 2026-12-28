@@ -123,4 +123,33 @@ export const createEntryActions =
         state.drafts[id] = text;
       });
     },
+    saveNote: (id, text) => {
+      const entry = findEntry(get(), id);
+
+      if (entry?.status !== 'done' || entry.deletedAt !== undefined) {
+        return 'missing';
+      }
+
+      set((state) => {
+        Object.assign(state.entries[id], {
+          note: text.trim() === '' ? undefined : text,
+          updatedAt: getNextTime(entry.updatedAt),
+        });
+        Reflect.deleteProperty(state.drafts, id);
+      });
+
+      if (!isSaved()) {
+        set((state) => {
+          state.drafts[id] = text;
+          state.entries[id] = entry;
+        });
+
+        return 'notSaved';
+      }
+
+      // Saves take turns between two files. The older one still has the old note.
+      set({});
+
+      return 'done';
+    },
   });

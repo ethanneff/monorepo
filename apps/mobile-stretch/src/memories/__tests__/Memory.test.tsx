@@ -30,6 +30,7 @@ import { type Entry } from '@/types';
 import { setTextSize } from '@/ui/testing';
 import { MemoryScreen } from '../Memory';
 
+const device = jest.requireMock<{ isDevice: boolean }>('expo-device');
 const alert = jest.spyOn(Alert, 'alert');
 const user = userEvent.setup({
   advanceTimers: (delay) => {
@@ -81,6 +82,7 @@ describe('memory', () => {
   });
 
   afterEach(() => {
+    jest.replaceProperty(device, 'isDevice', true);
     jest.useRealTimers();
   });
 
@@ -88,7 +90,7 @@ describe('memory', () => {
     await open({ longer: 4, note: 'Pink sky' });
 
     expect(
-      screen.getByRole('header', { name: /^Tuesday, December\s22$/v }),
+      screen.getByRole('header', { name: /^Tuesday, December\s22$/u }),
     ).toBeTruthy();
     expect(screen.getByText('Pink sky')).toBeTruthy();
     expect(screen.getByLabelText('Mindful, Felt a bit longer')).toBeTruthy();
@@ -105,6 +107,34 @@ describe('memory', () => {
 
     expect(getEntry().note).toBe('Pink sky, then rain');
     expect(screen.getByText('Pink sky, then rain')).toBeTruthy();
+  });
+
+  it('says when the phone could not save the note, and keeps the words', async () => {
+    await open();
+    await press('Edit note');
+    await fireEvent.changeText(
+      screen.getByLabelText('Your note'),
+      'Pink sky, then rain',
+    );
+
+    const { actions } = useStretch.getState();
+
+    useStretch.setState({
+      actions: { ...actions, saveNote: () => 'notSaved' },
+    });
+    await press('Save note');
+    useStretch.setState({ actions });
+
+    expect(
+      screen.getByRole('alert', {
+        name: 'Your phone couldn’t save this. Everything you wrote is still here.',
+      }),
+    ).toBeTruthy();
+    expect(screen.getByDisplayValue('Pink sky, then rain')).toBeTruthy();
+
+    await press('Try again');
+
+    expect(getEntry().note).toBe('Pink sky, then rain');
   });
 
   it('comes back to words that were not saved', async () => {
@@ -171,6 +201,20 @@ describe('memory', () => {
 
     expect(launchCameraAsync).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Open Settings' })).toBeTruthy();
+  });
+
+  it('never opens a camera that is not there, which would close the app', async () => {
+    jest.replaceProperty(device, 'isDevice', false);
+    await open();
+    await press('Take a photo');
+
+    expect(requestCameraPermissionsAsync).not.toHaveBeenCalled();
+    expect(launchCameraAsync).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(
+        'The camera didn’t open. You can choose a photo instead.',
+      ),
+    ).toBeTruthy();
   });
 
   it('says when a photo could not be kept', async () => {

@@ -14,13 +14,10 @@ const findMemory = (id: string): Entry | undefined => {
     : undefined;
 };
 
-const change = (
-  { id, updatedAt }: Entry,
-  changes: Pick<Entry, 'note'> | Pick<Entry, 'photo'>,
-): void => {
+const setPhoto = ({ id, updatedAt }: Entry, photo?: string): void => {
   useStretch.setState((state) => {
     Object.assign(state.entries[id], {
-      ...changes,
+      photo,
       updatedAt: getNextTime(updatedAt),
     });
   });
@@ -39,20 +36,6 @@ export const discardDraft = (id: string): void => {
   useStretch.setState((state) => {
     Reflect.deleteProperty(state.drafts, id);
   });
-};
-
-export const saveNote = (id: string, text: string): void => {
-  const memory = findMemory(id);
-
-  discardDraft(id);
-
-  if (!memory) {
-    return;
-  }
-
-  change(memory, { note: text.trim() === '' ? undefined : text });
-  // Saves take turns between two files. The older one still has the old note.
-  useStretch.setState({});
 };
 
 const deletePhoto = (name: string): void => {
@@ -81,7 +64,7 @@ export const addPhoto = (id: string, uri: string): 'done' | 'failed' => {
     return 'failed';
   }
 
-  change(memory, { photo: copy.value });
+  setPhoto(memory, copy.value);
 
   if (memory.photo) {
     deletePhoto(memory.photo);
@@ -97,7 +80,7 @@ export const dropPhoto = (id: string): void => {
     return;
   }
 
-  change(memory, { photo: undefined });
+  setPhoto(memory);
   deletePhoto(memory.photo);
 };
 

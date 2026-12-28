@@ -11,6 +11,7 @@ jest.mock('@/services', () => {
         cancel: answer(),
         cancelAll: answer(),
         getPermission: answer('granted'),
+        onOpen: () => () => undefined,
         setDaily: answer('granted'),
         setOnce: answer('granted'),
       },
@@ -46,6 +47,7 @@ jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn(() => Promise.resolve(true)),
 }));
 jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
+jest.mock('expo-device', () => ({ isDevice: true }));
 jest.mock('expo-image-picker', () => ({
   launchCameraAsync: jest.fn(() =>
     Promise.resolve({ assets: null, canceled: true }),

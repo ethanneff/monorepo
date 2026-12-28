@@ -16,8 +16,8 @@ import { selectDone } from '../../store/selectors';
 import { useStretch } from '../../store/store';
 import { at } from '../../store/testing';
 import { runScenario } from '../../testing/scenarios';
+import { ask } from '../../ui/ask';
 import { getStyles, setTextSize } from '../../ui/testing';
-import { askBeforeLosing } from '../askBeforeLosing';
 import { getSpoken, getTodayEntry, openApp, press, settle } from '../testing';
 
 jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
@@ -32,11 +32,11 @@ jest.mock('../../reminders', () => ({
   refreshReminders: jest.fn(() => Promise.resolve()),
 }));
 
-jest.mock('../askBeforeLosing', () => ({ askBeforeLosing: jest.fn() }));
+jest.mock('../../ui/ask', () => ({ ask: jest.fn() }));
 
 const lose = async () => {
   await act(() => {
-    jest.mocked(askBeforeLosing).mock.lastCall?.[0].onLose();
+    jest.mocked(ask).mock.lastCall?.[0].onConfirm();
   });
   await settle();
 };

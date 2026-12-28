@@ -12,6 +12,7 @@ import { useAppNavigation } from '@/navigation/routes';
 import { storeName } from '@/plus/storeName';
 import { services } from '@/services';
 import { ActionButton } from '@/ui/ActionButton';
+import { ask } from '@/ui/ask';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
@@ -75,20 +76,15 @@ export const DeleteAccountScreen = () => {
   }, [hasAccount, navigation, place]);
 
   const handleDelete = useCallback(() => {
-    Alert.alert(
-      'Delete everything for good?',
-      'Nobody can bring it back, and that includes us.',
-      [
-        { style: 'cancel', text: 'Keep it' },
-        {
-          onPress: () => {
-            void remove();
-          },
-          style: 'destructive',
-          text: 'Delete',
-        },
-      ],
-    );
+    ask({
+      action: 'Delete',
+      detail: 'Nobody can bring it back, and that includes us.',
+      keep: 'Keep it',
+      onConfirm: () => {
+        void remove();
+      },
+      title: 'Delete everything for good?',
+    });
   }, [remove]);
 
   return (

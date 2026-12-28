@@ -1,10 +1,12 @@
 import { Fragment, useCallback, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
+import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
+import { ask } from '@/ui/ask';
+import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
-import { ask } from './ask';
-import { discardDraft, saveDraft, saveNote } from './editMemory';
+import { discardDraft, saveDraft } from './editMemory';
 import { NoteField } from './NoteField';
 
 type Properties = {
@@ -17,6 +19,7 @@ type Properties = {
 export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
   const { id, note = '' } = entry;
   const [text, setText] = useState(draft ?? note);
+  const [hasFailed, setHasFailed] = useState(false);
 
   const handleChange = useCallback(
     (value: string) => {
@@ -27,7 +30,12 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
   );
 
   const handleSave = useCallback(() => {
-    saveNote(id, text);
+    if (useStretch.getState().actions.saveNote(id, text) === 'notSaved') {
+      setHasFailed(true);
+
+      return;
+    }
+
     AccessibilityInfo.announceForAccessibility('Note saved');
     onClose();
   }, [id, onClose, text]);
@@ -55,9 +63,15 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
     <Page
       footer={
         <Fragment>
+          {hasFailed ? (
+            <Notice
+              text="Your phone couldn’t save this. Everything you wrote is still here."
+              tone="error"
+            />
+          ) : null}
           <ActionButton
             onPress={handleSave}
-            title="Save note"
+            title={hasFailed ? 'Try again' : 'Save note'}
           />
           <ActionButton
             kind="quiet"

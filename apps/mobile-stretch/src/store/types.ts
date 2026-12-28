@@ -30,6 +30,11 @@ export type EntryActions = {
   /** Deletes a memory with its note and photo. Its day still counts as used. */
   removeEntry: (id: string) => void;
   saveDraft: (id: string, text: string) => void;
+  /**
+  Changes the note of a memory. After `notSaved` the memory is as it was, and the
+  new words are its draft.
+  */
+  saveNote: (id: string, text: string) => 'done' | 'missing' | 'notSaved';
 };
 
 export type OnboardingStep =

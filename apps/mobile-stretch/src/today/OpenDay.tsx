@@ -10,10 +10,10 @@ import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
 import { Announcement } from '@/ui/Announcement';
+import { ask } from '@/ui/ask';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { Words } from '@/ui/Words';
-import { askBeforeLosing } from './askBeforeLosing';
 import { ChallengePanel } from './ChallengePanel';
 import { getJourneyLine } from './getJourneyLine';
 import { type Moment } from './getMoment';
@@ -74,13 +74,13 @@ export const OpenDay = ({
       const result = actions.swap(id, isPlus, { discardDraft });
 
       if (result === 'hasDraft') {
-        askBeforeLosing({
+        ask({
+          action: 'Swap and delete the note',
+          detail: 'You started a note about it. Swapping deletes the note.',
           keep: 'Keep this one',
-          lose: 'Swap and delete the note',
-          onLose: () => {
+          onConfirm: () => {
             swap(true);
           },
-          text: 'You started a note about it. Swapping deletes the note.',
           title: 'Swap this challenge?',
         });
       }

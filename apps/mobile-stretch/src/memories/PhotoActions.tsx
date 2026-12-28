@@ -2,9 +2,9 @@ import { View } from '@shared/components';
 import { Fragment, useCallback, useRef, useState } from 'react';
 import { AccessibilityInfo, Linking } from 'react-native';
 import { type Entry } from '@/types';
+import { ask } from '@/ui/ask';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
-import { ask } from './ask';
 import { addPhoto, dropPhoto } from './editMemory';
 import { type PhotoSource, pickPhoto } from './pickPhoto';
 

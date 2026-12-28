@@ -5,10 +5,10 @@ import { getChallenge } from '@/challenges/library';
 import { useAppNavigation } from '@/navigation/routes';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
+import { ask } from '@/ui/ask';
 import { formatDay } from '@/ui/formatDay';
 import { TextAction } from '@/ui/TextAction';
 import { Words } from '@/ui/Words';
-import { askBeforeLosing } from './askBeforeLosing';
 
 type Properties = {
   readonly entry: Entry;
@@ -33,14 +33,14 @@ export const LeftOpenCard = ({ entry, hasDraft, onLetGo }: Properties) => {
       return;
     }
 
-    askBeforeLosing({
+    ask({
+      action: 'Delete the note',
+      detail: 'It was never saved as a memory.',
       keep: 'Keep it',
-      lose: 'Delete the note',
-      onLose: () => {
+      onConfirm: () => {
         useStretch.getState().actions.saveDraft(id, '');
         onLetGo(id);
       },
-      text: 'It was never saved as a memory.',
       title: 'Delete this note?',
     });
   }, [hasDraft, id, onLetGo]);

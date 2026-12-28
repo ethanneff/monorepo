@@ -10,7 +10,6 @@ import {
   discardDraft,
   dropPhoto,
   saveDraft,
-  saveNote,
 } from '../editMemory';
 
 const picked = 'file:///phone/picked.png';
@@ -29,21 +28,6 @@ describe('editing a memory', () => {
     clearPhotos();
     new File(picked).writeSync('picture');
     setEntry('Old words');
-  });
-
-  it('keeps the new note, and counts as the newest change', () => {
-    saveDraft('a', 'New words');
-    saveNote('a', 'New words');
-
-    expect(getEntry()).toMatchObject({ note: 'New words', status: 'done' });
-    expect(getEntry().updatedAt).toBeGreaterThan(5);
-    expect(useStretch.getState().drafts).toStrictEqual({});
-  });
-
-  it('has no note when only spaces are left', () => {
-    saveNote('a', ' \n ');
-
-    expect(getEntry().note).toBeUndefined();
   });
 
   it('keeps unsaved words apart from the note until they are saved', () => {
@@ -91,7 +75,7 @@ describe('editing a memory', () => {
 
     const deleted = getEntry();
 
-    saveNote('a', 'Too late');
+    useStretch.getState().actions.saveNote('a', 'Too late');
     saveDraft('a', 'Too late');
 
     expect(addPhoto('a', picked)).toBe('failed');

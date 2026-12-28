@@ -1,3 +1,4 @@
+import { isDevice } from 'expo-device';
 import {
   type ImagePickerOptions,
   launchCameraAsync,
@@ -15,6 +16,9 @@ const options: ImagePickerOptions = { mediaTypes: ['images'], quality: 0.8 };
 
 /** Asks for the camera only when someone chose it. A status that is a source means it didn't open. */
 export const pickPhoto = async (source: PhotoSource): Promise<Picked> => {
+  // A simulator has no camera, and asking for one closes the app.
+  if (source === 'camera' && !isDevice) return { status: 'camera' };
+
   try {
     if (source === 'camera') {
       const { granted } = await requestCameraPermissionsAsync();
