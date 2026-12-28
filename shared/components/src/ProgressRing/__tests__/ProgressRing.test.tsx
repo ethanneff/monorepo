@@ -98,6 +98,23 @@ describe('progressRing', () => {
     expect(getTurns()).toStrictEqual(turns);
   });
 
+  it('reads no percent while there is nothing to measure', async () => {
+    await render(<ProgressRing accessibilityLabel="Time Expansion Meter" />);
+
+    expect(
+      screen.getByRole('progressbar').props.accessibilityValue,
+    ).toBeUndefined();
+    expect(getTurns()).toStrictEqual([-180, 0]);
+  });
+
+  it('is done moving after 400 ms', async () => {
+    const { change } = await renderRing(0);
+    await change(0.5);
+    await advance(400);
+
+    expect(getTurns()).toStrictEqual([0, 0]);
+  });
+
   it('moves to a new value over time', async () => {
     const { change } = await renderRing(0);
     await change(0.5);

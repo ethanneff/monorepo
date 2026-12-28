@@ -14,7 +14,7 @@ type HalfProperties = {
   readonly thickness: number;
 };
 
-const DURATION_MS = 800;
+const DURATION_MS = 360;
 
 /**
 Half a ring that turns into view from behind the other half. It is a whole ring
@@ -78,8 +78,8 @@ type ProgressRingProperties = {
   readonly size?: number;
   readonly thickness?: number;
   readonly trackColor?: string;
-  /** From 0 to 1. */
-  readonly value: number;
+  /** From 0 to 1, or nothing while there is nothing to measure. */
+  readonly value?: number;
 };
 
 // eslint-disable-next-line react/no-multi-comp
@@ -95,7 +95,7 @@ export const ProgressRing = ({
   const { colors } = useTheme();
   const color = givenColor ?? colors.primary;
   const isReduced = useReducedMotion();
-  const clamped = Math.min(1, Math.max(0, value));
+  const clamped = Math.min(1, Math.max(0, value ?? 0));
   // eslint-disable-next-line react/hook-use-state
   const [progress] = useState(() => new Animated.Value(clamped));
   const isDrawnRef = useRef(false);
@@ -120,7 +120,11 @@ export const ProgressRing = ({
     <View
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="progressbar"
-      accessibilityValue={{ max: 100, min: 0, now: Math.round(clamped * 100) }}
+      accessibilityValue={
+        value === undefined
+          ? undefined
+          : { max: 100, min: 0, now: Math.round(clamped * 100) }
+      }
       accessible
       alignItems="center"
       height={size}
