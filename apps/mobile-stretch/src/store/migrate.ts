@@ -39,6 +39,16 @@ const checks: Record<
   Exclude<keyof StretchState, 'drafts' | 'entries' | 'paces' | 'version'>,
   Check
 > = {
+  access: isShaped({
+    checkedAt: isTime,
+    subscription: isShaped({
+      endsAt: isMaybe(isTime),
+      isActive: isFlag,
+      isTrial: isFlag,
+      packageId: isMaybe(isText),
+      willRenew: isFlag,
+    }),
+  }),
   choices: isShaped({
     comfort: isOneOf(1, 2, 3),
     exclusions: isTexts,

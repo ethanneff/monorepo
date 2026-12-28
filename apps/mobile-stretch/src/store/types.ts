@@ -1,3 +1,4 @@
+import { type Subscription } from '@shared/services';
 import { type StateCreator } from 'zustand';
 import { type Choices } from '@/challenges/types';
 import { type Entry, type Rating } from '@/types';
@@ -77,6 +78,8 @@ export type StartActions = {
 };
 
 export type StretchState = {
+  /** What the store last said about Stretch+, and when. */
+  access?: { checkedAt: number; subscription: Subscription };
   choices: Choices;
   drafts: Record<string, string>;
   entries: Record<string, Entry>;

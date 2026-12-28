@@ -26,6 +26,22 @@ const {
   sentryDsn,
 } = config;
 
+// Metro leaves out a `require` that can never run, but only when the check is
+// written out here in full. `pnpm check:bundle` proves it.
+const testStore =
+  (process.env.EXPO_PUBLIC_ENVIRONMENT ?? __DEV__) &&
+  process.env.EXPO_PUBLIC_ENVIRONMENT !== 'production'
+    ? (require('@/testing/purchases') as typeof import('@/testing/purchases'))
+    : undefined;
+
+const realStore =
+  revenuecatAndroidKey && revenuecatIosKey
+    ? revenuecat({
+        androidKey: revenuecatAndroidKey,
+        iosKey: revenuecatIosKey,
+      })
+    : undefined;
+
 /** This app's name in the backend that every app shares. */
 const APP = 'stretch';
 
@@ -41,13 +57,7 @@ export const services = createServices<ServiceNames>({
     crashlytics(),
     ...(sentryDsn ? [sentry({ dsn: sentryDsn, environment })] : []),
   ],
-  purchases:
-    revenuecatAndroidKey && revenuecatIosKey
-      ? revenuecat({
-          androidKey: revenuecatAndroidKey,
-          iosKey: revenuecatIosKey,
-        })
-      : undefined,
+  purchases: testStore ? testStore.switchStores(realStore) : realStore,
   push: supabase && messaging(supabasePushTokens(supabase, APP)),
   reminders: expoNotifications(),
   updates:

@@ -1,5 +1,22 @@
+import { useTheme } from '@shared/components';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Navigation } from './navigation';
+import { start } from './start';
 
 export const App = () => {
-  return <Navigation />;
+  const { theme } = useTheme();
+
+  useEffect(() => start(), []);
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <KeyboardProvider>
+        <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+        <Navigation />
+      </KeyboardProvider>
+    </GestureHandlerRootView>
+  );
 };

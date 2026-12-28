@@ -1,0 +1,32 @@
+export type ScenarioName =
+  | 'clock'
+  | 'day1'
+  | 'day2'
+  | 'day7'
+  | 'day14'
+  | 'day30'
+  | 'missedWeek'
+  | 'new'
+  | 'realStore'
+  | 'year'
+  | StandIn;
+
+export type ScenarioOptions = {
+  /** Moves the clock, by the calendar. */
+  days?: number;
+  hours?: number;
+  /** What the store says, on top of a day. */
+  store?: StandIn;
+};
+
+/** What the stand-in store says about this person, or does to them. */
+export type StandIn =
+  | 'cancelled'
+  | 'expired'
+  | 'failing'
+  | 'free'
+  | 'offline'
+  | 'plus'
+  | 'refunded'
+  | 'trial'
+  | 'trialUsed';
