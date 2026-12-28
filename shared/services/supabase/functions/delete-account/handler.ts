@@ -4,6 +4,8 @@ import { fail, getText } from '../_shared/http.ts';
 type Input = {
   body: unknown;
   deleteUser: (id: string) => Promise<{ error: unknown }>;
+  /** Asks the vendors to delete the person too. Nothing here waits for them. */
+  forgetPerson: (app: string, id: string) => void;
   /** Deletes the user's data in one app. `data` is true while another app needs the login. */
   leaveApp: (app: string) => Promise<{ data: unknown; error: unknown }>;
   userId: string | undefined;
@@ -13,6 +15,7 @@ type Input = {
 export const handleDeleteAccount = async ({
   body,
   deleteUser,
+  forgetPerson,
   leaveApp,
   userId,
 }: Input) => {
@@ -25,6 +28,7 @@ export const handleDeleteAccount = async ({
     console.error('Leaving the app failed', leaveError);
     return fail(500, 'The account could not be deleted');
   }
+  forgetPerson(app, userId);
   if (isLoginNeeded) return Response.json({ deleted: true });
 
   const { error } = await deleteUser(userId);

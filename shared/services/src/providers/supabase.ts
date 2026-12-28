@@ -13,6 +13,32 @@ type Options = { key: string; url: string };
 
 const SESSION_KEY = 'session';
 
+/** Long enough for a slow connection, and short enough to try again. */
+const LIMIT_MS = 30_000;
+
+/**
+Ends a request that gets no answer. Android waits for one without a limit, and
+every later request would wait behind it.
+*/
+const fetchInTime: typeof fetch = async (input, init) => {
+  const limit = new AbortController();
+  const stop = () => {
+    limit.abort();
+  };
+
+  init?.signal?.addEventListener('abort', stop);
+
+  const late = new Promise<never>((_resolve, reject) => {
+    // It runs on after the answer came, because the rest can still be on its way.
+    setTimeout(() => {
+      stop();
+      reject(new TypeError('Network request timed out'));
+    }, LIMIT_MS);
+  });
+
+  return Promise.race([fetch(input, { ...init, signal: limit.signal }), late]);
+};
+
 const createStorage = () => {
   const storage = createMMKV({ id: 'supabase-auth' });
   return {
@@ -40,6 +66,7 @@ export const createSupabase = <Database = any>({
       storage: createStorage(),
       storageKey: SESSION_KEY,
     },
+    global: { fetch: fetchInTime },
   });
 
   AppState.addEventListener('change', (state) => {

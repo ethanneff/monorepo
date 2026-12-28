@@ -9,7 +9,12 @@ import { withTimeout } from '../withTimeout';
 import { getEntitlement } from './revenuecat.entitlement';
 import { reach } from './revenuecat.reach';
 
-type Options = { androidKey: string; iosKey: string };
+type Options = {
+  androidKey: string;
+  iosKey: string;
+  /** Whether RevenueCat may know who this is in the statistics. */
+  isLinkedToAnalytics?: boolean;
+};
 
 const APP_STORE_URL = 'https://apps.apple.com/account/subscriptions';
 const PLAY_STORE_URL = 'https://play.google.com/store/account/subscriptions';
@@ -154,6 +159,13 @@ const getManagementUrl = async () => {
   }
 };
 
+/** A bank, a parent, or a cash payment has to say yes first. */
+const isPending = (error: unknown) =>
+  typeof error === 'object' &&
+  error !== null &&
+  'code' in error &&
+  error.code === Purchases.PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR;
+
 const isCancelled = (error: unknown) =>
   typeof error === 'object' &&
   error !== null &&
@@ -163,6 +175,7 @@ const isCancelled = (error: unknown) =>
 export const revenuecat = ({
   androidKey,
   iosKey,
+  isLinkedToAnalytics = true,
 }: Options): PurchasesProvider => ({
   getPackages: async () => {
     const available = await getAvailable();
@@ -226,6 +239,7 @@ export const revenuecat = ({
       return 'purchased';
     } catch (error) {
       if (isCancelled(error)) return 'cancelled';
+      if (isPending(error)) return 'pending';
       throw error;
     }
   },
@@ -237,10 +251,12 @@ export const revenuecat = ({
   restore: async () => {
     await reach(Purchases.restorePurchases());
   },
-  setAnalyticsId: async (id) => {
-    // RevenueCat's PostHog connection reads this name.
-    await Purchases.setAttributes({ $posthogUserId: id });
-  },
+  ...(isLinkedToAnalytics && {
+    setAnalyticsId: async (id) => {
+      // RevenueCat's PostHog connection reads this name.
+      await Purchases.setAttributes({ $posthogUserId: id });
+    },
+  }),
   start: () => {
     Purchases.configure({
       apiKey: Platform.OS === 'ios' ? iosKey : androidKey,

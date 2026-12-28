@@ -5,7 +5,7 @@ Errors, analytics, login, purchases, updates, push, email and reminders for the 
 | Job         | Vendor adapters                             | Calls                                                                                      |
 | ----------- | ------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `errors`    | `crashlytics`, `sentry`                     | `capture`, `testCrash`                                                                     |
-| `analytics` | `firebase-analytics`, `posthog`             | `track`, `screen`, `setEnabled`                                                            |
+| `analytics` | `firebase-analytics`, `posthog`             | `track`, `screen`, `setEnabled`, `forget`                                                  |
 | `auth`      | `supabase`                                  | `sendCode`, `verifyCode`, `onChange`, `signOut`, `deleteAccount`                           |
 | `email`     | `supabase` (a server function calls Resend) | `send`                                                                                     |
 | `purchases` | `revenuecat`                                | `getPackages`, `purchase`, `restore`, `hasAccess`, `getSubscription`, `manage`, `onChange` |
@@ -30,8 +30,10 @@ const hasPremium = await services.purchases.hasAccess('premium');
 - After someone cancels, `getSubscription()` stays `isActive` with `willRenew: false` until `endsAt`. A failed payment also turns `willRenew` off.
 - `hasAccess()` and `getSubscription()` reject when the phone is offline and its saved data can't tell whether a plan renewed. Never treat a rejection as "not subscribed".
 - `purchases` rejects with `OfflineError` when the phone has no connection. Report anything else.
-- Call `analytics.setEnabled(false)` before `services.start()` for someone who opted out, so PostHog is never contacted. A choice made later works too.
-- Purchases are linked to the person in PostHog, with or without an account, until they opt out. RevenueCat's PostHog connection uses the link, which each app's RevenueCat project needs once. See `apps/mobile-stretch/docs/measuring.md`.
+- `purchases.purchase()` answers `pending` when a bank, a parent, or a cash payment has to say yes first. Say that it has started. `onChange` calls back when access arrives.
+- Call `analytics.setEnabled(false)` before `services.start()` for someone who opted out, so PostHog is never contacted. A choice made later works too. See [Start quietly](#start-quietly) for what the vendors send by themselves.
+- Call `analytics.forget()` when someone else may use the phone next. It turns counting off and removes this copy's IDs.
+- Purchases are linked to the person in PostHog, with or without an account, until they opt out. RevenueCat's PostHog connection uses the link. It sends the purchases of people who opted out too, so an app that promises them silence sets `isLinkedToAnalytics: false` and doesn't connect the two.
 - `reminders.setOnce()` rejects a time that has passed. Start related reminder IDs with the same prefix, such as `trial:`, so `cancelAll('trial:')` removes them together.
 - `reminders.getPermission()` never shows the phone's prompt. `unasked` means the prompt can still appear, which on Android includes people who said no once.
 - `reminders.onOpen()` reports each tapped reminder's ID once, including the tap that started the app. Listen as soon as the app can show the page. Tapped pushes are not reported.
@@ -41,6 +43,22 @@ const hasPremium = await services.purchases.hasAccess('premium');
 - `auth.deleteAccount()` deletes this app's data. The login goes too once no app uses it, so the app's screen should say that other apps are not affected.
 - Start an app's own table names with the app's name, such as `stretch_challenges`.
 - Never put private content, such as a journal entry, in event properties or error context.
+
+## Start quietly
+
+Some vendors report each opening of the app by themselves, before the app can ask. An app that counts only people who said yes, like Stretch, turns these off:
+
+| Vendor             | By default                                         | Turn it off with                                                            |
+| ------------------ | -------------------------------------------------- | --------------------------------------------------------------------------- |
+| Firebase Analytics | Counts from the first launch                       | `analytics_auto_collection_enabled: false` in `firebase.json`               |
+| Firebase Messaging | Makes a token and an installation ID at launch     | `messaging_auto_init_enabled: false` in `firebase.json`                     |
+| Firebase Sessions  | Comes with Crashlytics. Reports each opening       | The plugin `@shared/services` in `app.json`                                 |
+| Crashlytics        | Reports carry the account ID                       | `crashlytics({ isAnonymous: true })`                                        |
+| Sentry             | Reports each opening. Reports carry the account ID | `sentry({ isAnonymous: true })`, which also shortens web addresses          |
+| PostHog            | Counts from `start()`                              | `analytics.setEnabled(false)` before it, and `posthog({ canForget: true })` |
+| RevenueCat         | Can be told the person's PostHog ID                | `revenuecat({ isLinkedToAnalytics: false })`                                |
+
+Crashlytics still asks Google for its settings when the app opens, with an installation ID and the phone's model. That can't be turned off without losing reports.
 
 ## Add services to an app
 
@@ -67,7 +85,7 @@ This is already set up. All three apps use the same project, which fits Supabase
 Run these from the repo root:
 
 - **Migrations:** `supabase link --workdir shared/services --project-ref <project>`, then `supabase db push --linked --workdir shared/services`. Hot Updater adds its own migrations to the same project. If the push says remote migrations are missing here, run `supabase migration fetch --workdir shared/services` first.
-- **Functions:** `supabase functions deploy --workdir shared/services --project-ref <project>`. Set the `RESEND_API_KEY` and `EMAIL_DOMAIN` secrets. Each app sends from `<app>@<EMAIL_DOMAIN>`.
+- **Functions:** `supabase functions deploy --workdir shared/services --project-ref <project>`. Set the `RESEND_API_KEY` and `EMAIL_DOMAIN` secrets. Each app sends from `<app>@<EMAIL_DOMAIN>`. Stretch also needs the [secrets for deletion](#deleting-someone-at-the-vendors).
 - **Sign-in email:** set Resend as the SMTP provider, and show `{{ .Token }}`. Every app sends this same email, so don't name one app in it.
 - **JWT signing keys:** use asymmetric keys, or the functions reject every user.
 
@@ -95,6 +113,25 @@ create policy "own rows" on public.stretch_challenges to authenticated
 
 - **When sending pushes,** skip people whose `revoked_at` is set.
 - **Anyone who can sign in can join any app** they aren't blocked from. For an invite-only app, stop `join_app` from adding rows for it and add them yourself. For paid features, check `purchases.hasAccess()`.
+
+### Deleting someone at the vendors
+
+After `delete-account` removes someone's data here, it asks Google Analytics, PostHog, and RevenueCat to delete the person too. It answers the phone first, so a vendor that fails never stops a deletion. It tries each vendor three times, then emails the owner what to delete by hand.
+
+An app opts in through `askingApps` in `supabase/functions/delete-account/vendors.ts`. Only Stretch does. Set these with `supabase secrets set --project-ref <project> NAME=value`:
+
+| Secret                       | What it is                                                                                                                                                      |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DELETION_EMAIL`             | Where to write when a vendor didn't confirm a deletion                                                                                                          |
+| `POSTHOG_DELETION_KEY`       | A [personal API key](https://us.posthog.com/settings/user-api-keys) for the shared project only, with the scope `person:write` only                             |
+| `POSTHOG_PROJECT_ID`         | The number under Settings > Project                                                                                                                             |
+| `STRETCH_REVENUECAT_SECRET`  | A secret API key (V1) of the Stretch project in RevenueCat                                                                                                      |
+| `GOOGLE_DELETION_ACCOUNT`    | The whole JSON key of a Google service account. Turn on the Google Analytics Admin API in its project, and make the account an Editor of the Analytics property |
+| `STRETCH_ANALYTICS_PROPERTY` | The number of Stretch's Google Analytics property, under Admin > Property details                                                                               |
+
+- All apps share one PostHog project, so deleting an account in Stretch also deletes what PostHog counted for that person in the other apps.
+- Someone who still pays gets a new, empty record in RevenueCat the next time the store reports a payment.
+- Crashlytics and Sentry are not asked. Stretch's reports don't say who they are about.
 
 ## Replace a vendor
 

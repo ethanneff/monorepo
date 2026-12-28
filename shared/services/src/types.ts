@@ -1,4 +1,6 @@
 export type AnalyticsProvider = Linked & {
+  /** Stops, and removes what ties this copy of the app to earlier events. */
+  forget?: () => Result;
   /** Who events are counted for, account or not. Nobody after an opt-out. */
   getUserId?: () => Promise<string | undefined>;
   screen: (name: string) => Result;
@@ -65,7 +67,13 @@ export type PurchasesProvider = Linked & {
   manage: () => Promise<void>;
   /** Calls back when purchases may have changed. Returns a function that stops. */
   onChange: (listener: () => void) => () => void;
-  purchase: (packageId: string) => Promise<'cancelled' | 'purchased'>;
+  /**
+  `pending` waits for a bank, a parent, or cash. Say that it has started, not
+  that it failed. `onChange` calls back once it goes through.
+  */
+  purchase: (
+    packageId: string,
+  ) => Promise<'cancelled' | 'pending' | 'purchased'>;
   restore: () => Promise<void>;
   /** Lets the store's own reports, such as renewals, reach the same person. */
   setAnalyticsId?: (id: null | string) => Promise<void>;
@@ -101,6 +109,8 @@ export type RemindersProvider = {
 
 export type Services<N extends Names = Names> = {
   analytics: {
+    /** For the next person on this phone. Off until `setEnabled(true)`. */
+    forget: () => void;
     screen: (name: string) => void;
     setEnabled: (enabled: boolean) => void;
     track: (event: N['event'], properties?: Properties) => void;

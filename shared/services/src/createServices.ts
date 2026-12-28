@@ -145,6 +145,12 @@ export const createServices = <N extends Names = Names>({
 
   return {
     analytics: {
+      forget: () => {
+        runAll(analytics, (provider) =>
+          provider.forget ? provider.forget() : provider.setEnabled(false),
+        );
+        void run(linkPurchases);
+      },
       screen: (name) => {
         runAll(analytics, (provider) => provider.screen(name));
       },

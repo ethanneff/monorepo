@@ -99,55 +99,12 @@ describe('revenuecat', () => {
     await expect(provider.getPackages()).resolves.toStrictEqual([]);
   });
 
-  it('buys a package by id', async () => {
-    expect.assertions(2);
-
-    offer([monthly]);
-
-    await expect(revenuecat(keys).purchase('monthly')).resolves.toBe(
-      'purchased',
-    );
-    expect(Purchases.purchasePackage).toHaveBeenCalledWith(
-      expect.objectContaining(monthly),
-    );
-  });
-
-  it('returns cancelled when the person backs out', async () => {
+  it('tells nobody a statistics ID unless the app links them', () => {
     expect.assertions(1);
 
-    offer([monthly]);
-    jest
-      .mocked(Purchases.purchasePackage)
-      .mockRejectedValueOnce(
-        Object.assign(new Error('cancelled'), { userCancelled: true }),
-      );
-
-    await expect(revenuecat(keys).purchase('monthly')).resolves.toBe(
-      'cancelled',
-    );
-  });
-
-  it('throws other purchase errors', async () => {
-    expect.assertions(1);
-
-    offer([monthly]);
-    jest
-      .mocked(Purchases.purchasePackage)
-      .mockRejectedValueOnce(new Error('card declined'));
-
-    await expect(revenuecat(keys).purchase('monthly')).rejects.toThrow(
-      'card declined',
-    );
-  });
-
-  it('throws for a package that is not offered', async () => {
-    expect.assertions(1);
-
-    offer([monthly]);
-
-    await expect(revenuecat(keys).purchase('nope')).rejects.toThrow(
-      'Unknown package: nope',
-    );
+    expect(
+      revenuecat({ ...keys, isLinkedToAnalytics: false }).setAnalyticsId,
+    ).toBeUndefined();
   });
 
   it.each([

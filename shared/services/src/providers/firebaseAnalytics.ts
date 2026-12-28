@@ -1,6 +1,7 @@
 import {
   getAnalytics,
   logEvent,
+  resetAnalyticsData,
   setAnalyticsCollectionEnabled,
   setUserId,
 } from '@react-native-firebase/analytics';
@@ -20,6 +21,10 @@ const toParameters = (properties: Properties) =>
   );
 
 export const firebaseAnalytics = (): AnalyticsProvider => ({
+  forget: async () => {
+    await setAnalyticsCollectionEnabled(getAnalytics(), false);
+    await resetAnalyticsData(getAnalytics());
+  },
   identify: async ({ id }) => {
     await setUserId(getAnalytics(), id);
   },

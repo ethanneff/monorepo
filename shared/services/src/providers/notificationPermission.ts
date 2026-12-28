@@ -4,6 +4,7 @@ import {
   requestPermissionsAsync,
   setNotificationChannelAsync,
 } from 'expo-notifications';
+import { Platform } from 'react-native';
 
 export const hasNotificationPermission = async () => {
   const { granted } = await getPermissionsAsync();
@@ -17,15 +18,32 @@ export const getNotificationPermission = async () => {
   return canAskAgain ? 'unasked' : 'denied';
 };
 
-export const askNotificationPermission = async (
+/** Android 13 only shows the permission prompt once a channel exists. */
+export const createPermissionRequest = (
   channelId: string,
   channelName: string,
 ) => {
-  // Android 13 only shows the permission prompt once a channel exists.
-  await setNotificationChannelAsync(channelId, {
-    importance: AndroidImportance.DEFAULT,
-    name: channelName,
-  });
-  const { granted } = await requestPermissionsAsync();
-  return granted;
+  let channel: null | Promise<void> = null;
+
+  const createChannel = async () => {
+    try {
+      await setNotificationChannelAsync(channelId, {
+        importance: AndroidImportance.DEFAULT,
+        name: channelName,
+      });
+    } catch (error) {
+      channel = null;
+      throw error;
+    }
+  };
+
+  return async () => {
+    // Other phones have no channels, and warn when asked for one.
+    if (Platform.OS === 'android') {
+      channel ??= createChannel();
+      await channel;
+    }
+    const { granted } = await requestPermissionsAsync();
+    return granted;
+  };
 };

@@ -1,5 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import PostHog from 'posthog-react-native';
+import { createMMKV } from 'react-native-mmkv';
 import { type AnalyticsProvider } from '../../types';
 import { posthog } from '../posthog';
 
@@ -13,6 +14,7 @@ const mockClient = {
   ready: jest.fn(() => Promise.resolve()),
   reset: jest.fn<(keep: string[]) => void>(),
   screen: jest.fn<(name: string) => Promise<void>>(() => Promise.resolve()),
+  setPersistedProperty: jest.fn(),
 };
 
 jest.mock('posthog-react-native', () => ({
@@ -23,6 +25,7 @@ jest.mock('posthog-react-native', () => ({
     InstalledAppBuild: 'installed_app_build',
     InstalledAppVersion: 'installed_app_version',
     OptedOut: 'opted_out',
+    Queue: 'queue',
   },
 }));
 
@@ -168,6 +171,53 @@ describe('posthog', () => {
       await provider.start?.();
 
       expect(mockClient.optIn).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('forget', () => {
+    it('stops, drops what waits, and takes new IDs', async () => {
+      expect.assertions(4);
+
+      const provider = started();
+      await provider.forget?.();
+
+      expect(mockClient.optOut).toHaveBeenCalledTimes(1);
+      expect(mockClient.reset).toHaveBeenCalledWith(['opted_out']);
+      expect(mockClient.setPersistedProperty).toHaveBeenCalledWith(
+        'queue',
+        null,
+      );
+      await expect(getUserId(provider)).resolves.toBeUndefined();
+    });
+
+    it('also forgets what an earlier launch saved, and contacts nobody', async () => {
+      expect.assertions(2);
+
+      const storage = createMMKV({ id: 'posthog' });
+      storage.set('ids', 'old');
+      const provider = posthog({ canForget: true, key: 'phc_1' });
+      await provider.setEnabled(false);
+      await provider.start?.();
+      await provider.forget?.();
+
+      expect(storage.getString('ids')).toBeUndefined();
+      expect(PostHog).not.toHaveBeenCalled();
+    });
+
+    it('saves in its own place only for an app that asks for it', () => {
+      expect.assertions(2);
+
+      started();
+
+      expect(jest.mocked(PostHog).mock.lastCall?.[1]).not.toHaveProperty(
+        'customStorage',
+      );
+
+      void posthog({ canForget: true, key: 'phc_1' }).start?.();
+      const saved = jest.mocked(PostHog).mock.lastCall?.[1]?.customStorage;
+      void saved?.setItem('ids', 'new');
+
+      expect(saved?.getItem('ids')).toBe('new');
     });
   });
 

@@ -10,6 +10,12 @@ jest.mock('@sentry/react-native', () => ({
 
 const options = { dsn: 'https://key@sentry.io/1', environment: 'production' };
 
+const startAnonymous = () => {
+  const provider = sentry({ ...options, isAnonymous: true });
+  void provider.start?.();
+  return { provider, settings: jest.mocked(Sentry.init).mock.lastCall?.[0] };
+};
+
 describe('sentry', () => {
   it('leaves native crashes to crashlytics', () => {
     expect.assertions(1);
@@ -46,5 +52,46 @@ describe('sentry', () => {
     void provider.reset?.();
 
     expect(Sentry.setUser).toHaveBeenLastCalledWith(null);
+  });
+
+  describe('when it is anonymous', () => {
+    it('says nothing until something fails', () => {
+      expect.assertions(1);
+
+      expect(startAnonymous().settings).toStrictEqual({
+        ...options,
+        beforeBreadcrumb: expect.any(Function),
+        enableAutoSessionTracking: false,
+        enableNativeCrashHandling: false,
+        enableNetworkBreadcrumbs: false,
+      });
+    });
+
+    it('never says who it was', () => {
+      expect.assertions(1);
+
+      const { provider } = startAnonymous();
+      void provider.identify?.({ id: '1' });
+      void provider.reset?.();
+
+      expect(Sentry.setUser).not.toHaveBeenCalled();
+    });
+
+    it('keeps only the server of an address, which can hold an account ID', () => {
+      expect.assertions(2);
+
+      const clean = startAnonymous().settings?.beforeBreadcrumb;
+
+      expect(
+        clean?.({
+          category: 'xhr',
+          data: { status_code: 200, url: 'https://api.example.com/v1/1?a=b' },
+        }),
+      ).toStrictEqual({
+        category: 'xhr',
+        data: { status_code: 200, url: 'https://api.example.com' },
+      });
+      expect(clean?.({ message: 'tap' })).toStrictEqual({ message: 'tap' });
+    });
   });
 });

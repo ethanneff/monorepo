@@ -56,6 +56,16 @@ describe('crashlytics', () => {
     expect(setUserId).toHaveBeenLastCalledWith(instance, '');
   });
 
+  it('never says who it was when it is anonymous', async () => {
+    expect.assertions(1);
+
+    const provider = crashlytics({ isAnonymous: true });
+    await provider.identify?.({ id: '1' });
+    await provider.reset?.();
+
+    expect(setUserId).not.toHaveBeenCalled();
+  });
+
   it('forces a native crash for testing', () => {
     expect.assertions(1);
 

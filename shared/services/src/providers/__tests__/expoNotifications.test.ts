@@ -8,6 +8,7 @@ import {
   scheduleNotificationAsync,
   setNotificationChannelAsync,
 } from 'expo-notifications';
+import { Platform } from 'react-native';
 import { expoNotifications } from '../expoNotifications';
 
 jest.mock('expo-notifications', () => ({
@@ -55,9 +56,46 @@ describe('expoNotifications', () => {
     });
   });
 
+  it('creates the android channel once, however many reminders', async () => {
+    expect.assertions(1);
+
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const provider = expoNotifications();
+    await provider.setDaily(reminder);
+    await Promise.all([
+      provider.setDaily(reminder),
+      provider.setOnce(once(Date.now() + 1000)),
+    ]);
+
+    expect(setNotificationChannelAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('tries the android channel again after it failed', async () => {
+    expect.assertions(2);
+
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest
+      .mocked(setNotificationChannelAsync)
+      .mockRejectedValueOnce(new Error('busy'));
+    const provider = expoNotifications();
+
+    await expect(provider.setDaily(reminder)).rejects.toThrow('busy');
+    await expect(provider.setDaily(reminder)).resolves.toBe('granted');
+  });
+
+  it('never asks an iPhone for a channel', async () => {
+    expect.assertions(1);
+
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    await expoNotifications().setDaily(reminder);
+
+    expect(setNotificationChannelAsync).not.toHaveBeenCalled();
+  });
+
   it('creates the android channel before asking permission', async () => {
     expect.assertions(1);
 
+    jest.replaceProperty(Platform, 'OS', 'android');
     const order: string[] = [];
     jest.mocked(setNotificationChannelAsync).mockImplementationOnce(() => {
       order.push('channel');

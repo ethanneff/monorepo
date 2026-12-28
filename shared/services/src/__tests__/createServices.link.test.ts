@@ -117,4 +117,23 @@ describe('link between purchases and analytics', () => {
       calls.filter((call) => call === 'errorsA.capture:Login failed'),
     ).toHaveLength(1);
   });
+
+  it('ends when the next person must not be linked to this one', async () => {
+    expect.assertions(3);
+
+    const { calls, links, services } = linked();
+    services.start();
+    await settle();
+    services.analytics.forget();
+    await settle();
+
+    expect(links).toStrictEqual(['anonymous', null]);
+    // One that has nothing to forget is only turned off.
+    expect(calls).toContain('analyticsA.setEnabled:false');
+
+    services.analytics.setEnabled(true);
+    await settle();
+
+    expect(links.at(-1)).toBe('anonymous');
+  });
 });

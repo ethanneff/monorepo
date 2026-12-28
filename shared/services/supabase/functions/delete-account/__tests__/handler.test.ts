@@ -14,9 +14,10 @@ const setup = ({
     Promise.resolve({ error: deleteError }),
   );
   const leaveApp = jest.fn((_app: string) => Promise.resolve(leave));
+  const forgetPerson = jest.fn((_app: string, _id: string) => undefined);
   const handle = (body: unknown, userId?: string) =>
-    handleDeleteAccount({ body, deleteUser, leaveApp, userId });
-  return { deleteUser, handle, leaveApp };
+    handleDeleteAccount({ body, deleteUser, forgetPerson, leaveApp, userId });
+  return { deleteUser, forgetPerson, handle, leaveApp };
 };
 
 describe('handleDeleteAccount', () => {
@@ -94,5 +95,35 @@ describe('handleDeleteAccount', () => {
 
     expect(response.status).toBe(500);
     await expect(response.text()).resolves.not.toContain('secret detail');
+  });
+
+  it('has the vendors asked once the data here is gone', async () => {
+    expect.assertions(3);
+
+    const { forgetPerson, handle, leaveApp } = setup();
+
+    await handle({ app: 'stretch' }, '1');
+
+    expect(forgetPerson.mock.calls).toStrictEqual([['stretch', '1']]);
+    expect(leaveApp.mock.invocationCallOrder[0]).toBeLessThan(
+      forgetPerson.mock.invocationCallOrder[0],
+    );
+
+    const other = setup({ leave: { data: true, error: null } });
+    await other.handle({ app: 'stretch' }, '1');
+
+    expect(other.forgetPerson).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks no vendor while the data here is still there', async () => {
+    expect.assertions(1);
+
+    const { forgetPerson, handle } = setup({
+      leave: { data: null, error: new Error('down') },
+    });
+
+    await handle({ app: 'stretch' }, '1');
+
+    expect(forgetPerson).not.toHaveBeenCalled();
   });
 });

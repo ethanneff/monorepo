@@ -24,6 +24,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./app.plugin.js": "./app.plugin.js",
     "./check": "./src/check/ServicesCheck.tsx",
     "./crashlytics": "./src/providers/crashlytics.ts",
     "./expo-notifications": "./src/providers/expoNotifications.ts",

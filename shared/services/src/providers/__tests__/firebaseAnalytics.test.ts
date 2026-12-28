@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import {
   getAnalytics,
   logEvent,
+  resetAnalyticsData,
   setAnalyticsCollectionEnabled,
   setUserId,
 } from '@react-native-firebase/analytics';
@@ -10,6 +11,7 @@ import { firebaseAnalytics } from '../firebaseAnalytics';
 jest.mock('@react-native-firebase/analytics', () => ({
   getAnalytics: () => 'instance',
   logEvent: jest.fn(),
+  resetAnalyticsData: jest.fn(() => Promise.resolve()),
   setAnalyticsCollectionEnabled: jest.fn(() => Promise.resolve()),
   setUserId: jest.fn(() => Promise.resolve()),
 }));
@@ -17,6 +19,18 @@ jest.mock('@react-native-firebase/analytics', () => ({
 const instance = getAnalytics();
 
 describe('firebaseAnalytics', () => {
+  it('stops, then forgets this copy of the app', async () => {
+    expect.assertions(3);
+
+    await firebaseAnalytics().forget?.();
+
+    expect(setAnalyticsCollectionEnabled).toHaveBeenCalledWith(instance, false);
+    expect(resetAnalyticsData).toHaveBeenCalledWith(instance);
+    expect(
+      jest.mocked(setAnalyticsCollectionEnabled).mock.invocationCallOrder[0],
+    ).toBeLessThan(jest.mocked(resetAnalyticsData).mock.invocationCallOrder[0]);
+  });
+
   it('converts booleans and shortens long text', async () => {
     expect.assertions(1);
 

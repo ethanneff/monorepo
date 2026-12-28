@@ -1,9 +1,39 @@
 import PostHog, { PostHogPersistedProperty } from 'posthog-react-native';
+import { createMMKV } from 'react-native-mmkv';
 import { type AnalyticsProvider } from '../types';
 
-type Options = { host?: string; key: string };
+type Options = {
+  /**
+  Keeps what PostHog saves where `forget` can remove it, also in a launch that
+  never starts PostHog. Turning it on gives everyone a new anonymous ID.
+  */
+  canForget?: boolean;
+  host?: string;
+  key: string;
+};
 
-export const posthog = ({ host, key }: Options): AnalyticsProvider => {
+const createStorage = () => {
+  const storage = createMMKV({ id: 'posthog' });
+  return {
+    clear: () => {
+      storage.clearAll();
+    },
+    getItem: (name: string) => storage.getString(name) ?? null,
+    removeItem: (name: string) => {
+      storage.remove(name);
+    },
+    setItem: (name: string, value: string) => {
+      storage.set(name, value);
+    },
+  };
+};
+
+export const posthog = ({
+  canForget = false,
+  host,
+  key,
+}: Options): AnalyticsProvider => {
+  const customStorage = canForget ? createStorage() : undefined;
   let client: null | PostHog = null;
   const state: {
     /** Left out until the app says, which counts as on. */
@@ -37,6 +67,7 @@ export const posthog = ({ host, key }: Options): AnalyticsProvider => {
     if (!state.isStarted || state.isEnabled === false) return;
     client = new PostHog(key, {
       captureAppLifecycleEvents: true,
+      ...(customStorage && { customStorage }),
       // No app uses flags. These stop asking for them on sign-in and at launch.
       disableRemoteFeatureFlags: true,
       host,
@@ -47,6 +78,17 @@ export const posthog = ({ host, key }: Options): AnalyticsProvider => {
   };
 
   return {
+    forget: async () => {
+      state.isEnabled = false;
+      if (!client) {
+        customStorage?.clear();
+        return;
+      }
+      await client.optOut();
+      client.reset([PostHogPersistedProperty.OptedOut]);
+      // A reset keeps what waits to be sent, which would bring the person back.
+      client.setPersistedProperty(PostHogPersistedProperty.Queue, null);
+    },
     getUserId: async () => {
       if (!client || state.isEnabled === false) return undefined;
       await client.ready();
