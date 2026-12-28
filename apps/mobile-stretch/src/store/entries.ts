@@ -23,11 +23,30 @@ export const hasDraft = (
   return note.trim() !== '' || longer !== undefined || photo !== undefined;
 };
 
+/**
+Whether an entry can still be finished here. Another phone can swap it, or put
+it back, after someone here began to save it. That started a draft, and letting
+go of it on this phone deletes the draft.
+*/
+export const canFinish = (
+  state: Pick<StretchState, 'drafts' | 'entries'>,
+  id: string,
+): boolean => {
+  const entry = findEntry(state, id);
+
+  return (
+    entry !== undefined &&
+    entry.status !== 'done' &&
+    ((entry.status === 'active' && entry.deletedAt === undefined) ||
+      findDraft(state, id) !== undefined)
+  );
+};
+
 /** The time of a change. The clock can go back, and the newest change wins. */
 export const getNextTime = (last: number): number => Math.max(now(), last + 1);
 
 /**
-Whether an entry is about its challenge's easier version. While it is open, what
+Whether an entry is about its challenge's easier version. Until it is done, what
 the person chose for it counts, and then what they prefer.
 */
 export const isEasier = (
@@ -35,7 +54,7 @@ export const isEasier = (
   prefersEasier = false,
 ): boolean =>
   getChallenge(challengeId)?.easier !== undefined &&
-  (easier ?? (status === 'active' && prefersEasier));
+  (easier ?? (status !== 'done' && prefersEasier));
 
 /** The words of the version someone does, or did. */
 export const getEntryText = (

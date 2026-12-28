@@ -4,7 +4,7 @@ import { Fragment, useCallback, useMemo, useRef, useState } from 'react';
 import { now } from '@/clock';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
 import { getDay } from '@/rules/days';
-import { findDraft, findEntry, getEntryText } from '@/store/entries';
+import { canFinish, findDraft, findEntry, getEntryText } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { type Rating } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
@@ -23,7 +23,7 @@ const getArrival = (id: string) => {
 
   return {
     draft: findDraft(state, id) ?? {},
-    isOpen: entry?.status === 'active',
+    isOpen: canFinish(state, id),
     question:
       entry?.day === getDay(now())
         ? 'Did today feel longer?'

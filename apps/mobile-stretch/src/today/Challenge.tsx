@@ -22,6 +22,11 @@ export const ChallengeScreen = ({ route }: ScreenProperties<'Challenge'>) => {
   const isDone = entry?.status === 'done';
 
   const handlePress = useCallback(() => {
+    if (!isDone) {
+      // Having begun keeps it open here if another phone swaps it now.
+      useStretch.getState().actions.saveDraft(entryId, {});
+    }
+
     navigation.navigate(isDone ? 'Memory' : 'Reflect', { entryId });
   }, [entryId, isDone, navigation]);
 

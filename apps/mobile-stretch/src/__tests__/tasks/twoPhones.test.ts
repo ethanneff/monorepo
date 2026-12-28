@@ -1,10 +1,18 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
-import { endWalk, openApp, sent, startWalk, wait } from '@/testing/app';
+import {
+  closeApp,
+  endWalk,
+  openApp,
+  sent,
+  startWalk,
+  wait,
+} from '@/testing/app';
 import { getPhone, getSaved, getServer, setStore } from '@/testing/phones';
 import { enterCode } from '@/testing/visits';
 import {
   comeBackAt,
   openTab,
+  readCard,
   see,
   seeNo,
   setOnline,
@@ -41,6 +49,32 @@ const finish = async () => {
   await type('Add a note, if you like', NOTE);
   await tap(/^4 of 5/u, 'Save this day', 'See you tomorrow');
   await wait(10_000);
+};
+
+/** Someone begins to write here, and swaps the same challenge there. */
+const swapThere = async () => {
+  const { here, there } = await getTwoPhones();
+
+  setTime('2026-12-28T09:00');
+  setStore('offline');
+  await openApp(here);
+
+  const card = readCard();
+
+  await tap('Done it');
+  await type('Add a note, if you like', 'Snow');
+  await closeApp();
+  setStore('free');
+  await openApp(there);
+
+  see(card);
+
+  await tap('Swap it for another');
+  await wait(10_000);
+  setStore('offline');
+  await openApp(here);
+
+  return { here, there };
 };
 
 describe('one day on two phones', () => {
@@ -100,6 +134,45 @@ describe('one day on two phones', () => {
     see(`${NOTE}\n\nA seal too`);
 
     expect(sent.errors).toStrictEqual([]);
+  });
+
+  describe('when the other phone swaps it while someone writes here', () => {
+    it('saves what was written, also after the swap arrived', async () => {
+      const { there } = await swapThere();
+
+      await tap('Done it');
+      await setOnline(true);
+      await wait(10_000);
+      await type('Add a note, if you like', NOTE);
+      await tap(/^4 of 5/u, 'Save this day');
+      see('That day just got wider', NOTE);
+      await tap('See you tomorrow');
+      see('Today is done');
+      await wait(10_000);
+
+      expect(getServer()).toContain(NOTE);
+
+      await openApp(there);
+      await wait(10_000);
+      see('Today is done', NOTE);
+
+      expect(sent.errors).toStrictEqual([]);
+    });
+
+    it('keeps it on Today when someone closes the app first', async () => {
+      const { here } = await swapThere();
+
+      await setOnline(true);
+      await wait(10_000);
+      await openApp(here);
+      see('A note from earlier today', 'Done it');
+      await tap('Finish it');
+      see('Snow');
+      await tap('Save this day');
+      see('Snow', 'You kept a piece of today');
+
+      expect(sent.errors).toStrictEqual([]);
+    });
   });
 });
 

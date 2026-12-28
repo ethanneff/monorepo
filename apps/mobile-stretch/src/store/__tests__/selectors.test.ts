@@ -57,7 +57,7 @@ describe('selectors', () => {
     ).toBe(done);
   });
 
-  it('finds open entries from earlier days with a draft, newest first', () => {
+  it('finds what was begun and is no longer shown, newest first', () => {
     expect.assertions(3);
 
     const open = { status: 'active' } as const;
@@ -67,7 +67,19 @@ describe('selectors', () => {
     const bare = makeEntry('2026-12-23', open);
     const swapped = makeEntry('2026-12-24', { status: 'swapped' });
     const current = makeEntry(monday, open);
-    const all = [older, newer, blank, bare, swapped, current];
+    // Another phone let go of these while someone wrote about them here.
+    const swappedToday = makeEntry(monday, { status: 'swapped' });
+    const putBack = makeEntry('2026-12-19', { ...open, deletedAt: 5 });
+    const all = [
+      older,
+      newer,
+      blank,
+      bare,
+      swapped,
+      swappedToday,
+      putBack,
+      current,
+    ];
     const state = {
       ...makeState(...all),
       drafts: {
@@ -75,19 +87,23 @@ describe('selectors', () => {
         [current.id]: { note: 'Today' },
         [newer.id]: { longer: 4 as const },
         [older.id]: { photo: 'a.png' },
-        [swapped.id]: { note: 'Gone' },
+        [putBack.id]: { note: 'Put back there' },
+        [swapped.id]: { note: 'Swapped there' },
+        [swappedToday.id]: { note: 'Just now' },
       },
     };
 
     const later = { ...state, seed: 'x' };
 
-    expect(getOpenDrafts(state, monday)).toStrictEqual([newer, older]);
-    expect(getOpenDrafts(later, monday)).toBe(getOpenDrafts(state, monday));
-    expect(getOpenDrafts(state, '2026-12-29')).toStrictEqual([
-      current,
+    expect(getOpenDrafts(state, monday)).toStrictEqual([
+      swappedToday,
       newer,
+      swapped,
       older,
+      putBack,
     ]);
+    expect(getOpenDrafts(later, monday)).toBe(getOpenDrafts(state, monday));
+    expect(getOpenDrafts(state, '2026-12-29')).toContain(current);
   });
 
   it('lists today’s extras', () => {

@@ -6,7 +6,7 @@ import { getMeter, getNewDays } from '@/rules/meter';
 import { getPoints } from '@/rules/points';
 import { getStreak, type Streak } from '@/rules/streak';
 import { type Category, type Entry } from '@/types';
-import { hasDraft } from './entries';
+import { canFinish, hasDraft } from './entries';
 import { type StretchState } from './types';
 
 const SUNDAY = 6;
@@ -56,8 +56,10 @@ const findOpenDrafts = remember(
   (entries: Entries, drafts: StretchState['drafts'], today: string): Entry[] =>
     Object.values(entries)
       .filter(
-        ({ day, id, status }) =>
-          status === 'active' && day < today && hasDraft({ drafts }, id),
+        ({ day, deletedAt, id, status }) =>
+          canFinish({ drafts, entries }, id) &&
+          hasDraft({ drafts }, id) &&
+          (day < today || status === 'swapped' || deletedAt !== undefined),
       )
       .sort(compareNewest),
 );
@@ -139,7 +141,10 @@ export const selectLastSwap = (
 export const selectExtras = (state: StretchState, today: string): Entry[] =>
   getExtras(state.entries, today);
 
-/** Open entries from before today that have a draft, newest first. */
+/**
+What someone began to save and Today no longer shows, newest first: days before
+today, and what another phone swapped or put back meanwhile.
+*/
 export const getOpenDrafts = (
   { drafts, entries }: Pick<StretchState, 'drafts' | 'entries'>,
   today: string,

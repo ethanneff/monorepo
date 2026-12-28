@@ -10,6 +10,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { makeEntry } from '@/rules/testing';
 import { type Entry } from '@/types';
 import { getPhotoUri } from '../photos';
+import { selectUnsent } from '../selectors';
 import { at, clearPhotos, makePhone, secret } from '../testing';
 
 jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
@@ -161,6 +162,33 @@ describe('an answer that is not saved yet', () => {
 
     expect(actions.saveDraft(next, { note: 'Late' })).toBe('missing');
     expect(get().drafts).toStrictEqual({});
+  });
+
+  describe('when another phone let go of it meanwhile', () => {
+    it.each([
+      ['swapped', { status: 'swapped' }],
+      ['put back', { deletedAt: 5 }],
+    ] as const)('is still saved after it was %s', (_, change) => {
+      const { actions } = get();
+
+      actions.saveDraft(id, {});
+      actions.mergeRemote({
+        entries: [{ ...get().entries[id], ...change, updatedAt: 5 }],
+      });
+
+      actions.saveDraft(id, { note: 'From here', photo: taken });
+
+      expect(actions.finish(id, { longer: 5 })).toBe('done');
+      expect(get().entries[id]).toMatchObject({
+        longer: 5,
+        note: 'From here',
+        photo: expect.any(String),
+        status: 'done',
+      });
+      expect(get().entries[id].deletedAt).toBeUndefined();
+      expect(selectUnsent(get()).map((entry) => entry.id)).toContain(id);
+      expect(get().drafts).toStrictEqual({});
+    });
   });
 
   describe('when another phone finished the day meanwhile', () => {

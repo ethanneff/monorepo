@@ -1,13 +1,21 @@
 import { now } from '@/clock';
 import { type Entry } from '@/types';
 import { attempt } from './attempt';
-import { findDraft, findEntry, getNextTime, isEasier } from './entries';
+import {
+  canFinish,
+  findDraft,
+  findEntry,
+  getNextTime,
+  hasDraft,
+  isEasier,
+} from './entries';
 import {
   createEntryTools,
   dropDraft,
   forgetPicked,
   type Input,
   isBlank,
+  isMemory,
 } from './entryTools';
 import { getProgress } from './journey';
 import { keepPhoto } from './photos';
@@ -48,6 +56,7 @@ const finishOpen = (
 
   return {
     ...entry,
+    ...(entry.deletedAt !== undefined && { deletedAt: undefined }),
     ...((easier || entry.easier) && { easier }),
     finishedAt: now(),
     longer,
@@ -86,11 +95,7 @@ export const createFinishAction =
       finish: (id, answer) => {
         const entry = findEntry(get(), id);
 
-        if (
-          !entry ||
-          entry.status === 'swapped' ||
-          entry.deletedAt !== undefined
-        ) {
+        if (!entry || !(canFinish(get(), id) || isMemory(entry))) {
           return 'missing';
         }
 
@@ -98,7 +103,7 @@ export const createFinishAction =
         const isJoining = entry.status === 'done';
         const draft = findDraft(get(), id);
 
-        if (isJoining && !draft) {
+        if (isJoining && !hasDraft(get(), id)) {
           return 'again';
         }
 

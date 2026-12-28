@@ -53,9 +53,8 @@ export const getExportDays = (
   hasPhoto: (name: string) => boolean,
 ): ExportDay[] =>
   Object.values(state.entries)
-    .filter(
-      ({ deletedAt, id, status }) =>
-        deletedAt === undefined && (status === 'done' || hasDraft(state, id)),
+    .filter(({ deletedAt, id, status }) =>
+      status === 'done' ? deletedAt === undefined : hasDraft(state, id),
     )
     .sort(
       (a, b) =>

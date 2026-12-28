@@ -1,5 +1,5 @@
 import { attempt } from './attempt';
-import { findDraft, findEntry } from './entries';
+import { canFinish, findDraft, findEntry } from './entries';
 import {
   createEntryTools,
   dropDraft,
@@ -46,10 +46,8 @@ export const createDraftActions =
         }
       },
       saveDraft: (id, given) => {
-        const entry = findEntry(get(), id);
-
         // One that another phone finished still takes what is written here.
-        if (entry?.status !== 'active' && !isMemory(entry)) {
+        if (!canFinish(get(), id) && !isMemory(findEntry(get(), id))) {
           return 'missing';
         }
 

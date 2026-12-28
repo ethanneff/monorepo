@@ -1,5 +1,7 @@
 import { useCallback } from 'react';
+import { now } from '@/clock';
 import { useAppNavigation } from '@/navigation/routes';
+import { getDay } from '@/rules/days';
 import { findDraft, getEntryText } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
@@ -19,7 +21,9 @@ export const LeftOpenCard = ({ entry, hasDraft, onLetGo }: Properties) => {
   const { day, id } = entry;
   const note = useStretch((state) => findDraft(state, id)?.note);
   const prefersEasier = useStretch((state) => state.prefersEasier);
-  const draftTitle = `${note?.trim() ? 'A note' : 'Unfinished'} from ${formatDay(day)}`;
+  // Another phone can have swapped today's while someone wrote about it here.
+  const when = day === getDay(now()) ? 'earlier today' : formatDay(day);
+  const draftTitle = `${note?.trim() ? 'A note' : 'Unfinished'} from ${when}`;
 
   const handleFinish = useCallback(() => {
     navigation.navigate(hasDraft ? 'Reflect' : 'Challenge', { entryId: id });
