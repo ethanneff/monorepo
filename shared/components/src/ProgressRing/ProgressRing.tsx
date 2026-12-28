@@ -16,7 +16,11 @@ type HalfProperties = {
 
 const DURATION_MS = 800;
 
-/** Half a ring that turns into view from behind the other half. */
+/**
+Half a ring that turns into view from behind the other half. It is a whole ring
+with one side cut off, because Android draws a line along the open side of half
+a border.
+*/
 const Half = ({ color, progress, side, size, thickness }: HalfProperties) => {
   const isRight = side === 'right';
   const radius = size / 2;
@@ -44,16 +48,22 @@ const Half = ({ color, progress, side, size, thickness }: HalfProperties) => {
         }}
       >
         <View
-          borderBottomRightRadius={radius}
-          borderColor={color}
-          borderLeftWidth={0}
-          borderTopRightRadius={radius}
-          borderWidth={thickness}
           height={size}
           left={radius}
+          overflow="hidden"
           position="absolute"
           width={radius}
-        />
+        >
+          <View
+            borderColor={color}
+            borderRadius={radius}
+            borderWidth={thickness}
+            height={size}
+            left={-radius}
+            position="absolute"
+            width={size}
+          />
+        </View>
       </Animated.View>
     </View>
   );

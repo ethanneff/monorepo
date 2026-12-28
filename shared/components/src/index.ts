@@ -1,7 +1,6 @@
 export { Accordion, AccordionItem } from './Accordion/Accordion';
 export { Button } from './Button/Button';
 export { Card } from './Card/Card';
-export { Choice } from './Choice/Choice';
 export { Col } from './Col/Col';
 export { Divider } from './Divider/Divider';
 export { gestureHandler } from './GestureHandler/GestureHandler';

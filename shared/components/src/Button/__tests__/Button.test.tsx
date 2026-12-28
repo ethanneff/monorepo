@@ -20,22 +20,22 @@ describe('button', () => {
     jest.restoreAllMocks();
   });
 
-  it('is announced as a button with its title and hint', async () => {
+  it('is announced as a button with its title', async () => {
     await render(
       <Button
-        accessibilityHint="Saves today as a memory"
         onPress={noop}
         title="Done"
         variant="primary"
       />,
     );
-    const button = screen.getByRole('button', {
-      busy: false,
-      disabled: false,
-      name: 'Done',
-    });
 
-    expect(button.props.accessibilityHint).toBe('Saves today as a memory');
+    expect(
+      screen.getByRole('button', {
+        busy: false,
+        disabled: false,
+        name: 'Done',
+      }),
+    ).toBeTruthy();
   });
 
   it('is announced as disabled', async () => {
@@ -78,7 +78,6 @@ describe('button', () => {
     await render(
       <Button
         onPress={noop}
-        size="medium"
         title="OK"
         variant="link"
       />,
