@@ -37,7 +37,7 @@ describe('lapse', () => {
     await openLapse();
 
     expect(screen.getByText('Your Stretch+ plan has ended')).toBeTruthy();
-    expect(screen.getByText(/All 25 of your memories/v)).toBeTruthy();
+    expect(screen.getByText(/All 25 of your memories/u)).toBeTruthy();
     expect(screen.getAllByRole('radio')).toHaveLength(5);
     expect(screen.getByRole('button', { name: 'Answer' })).toBeDisabled();
   });
@@ -99,7 +99,7 @@ describe('lapse', () => {
     ]);
 
     expect(screen.getByText('Your free trial has ended')).toBeTruthy();
-    expect(screen.getByText(/You haven’t paid anything/v)).toBeTruthy();
+    expect(screen.getByText(/You haven’t paid anything/u)).toBeTruthy();
   });
 
   it('never pushes', () => {
@@ -109,6 +109,6 @@ describe('lapse', () => {
       reasons,
     ]);
 
-    expect(words).not.toMatch(/hurry|last chance|lose|lost|miss|sorry/iv);
+    expect(words).not.toMatch(/hurry|last chance|lose|lost|miss|sorry/iu);
   });
 });

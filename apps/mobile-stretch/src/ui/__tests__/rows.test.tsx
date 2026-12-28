@@ -149,7 +149,7 @@ describe('memoryRow', () => {
 
     expect(screen.getByText('Tuesday, December 22')).toBeTruthy();
     expect(screen.getByText('Pink, then grey.')).toBeTruthy();
-    expect(screen.queryByText(/ten/v)).toBeNull();
+    expect(screen.queryByText(/ten/u)).toBeNull();
     expect(
       screen.getByRole('button', {
         name: 'Tuesday, December 22. Watch the sky for a whole minute. Pink, then grey.',
@@ -166,7 +166,7 @@ describe('memoryRow', () => {
 
     expect(getPhotos()).toHaveLength(1);
     expect(
-      screen.getByRole('button', { name: /With a photo\.$/v }),
+      screen.getByRole('button', { name: /With a photo\.$/u }),
     ).toBeTruthy();
   });
 

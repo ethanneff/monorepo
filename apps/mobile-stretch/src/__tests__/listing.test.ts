@@ -36,7 +36,7 @@ describe('the store listing', () => {
     expect.assertions(1);
 
     const words = new Set(
-      `${texts[0]} ${texts[1]}`.toLowerCase().split(/[ :]+/v),
+      `${texts[0]} ${texts[1]}`.toLowerCase().split(/[ :]+/u),
     );
 
     expect(
@@ -47,6 +47,6 @@ describe('the store listing', () => {
   it('names no price', () => {
     expect.assertions(1);
 
-    expect(texts.filter((text) => /[$£€]/v.test(text))).toStrictEqual([]);
+    expect(texts.filter((text) => /[$£€]/u.test(text))).toStrictEqual([]);
   });
 });

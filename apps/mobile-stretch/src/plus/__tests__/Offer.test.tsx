@@ -69,7 +69,7 @@ describe('the offer', () => {
       await openOffer();
 
       expect(screen.getByRole('button', { name: 'Subscribe' })).toBeTruthy();
-      expect(screen.queryByText(/days free|trial/iv)).toBeNull();
+      expect(screen.queryByText(/days free|trial/iu)).toBeNull();
     },
   );
 
@@ -104,15 +104,15 @@ describe('the offer', () => {
     packages.mockReturnValueOnce(never());
     await openOffer();
 
-    expect(screen.queryByText(/Getting the prices from/v)).toBeNull();
+    expect(screen.queryByText(/Getting the prices from/u)).toBeNull();
 
     await settle(1000);
 
-    expect(screen.getByText(/Getting the prices from/v)).toBeTruthy();
+    expect(screen.getByText(/Getting the prices from/u)).toBeTruthy();
 
     await settle(7000);
 
-    expect(screen.getByText(/taking a while/v)).toBeTruthy();
+    expect(screen.getByText(/taking a while/u)).toBeTruthy();
     expect(
       screen.getByRole('button', { name: 'Stay on the free plan' }),
     ).toBeTruthy();
@@ -135,7 +135,7 @@ describe('the offer', () => {
     await openOffer();
     await settle(8000);
 
-    expect(screen.getByText(/taking a while/v)).toBeTruthy();
+    expect(screen.getByText(/taking a while/u)).toBeTruthy();
 
     await settle(1000);
 
@@ -150,7 +150,7 @@ describe('the offer', () => {
 
     expect(capture).not.toHaveBeenCalled();
 
-    expect(screen.getByText(/there are no prices to show/v)).toBeTruthy();
+    expect(screen.getByText(/there are no prices to show/u)).toBeTruthy();
     expect(screen.queryByRole('radio')).toBeNull();
   });
 
@@ -158,7 +158,7 @@ describe('the offer', () => {
     packages.mockResolvedValueOnce([]);
     await openOffer();
 
-    expect(screen.getByText(/there are no prices to show/v)).toBeTruthy();
+    expect(screen.getByText(/there are no prices to show/u)).toBeTruthy();
     expect(screen.queryByRole('radio')).toBeNull();
   });
 
@@ -176,6 +176,6 @@ describe('the offer', () => {
     await openOffer();
 
     expect(screen.getByText('44,99 €')).toBeTruthy();
-    expect(screen.queryByText(/\$/v)).toBeNull();
+    expect(screen.queryByText(/\$/u)).toBeNull();
   });
 });

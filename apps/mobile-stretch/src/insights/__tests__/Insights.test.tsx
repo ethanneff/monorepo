@@ -49,7 +49,7 @@ describe('insights', () => {
     expect(countCategories()).toBe(5);
     expect(screen.getByRole('header', { name: 'Week by week' })).toBeTruthy();
     expect(screen.getByRole('header', { name: 'Month by month' })).toBeTruthy();
-    expect(screen.getAllByLabelText(/, \d\.\d of 5/v).length).toBeGreaterThan(
+    expect(screen.getAllByLabelText(/, \d\.\d of 5/u).length).toBeGreaterThan(
       20,
     );
     expect(screen.queryByText('Stretch+')).toBeNull();
@@ -63,8 +63,8 @@ describe('insights', () => {
       screen.getByText('Your reflective days feel a little longer'),
     ).toBeTruthy();
     expect(screen.getByLabelText('This week, No answers')).toBeTruthy();
-    expect(screen.getByLabelText(/^Last week, \d\.\d of 5/v)).toBeTruthy();
-    expect(screen.getAllByLabelText(/ of 5, /v)).toHaveLength(1);
+    expect(screen.getByLabelText(/^Last week, \d\.\d of 5/u)).toBeTruthy();
+    expect(screen.getAllByLabelText(/ of 5, /u)).toHaveLength(1);
 
     await user.press(screen.getByRole('button', { name: 'See Stretch+' }));
 

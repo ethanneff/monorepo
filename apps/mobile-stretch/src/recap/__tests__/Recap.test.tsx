@@ -39,7 +39,7 @@ const open = async (step?: 'share', opened = week) =>
 
 const answer = async (pace: number) => {
   await open();
-  await press(new RegExp(`^${pace} of 5`, 'v'), 'radio');
+  await press(new RegExp(`^${pace} of 5`, 'u'), 'radio');
   await press('Show my week');
 };
 
@@ -137,7 +137,7 @@ describe('recap', () => {
     await open(undefined, '2026-12-07');
 
     expect(screen.getByText('Nothing from that week')).toBeTruthy();
-    expect(screen.queryByText(/How fast/v)).toBeNull();
+    expect(screen.queryByText(/How fast/u)).toBeNull();
     expect(track).not.toHaveBeenCalled();
   });
 
@@ -145,7 +145,7 @@ describe('recap', () => {
     jest.setSystemTime(at('2027-01-20', 12));
     await open();
 
-    expect(screen.queryByText(/How fast/v)).toBeNull();
+    expect(screen.queryByText(/How fast/u)).toBeNull();
     expect(screen.getByText('Share my week')).toBeTruthy();
   });
 
@@ -201,15 +201,15 @@ describe('recap', () => {
       setBest({ note: secret, photo: 'a.jpg' });
       await open('share');
 
-      expect(screen.queryByText(new RegExp(secret, 'v'))).toBeNull();
+      expect(screen.queryByText(new RegExp(secret, 'u'))).toBeNull();
       expect(screen.queryByTestId('picture-photo')).toBeNull();
 
-      await press(/^Add my note/v, 'switch');
+      await press(/^Add my note/u, 'switch');
 
-      expect(screen.getAllByText(new RegExp(secret, 'v'))).not.toHaveLength(0);
+      expect(screen.getAllByText(new RegExp(secret, 'u'))).not.toHaveLength(0);
       expect(screen.queryByTestId('picture-photo')).toBeNull();
 
-      await press(/^Add my photo/v, 'switch');
+      await press(/^Add my photo/u, 'switch');
 
       expect(screen.getAllByTestId('picture-photo')).not.toHaveLength(0);
     });
@@ -224,7 +224,7 @@ describe('recap', () => {
     it('is shared once, and only its number of days is counted', async () => {
       setBest({ note: secret });
       await open('share');
-      await press(/^Add my note/v, 'switch');
+      await press(/^Add my note/u, 'switch');
       await press('Share this picture');
 
       expect(captureRef).toHaveBeenCalledTimes(1);

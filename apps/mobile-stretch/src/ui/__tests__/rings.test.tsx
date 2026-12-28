@@ -13,7 +13,7 @@ import { getStyles, setTextSize } from '../testing';
 
 const getMeter = (value: number) =>
   screen.getByRole('progressbar', {
-    name: /^Time Expansion Meter/v,
+    name: /^Time Expansion Meter/u,
     value: { max: 100, min: 0, now: value },
   });
 

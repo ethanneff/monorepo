@@ -50,7 +50,7 @@ describe('search', () => {
 
     expect(screen.getByText('4 memories')).toBeTruthy();
 
-    await user.press(screen.getByRole('button', { name: /asking for toast/v }));
+    await user.press(screen.getByRole('button', { name: /asking for toast/u }));
 
     expect(fakeNavigation.navigate).toHaveBeenCalledWith('Memory', {
       entryId: 'made-up-0',

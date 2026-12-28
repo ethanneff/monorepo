@@ -58,7 +58,7 @@ describe('what else today shows', () => {
       await openApp('day1');
 
       expect(
-        screen.getByText(/Two rest days a week are fine\.$/v),
+        screen.getByText(/Two rest days a week are fine\.$/u),
       ).toBeTruthy();
     });
 
@@ -86,7 +86,7 @@ describe('what else today shows', () => {
 
   it('invites to a recap that is due', async () => {
     await openApp('day7');
-    await press(/^Your week is ready/v);
+    await press(/^Your week is ready/u);
 
     expect(screen.queryByRole('button', { name: 'Done it' })).toBeNull();
   });
@@ -95,7 +95,7 @@ describe('what else today shows', () => {
     it('says what comes tomorrow', async () => {
       await finishToday('free');
 
-      const { children } = screen.getByText(/^Tomorrow: something/v).props;
+      const { children } = screen.getByText(/^Tomorrow: something/u).props;
 
       await screen.unmount();
       jest.setSystemTime(at('2026-12-29'));
@@ -111,7 +111,7 @@ describe('what else today shows', () => {
       await finishToday('free');
 
       expect(
-        screen.getAllByRole('button', { name: /part of Stretch\+/v }),
+        screen.getAllByRole('button', { name: /part of Stretch\+/u }),
       ).toHaveLength(1);
       expect(
         screen.getByRole('button', {
@@ -123,12 +123,12 @@ describe('what else today shows', () => {
     it('links to extras and journeys with Stretch+', async () => {
       await finishToday('plus');
 
-      expect(screen.getByRole('button', { name: /^Journeys/v })).toBeTruthy();
+      expect(screen.getByRole('button', { name: /^Journeys/u })).toBeTruthy();
       expect(
-        screen.getByRole('button', { name: /^Extra challenges/v }),
+        screen.getByRole('button', { name: /^Extra challenges/u }),
       ).toBeTruthy();
       expect(
-        screen.queryByRole('button', { name: /part of Stretch\+/v }),
+        screen.queryByRole('button', { name: /part of Stretch\+/u }),
       ).toBeNull();
     });
   });

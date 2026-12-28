@@ -111,8 +111,8 @@ describe('planReminders', () => {
     );
     const without = days.map((day) => getWords(plan([], at(day, 8))[0]));
 
-    expect(withMemory.some((words) => /yesterday/iv.test(words))).toBe(true);
-    expect(without.some((words) => /yesterday/iv.test(words))).toBe(false);
+    expect(withMemory.some((words) => /yesterday/iu.test(words))).toBe(true);
+    expect(without.some((words) => /yesterday/iu.test(words))).toBe(false);
   });
 
   it('never shows a note or a challenge on the lock screen', () => {
@@ -127,7 +127,7 @@ describe('planReminders', () => {
       }),
     );
 
-    expect(words.join(' ')).not.toMatch(/Sam|clinic|museum|satellite/v);
+    expect(words.join(' ')).not.toMatch(/Sam|clinic|museum|satellite/u);
   });
 });
 
@@ -150,7 +150,7 @@ describe('reminder texts', () => {
     );
     expect(Math.max(...texts.map(({ body }) => body.length))).toBeLessThan(111);
     expect(texts.map((text) => getWords(text)).join(' ')).not.toMatch(
-      /!|don’t lose|forg[eo]t|hurry|last chance|miss(?:ed|ing)?\b|still haven’t|streak/iv,
+      /!|don’t lose|forg[eo]t|hurry|last chance|miss(?:ed|ing)?\b|still haven’t|streak/iu,
     );
   });
 });

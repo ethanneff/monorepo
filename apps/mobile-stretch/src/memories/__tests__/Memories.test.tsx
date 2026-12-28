@@ -61,7 +61,7 @@ describe('memories', () => {
 
     expect(screen.getByRole('header', { name: 'Last week' })).toBeTruthy();
 
-    await press(/^Sunday, December 27\./v);
+    await press(/^Sunday, December 27\./u);
 
     expect(fakeNavigation.navigate).toHaveBeenCalledWith('Memory', {
       entryId: 'made-up-0',
@@ -71,7 +71,7 @@ describe('memories', () => {
   it('leads to a week that is waiting, and later still from its title', async () => {
     await runScenario('day7');
     await open();
-    await press(/^How fast did last week go by\?/v);
+    await press(/^How fast did last week go by\?/u);
 
     expect(fakeNavigation.navigate).toHaveBeenLastCalledWith('Recap', {
       week: '2026-12-21',
@@ -95,7 +95,7 @@ describe('memories', () => {
     await runScenario('missedWeek');
     jest.setSystemTime(at('2027-03-01', 12));
     await open();
-    await press(/^10 older memories are kept safe/v);
+    await press(/^10 older memories are kept safe/u);
 
     expect(fakeNavigation.navigate).toHaveBeenCalledWith('Offer', {
       feature: 'memories',
@@ -106,7 +106,7 @@ describe('memories', () => {
   it('opens search with Stretch+, and the offer without', async () => {
     await runScenario('day2', { store: 'free' });
     await open();
-    await press(/^Search your memories/v);
+    await press(/^Search your memories/u);
 
     expect(fakeNavigation.navigate).toHaveBeenLastCalledWith('Offer', {
       feature: 'search',
@@ -116,7 +116,7 @@ describe('memories', () => {
     await act(async () => {
       await runScenario('plus');
     });
-    await press(/^Search your memories/v);
+    await press(/^Search your memories/u);
 
     expect(fakeNavigation.navigate).toHaveBeenLastCalledWith('Search');
   });

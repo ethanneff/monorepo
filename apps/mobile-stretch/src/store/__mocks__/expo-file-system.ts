@@ -60,7 +60,7 @@ const makeItem = (...parts: (Item | string)[]): Item => {
     get exists() {
       return files.has(uri);
     },
-    extension: /\.\w+$/v.exec(uri)?.[0] ?? '',
+    extension: /\.\w+$/u.exec(uri)?.[0] ?? '',
     list: () =>
       files
         .keys()

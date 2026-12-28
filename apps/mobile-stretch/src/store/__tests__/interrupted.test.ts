@@ -148,7 +148,7 @@ describe('a save that is cut short', () => {
     for (const file of files) {
       phone.files.set(
         file,
-        String(phone.files.get(file)).replace(/One|Two/v, 'Odd'),
+        String(phone.files.get(file)).replace(/One|Two/u, 'Odd'),
       );
     }
 
@@ -234,6 +234,6 @@ describe('a save that is cut short', () => {
 
     expect(actions.removeAll()).toBe('failed');
     expect(getDrafts(phone)).toStrictEqual([]);
-    expect(phone.files.values().toArray().join(' ')).not.toMatch(/One|Two/v);
+    expect(phone.files.values().toArray().join(' ')).not.toMatch(/One|Two/u);
   });
 });

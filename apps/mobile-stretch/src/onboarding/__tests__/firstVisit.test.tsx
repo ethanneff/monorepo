@@ -45,19 +45,19 @@ describe('first visit', () => {
   it('goes from Welcome to the offer, with a real first memory', async () => {
     await openOnboarding();
     await press('Get started');
-    await tap('checkbox', /^Mindful/v);
+    await tap('checkbox', /^Mindful/u);
     await press('Continue');
-    await tap('radio', /^Bold/v);
+    await tap('radio', /^Bold/u);
     await tap('checkbox', 'Spending money');
     await press('Continue');
-    await tap('radio', /^2 of 5/v);
+    await tap('radio', /^2 of 5/u);
     await press('Continue');
 
     expect(screen.getByText('You picked mindful, so try this')).toBeTruthy();
 
     await press('Show me');
     await press('Done it');
-    await tap('radio', /^4 of 5/v);
+    await tap('radio', /^4 of 5/u);
     await press('Save this minute');
 
     expect(
@@ -93,11 +93,11 @@ describe('first visit', () => {
     await press('Get started');
     await press('Surprise me');
     await press('Continue');
-    await tap('radio', /^2 of 5/v);
+    await tap('radio', /^2 of 5/u);
     await press('Continue');
     await press('Show me');
     await press('Done it');
-    await tap('radio', /^4 of 5/v);
+    await tap('radio', /^4 of 5/u);
     await press('Save this minute');
 
     expect(track).not.toHaveBeenCalled();
@@ -191,7 +191,7 @@ describe('first visit', () => {
     await openOnboarding('challenge');
     await press('Show me');
     await press('Done it');
-    await tap('radio', /^1 of 5/v);
+    await tap('radio', /^1 of 5/u);
     await press('Save this minute');
     await openOnboarding();
 
@@ -201,20 +201,20 @@ describe('first visit', () => {
 
   it('keeps the answers and the step when going back', async () => {
     await openOnboarding('interests');
-    await tap('checkbox', /^Social/v);
+    await tap('checkbox', /^Social/u);
     await press('Continue');
-    await tap('radio', /^Curious/v);
+    await tap('radio', /^Curious/u);
     await goBack();
 
     expect(getStep()).toBe('interests');
     expect(
-      screen.getByRole('checkbox', { checked: true, name: /^Social/v }),
+      screen.getByRole('checkbox', { checked: true, name: /^Social/u }),
     ).toBeTruthy();
 
     await press('Continue');
 
     expect(
-      screen.getByRole('radio', { checked: true, name: /^Curious/v }),
+      screen.getByRole('radio', { checked: true, name: /^Curious/u }),
     ).toBeTruthy();
   });
 
@@ -232,7 +232,7 @@ describe('first visit', () => {
     await openOnboarding('interests');
     await press('Surprise me');
     await press('Continue');
-    await tap('radio', /^3 of 5/v);
+    await tap('radio', /^3 of 5/u);
     await press('Continue');
     await press('Show me');
 
@@ -268,7 +268,7 @@ describe('first visit', () => {
     await openOnboarding('challenge');
     await press('Show me');
     await press('Done it');
-    await tap('radio', /^5 of 5/v);
+    await tap('radio', /^5 of 5/u);
 
     const { props } = screen.getByRole('button', { name: 'Save this minute' });
     const { onClick } = props as { onClick: (event: object) => void };

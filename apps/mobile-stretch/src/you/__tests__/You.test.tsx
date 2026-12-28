@@ -43,11 +43,11 @@ describe('the You tab', () => {
     await show(<YouScreen />);
 
     expect(
-      screen.getByLabelText(/^Level 4, \d+ points to level 5/v),
+      screen.getByLabelText(/^Level 4, \d+ points to level 5/u),
     ).toBeTruthy();
     expect(screen.getByLabelText('25 days in a row')).toBeTruthy();
     expect(screen.getByLabelText('25 days in all')).toBeTruthy();
-    expect(screen.getByLabelText(/^Social, 95 points, level 2/v)).toBeTruthy();
+    expect(screen.getByLabelText(/^Social, 95 points, level 2/u)).toBeTruthy();
   });
 
   it('looks right before the first challenge', async () => {
@@ -57,18 +57,18 @@ describe('the You tab', () => {
     expect(screen.getByLabelText('Level 1, 50 points to level 2')).toBeTruthy();
     expect(screen.getByLabelText('0 days in a row')).toBeTruthy();
     expect(
-      screen.getByLabelText(/Finish a challenge to start it/v),
+      screen.getByLabelText(/Finish a challenge to start it/u),
     ).toBeTruthy();
   });
 
   it.each([
-    ['free', /^Your plan, Free$/v],
-    ['trial', /Trial, then \$39\.99 on /v],
-    ['plus', /Renews on /v],
-    ['cancelled', /Ends on /v],
-    ['expired', /^Your plan, Free$/v],
-    ['refunded', /^Your plan, Free$/v],
-    ['offline', /We can’t check right now/v],
+    ['free', /^Your plan, Free$/u],
+    ['trial', /Trial, then \$39\.99 on /u],
+    ['plus', /Renews on /u],
+    ['cancelled', /Ends on /u],
+    ['expired', /^Your plan, Free$/u],
+    ['refunded', /^Your plan, Free$/u],
+    ['offline', /We can’t check right now/u],
   ] as const)('says how Stretch+ is when it is %s', async (state, words) => {
     await runScenario(state);
     await show(<YouScreen />);
@@ -82,7 +82,7 @@ describe('the You tab', () => {
     const manage = jest.spyOn(services.purchases, 'manage');
 
     await show(<YouScreen />);
-    await press('button', /^Your plan/v);
+    await press('button', /^Your plan/u);
 
     expect(fakeNavigation.navigate).toHaveBeenCalledWith('Offer', {
       trigger: 'feature',
@@ -90,7 +90,7 @@ describe('the You tab', () => {
 
     await act(() => runScenario('plus'));
     await fireEvent.press(
-      await screen.findByRole('button', { name: /^Manage your plan/v }),
+      await screen.findByRole('button', { name: /^Manage your plan/u }),
     );
 
     expect(manage).toHaveBeenCalledTimes(1);
@@ -147,7 +147,7 @@ describe('the You tab', () => {
 
     useStatus.setState({ user: null });
     await show(<YouScreen />);
-    await press('button', /^Sign in again/v);
+    await press('button', /^Sign in again/u);
 
     expect(fakeNavigation.navigate).toHaveBeenCalledWith('SignIn');
   });
@@ -183,7 +183,7 @@ describe('settings', () => {
     await show(<ChoicesScreen />);
     await press('checkbox', 'Reflective');
     await press('checkbox', 'Social');
-    await press('radio', /^Bold/v);
+    await press('radio', /^Bold/u);
     await press('checkbox', 'Going out');
 
     expect(get().choices).toStrictEqual({

@@ -35,7 +35,7 @@ describe('prices in words', () => {
 
       expect(copy.action).toBe('Subscribe');
       expect(copy.terms).toBe('$39.99 a year.');
-      expect(Object.values(copy).join(' ')).not.toMatch(/free|trial/iv);
+      expect(Object.values(copy).join(' ')).not.toMatch(/free|trial/iu);
     });
 
     it('names Google Play as the place to cancel on Android', () => {

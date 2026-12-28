@@ -45,5 +45,5 @@ export const getTodayEntry = (): Entry => {
 export const getSpoken = ({ challengeId }: Entry): RegExp => {
   const text = getChallenge(challengeId)?.text ?? 'missing';
 
-  return new RegExp(`^${text.slice(0, 24)}`, 'v');
+  return new RegExp(`^${text.slice(0, 24)}`, 'u');
 };

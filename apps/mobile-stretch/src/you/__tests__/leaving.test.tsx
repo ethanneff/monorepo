@@ -110,18 +110,18 @@ describe('leaving', () => {
     });
     await show(<SignOutScreen />);
 
-    expect(screen.queryByText(/Not backed up yet/v)).toBeNull();
+    expect(screen.queryByText(/Not backed up yet/u)).toBeNull();
 
-    await pick(/^Remove them/v);
+    await pick(/^Remove them/u);
 
-    expect(screen.getByText(/Not backed up yet: 1 change/v)).toBeTruthy();
+    expect(screen.getByText(/Not backed up yet: 1 change/u)).toBeTruthy();
   });
 
   it('shows whether the backup works, and tries again', async () => {
     standIn.set('offline');
     await show(<AccountScreen />);
 
-    await expect(screen.findByText(/^You’re offline/v)).resolves.toBeTruthy();
+    await expect(screen.findByText(/^You’re offline/u)).resolves.toBeTruthy();
 
     standIn.set('free');
     await press('Try again');
@@ -135,7 +135,7 @@ describe('leaving', () => {
   it('deletes only after a second yes, from the phone and the server', async () => {
     await show(<DeleteAccountScreen />);
 
-    expect(screen.getByLabelText(/doesn’t cancel Stretch\+/v)).toBeTruthy();
+    expect(screen.getByLabelText(/doesn’t cancel Stretch\+/u)).toBeTruthy();
 
     await press('Delete my account');
 
@@ -160,7 +160,7 @@ describe('leaving', () => {
     await sayYes();
 
     await expect(
-      screen.findByText(/^Nothing was deleted\. You’re offline/v),
+      screen.findByText(/^Nothing was deleted\. You’re offline/u),
     ).resolves.toBeTruthy();
     expect(Object.keys(get().entries)).toHaveLength(1);
   });
@@ -169,7 +169,7 @@ describe('leaving', () => {
     useStatus.setState({ user: null });
     await show(<DeleteAccountScreen />);
 
-    expect(screen.getByText(/only deletes what’s on this phone/v)).toBeTruthy();
+    expect(screen.getByText(/only deletes what’s on this phone/u)).toBeTruthy();
 
     await press('Sign in');
 
@@ -181,14 +181,14 @@ describe('leaving', () => {
     await press('Export my days');
 
     expect(shareAsync).toHaveBeenCalledWith(
-      expect.stringMatching(/Stretch \d{4}-\d{2}-\d{2}$/v),
+      expect.stringMatching(/Stretch \d{4}-\d{2}-\d{2}$/u),
     );
 
     jest.mocked(shareAsync).mockRejectedValueOnce(new Error('no'));
     await press('Export my days');
 
     await expect(
-      screen.findByText(/^The export didn’t work/v),
+      screen.findByText(/^The export didn’t work/u),
     ).resolves.toBeTruthy();
   });
 });

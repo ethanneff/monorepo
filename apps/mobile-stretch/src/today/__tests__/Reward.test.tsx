@@ -38,9 +38,9 @@ describe('reward', () => {
     ).toBeTruthy();
     expect(screen.getByLabelText('+20 points')).toBeTruthy();
     expect(screen.getByLabelText('2 days in a row')).toBeTruthy();
-    expect(screen.getByLabelText(/rest days? left$/v)).toBeTruthy();
+    expect(screen.getByLabelText(/rest days? left$/u)).toBeTruthy();
     expect(
-      screen.getByLabelText(/level 1, \d+ points to level 2$/v),
+      screen.getByLabelText(/level 1, \d+ points to level 2$/u),
     ).toBeTruthy();
   });
 
@@ -48,10 +48,10 @@ describe('reward', () => {
     const id = await finish(5);
 
     expect(
-      screen.getByRole('progressbar', { name: /^Time Expansion Meter/v }),
+      screen.getByRole('progressbar', { name: /^Time Expansion Meter/u }),
     ).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole('button', { name: /Cardamom/v }));
+    await fireEvent.press(screen.getByRole('button', { name: /Cardamom/u }));
 
     expect(fakeNavigation.navigate).toHaveBeenCalledWith('Memory', {
       entryId: id,

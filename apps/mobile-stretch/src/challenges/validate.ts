@@ -103,15 +103,15 @@ const topics = Object.entries(forbidden).map(([topic, phrases]) => ({
 const getWords = (text: string): string[] =>
   text
     .toLowerCase()
-    .replaceAll(/['’]/gv, '')
-    .split(/[^\p{L}\p{N}]+/v)
+    .replaceAll(/['’]/gu, '')
+    .split(/[^\p{L}\p{N}]+/u)
     .filter((word) => word !== '');
 
 const getKeywords = (words: string[]): Set<string> =>
   new Set(
     words
       .filter((word) => !fillers.has(word))
-      .map((word) => word.replace(/s$/v, '')),
+      .map((word) => word.replace(/s$/u, '')),
   );
 
 const getSimilarity = (a: Set<string>, b: Set<string>): number => {
@@ -141,7 +141,7 @@ const getOwnProblems = (challenge: Challenge): string[] => {
   const checks: [boolean, string][] = [
     [!categories.has(category), `unknown category ${category}`],
     [
-      !id.startsWith(`${category}-`) || !/-\d{3}$/v.test(id),
+      !id.startsWith(`${category}-`) || !/-\d{3}$/u.test(id),
       `id does not match ${category}-000`,
     ],
     [

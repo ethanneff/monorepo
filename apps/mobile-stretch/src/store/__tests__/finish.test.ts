@@ -58,7 +58,7 @@ describe('a finished challenge', () => {
       status: 'done',
       updatedAt: at(today, 10),
     });
-    expect(entry?.photo).toMatch(/^[\w\-]+\.png$/v);
+    expect(entry?.photo).toMatch(/^[\w-]+\.png$/u);
     expect(new File(getPhotoUri(String(entry?.photo))).textSync()).toBe(
       'picture',
     );
@@ -264,7 +264,7 @@ describe('removeAll', () => {
     expect(store.getState().seed).not.toBe(seed);
     expect(photos.exists).toBe(false);
     expect(phone.files.values().toArray().join(' ')).not.toMatch(
-      /One|Two|damaged/v,
+      /One|Two|damaged/u,
     );
   });
 

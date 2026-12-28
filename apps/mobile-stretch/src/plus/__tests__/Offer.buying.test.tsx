@@ -59,7 +59,7 @@ describe('buying from the offer', () => {
     await fireEvent.press(screen.getAllByRole('radio')[1]);
     await press('Subscribe');
 
-    expect(screen.getByText(/You haven’t subscribed/v)).toBeTruthy();
+    expect(screen.getByText(/You haven’t subscribed/u)).toBeTruthy();
     expect(screen.getAllByRole('radio')[1]).toHaveProp('accessibilityState', {
       checked: true,
     });
@@ -71,7 +71,7 @@ describe('buying from the offer', () => {
     await openOffer();
     await press(TRY);
 
-    expect(screen.getByText(/That didn’t go through/v)).toBeTruthy();
+    expect(screen.getByText(/That didn’t go through/u)).toBeTruthy();
     expect(track).toHaveBeenCalledWith(
       'purchase_failed',
       expect.objectContaining({
@@ -91,7 +91,7 @@ describe('buying from the offer', () => {
     await openOffer();
     await press(TRY);
 
-    expect(screen.getByText(/still has to confirm it/v)).toBeTruthy();
+    expect(screen.getByText(/still has to confirm it/u)).toBeTruthy();
     expect(screen.queryByRole('button', { name: TRY })).toBeNull();
 
     standIn.set('trial');
@@ -116,7 +116,7 @@ describe('buying from the offer', () => {
     await openOffer();
     await press('Restore purchases');
 
-    expect(screen.getByText(/has no Stretch\+ plan/v)).toBeTruthy();
+    expect(screen.getByText(/has no Stretch\+ plan/u)).toBeTruthy();
     expect(track).toHaveBeenCalledWith(
       'restore_finished',
       expect.objectContaining({ plan: 'none' }),
@@ -125,7 +125,7 @@ describe('buying from the offer', () => {
     restore.mockRejectedValueOnce(new Error('offline'));
     await press('Restore purchases');
 
-    expect(screen.getByText(/We couldn’t reach/v)).toBeTruthy();
+    expect(screen.getByText(/We couldn’t reach/u)).toBeTruthy();
   });
 
   it('asks before the phone does when reminders are not on yet', async () => {
@@ -148,6 +148,6 @@ describe('buying from the offer', () => {
     await press('Remind me');
 
     expect(plan).toHaveBeenCalledWith(expect.objectContaining({ id: 'trial' }));
-    expect(screen.getByText(/We’ll remind you two days before/v)).toBeTruthy();
+    expect(screen.getByText(/We’ll remind you two days before/u)).toBeTruthy();
   });
 });

@@ -96,7 +96,7 @@ describe('today', () => {
       const { id } = getTodayEntry();
 
       await press('Done it');
-      await fireEvent.press(screen.getByRole('radio', { name: /^4 of 5/v }));
+      await fireEvent.press(screen.getByRole('radio', { name: /^4 of 5/u }));
       await press('Save this day');
 
       expect(screen.getByLabelText('+15 points')).toBeTruthy();
@@ -115,7 +115,7 @@ describe('today', () => {
     it('counts, reminds, and syncs once it is finished', async () => {
       await openApp('day14');
       await press('Done it');
-      await fireEvent.press(screen.getByRole('radio', { name: /^4 of 5/v }));
+      await fireEvent.press(screen.getByRole('radio', { name: /^4 of 5/u }));
       await press('Save this day');
 
       expect(track).toHaveBeenCalledWith(
@@ -167,12 +167,12 @@ describe('today', () => {
       await press('Show an easier version');
 
       expect(
-        screen.getByLabelText(/^Announce a friend’s full name/v),
+        screen.getByLabelText(/^Announce a friend’s full name/u),
       ).toBeTruthy();
 
       await press('Show the first version');
 
-      expect(screen.getByLabelText(/^Write a friend’s name/v)).toBeTruthy();
+      expect(screen.getByLabelText(/^Write a friend’s name/u)).toBeTruthy();
     });
   });
 

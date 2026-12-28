@@ -19,7 +19,7 @@ const counts = (changes: Partial<Recap['categories']>) => ({
 describe('a week in words', () => {
   it('counts each kind, most first', () => {
     expect(describeCategories(counts({ creative: 1, social: 3 }))).toMatch(
-      /^3\ssocial, 1\screative$/v,
+      /^3\ssocial, 1\screative$/u,
     );
   });
 

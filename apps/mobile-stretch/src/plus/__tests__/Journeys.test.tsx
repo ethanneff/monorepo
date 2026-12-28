@@ -46,7 +46,7 @@ describe('journeys', () => {
   it('gives a free person the first three days, and says so before', async () => {
     const { getPath, getRoute } = await openJourneys();
 
-    expect(screen.getByText(/you get the first three days/v)).toBeTruthy();
+    expect(screen.getByText(/you get the first three days/u)).toBeTruthy();
 
     await press('Start the free three days');
 
@@ -66,7 +66,7 @@ describe('journeys', () => {
     const { getRoute } = await openJourneys();
 
     expect(screen.getByText('3 of 30 days done')).toBeTruthy();
-    expect(screen.getByText(/Day 4 waits here/v)).toBeTruthy();
+    expect(screen.getByText(/Day 4 waits here/u)).toBeTruthy();
 
     await press('See Stretch+');
 
@@ -94,7 +94,7 @@ describe('journeys', () => {
 
     expect(useStretch.getState().journey?.id).toBe('courage');
     expect(
-      screen.getByText(/Switching starts 30 Days of Courage over/v),
+      screen.getByText(/Switching starts 30 Days of Courage over/u),
     ).toBeTruthy();
 
     await press('Switch to this journey');
@@ -111,7 +111,7 @@ describe('journeys', () => {
     await openJourneys();
 
     expect(
-      screen.getByText(/of the 30 days are changed to skip/v),
+      screen.getByText(/of the 30 days are changed to skip/u),
     ).toBeTruthy();
   });
 

@@ -32,7 +32,7 @@ jest.mock('../../data/client', () =>
 );
 
 const SENT = 'Check your email';
-const WRONG = /doesn’t match/v;
+const WRONG = /doesn’t match/u;
 
 const press = async (name: RegExp | string) => {
   await fireEvent.press(screen.getByRole('button', { name }));
@@ -76,9 +76,9 @@ describe('signing in', () => {
   it('says what is backed up, and that photos stay', async () => {
     await render(<SignInScreen />);
 
-    expect(screen.getByLabelText(/Saved to your account/v)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/Saved to your account/u)).toBeOnTheScreen();
     expect(
-      screen.getByLabelText(/Photos stay on this phone/v),
+      screen.getByLabelText(/Photos stay on this phone/u),
     ).toBeOnTheScreen();
   });
 
@@ -87,7 +87,7 @@ describe('signing in', () => {
     await fireEvent.changeText(screen.getByLabelText('Email address'), 'ann@');
     await press('Email me a code');
 
-    expect(screen.getByText(/look like an email/v)).toBeOnTheScreen();
+    expect(screen.getByText(/look like an email/u)).toBeOnTheScreen();
     expect(screen.queryByText(SENT)).not.toBeOnTheScreen();
   });
 
@@ -101,7 +101,7 @@ describe('signing in', () => {
     await press('Email me a code');
 
     await expect(
-      screen.findByText(/You’re offline/v),
+      screen.findByText(/You’re offline/u),
     ).resolves.toBeOnTheScreen();
     expect(screen.getByLabelText('Email address').props.value).toBe(
       'ann@example.com',
@@ -144,21 +144,21 @@ describe('signing in', () => {
     setClockOffset(61 * 60 * 1000);
     await type(CODE);
 
-    await expect(screen.findByText(/too old/v)).resolves.toBeOnTheScreen();
+    await expect(screen.findByText(/too old/u)).resolves.toBeOnTheScreen();
   });
 
   it('sends a new code only after a minute', async () => {
     jest.useFakeTimers({ doNotFake: ['queueMicrotask', 'setImmediate'] });
     await askForCode();
 
-    expect(screen.getByText(/new code in 60 seconds/v)).toBeOnTheScreen();
+    expect(screen.getByText(/new code in 60 seconds/u)).toBeOnTheScreen();
     expect(screen.queryByText('Send a new code')).not.toBeOnTheScreen();
 
     await act(() => jest.advanceTimersByTimeAsync(61_000));
     await press('Send a new code');
 
     await expect(
-      screen.findByText(/We sent a new code/v),
+      screen.findByText(/We sent a new code/u),
     ).resolves.toBeOnTheScreen();
     expect(screen.queryByText('Send a new code')).not.toBeOnTheScreen();
   });
@@ -182,7 +182,7 @@ describe('signing in', () => {
     await type(CODE);
 
     await expect(
-      screen.findByText(/Nothing is saved in this account yet/v),
+      screen.findByText(/Nothing is saved in this account yet/u),
     ).resolves.toBeOnTheScreen();
 
     await press('Let’s start');

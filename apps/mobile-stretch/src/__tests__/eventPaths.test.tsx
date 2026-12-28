@@ -74,7 +74,7 @@ describe('paths through the app, with a marker word in every note', () => {
 
   it('counts an ordinary day once', async () => {
     await open('day2?open=Reflect');
-    await fireEvent.press(screen.getByRole('radio', { name: /^4 of 5/v }));
+    await fireEvent.press(screen.getByRole('radio', { name: /^4 of 5/u }));
     await fireEvent.changeText(
       screen.getByLabelText('Add a note, if you like'),
       MARKER,

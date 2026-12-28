@@ -60,7 +60,7 @@ const failOnce = async () => {
   const id = await open();
 
   await write();
-  await fireEvent.press(screen.getByRole('radio', { name: /^4 of 5/v }));
+  await fireEvent.press(screen.getByRole('radio', { name: /^4 of 5/u }));
   stopSaving();
   finish.mockReturnValueOnce('notSaved').mockImplementation(real);
   await press('Save this day');
@@ -101,7 +101,7 @@ describe('reflect', () => {
       expect(screen.getByRole('alert')).toBeTruthy();
       expect(screen.getByDisplayValue('The kitchen')).toBeTruthy();
       expect(
-        screen.getByRole('radio', { checked: true, name: /^4 of 5/v }),
+        screen.getByRole('radio', { checked: true, name: /^4 of 5/u }),
       ).toBeTruthy();
       expect(fakeNavigation.dispatch).not.toHaveBeenCalled();
     });

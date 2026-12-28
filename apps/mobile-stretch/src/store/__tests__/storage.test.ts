@@ -179,7 +179,7 @@ describe('what is saved', () => {
     phone.open().getState().actions.goToStep('interests');
 
     expect(phone.open().getState()).toMatchObject({ later: 'new', version: 2 });
-    expect(phone.files.get('stretch-1/state')).toMatch(/"version":2\}$/v);
+    expect(phone.files.get('stretch-1/state')).toMatch(/"version":2\}$/u);
   });
 
   it.each([

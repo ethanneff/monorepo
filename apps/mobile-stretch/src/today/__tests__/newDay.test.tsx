@@ -161,7 +161,7 @@ describe('a new day', () => {
       await lose();
 
       expect(useStretch.getState().drafts[id].trim()).toBe('');
-      expect(screen.queryByText(/^A note from/v)).toBeNull();
+      expect(screen.queryByText(/^A note from/u)).toBeNull();
     });
   });
 });
