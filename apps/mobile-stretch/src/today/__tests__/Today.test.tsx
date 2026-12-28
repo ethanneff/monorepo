@@ -10,13 +10,15 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Linking } from 'react-native';
 import { track } from '../../analytics';
 import { App } from '../../App';
+import { getChallenge } from '../../challenges/library';
 import { syncNow } from '../../data/sync';
 import { refreshReminders } from '../../reminders';
+import { makeEntry } from '../../rules/testing';
 import { selectDone } from '../../store/selectors';
 import { useStretch } from '../../store/store';
 import { at } from '../../store/testing';
 import { runScenario } from '../../testing/scenarios';
-import { answer, getStyles, setTextSize } from '../../ui/testing';
+import { getStyles, setTextSize } from '../../ui/testing';
 import { getSpoken, getTodayEntry, openApp, press, settle } from '../testing';
 
 jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
@@ -31,13 +33,25 @@ jest.mock('../../reminders', () => ({
   refreshReminders: jest.fn(() => Promise.resolve()),
 }));
 
-const lose = async () => {
-  await answer('Swap and delete the note');
-  await settle();
-};
-
 const NOW = at('2026-12-28', 9);
 const reduced = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled');
+
+/** Puts a challenge with an easier version in today's place. */
+const showEasy = async () => {
+  const { id } = getTodayEntry();
+
+  await act(() => {
+    useStretch.setState(({ entries }) => ({
+      entries: {
+        ...entries,
+        [id]: { ...entries[id], challengeId: 'social-002' },
+      },
+    }));
+  });
+  await settle();
+
+  return id;
+};
 
 const countRings = () =>
   getStyles(({ borderWidth }) => borderWidth === 20).length;
@@ -148,79 +162,57 @@ describe('today', () => {
     it('offers the easier version when there is one', async () => {
       await openApp('day14');
 
-      const { id } = getTodayEntry();
-
-      await act(() => {
-        useStretch.setState(({ entries }) => ({
-          entries: {
-            ...entries,
-            [id]: { ...entries[id], challengeId: 'social-002' },
-          },
-        }));
-      });
-      await settle();
+      await showEasy();
       await press('Show an easier version');
 
       expect(
         screen.getByLabelText(/^Announce a friend’s full name/u),
       ).toBeTruthy();
 
-      await press('Show the first version');
+      await press('Show the original version');
+
+      expect(screen.getByLabelText(/^Write a friend’s name/u)).toBeTruthy();
+    });
+
+    it('keeps the easier version all the way to the memory', async () => {
+      await openApp('day14');
+
+      const id = await showEasy();
+
+      await press('Show an easier version');
+      await press('Done it');
+
+      expect(screen.getByText(/^Announce a friend’s full name/u)).toBeTruthy();
+
+      await press('Save this day');
+
+      expect(useStretch.getState().entries[id].easier).toBe(true);
+      expect(
+        screen.getByRole('button', { name: /Announce a friend’s full name/u }),
+      ).toBeTruthy();
+    });
+
+    it('shows the easier version first to someone who prefers it', async () => {
+      await openApp('day14');
+      await act(() => {
+        useStretch.getState().actions.setPrefersEasier(true);
+      });
+      await showEasy();
+
+      expect(
+        screen.getByLabelText(/^Announce a friend’s full name/u),
+      ).toBeTruthy();
+
+      await press('Show the original version');
 
       expect(screen.getByLabelText(/^Write a friend’s name/u)).toBeTruthy();
     });
   });
 
-  describe('swapping', () => {
-    it('gives another challenge, then says what more swaps need', async () => {
-      await openApp('day14');
+  it('finds a challenge with signs that mean something in a pattern', () => {
+    const entry = makeEntry('2026-12-28', { challengeId: 'creative-065' });
 
-      const { challengeId, id } = getTodayEntry();
-
-      await press('Swap it for another');
-
-      expect(getTodayEntry().id).not.toBe(id);
-      expect(screen.getByLabelText(getSpoken(getTodayEntry()))).toBeTruthy();
-      expect(track).toHaveBeenCalledWith(
-        'challenge_swapped',
-        expect.objectContaining({ challenge_id: challengeId }),
-      );
-
-      await press('Swap again with Stretch+');
-
-      expect(getTodayEntry().status).toBe('active');
-      expect(screen.queryByRole('button', { name: 'Done it' })).toBeNull();
-    });
-
-    it('allows three with Stretch+, then says so', async () => {
-      await openApp('day14', { store: 'plus' });
-      await press('Swap it for another');
-      await press('Swap it for another');
-      await press('Swap it for another');
-
-      expect(
-        screen.queryByRole('button', { name: 'Swap it for another' }),
-      ).toBeNull();
-      expect(screen.getByText('That was the last swap for today')).toBeTruthy();
-    });
-
-    it('asks before a note is lost', async () => {
-      await openApp('day14');
-
-      const { id } = getTodayEntry();
-
-      await act(() => {
-        useStretch.getState().actions.saveDraft(id, { note: 'Half a thought' });
-      });
-      await press('Swap it for another');
-
-      expect(getTodayEntry().id).toBe(id);
-      expect(useStretch.getState().drafts[id].note).toBe('Half a thought');
-
-      await lose();
-
-      expect(getTodayEntry().id).not.toBe(id);
-    });
+    expect(getChallenge(entry.challengeId)?.text).toMatch(getSpoken(entry));
   });
 
   it('makes no challenge before onboarding ends or after everything is deleted', async () => {

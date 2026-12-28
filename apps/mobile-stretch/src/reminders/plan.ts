@@ -83,6 +83,19 @@ export const getTrialEnd = ({
   isActive && isTrial && willRenew ? endsAt : undefined;
 
 /** Two days before the store charges, or a little earlier than a night. */
+export const getTrialNotice = (endsAt: number): number => {
+  const { day: end, ...clock } = getLocal(endsAt);
+  const notice = addDays(end, -TRIAL_NOTICE_DAYS);
+  const evening = { hour: LATEST_HOUR, minute: 0 };
+
+  if (clock.hour < EARLIEST_HOUR) {
+    return getTimeAt(addDays(notice, -1), evening);
+  }
+
+  return getTimeAt(notice, clock.hour < LATEST_HOUR ? clock : evening);
+};
+
+/** The reminder that a free trial is about to become a paid plan. */
 export const planTrialReminder = ({
   entries = [],
   now,
@@ -99,17 +112,8 @@ export const planTrialReminder = ({
     return undefined;
   }
 
-  const { day: end, ...clock } = getLocal(endsAt);
-  const notice = addDays(end, -TRIAL_NOTICE_DAYS);
-  const evening = { hour: LATEST_HOUR, minute: 0 };
-  const at = (() => {
-    if (clock.hour < EARLIEST_HOUR) {
-      return getTimeAt(addDays(notice, -1), evening);
-    }
-
-    return getTimeAt(notice, clock.hour < LATEST_HOUR ? clock : evening);
-  })();
-
+  const { day: end } = getLocal(endsAt);
+  const at = getTrialNotice(endsAt);
   const day = new Date(`${end}T00:00:00Z`).toLocaleDateString('en-US', {
     day: 'numeric',
     month: 'long',

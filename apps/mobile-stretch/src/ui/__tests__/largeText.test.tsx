@@ -18,6 +18,7 @@ const memory = (
 
 const meter = (
   <RingMeter
+    newDays={3}
     size="small"
     value={46}
   />

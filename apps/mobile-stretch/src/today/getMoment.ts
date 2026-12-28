@@ -1,4 +1,4 @@
-import { getChallenge } from '@/challenges/library';
+import { getLongestCategory } from '@/challenges/pickLongest';
 import { isFinished } from '@/rules/entries';
 import { type Category, type Entry } from '@/types';
 
@@ -8,12 +8,11 @@ export type Moment =
   | { entry: Entry; kind: 'return'; total: number }
   | { entry: Entry; kind: 'second' }
   | { entry: Entry | undefined; kind: 'week' }
-  | { kind: 'first' }
+  | { entry?: Entry; kind: 'first' }
   | { kind: 'month' };
 
 const AWAY_DAYS = 7;
 const DAY = 86_400_000;
-const FEW_ANSWERS = 2;
 
 const kinds = [
   [30, 'month'],
@@ -25,6 +24,21 @@ const kinds = [
 // Days have no time of day here, so the clock changes don't matter.
 const countDays = (from: string, to: string): number =>
   Math.round((Date.parse(to) - Date.parse(from)) / DAY);
+
+/** Whether so much time passed since the last finished day that it is a return. */
+export const isAway = (last: string, day: string): boolean =>
+  countDays(last, day) >= AWAY_DAYS;
+
+/** The last day before today with the app open. An entry is made on every visit. */
+export const getLastVisit = (
+  entries: Entry[],
+  today: string,
+): string | undefined =>
+  entries
+    .map(({ day }) => day)
+    .filter((day) => day < today)
+    .sort((a, b) => a.localeCompare(b))
+    .at(-1);
 
 const hasNote = ({ note = '' }: Entry): boolean => note.trim() !== '';
 
@@ -39,28 +53,6 @@ const getLongest = (entries: Entry[]): Entry | undefined =>
         b.day.localeCompare(a.day),
     )
     .at(0);
-
-const getLongestCategory = (entries: Entry[]): Category | undefined => {
-  const answers = new Map<Category, number[]>();
-
-  for (const { challengeId, longer } of entries) {
-    const category = getChallenge(challengeId)?.category;
-
-    if (category && longer !== undefined) {
-      answers.set(category, [...(answers.get(category) ?? []), longer]);
-    }
-  }
-
-  return [...answers]
-    .filter(([, { length }]) => length >= FEW_ANSWERS)
-    .map(([category, ratings]) => ({
-      category,
-      count: ratings.length,
-      mean: ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length,
-    }))
-    .sort((a, b) => b.mean - a.mean || b.count - a.count)
-    .at(0)?.category;
-};
 
 /**
 Each comes on the first visit on or after its day, so a rest day never costs
@@ -77,18 +69,16 @@ export const getMoment = (
   const last = past.at(-1);
 
   if (!first || !last) {
-    return { kind: 'first' };
+    const entry = entries.find(
+      (other) => isFinished(other) && other.day === today,
+    );
+
+    return { ...(entry && { entry }), kind: 'first' };
   }
 
-  // An entry is made on every visit, so it also says when someone was here.
-  const [lastVisit = last.day] = entries
-    .map((entry) => entry.day)
-    .filter((day) => day < today)
-    .sort((a, b) => b.localeCompare(a));
-  const isAway = (day: string): boolean =>
-    countDays(last.day, day) >= AWAY_DAYS;
+  const lastVisit = getLastVisit(entries, today) ?? last.day;
 
-  if (isAway(today) && !isAway(lastVisit)) {
+  if (isAway(last.day, today) && !isAway(last.day, lastVisit)) {
     return {
       entry: last,
       kind: 'return',

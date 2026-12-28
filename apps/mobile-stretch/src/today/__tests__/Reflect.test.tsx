@@ -7,12 +7,14 @@ import {
   jest,
 } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { File } from 'expo-file-system';
 import {
   launchCameraAsync,
   launchImageLibraryAsync,
   requestCameraPermissionsAsync,
 } from 'expo-image-picker';
 import { useStretch } from '@/store/store';
+import { clearPhotos } from '@/store/testing';
 import { fakeNavigation } from '@/testing/fakeNavigation';
 import { setTextSize } from '@/ui/testing';
 import { ReflectScreen } from '../Reflect';
@@ -71,6 +73,8 @@ const failOnce = async () => {
 describe('reflect', () => {
   beforeEach(() => {
     setTextSize(1);
+    clearPhotos();
+    new File('file:///phone/picked.jpg').writeSync('photo');
     actions().removeAll();
     useStretch.setState((state) => ({
       actions: { ...state.actions, finish: real },
@@ -92,6 +96,49 @@ describe('reflect', () => {
     await open();
 
     expect(screen.getByDisplayValue('The kitchen')).toBeTruthy();
+  });
+
+  it('keeps the rating and the photo when someone leaves', async () => {
+    await open();
+    await fireEvent.press(screen.getByRole('radio', { name: /^4 of 5/u }));
+    library.mockResolvedValueOnce(picked);
+    await press('Choose a photo');
+    await screen.unmount();
+
+    const id = await open();
+
+    expect(
+      screen.getByRole('radio', { checked: true, name: /^4 of 5/u }),
+    ).toBeTruthy();
+    expect(screen.getByLabelText('Your photo')).toBeTruthy();
+
+    await press('Save this day');
+
+    expect(useStretch.getState().entries[id]).toMatchObject({
+      longer: 4,
+      photo: expect.any(String),
+      status: 'done',
+    });
+  });
+
+  it('adds what was written here to a day another phone finished', async () => {
+    const id = await open();
+
+    await act(() => {
+      useStretch.setState(({ entries }) => ({
+        entries: {
+          ...entries,
+          [id]: { ...entries[id], note: 'The pier', status: 'done' },
+        },
+      }));
+    });
+    await write();
+    await press('Save this day');
+
+    expect(useStretch.getState().entries[id].note).toBe(
+      'The pier\n\nThe kitchen',
+    );
+    expect(fakeNavigation.dispatch).toHaveBeenCalledTimes(1);
   });
 
   describe('when the phone can’t save', () => {
@@ -120,19 +167,25 @@ describe('reflect', () => {
     });
   });
 
-  it('can save without a photo that could not be kept', async () => {
-    await open();
+  it('says so when a photo could not be kept, and saves the rest', async () => {
+    const id = await open();
+    const { saveDraft } = actions();
+
+    useStretch.setState((state) => ({
+      actions: { ...state.actions, saveDraft: () => 'photoFailed' },
+    }));
     library.mockResolvedValueOnce(picked);
     await press('Choose a photo');
-    stopSaving();
-    finish.mockReturnValueOnce('photoFailed').mockReturnValue('done');
-    await press('Save this day');
-    await press('Save it without the photo');
 
-    expect(finish).toHaveBeenLastCalledWith(
-      expect.anything(),
-      expect.objectContaining({ photo: undefined }),
-    );
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.queryByLabelText('Your photo')).toBeNull();
+
+    useStretch.setState((state) => ({
+      actions: { ...state.actions, saveDraft },
+    }));
+    await press('Save this day');
+
+    expect(useStretch.getState().entries[id].status).toBe('done');
     expect(fakeNavigation.dispatch).toHaveBeenCalledTimes(1);
   });
 

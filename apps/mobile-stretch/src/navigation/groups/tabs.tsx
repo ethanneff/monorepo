@@ -1,9 +1,12 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Icon, type IconName } from '@shared/components';
+import { type ComponentProps } from 'react';
+import { Platform } from 'react-native';
 import { MemoriesScreen } from '@/memories/Memories';
 import { palette } from '@/theme';
 import { TodayScreen } from '@/today/Today';
 import { YouScreen } from '@/you/You';
+import { TabLabel } from '../TabLabel';
 
 const makeIcon = (name: IconName) => {
   const TabIcon = ({
@@ -23,11 +26,17 @@ const makeIcon = (name: IconName) => {
   return TabIcon;
 };
 
+const renderLabel = ({ children, color }: ComponentProps<typeof TabLabel>) => (
+  <TabLabel color={color}>{children}</TabLabel>
+);
+
 const Tabs = createBottomTabNavigator({
   screenOptions: ({ theme }) => ({
     headerShown: false,
     tabBarInactiveTintColor:
       palette[theme.dark ? 'dark' : 'light'].mutedForeground,
+    // An iPhone shows a label larger when it is held, and never grows it.
+    ...(Platform.OS === 'android' && { tabBarLabel: renderLabel }),
   }),
   screens: {
     Today: {

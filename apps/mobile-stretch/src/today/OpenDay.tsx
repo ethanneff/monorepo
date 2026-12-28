@@ -1,27 +1,25 @@
-import { View } from '@shared/components';
-import { spacing } from '@shared/utils';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { track } from '@/analytics';
 import { getChallenge } from '@/challenges/library';
 import { useAppNavigation } from '@/navigation/routes';
-import { selectToday } from '@/store/selectors';
+import { getEntryText } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
-import { Announcement } from '@/ui/Announcement';
-import { confirm } from '@/ui/confirm';
+import { ChangeAnnouncement } from '@/ui/ChangeAnnouncement';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
-import { Words } from '@/ui/Words';
 import { ChallengePanel } from './ChallengePanel';
-import { getJourneyLine } from './getJourneyLine';
 import { type Moment } from './getMoment';
-import { getSwapsLeft } from './getSwapsLeft';
 import { Greeting } from './Greeting';
 import { Invitation } from './Invitation';
 import { MomentPart } from './MomentPart';
+import { SwapActions } from './SwapActions';
 import { ThisWeek } from './ThisWeek';
+import { TrialNote } from './TrialNote';
+import { useDayLines } from './useDayLines';
+import { useEndingTrial } from './useEndingTrial';
+import { useSwap } from './useSwap';
 
 type Properties = {
   readonly day: string;
@@ -44,99 +42,27 @@ export const OpenDay = ({
   time,
 }: Properties) => {
   const navigation = useAppNavigation();
-  const entries = useStretch((state) => state.entries);
-  const journey = useStretch((state) => state.journey);
-  // Announced when it appears while someone is here, not on every visit.
-  const [isNew, setIsNew] = useState(!isOpen);
-  const [swappedId, setSwappedId] = useState<string>();
+  const prefersEasier = useStretch((state) => state.prefersEasier);
+  const text = entry && getEntryText(entry, prefersEasier);
+  const trial = useEndingTrial(day);
   const id = entry?.id;
   const challenge = entry && getChallenge(entry.challengeId);
-  const swapsLeft = getSwapsLeft(Object.values(entries), day, isPlus);
+  // Someone who just did the first one owes nothing more today.
+  const isExtra = moment?.kind === 'first' && moment.entry !== undefined;
 
-  const journeyLine = entry
-    ? getJourneyLine({ entries, journey }, entry)
-    : undefined;
+  const lines = useDayLines({ day, entry, hasMoment: moment !== undefined });
+  const { handleSwap, handleUndo, left, swappedId } = useSwap({
+    day,
+    entry,
+    isPlus,
+    onSwapped,
+  });
 
   const handleDone = useCallback(() => {
     if (id) {
       navigation.navigate('Reflect', { entryId: id });
     }
   }, [id, navigation]);
-
-  const handleSwap = useCallback(async () => {
-    if (!id || !challenge) {
-      return;
-    }
-
-    const swap = (discardDraft: boolean) =>
-      useStretch.getState().actions.swap(id, isPlus, { discardDraft });
-    let result = swap(false);
-
-    if (result === 'hasDraft') {
-      const isSure = await confirm({
-        action: 'Swap and delete the note',
-        detail: 'You started a note about it. Swapping deletes the note.',
-        isDestructive: true,
-        keep: 'Keep this one',
-        title: 'Swap this challenge?',
-      });
-
-      if (!isSure) {
-        return;
-      }
-
-      result = swap(true);
-    }
-
-    const fresh = selectToday(useStretch.getState(), day);
-
-    if (!(result === 'done' && fresh)) {
-      return;
-    }
-
-    track('challenge_swapped', {
-      category: challenge.category,
-      challenge_id: challenge.id,
-    });
-    setIsNew(true);
-    setSwappedId(fresh.id);
-    onSwapped(fresh.id);
-  }, [challenge, day, id, isPlus, onSwapped]);
-
-  const handleOffer = useCallback(() => {
-    navigation.navigate('Offer', { feature: 'swaps', trigger: 'feature' });
-  }, [navigation]);
-
-  const swapPart = (() => {
-    if (swapsLeft > 0) {
-      return (
-        <ActionButton
-          kind="quiet"
-          onPress={handleSwap}
-          title="Swap it for another"
-        />
-      );
-    }
-
-    return isPlus ? (
-      <View
-        justifyContent="center"
-        minHeight={spacing.$48}
-      >
-        <Words
-          size="detail"
-          textAlign="center"
-          title="That was the last swap for today"
-        />
-      </View>
-    ) : (
-      <ActionButton
-        kind="quiet"
-        onPress={handleOffer}
-        title="Swap again with Stretch+"
-      />
-    );
-  })();
 
   return (
     <Page
@@ -146,14 +72,21 @@ export const OpenDay = ({
           title="Done it"
         />
       }
-      second={swapPart}
+      second={
+        <SwapActions
+          isPlus={isPlus}
+          left={left}
+          onSwap={handleSwap}
+          onUndo={handleUndo}
+        />
+      }
     >
       <Greeting
         day={day}
-        detail={journeyLine}
+        lines={lines}
         moment={moment}
       />
-      <Invitation time={time} />
+      {trial ? <TrialNote trial={trial} /> : <Invitation time={time} />}
       {entry && !challenge ? (
         <Notice text="This challenge needs a newer version of Stretch. Update the app to see it." />
       ) : (
@@ -167,14 +100,14 @@ export const OpenDay = ({
           style={{ flexGrow: 1 }}
         >
           <ChallengePanel
-            challenge={challenge}
+            closedTitle={isExtra ? 'One more, if you like' : undefined}
+            entry={entry}
             isOpen={isOpen}
           />
         </Animated.View>
       )}
-      {isNew && isOpen && challenge ? (
-        <Announcement text={challenge.text} />
-      ) : null}
+      {/* The reveal, a swap, and another version each bring new words. */}
+      <ChangeAnnouncement text={isOpen ? text : undefined} />
       {moment ? (
         <MomentPart
           day={day}

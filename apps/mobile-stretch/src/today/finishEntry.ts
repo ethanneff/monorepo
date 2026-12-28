@@ -3,18 +3,11 @@ import { getChallenge } from '@/challenges/library';
 import { syncNow } from '@/data/sync';
 import { refreshReminders } from '@/reminders';
 import { services } from '@/services';
-import { findEntry } from '@/store/entries';
+import { findDraft, findEntry } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { type Actions } from '@/store/types';
-import { type Rating } from '@/types';
 
-type Answer = {
-  easier?: boolean;
-  longer?: Rating;
-  note: string;
-  photo?: string;
-};
-
+type Answer = Parameters<Actions['finish']>[1];
 type Result = ReturnType<Actions['finish']>;
 
 const run = async (task: () => Promise<void>): Promise<void> => {
@@ -26,12 +19,13 @@ const run = async (task: () => Promise<void>): Promise<void> => {
 };
 
 /**
-Finishes a challenge and counts it. `again` comes after a second quick tap. After
+Finishes a challenge and counts it. What is not given comes from its draft. `again` comes after a second quick tap. After
 `joined` another phone finished it first, and counted it.
 */
-export const finishEntry = (id: string, answer: Answer): Result => {
+export const finishEntry = (id: string, answer: Answer = {}): Result => {
   const { actions, ...state } = useStretch.getState();
   const entry = findEntry(state, id);
+  const { longer = findDraft(state, id)?.longer } = answer;
   const result = actions.finish(id, answer);
 
   if (!entry || result !== 'done') {
@@ -48,7 +42,7 @@ export const finishEntry = (id: string, answer: Answer): Result => {
 
     track('challenge_finished', { ...counted, source: entry.source });
 
-    if (answer.longer !== undefined) {
+    if (longer !== undefined) {
       track('reflection_answered', counted);
     }
   }

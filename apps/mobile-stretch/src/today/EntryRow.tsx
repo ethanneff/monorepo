@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { getChallenge } from '@/challenges/library';
 import { useAppNavigation } from '@/navigation/routes';
+import { getEntryText } from '@/store/entries';
 import { getPhotoUri } from '@/store/photos';
 import { type Entry } from '@/types';
 import { MemoryRow } from '@/ui/MemoryRow';
@@ -18,7 +19,7 @@ export const EntryRow = ({ entry }: { readonly entry: Entry }) => {
   return challenge ? (
     <MemoryRow
       category={challenge.category}
-      challenge={challenge.text}
+      challenge={getEntryText(entry) ?? challenge.text}
       day={day}
       note={note}
       onPress={handleOpen}

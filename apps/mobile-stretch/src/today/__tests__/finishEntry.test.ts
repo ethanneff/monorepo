@@ -28,6 +28,18 @@ describe('finishEntry', () => {
     expect(syncNow).toHaveBeenCalledTimes(1);
   });
 
+  it('counts an answer that is only in the draft', () => {
+    const id = open();
+
+    useStretch.getState().actions.saveDraft(id, { longer: 4 });
+    finishEntry(id);
+
+    expect(track).toHaveBeenCalledWith(
+      'reflection_answered',
+      expect.anything(),
+    );
+  });
+
   it('counts no answer when none was given, and never the note', () => {
     finishEntry(open(), { note: 'marker-word' });
 

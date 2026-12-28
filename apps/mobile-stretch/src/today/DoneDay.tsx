@@ -12,6 +12,8 @@ import { MomentPart } from './MomentPart';
 import { More } from './More';
 import { ThisWeek } from './ThisWeek';
 import { TomorrowCard } from './TomorrowCard';
+import { TrialNote } from './TrialNote';
+import { useEndingTrial } from './useEndingTrial';
 
 type Properties = {
   readonly day: string;
@@ -25,12 +27,14 @@ type Properties = {
 export const DoneDay = ({ day, entry, isPlus, moment, time }: Properties) => {
   const entries = useStretch((state) => state.entries);
   const journey = useStretch((state) => state.journey);
+  const trial = useEndingTrial(day);
 
   return (
     <Page
       lead={getJourneyLine({ entries, journey }, entry)}
       title="Today is done"
     >
+      {trial ? <TrialNote trial={trial} /> : null}
       <Invitation time={time} />
       <TomorrowCard
         day={day}

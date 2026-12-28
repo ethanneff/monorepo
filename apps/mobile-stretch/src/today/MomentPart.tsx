@@ -1,11 +1,14 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { useStretch } from '@/store/store';
+import { formatDay } from '@/ui/formatDay';
 import { SectionTitle } from '@/ui/SectionTitle';
+import { Words } from '@/ui/Words';
 import { count } from './count';
 import { DayLetters } from './DayLetters';
 import { DayRow } from './DayRow';
+import { describeDays } from './describeDays';
 import { EntryRow } from './EntryRow';
 import { type Moment } from './getMoment';
 import { getMonth } from './getWeek';
@@ -37,19 +40,20 @@ export const MomentPart = ({ day, moment }: Properties) => {
       <SectionTitle title={title} />
       {entry ? <EntryRow entry={entry} /> : null}
       {moment.kind === 'month' ? (
-        <View
-          accessibilityLabel={`${count(saved, 'day')} saved in ${count(weeks.length, 'week')}`}
-          accessible
-          gap={spacing.$8}
-        >
-          <DayLetters today={-1} />
+        <Fragment>
+          <Words
+            color="mutedForeground"
+            title={`${count(saved, 'day')} saved in ${count(weeks.length, 'week')}`}
+          />
+          <DayLetters />
           {weeks.map((days) => (
             <DayRow
+              accessibilityLabel={`Week of ${formatDay(days[0].day)}. ${describeDays(days)}`}
               days={days}
               key={days[0].day}
             />
           ))}
-        </View>
+        </Fragment>
       ) : null}
     </View>
   ) : null;

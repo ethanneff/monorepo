@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useStretch } from '@/store/store';
 import { GradientCard } from '@/ui/GradientCard';
 import { Words } from '@/ui/Words';
-import { count } from './count';
+import { describeMinutes } from '@/words';
 import { getTomorrow } from './getTomorrow';
 
 type Properties = { readonly day: string; readonly isPlus: boolean };
@@ -13,13 +13,17 @@ export const TomorrowCard = ({ day, isPlus }: Properties) => {
   const choices = useStretch((state) => state.choices);
   const entries = useStretch((state) => state.entries);
   const journey = useStretch((state) => state.journey);
+  const prefersEasier = useStretch((state) => state.prefersEasier);
   const seed = useStretch((state) => state.seed);
   const tomorrow = useMemo(
     () => getTomorrow({ choices, entries, journey, seed }, day, isPlus),
     [choices, day, entries, isPlus, journey, seed],
   );
   const title = `Tomorrow: something ${tomorrow?.category ?? 'new'}`;
-  const detail = tomorrow ? `About ${count(tomorrow.minutes, 'minute')}` : '';
+  const showsEasier = prefersEasier && tomorrow?.easier !== undefined;
+  const detail = tomorrow
+    ? `About ${describeMinutes({ ...tomorrow, trip: showsEasier ? undefined : tomorrow.trip })}`
+    : '';
 
   return (
     <GradientCard

@@ -5,13 +5,16 @@ import { weekdays } from './weekdays';
 
 type Properties = {
   /** The place of today, from 0 on Monday. */
-  readonly today: number;
+  readonly today?: number;
 };
 
+/** The days of the week over their marks, which are read out by themselves. */
 export const DayLetters = ({ today }: Properties) => (
   <View
+    accessibilityElementsHidden
     flexDirection="row"
     gap={spacing.$4}
+    importantForAccessibility="no-hide-descendants"
   >
     {weekdays.map((name, index) => (
       <Words

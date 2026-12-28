@@ -13,7 +13,8 @@ export const App = () => {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <KeyboardProvider>
+      {/* Getting the keyboard ready held up the first screen for 0.3 seconds. */}
+      <KeyboardProvider preload={false}>
         <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
         <Navigation />
       </KeyboardProvider>

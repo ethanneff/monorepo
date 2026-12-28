@@ -18,7 +18,7 @@ import { getTodayEntry, openApp, press, settle } from '../testing';
 jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
 
 const lose = async () => {
-  await answer('Delete the note');
+  await answer('Delete it');
   await settle();
 };
 
@@ -144,6 +144,27 @@ describe('a new day', () => {
       await press('Save this day');
 
       expect(useStretch.getState().entries[id].note).toBe('Half a thought');
+    });
+
+    it('has other words without a note', async () => {
+      await runScenario('day14');
+
+      const { actions } = useStretch.getState();
+
+      actions.saveDraft(actions.openToday(false).id, { longer: 4 });
+      jest.setSystemTime(at('2026-12-30'));
+      await render(<App />);
+      await settle();
+
+      expect(
+        screen.getByText('Unfinished from Monday, December 28'),
+      ).toBeTruthy();
+
+      await press('Finish it');
+
+      expect(
+        screen.getByRole('radio', { checked: true, name: /^4 of 5/u }),
+      ).toBeTruthy();
     });
 
     it('can be let go, after a question', async () => {

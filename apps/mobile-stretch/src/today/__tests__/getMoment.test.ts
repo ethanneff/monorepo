@@ -16,7 +16,12 @@ const everyDay = (count: number): Entry[] =>
 describe('getMoment', () => {
   it('greets the first day, before and after something is finished', () => {
     expect(getMoment([], today)).toStrictEqual({ kind: 'first' });
-    expect(getMoment([daysAgo(0)], today)).toStrictEqual({ kind: 'first' });
+  });
+
+  it('knows the first challenge of the first day', () => {
+    const entry = daysAgo(0, { source: 'first' });
+
+    expect(getMoment([entry], today)).toStrictEqual({ entry, kind: 'first' });
   });
 
   it('brings back the first memory on day 2', () => {
@@ -70,10 +75,11 @@ describe('getMoment', () => {
   it('names the kind of day that felt longest on day 14', () => {
     const entries = [
       daysAgo(1, { challengeId: 'mindful-001', longer: 5 }),
-      daysAgo(2, { challengeId: 'mindful-003', longer: 4 }),
-      daysAgo(3, { challengeId: 'social-001', longer: 5 }),
+      daysAgo(2, { challengeId: 'mindful-003', longer: 5 }),
+      daysAgo(3, { challengeId: 'mindful-004', longer: 4 }),
       daysAgo(4, { challengeId: 'creative-001', longer: 2 }),
-      daysAgo(13, { challengeId: 'creative-002', longer: 3 }),
+      daysAgo(5, { challengeId: 'creative-002', longer: 3 }),
+      daysAgo(13, { challengeId: 'creative-003', longer: 3 }),
     ];
 
     expect(getMoment(entries, today)).toStrictEqual({
@@ -82,10 +88,14 @@ describe('getMoment', () => {
     });
   });
 
-  it('names no kind of day after too few answers', () => {
+  it('names no kind of day when that could be chance', () => {
     const entries = [
-      daysAgo(1, { challengeId: 'mindful-001', longer: 5 }),
-      daysAgo(13, { challengeId: 'social-001', longer: 5 }),
+      daysAgo(1, { challengeId: 'mindful-001', longer: 4 }),
+      daysAgo(2, { challengeId: 'mindful-003', longer: 4 }),
+      daysAgo(3, { challengeId: 'mindful-004', longer: 4 }),
+      daysAgo(4, { challengeId: 'social-001', longer: 4 }),
+      daysAgo(5, { challengeId: 'social-003', longer: 4 }),
+      daysAgo(13, { challengeId: 'social-004', longer: 4 }),
     ];
 
     expect(getMoment(entries, today)).toMatchObject({ category: undefined });

@@ -1,14 +1,11 @@
-import { useTheme, View } from '@shared/components';
-import { spacing } from '@shared/utils';
 import { useCallback } from 'react';
-import { getChallenge } from '@/challenges/library';
 import { useAppNavigation } from '@/navigation/routes';
+import { findDraft, getEntryText } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
 import { confirm } from '@/ui/confirm';
 import { formatDay } from '@/ui/formatDay';
-import { TextAction } from '@/ui/TextAction';
-import { Words } from '@/ui/Words';
+import { NoteCard } from './NoteCard';
 
 type Properties = {
   readonly entry: Entry;
@@ -18,9 +15,11 @@ type Properties = {
 
 /** An earlier day's challenge, to finish or to let go. */
 export const LeftOpenCard = ({ entry, hasDraft, onLetGo }: Properties) => {
-  const { borderRadius, colors } = useTheme();
   const navigation = useAppNavigation();
-  const { challengeId, day, id } = entry;
+  const { day, id } = entry;
+  const note = useStretch((state) => findDraft(state, id)?.note);
+  const prefersEasier = useStretch((state) => state.prefersEasier);
+  const draftTitle = `${note?.trim() ? 'A note' : 'Unfinished'} from ${formatDay(day)}`;
 
   const handleFinish = useCallback(() => {
     navigation.navigate(hasDraft ? 'Reflect' : 'Challenge', { entryId: id });
@@ -34,11 +33,11 @@ export const LeftOpenCard = ({ entry, hasDraft, onLetGo }: Properties) => {
     }
 
     const isSure = await confirm({
-      action: 'Delete the note',
+      action: 'Delete it',
       detail: 'It was never saved as a memory.',
       isDestructive: true,
       keep: 'Keep it',
-      title: 'Delete this note?',
+      title: 'Delete what you added?',
     });
 
     if (!isSure) {
@@ -50,40 +49,13 @@ export const LeftOpenCard = ({ entry, hasDraft, onLetGo }: Properties) => {
   }, [hasDraft, id, onLetGo]);
 
   return (
-    <View
-      backgroundColor={colors.muted}
-      borderRadius={borderRadius.$16}
-      paddingHorizontal={spacing.$16}
-      paddingTop={spacing.$16}
-    >
-      <View gap={spacing.$4}>
-        <Words
-          size="strong"
-          title={
-            hasDraft
-              ? `A note from ${formatDay(day)}`
-              : 'Yesterday’s is still open'
-          }
-        />
-        <Words
-          color="mutedForeground"
-          title={getChallenge(challengeId)?.text ?? ''}
-        />
-      </View>
-      <View
-        columnGap={spacing.$24}
-        flexDirection="row"
-        flexWrap="wrap"
-      >
-        <TextAction
-          onPress={handleFinish}
-          title="Finish it"
-        />
-        <TextAction
-          onPress={handleLetGo}
-          title="Let it go"
-        />
-      </View>
-    </View>
+    <NoteCard
+      actions={[
+        { onPress: handleFinish, title: 'Finish it' },
+        { onPress: handleLetGo, title: 'Let it go' },
+      ]}
+      text={getEntryText(entry, prefersEasier) ?? ''}
+      title={hasDraft ? draftTitle : 'Yesterday’s is still open'}
+    />
   );
 };

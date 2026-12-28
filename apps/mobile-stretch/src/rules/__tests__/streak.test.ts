@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { addDays } from '../days';
-import { getStreak } from '../streak';
+import { getRestDays, getStreak } from '../streak';
 import { makeEntry } from '../testing';
 
 const monday = '2026-12-21';
@@ -170,5 +170,29 @@ describe('getStreak', () => {
       longest: 1,
       total: 1,
     });
+  });
+});
+
+describe('getRestDays', () => {
+  it('has the two misses a week that were allowed, and no more', () => {
+    const entries = entriesFor(weekOffsets([0]));
+
+    expect([...getRestDays(entries, addDays(monday, 6))]).toStrictEqual(
+      weekOffsets([1, 2]),
+    );
+  });
+
+  it('counts again from the start of a new run', () => {
+    const entries = entriesFor(weekOffsets([0, 4]));
+
+    expect([...getRestDays(entries, addDays(monday, 6))]).toStrictEqual(
+      weekOffsets([1, 2, 5]),
+    );
+  });
+
+  it('leaves out today, which is not over', () => {
+    const entries = entriesFor(weekOffsets([0]));
+
+    expect([...getRestDays(entries, addDays(monday, 1))]).toStrictEqual([]);
   });
 });

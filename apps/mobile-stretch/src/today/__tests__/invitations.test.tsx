@@ -42,7 +42,7 @@ describe('what else today shows', () => {
 
   describe('special days', () => {
     it.each<[ScenarioName, string]>([
-      ['day1', 'Your first day'],
+      ['day1', 'Your first day is saved'],
       ['day2', 'Day one is saved'],
       ['day7', 'One week in'],
       ['day14', 'Two weeks in'],
@@ -52,6 +52,23 @@ describe('what else today shows', () => {
       await openApp(name);
 
       expect(screen.getByRole('header', { name: title })).toBeTruthy();
+    });
+
+    it('offers one more on the first day, and says the first one counts', async () => {
+      await openApp('day1');
+
+      expect(screen.getByText(/^What you just did counts\./u)).toBeTruthy();
+    });
+
+    it('reads out how long each day of the month felt', async () => {
+      await openApp('day30');
+
+      const weeks = screen
+        .getAllByLabelText(/^Week of /u)
+        .map(({ props }) => String(props.accessibilityLabel));
+
+      expect(weeks).toHaveLength(5);
+      expect(weeks.join(' ')).toMatch(/ felt (?:a bit|much) longer\./u);
     });
 
     it('explains the week to someone new', async () => {
@@ -70,7 +87,9 @@ describe('what else today shows', () => {
       );
 
       expect(
-        screen.getByText(`All ${size} days you saved are still here.`),
+        screen.getByText(
+          `All ${size} days you saved are still here, and a new run starts today.`,
+        ),
       ).toBeTruthy();
       expect(
         screen.getByRole('header', { name: 'Where you left off' }),

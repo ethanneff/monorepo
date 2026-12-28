@@ -16,6 +16,7 @@ type Chain = {
   inChain: boolean;
   longest: number;
   missed: Map<string, number>;
+  rests: Set<string>;
 };
 
 const byDay = (a: string, b: string): number => a.localeCompare(b);
@@ -37,6 +38,8 @@ const missDay = (chain: Chain, day: string): void => {
   chain.missed.set(week, count);
 
   if (count <= RESTS_PER_WEEK) {
+    chain.rests.add(day);
+
     return;
   }
 
@@ -51,6 +54,7 @@ const walk = (first: string, active: Set<string>, today: string): Chain => {
     inChain: false,
     longest: 0,
     missed: new Map(),
+    rests: new Set(),
   };
 
   for (let day = first; day <= today; day = addDays(day, 1)) {
@@ -64,10 +68,22 @@ const walk = (first: string, active: Set<string>, today: string): Chain => {
   return chain;
 };
 
+const getDays = (entries: Entry[]): string[] =>
+  [...new Set(entries.filter(isFinished).map((entry) => entry.day))].sort(
+    byDay,
+  );
+
+/** The missed days that kept a run going. The ones that ended it, or came after, are not here. */
+export const getRestDays = (entries: Entry[], today: string): Set<string> => {
+  const past = getDays(entries).filter((day) => day <= today);
+
+  return past.length > 0
+    ? walk(past[0], new Set(past), today).rests
+    : new Set();
+};
+
 export const getStreak = (entries: Entry[], today: string): Streak => {
-  const days = [
-    ...new Set(entries.filter(isFinished).map((entry) => entry.day)),
-  ].sort(byDay);
+  const days = getDays(entries);
   const past = days.filter((day) => day <= today);
   const chain =
     past.length > 0

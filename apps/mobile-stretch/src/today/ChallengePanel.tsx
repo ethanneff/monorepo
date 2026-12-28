@@ -1,42 +1,52 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import Animated, {
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated';
-import { type Challenge } from '@/challenges/types';
-import { Announcement } from '@/ui/Announcement';
+import { getChallenge } from '@/challenges/library';
+import { getEntryText, isEasier } from '@/store/entries';
+import { useStretch } from '@/store/store';
+import { type Entry } from '@/types';
 import { ChallengeCard } from '@/ui/ChallengeCard';
 import { TextAction } from '@/ui/TextAction';
 import { Words } from '@/ui/Words';
 
 type Properties = {
+  /** What the closed card says. */
+  readonly closedTitle?: string;
   /** Nothing while it is being chosen, which looks like a closed card. */
-  readonly challenge?: Challenge;
+  readonly entry?: Entry;
   readonly isOpen?: boolean;
 };
 
-/** A challenge, why it is worth doing, and its easier version. */
-export const ChallengePanel = ({ challenge, isOpen = true }: Properties) => {
-  const [easierId, setEasierId] = useState<string>();
+/** A challenge, why it is worth doing, and its other version. */
+export const ChallengePanel = ({
+  closedTitle,
+  entry,
+  isOpen = true,
+}: Properties) => {
+  const prefersEasier = useStretch((state) => state.prefersEasier);
   const {
     category = 'mindful',
     easier,
-    id,
     minutes = 1,
+    trip,
     why,
-  } = challenge ?? {};
-  const isEasier = easier !== undefined && easierId === id;
-  const text = (isEasier ? easier : challenge?.text) ?? '';
+  } = (entry && getChallenge(entry.challengeId)) ?? {};
+  const showsEasier = entry !== undefined && isEasier(entry, prefersEasier);
+  const id = entry?.id;
 
   const wordsStyle = useAnimatedStyle(() => ({
     opacity: withTiming(isOpen ? 1 : 0, { duration: 400 }),
   }));
 
   const handleSwitch = useCallback(() => {
-    setEasierId(isEasier ? undefined : id);
-  }, [id, isEasier]);
+    if (id !== undefined) {
+      useStretch.getState().actions.setEasier(id, !showsEasier);
+    }
+  }, [id, showsEasier]);
 
   return (
     <View
@@ -45,12 +55,13 @@ export const ChallengePanel = ({ challenge, isOpen = true }: Properties) => {
     >
       <ChallengeCard
         category={category}
+        closedTitle={closedTitle}
         fills
         isOpen={isOpen}
         minutes={minutes}
-        text={text}
+        text={(entry && getEntryText(entry, prefersEasier)) ?? ''}
+        trip={showsEasier ? undefined : trip}
       />
-      {isEasier ? <Announcement text={easier} /> : null}
       {/* It has its place from the start, so the reveal moves nothing below. */}
       <Animated.View
         accessibilityElementsHidden={!isOpen}
@@ -64,11 +75,13 @@ export const ChallengePanel = ({ challenge, isOpen = true }: Properties) => {
             title={why}
           />
         ) : null}
-        {easier ? (
+        {easier && entry?.status === 'active' ? (
           <TextAction
             onPress={handleSwitch}
             title={
-              isEasier ? 'Show the first version' : 'Show an easier version'
+              showsEasier
+                ? 'Show the original version'
+                : 'Show an easier version'
             }
           />
         ) : null}

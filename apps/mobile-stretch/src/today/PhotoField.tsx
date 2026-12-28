@@ -14,6 +14,11 @@ type Properties = Omit<ReturnType<typeof usePhoto>, 'uri'> & {
   readonly uri?: string;
 };
 
+const problems = {
+  ...pickerProblems,
+  notKept: 'Your phone couldn’t keep the photo. Everything else is still here.',
+};
+
 export const PhotoField = ({
   choose,
   problem,
@@ -60,7 +65,7 @@ export const PhotoField = ({
                 ? { onPress: handleSettings, title: 'Open Settings' }
                 : undefined
             }
-            text={pickerProblems[problem]}
+            text={problems[problem]}
             tone="error"
           />
         </View>

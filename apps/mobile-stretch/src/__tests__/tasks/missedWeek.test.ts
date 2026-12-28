@@ -11,7 +11,10 @@ describe('task 3: coming back after a missed week', () => {
     const phone = startWalk('2026-12-28T09:00');
 
     await openApp(phone, 'missedWeek');
-    see('Welcome back', 'All 10 days you saved are still here.');
+    see(
+      'Welcome back',
+      'All 10 days you saved are still here, and a new run starts today.',
+    );
     seeNo(/broke|lost|missed/iu);
     await finishToday();
     see('1 day in a row', '2 rest days left');

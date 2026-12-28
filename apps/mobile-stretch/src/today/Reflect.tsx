@@ -1,11 +1,10 @@
 import { CommonActions } from '@react-navigation/native';
 import { notificationAsync, NotificationFeedbackType } from 'expo-haptics';
 import { Fragment, useCallback, useMemo, useRef, useState } from 'react';
-import { getChallenge } from '@/challenges/library';
 import { now } from '@/clock';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
 import { getDay } from '@/rules/days';
-import { findDraft, findEntry } from '@/store/entries';
+import { findDraft, findEntry, getEntryText } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { type Rating } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
@@ -23,13 +22,13 @@ const getArrival = (id: string) => {
   const entry = findEntry(state, id);
 
   return {
-    challenge: entry && getChallenge(entry.challengeId),
-    draft: findDraft(state, id)?.note ?? '',
+    draft: findDraft(state, id) ?? {},
     isOpen: entry?.status === 'active',
     question:
       entry?.day === getDay(now())
         ? 'Did today feel longer?'
         : 'Did that day feel longer?',
+    text: entry && getEntryText(entry, state.prefersEasier),
   };
 };
 
@@ -42,73 +41,68 @@ const buzz = async () => {
 };
 
 export const ReflectScreen = ({ route }: ScreenProperties<'Reflect'>) => {
-  type Problem = 'missing' | 'notSaved' | 'photoFailed';
   const { entryId } = route.params;
   const navigation = useAppNavigation();
   // As it was on arrival, so finishing it doesn't change the screen on its way out.
-  const { challenge, draft, isOpen, question } = useMemo(
+  const { draft, isOpen, question, text } = useMemo(
     () => getArrival(entryId),
     [entryId],
   );
-  const [longer, setLonger] = useState<Rating>();
-  const [note, setNote] = useState(draft);
-  const [problem, setProblem] = useState<Problem>();
-  const { uri: photo, ...photoTools } = usePhoto();
+  const [longer, setLonger] = useState(draft.longer);
+  const [problem, setProblem] = useState<'missing' | 'notSaved'>();
+  const photo = usePhoto(entryId);
   const isLeavingRef = useRef(false);
 
-  const handleNote = useCallback(
-    (text: string) => {
-      setNote(text);
-      useStretch.getState().actions.saveDraft(entryId, { note: text });
+  // Each answer is kept at once, so going back or closing the app loses nothing.
+  const handleLonger = useCallback(
+    (rating: Rating) => {
+      setLonger(rating);
+      useStretch.getState().actions.saveDraft(entryId, { longer: rating });
     },
     [entryId],
   );
 
-  const save = useCallback(
-    (keptPhoto: string | undefined) => {
-      // A second quick tap comes before the screen changes.
-      if (isLeavingRef.current) {
-        return;
-      }
-
-      const result = finishEntry(entryId, { longer, note, photo: keptPhoto });
-
-      if (
-        result === 'missing' ||
-        result === 'notSaved' ||
-        result === 'photoFailed'
-      ) {
-        setProblem(result);
-
-        return;
-      }
-
-      // Another phone can have finished it while this was open. The day is then
-      // saved all the same.
-      isLeavingRef.current = true;
-      void buzz();
-      // Going back from the reward leads to Today, not to a finished form.
-      navigation.dispatch((state) =>
-        CommonActions.reset({
-          ...state,
-          index: 1,
-          routes: [
-            state.routes[0],
-            { name: 'Reward', params: { entryId } },
-          ] as typeof state.routes,
-        }),
-      );
+  const handleNote = useCallback(
+    (note: string) => {
+      useStretch.getState().actions.saveDraft(entryId, { note });
     },
-    [entryId, longer, navigation, note],
+    [entryId],
   );
 
   const handleSave = useCallback(() => {
-    save(photo);
-  }, [photo, save]);
+    // A second quick tap comes before the screen changes.
+    if (isLeavingRef.current) {
+      return;
+    }
 
-  const handleSaveWithoutPhoto = useCallback(() => {
-    save(undefined);
-  }, [save]);
+    const result = finishEntry(entryId);
+
+    if (
+      result === 'missing' ||
+      result === 'notSaved' ||
+      result === 'photoFailed'
+    ) {
+      setProblem(result === 'missing' ? 'missing' : 'notSaved');
+
+      return;
+    }
+
+    // Another phone can have finished it while this was open. The day is then
+    // saved all the same, with what was added here.
+    isLeavingRef.current = true;
+    void buzz();
+    // Going back from the reward leads to Today, not to a finished form.
+    navigation.dispatch((state) =>
+      CommonActions.reset({
+        ...state,
+        index: 1,
+        routes: [
+          state.routes[0],
+          { name: 'Reward', params: { entryId } },
+        ] as typeof state.routes,
+      }),
+    );
+  }, [entryId, navigation]);
 
   if (!isOpen || problem === 'missing') {
     return <GoneChallenge />;
@@ -124,45 +118,35 @@ export const ReflectScreen = ({ route }: ScreenProperties<'Reflect'>) => {
               tone="error"
             />
           ) : null}
-          {problem === 'photoFailed' ? (
-            <Notice
-              action={{
-                onPress: handleSaveWithoutPhoto,
-                title: 'Save it without the photo',
-              }}
-              text="Your phone couldn’t keep the photo. Everything else is still here."
-              tone="error"
-            />
-          ) : null}
           <ActionButton
             onPress={handleSave}
             title={problem ? 'Try again' : 'Save this day'}
           />
         </Fragment>
       }
-      lead={challenge?.text}
+      lead={text}
       title={question}
     >
       <RatingScale
         accessibilityLabel={question}
         high="Much longer"
         low="It flew by"
-        onChange={setLonger}
+        onChange={handleLonger}
         value={longer}
       />
       <Field
-        defaultValue={draft}
+        defaultValue={draft.note}
         kind="note"
         label="Add a note, if you like"
         onChange={handleNote}
         placeholder="What do you want to remember?"
       />
       <PhotoField
-        choose={photoTools.choose}
-        problem={photoTools.problem}
-        remove={photoTools.remove}
-        take={photoTools.take}
-        uri={photo}
+        choose={photo.choose}
+        problem={photo.problem}
+        remove={photo.remove}
+        take={photo.take}
+        uri={photo.uri}
       />
     </Page>
   );

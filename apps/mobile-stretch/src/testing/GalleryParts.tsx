@@ -98,12 +98,16 @@ export const GalleryParts = () => {
         </GradientCard>
       </GallerySection>
       <GallerySection title="Meter">
-        <RingMeter value={72} />
         <RingMeter
-          size="small"
-          value={0}
+          newDays={5}
+          value={72}
         />
         <RingMeter
+          newDays={0}
+          size="small"
+        />
+        <RingMeter
+          newDays={3}
           size="small"
           value={46}
         />

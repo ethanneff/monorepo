@@ -46,5 +46,10 @@ export const getTodayEntry = (): Entry => {
 export const getSpoken = ({ challengeId }: Entry): RegExp => {
   const text = getChallenge(challengeId)?.text ?? 'missing';
 
-  return new RegExp(`^${text.slice(0, 24)}`, 'u');
+  // A text can hold signs with a meaning here, such as "under $5".
+  const start = text
+    .slice(0, 24)
+    .replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`);
+
+  return new RegExp(`^${start}`, 'u');
 };
