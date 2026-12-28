@@ -1,9 +1,11 @@
 import { getChallenge } from '@/challenges/library';
+import { now as getNow } from '@/clock';
 import { addDays, getDay, getWeekStart } from '@/rules/days';
 import { isFinished } from '@/rules/entries';
 import { getMeter, getPoints } from '@/rules/points';
 import { getStreak, type Streak } from '@/rules/streak';
 import { type Category, type Entry } from '@/types';
+import { hasDraft } from './entries';
 import { type StretchState } from './types';
 
 const SUNDAY = 6;
@@ -43,6 +45,16 @@ const getExtras = remember((entries: Entries, today: string): Entry[] =>
   Object.values(entries).filter(
     ({ day, source }) => day === today && source === 'extra',
   ),
+);
+
+const findOpenDrafts = remember(
+  (entries: Entries, drafts: StretchState['drafts'], today: string): Entry[] =>
+    Object.values(entries)
+      .filter(
+        ({ day, id, status }) =>
+          status === 'active' && day < today && hasDraft({ drafts }, id),
+      )
+      .sort(compareNewest),
 );
 
 const getCurrentStreak = remember((entries: Entries, today: string): Streak =>
@@ -91,6 +103,13 @@ export const selectToday = (
 export const selectExtras = (state: StretchState, today: string): Entry[] =>
   getExtras(state.entries, today);
 
+/** Open entries from earlier days that have a draft, newest first. */
+export const getOpenDrafts = ({
+  drafts,
+  entries,
+}: Pick<StretchState, 'drafts' | 'entries'>): Entry[] =>
+  findOpenDrafts(entries, drafts, getDay(getNow()));
+
 /** Memories, newest first. */
 export const selectDone = (state: StretchState): Entry[] =>
   getDone(state.entries);
@@ -120,5 +139,8 @@ export const selectRecapDue = (
       isFinished(entry) && entry.day >= week && entry.day <= addDays(week, 6),
   );
 
-  return isActive && week > recapWeek ? week : undefined;
+  // One shown while the clock was ahead says nothing about this week.
+  const wasShown = week <= recapWeek && recapWeek <= start;
+
+  return isActive && !wasShown ? week : undefined;
 };

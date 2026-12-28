@@ -1,7 +1,8 @@
 import { type PersistStorage } from 'zustand/middleware';
 import { attempt } from './attempt';
 import { openSaved } from './migrate';
-import { type Report, type StretchState } from './types';
+import { pack, type Save, unpack } from './pack';
+import { type Report, type SavedState, type StretchState } from './types';
 
 /** The part of an MMKV file that the store uses. */
 export type Disk = {
@@ -10,79 +11,217 @@ export type Disk = {
   set: (key: string, value: string) => void;
 };
 
-// Text that can't be fully read is copied to `<name>-damaged-1`, `-2`, and so
-// on before anything is written over it.
-export const createStorage = (
-  disk: Disk,
-  report: Report,
-): PersistStorage<StretchState, void> => {
-  const status: { isFailing: boolean; rescue?: () => void } = {
-    isFailing: false,
+/** Opens a file by its name. */
+export type OpenDisk = (id: string) => Disk;
+
+type Input = {
+  makeState: () => StretchState;
+  name: string;
+  openDisk: OpenDisk;
+  report: Report;
+};
+
+type Storage = PersistStorage<SavedState, void> & {
+  /** Whether everything that was ever saved could be read. */
+  isComplete: () => boolean;
+  /** Whether the last change is on the phone. */
+  isSaved: () => boolean;
+};
+
+const KEY = 'state';
+const MOVED = 'moved';
+
+const UNREAD = 'Stretch could not read its saved data';
+const LOST = 'A save in Stretch was cut short or lost';
+const DAMAGED = 'Some of the saved data in Stretch was damaged';
+
+const compareBest = (a: Save, b: Save): number =>
+  Number(b.isWhole) - Number(a.isWhole) || b.turn - a.turn;
+
+// MMKV writes over a file's only key in place. If the app closes meanwhile, the
+// file comes back empty, or with a new start and an old end. So saves take
+// turns between two files, and the newest whole one is opened.
+//
+// The main file held the first format. Now it says when both files should have
+// data, and keeps text that can't be fully read as `<name>-damaged-1`, `-2`,
+// and so on.
+export const createStorage = ({
+  makeState,
+  name,
+  openDisk,
+  report,
+}: Input): Storage => {
+  type Side = 0 | 1;
+  const main = openDisk(name);
+  const files = [openDisk(`${name}-1`), openDisk(`${name}-2`)] as const;
+  const status = {
+    isComplete: false,
+    isMoved: false,
+    isSaved: true,
+    next: 0 as Side,
+    rescues: [] as (() => void)[],
+    turn: 0,
   };
 
-  const keepCopy = (name: string, text: string): void => {
-    let copy = 1;
+  const readMain = (): string | undefined => main.getString(name);
 
-    while (disk.getString(`${name}-damaged-${copy}`) !== undefined) {
-      copy += 1;
+  const getCopyName = (copy: number): string => `${name}-damaged-${copy}`;
+
+  const keepLater = (read: () => string | undefined): void => {
+    status.rescues.push(() => {
+      const text = read();
+
+      if (text === undefined || text === MOVED) {
+        return;
+      }
+
+      let copy = 1;
+
+      while (main.getString(getCopyName(copy)) !== undefined) {
+        copy += 1;
+      }
+
+      main.set(getCopyName(copy), text);
+    });
+  };
+
+  const search = () => {
+    const found: (Save & { next: Side; text: string })[] = [];
+    const problems = new Set<string>();
+
+    const look = (
+      read: () => string | undefined,
+      next: Side,
+      problem: string,
+    ): void => {
+      const result = attempt(read);
+
+      if (result.hasFailed) {
+        problems.add(UNREAD);
+        keepLater(read);
+
+        return;
+      }
+
+      const text = result.value;
+
+      if (text === undefined) {
+        if (status.isMoved) {
+          problems.add(problem);
+        }
+
+        return;
+      }
+
+      const save = unpack(text);
+
+      if (save) {
+        found.push({ ...save, next, text });
+      }
+
+      if (save?.isWhole) {
+        return;
+      }
+
+      problems.add(problem);
+      keepLater(() => text);
+    };
+
+    look(() => files[0].getString(KEY), 1, LOST);
+    look(() => files[1].getString(KEY), 0, LOST);
+
+    if (!status.isMoved && found.every(({ isWhole }) => !isWhole)) {
+      look(readMain, 0, DAMAGED);
     }
 
-    disk.set(`${name}-damaged-${copy}`, text);
+    return { best: found.sort(compareBest).at(0), problems };
+  };
+
+  const write = (state: SavedState): void => {
+    files[status.next].set(KEY, pack(state, status.turn + 1));
+    status.turn += 1;
+    status.next = status.next === 0 ? 1 : 0;
   };
 
   return {
-    getItem: (name) => {
-      const read = attempt(() => disk.getString(name));
+    getItem: () => {
+      const marker = attempt(readMain);
 
-      status.rescue = undefined;
+      status.isMoved = !marker.hasFailed && marker.value === MOVED;
+      status.rescues = [];
 
-      if (read.hasFailed) {
-        status.rescue = () => {
-          const found = disk.getString(name);
+      const { best, problems } = search();
+      const opened = best && openSaved(best, makeState());
 
-          if (found !== undefined) {
-            keepCopy(name, found);
-          }
-        };
-        report(new Error('Stretch could not read its saved data'));
-
-        return null;
+      if (best) {
+        status.next = best.next;
+        status.turn = best.turn;
+      } else {
+        // Whatever is in the files, the next save replaces both.
+        status.isMoved = false;
       }
 
-      const text = read.value;
+      if (opened?.isDamaged) {
+        problems.add(DAMAGED);
 
-      if (text === undefined) {
-        return null;
+        if (best?.isWhole) {
+          keepLater(() => best.text);
+        }
       }
 
-      const { isDamaged, state } = openSaved(text);
-
-      if (isDamaged) {
-        status.rescue = () => {
-          keepCopy(name, text);
-        };
-        report(new Error('Some of the saved data in Stretch was damaged'));
+      for (const problem of problems) {
+        report(new Error(problem));
       }
 
-      // The store fills in whatever is missing.
-      return state ? { state: state as StretchState, version: 1 } : null;
+      const copy = attempt(() => main.getString(getCopyName(1)));
+
+      status.isComplete =
+        opened !== undefined &&
+        problems.size === 0 &&
+        !copy.hasFailed &&
+        copy.value === undefined;
+
+      return opened ? { state: opened.state, version: 1 } : null;
     },
+    isComplete: () => status.isComplete,
+    isSaved: () => status.isSaved,
     removeItem: () => {
-      disk.clearAll();
-      status.rescue = undefined;
+      const results = [main, ...files].map((file) =>
+        attempt(() => {
+          file.clearAll();
+        }),
+      );
+
+      // The turns go on, so a file that was not cleared can't win.
+      status.isMoved = false;
+      status.rescues = [];
+
+      if (results.some(({ hasFailed }) => hasFailed)) {
+        throw new Error('Stretch could not clear its files');
+      }
     },
-    setItem: (name, value) => {
+    setItem: (_, { state }) => {
       const { hasFailed } = attempt(() => {
-        status.rescue?.();
-        status.rescue = undefined;
-        disk.set(name, JSON.stringify(value));
+        while (status.rescues.length > 0) {
+          status.rescues[0]();
+          status.rescues.shift();
+        }
+
+        write(state);
       });
 
-      if (hasFailed && !status.isFailing) {
+      if (hasFailed && status.isSaved) {
         report(new Error('Stretch could not save its data'));
       }
 
-      status.isFailing = hasFailed;
+      status.isSaved = !hasFailed;
+
+      if (status.isSaved && !status.isMoved) {
+        status.isMoved = !attempt(() => {
+          write(state);
+          main.set(name, MOVED);
+        }).hasFailed;
+      }
     },
   };
 };

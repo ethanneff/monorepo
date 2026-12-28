@@ -7,6 +7,7 @@ import {
   jest,
 } from '@jest/globals';
 import { makeEntry } from '@/rules/testing';
+import { selectDone } from '../selectors';
 import { at, getReported, makePhone, secret } from '../testing';
 
 jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
@@ -14,7 +15,7 @@ jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
 const today = '2026-12-28';
 
 const save = (state: unknown, version = 1): Record<string, string> => ({
-  stretch: JSON.stringify({ state, version }),
+  'stretch/stretch': JSON.stringify({ state, version }),
 });
 
 describe('what is saved', () => {
@@ -92,7 +93,7 @@ describe('what is saved', () => {
     expect.assertions(5);
 
     const text = `{"state":{"drafts":{"a":"${secret}"`;
-    const phone = makePhone({ stretch: text });
+    const phone = makePhone({ 'stretch/stretch': text });
     const store = phone.open();
 
     expect(store.getState()).toMatchObject({
@@ -102,7 +103,7 @@ describe('what is saved', () => {
 
     store.getState().actions.goToStep('interests');
 
-    expect(phone.files.get('stretch-damaged-1')).toBe(text);
+    expect(phone.files.get('stretch/stretch-damaged-1')).toBe(text);
     expect(phone.open().getState().onboarding.step).toBe('interests');
     expect(phone.reports).toHaveLength(1);
     expect(getReported(phone.reports)).not.toContain(secret);
@@ -113,11 +114,11 @@ describe('what is saved', () => {
     (text) => {
       expect.assertions(2);
 
-      const phone = makePhone({ stretch: text });
+      const phone = makePhone({ 'stretch/stretch': text });
 
       phone.open().getState().actions.goToStep('interests');
 
-      expect(phone.files.get('stretch-damaged-1')).toBe(text);
+      expect(phone.files.get('stretch/stretch-damaged-1')).toBe(text);
       expect(phone.reports).toHaveLength(1);
     },
   );
@@ -125,16 +126,18 @@ describe('what is saved', () => {
   it('never writes a second damaged text over the first', () => {
     expect.assertions(1);
 
-    const phone = makePhone({ stretch: 'first' });
+    const phone = makePhone({ 'stretch/stretch': 'first' });
 
     phone.open().getState().actions.goToStep('interests');
-    phone.files.set('stretch', 'second');
+    phone.files.set('stretch-1/state', 'second');
+    phone.files.set('stretch-2/state', 'third');
     phone.open().getState().actions.goToStep('interests');
 
-    expect([
-      phone.files.get('stretch-damaged-1'),
-      phone.files.get('stretch-damaged-2'),
-    ]).toStrictEqual(['first', 'second']);
+    expect(
+      [1, 2, 3].map((copy) =>
+        phone.files.get(`stretch/stretch-damaged-${copy}`),
+      ),
+    ).toStrictEqual(['first', 'second', 'third']);
   });
 
   it('drops only the damaged parts and keeps the memories around them', () => {
@@ -162,25 +165,98 @@ describe('what is saved', () => {
 
     store.getState().actions.goToStep('interests');
 
-    expect(phone.files.get('stretch-damaged-1')).toBe(saved.stretch);
+    expect(phone.files.get('stretch/stretch-damaged-1')).toBe(
+      saved['stretch/stretch'],
+    );
     expect(phone.reports).toHaveLength(1);
   });
 
-  it('keeps fields that a newer version of the app saved', () => {
-    expect.assertions(1);
+  it('keeps what a newer version saved, and that it was newer', () => {
+    expect.assertions(2);
 
-    const phone = makePhone(save({ later: 'new' }, 2));
+    const phone = makePhone(save({ later: 'new', version: 2 }, 2));
 
     phone.open().getState().actions.goToStep('interests');
 
-    expect(phone.files.get('stretch')).toContain('"later":"new"');
+    expect(phone.open().getState()).toMatchObject({ later: 'new', version: 2 });
+    expect(phone.files.get('stretch-1/state')).toMatch(/"version":2\}$/v);
   });
+
+  it.each([
+    ['deletedAt', 'soon'],
+    ['finishedAt', 'late'],
+    ['journeyId', 7],
+    ['longer', 9],
+    ['note', { text: secret }],
+    ['photo', 7],
+  ])('keeps a memory whose %s is damaged, and reports it', (field, value) => {
+    expect.assertions(4);
+
+    const entry = makeEntry('2026-12-20', { challengeId: 'mindful-001' });
+    const saved = save({
+      entries: { [entry.id]: { ...entry, [field]: value } },
+    });
+    const phone = makePhone(saved);
+    const store = phone.open();
+    const [memory] = selectDone(store.getState());
+
+    expect(memory).toStrictEqual({ ...entry, [field]: undefined });
+    expect(phone.reports).toHaveLength(1);
+    expect(getReported(phone.reports)).not.toContain(secret);
+
+    store.getState().actions.goToStep('interests');
+
+    expect(phone.files.get('stretch/stretch-damaged-1')).toBe(
+      saved['stretch/stretch'],
+    );
+  });
+
+  it('keeps the other choices when one of them is damaged', () => {
+    expect.assertions(2);
+
+    const phone = makePhone(
+      save({
+        choices: { comfort: 'bold', exclusions: ['strangers'], interests: [] },
+        onboarding: { finishedAt: 5, step: 'later' },
+      }),
+    );
+
+    expect(phone.open().getState()).toMatchObject({
+      choices: { comfort: 1, exclusions: ['strangers'] },
+      onboarding: { finishedAt: 5, step: 'welcome' },
+    });
+    expect(phone.reports).toHaveLength(1);
+  });
+
+  it.each([{ source: 'duel' }, { status: 'paused' }])(
+    'keeps an entry with %j out of view, and saves it unchanged',
+    (value) => {
+      expect.assertions(4);
+
+      const entry = makeEntry('2026-12-20');
+      const later = { ...entry, ...value, id: 'later', note: { rich: 'text' } };
+      const phone = makePhone(
+        save({ entries: { [entry.id]: entry, later } }, 2),
+      );
+      const store = phone.open();
+
+      expect(Object.keys(store.getState().entries)).toStrictEqual([entry.id]);
+
+      store.getState().actions.goToStep('interests');
+
+      expect(phone.files.get('stretch-1/state')).toContain(
+        `"later":${JSON.stringify(later)}`,
+      );
+      expect(phone.open().getState().hidden).toStrictEqual({ later });
+      expect(phone.reports).toStrictEqual([]);
+    },
+  );
 
   it('does not write over text it could not read', () => {
     expect.assertions(4);
 
     const phone = makePhone(save({ drafts: { a: 'Old' } }));
-    const before = phone.files.get('stretch');
+    const before = phone.files.get('stretch/stretch');
 
     phone.failing.add('getString');
 
@@ -188,13 +264,13 @@ describe('what is saved', () => {
 
     store.getState().actions.goToStep('interests');
 
-    expect(phone.files.get('stretch')).toBe(before);
+    expect(phone.files.get('stretch/stretch')).toBe(before);
 
     phone.failing.clear();
     store.getState().actions.goToStep('comfort');
 
-    expect(phone.files.get('stretch-damaged-1')).toBe(before);
-    expect(phone.files.get('stretch')).toContain('"step":"comfort"');
+    expect(phone.files.get('stretch/stretch-damaged-1')).toBe(before);
+    expect(phone.open().getState().onboarding.step).toBe('comfort');
     expect(getReported(phone.reports)).not.toContain(secret);
   });
 

@@ -100,6 +100,62 @@ describe('what a person chose', () => {
     ).toBe(-2);
   });
 
+  it('replaces a first answer that is changed, without a starting point', () => {
+    expect.assertions(3);
+
+    const { actions } = store.getState();
+
+    actions.answerRecap('2026-12-21', 1);
+    actions.answerRecap('2026-12-21', 2);
+
+    expect(store.getState().paces).toMatchObject([
+      { day: '2026-12-27', pace: 2 },
+    ]);
+
+    actions.answerRecap('2026-12-28', 4);
+    actions.answerRecap('2026-12-21', 3);
+
+    expect(store.getState().paces).toMatchObject([
+      { day: '2026-12-27', pace: 3 },
+      { day: '2027-01-03', pace: 4 },
+    ]);
+
+    actions.setStartingPace(5);
+
+    expect(store.getState().paces.map(({ pace }) => pace)).toStrictEqual([
+      5, 3, 4,
+    ]);
+  });
+
+  it('gives every change a later time, even when the clock goes back', () => {
+    expect.assertions(1);
+
+    const { actions } = store.getState();
+
+    actions.setReminder({ hour: 9, minute: 0 });
+    jest.setSystemTime(at('2026-12-20'));
+    actions.setChoices({ comfort: 2, exclusions: [], interests: [] });
+    actions.setStartingPace(4);
+    actions.answerRecap('2026-12-14', 3);
+    actions.setReminder(undefined);
+
+    expect(store.getState().profileUpdatedAt).toBe(at(today) + 4);
+  });
+
+  it('remembers whose data it is', () => {
+    expect.assertions(2);
+
+    const { actions } = store.getState();
+
+    actions.setOwner('person-1');
+
+    expect(store.getState().owner).toBe('person-1');
+
+    actions.setOwner();
+
+    expect(store.getState().owner).toBeUndefined();
+  });
+
   it('remembers onboarding, offers, the lapse, and statistics', () => {
     expect.assertions(3);
 

@@ -5,7 +5,7 @@ import { pickDaily } from '@/challenges/pick';
 import { now } from '@/clock';
 import { addDays, getDay } from '@/rules/days';
 import { type Entry } from '@/types';
-import { findDraft, findEntry } from './entries';
+import { findEntry, getNextTime, hasDraft } from './entries';
 import { getProgress } from './journey';
 import { selectExtras, selectToday } from './selectors';
 import { type Creator, type StartActions, type StretchState } from './types';
@@ -15,7 +15,7 @@ const SWAPS_PLUS = 3;
 const EXTRAS_PLUS = 3;
 
 const makeEntry = (
-  entry: Pick<Entry, 'challengeId' | 'day' | 'source'>,
+  entry: Pick<Entry, 'challengeId' | 'day' | 'journeyId' | 'source'>,
 ): Entry => ({
   ...entry,
   id: randomUUID(),
@@ -46,7 +46,7 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
   };
 
   const isInUse = ({ id, status }: Entry): boolean =>
-    status === 'done' || Boolean(findDraft(get(), id));
+    status === 'done' || hasDraft(get(), id);
 
   return {
     openToday: (isPlus) => {
@@ -58,17 +58,27 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
         return entry;
       }
 
-      const { journey } = state;
+      // A clock that was ahead can leave a start that would take too long.
+      const journey =
+        state.journey && state.journey.startedOn > addDays(today, 1)
+          ? { ...state.journey, startedOn: today }
+          : state.journey;
       const next =
         journey && today >= journey.startedOn
-          ? getProgress(state, isPlus).challengeId
+          ? getProgress({ ...state, journey }, isPlus).challengeId
           : undefined;
+
+      if (journey !== state.journey) {
+        set({ journey });
+      }
 
       return add(
         makeEntry({
           challengeId: next ?? pick(state, today),
           day: today,
-          source: next === undefined ? 'daily' : 'journey',
+          ...(next === undefined
+            ? { source: 'daily' }
+            : { journeyId: journey?.id, source: 'journey' }),
         }),
       );
     },
@@ -109,7 +119,11 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
 
       return first.challengeId === challengeId || isInUse(first)
         ? first
-        : add({ ...first, challengeId, updatedAt: now() });
+        : add({
+            ...first,
+            challengeId,
+            updatedAt: getNextTime(first.updatedAt),
+          });
     },
     startJourney: (id, isPlus) => {
       if (!getJourney(id)) {
@@ -149,15 +163,16 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
         if (entry && !isWaiting) {
           Object.assign(draft.entries[entry.id], {
             challengeId,
+            journeyId: id,
             source: 'journey',
-            updatedAt: now(),
+            updatedAt: getNextTime(entry.updatedAt),
           });
         }
       });
 
       return 'done';
     },
-    swap: (id, isPlus) => {
+    swap: (id, isPlus, { discardDraft = false } = {}) => {
       const old = findEntry(get(), id);
 
       if (
@@ -167,7 +182,7 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
         return 'missing';
       }
 
-      const { day, source } = old;
+      const { day, journeyId, source } = old;
       const swaps = Object.values(get().entries).filter(
         (entry) => entry.day === day && entry.status === 'swapped',
       ).length;
@@ -180,13 +195,23 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
         return 'needsPlus';
       }
 
-      const fresh = makeEntry({ challengeId: pick(get(), day), day, source });
+      if (!discardDraft && hasDraft(get(), id)) {
+        return 'hasDraft';
+      }
+
+      const fresh = makeEntry({
+        challengeId: pick(get(), day),
+        day,
+        source,
+        ...(journeyId && { journeyId }),
+      });
 
       set((state) => {
         Object.assign(state.entries[id], {
           status: 'swapped',
-          updatedAt: fresh.updatedAt,
+          updatedAt: getNextTime(old.updatedAt),
         });
+        Reflect.deleteProperty(state.drafts, id);
         state.entries[fresh.id] = fresh;
       });
 

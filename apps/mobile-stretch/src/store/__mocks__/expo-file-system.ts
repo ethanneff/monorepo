@@ -7,6 +7,7 @@ type Item = {
   exists: boolean;
   extension: string;
   list: () => Item[];
+  name: string;
   textSync: () => string;
   uri: string;
   writeSync: (text: string) => void;
@@ -66,6 +67,7 @@ const makeItem = (...parts: (Item | string)[]): Item => {
         .filter((other) => other.startsWith(`${uri}/`))
         .map((other) => makeItem(other))
         .toArray(),
+    name: uri.slice(uri.lastIndexOf('/') + 1),
     textSync: () => read(uri),
     uri,
     writeSync: (text) => {

@@ -1,67 +1,55 @@
-import { addDays } from '@/rules/days';
-import { attempt } from './attempt';
+import {
+  type Check,
+  type Fields,
+  isDay,
+  isFields,
+  isFlag,
+  isMaybe,
+  isOneOf,
+  isShaped,
+  isText,
+  isTexts,
+  isTime,
+  type Shape,
+} from './checks';
+import { type Save } from './pack';
 import { type StretchState } from './types';
-
-type Check = (value: unknown) => boolean;
-type Fields = Record<string, unknown>;
-
-const isText: Check = (value) => typeof value === 'string';
-const isTime: Check = (value) => Number.isFinite(value);
-const isFlag: Check = (value) => typeof value === 'boolean';
-const isDay: Check = (value) =>
-  typeof value === 'string' && addDays(value, 0) === value;
-
-const isFields = (value: unknown): value is Fields =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-const isOneOf =
-  (...options: unknown[]): Check =>
-  (value) =>
-    options.includes(value);
-
-const isMaybe =
-  (check: Check): Check =>
-  (value) =>
-    value === undefined || check(value);
-
-const isTexts: Check = (value) =>
-  Array.isArray(value) && value.every((item) => isText(item));
-
-const isShaped =
-  (shape: Record<string, Check>): Check =>
-  (value) =>
-    isFields(value) &&
-    Object.entries(shape).every(([key, check]) => check(value[key]));
 
 const isRating = isOneOf(1, 2, 3, 4, 5);
 
-const checks: Record<
-  Exclude<keyof StretchState, 'drafts' | 'entries' | 'paces' | 'version'>,
-  Check
-> = {
-  access: isShaped({
-    checkedAt: isTime,
-    subscription: isShaped({
-      endsAt: isMaybe(isTime),
-      isActive: isFlag,
-      isTrial: isFlag,
-      packageId: isMaybe(isText),
-      willRenew: isFlag,
+const values: Shape = {
+  access: isMaybe(
+    isShaped({
+      checkedAt: isTime,
+      subscription: isShaped({
+        endsAt: isMaybe(isTime),
+        isActive: isFlag,
+        isTrial: isFlag,
+        packageId: isMaybe(isText),
+        willRenew: isFlag,
+      }),
     }),
-  }),
-  choices: isShaped({
+  ),
+  lapse: isMaybe(isText),
+  owner: isMaybe(isText),
+  profileUpdatedAt: isTime,
+  recapWeek: isMaybe(isDay),
+  seed: isText,
+};
+
+const shapes: Record<string, Shape> = {
+  choices: {
     comfort: isOneOf(1, 2, 3),
     exclusions: isTexts,
     interests: isTexts,
-  }),
-  journey: isShaped({ id: isText, startedOn: isDay }),
-  lapse: isText,
-  offers: isShaped({
+  },
+  journey: { id: isText, startedOn: isDay },
+  offers: {
     lapseAsked: isFlag,
     lastShownOn: isMaybe(isDay),
     recapShown: isFlag,
-  }),
-  onboarding: isShaped({
+  },
+  onboarding: {
     finishedAt: isMaybe(isTime),
     step: isOneOf(
       'challenge',
@@ -72,81 +60,153 @@ const checks: Record<
       'reminder',
       'welcome',
     ),
-  }),
-  owner: isText,
-  profileUpdatedAt: isTime,
-  recapWeek: isDay,
-  reminder: isShaped({ hour: isTime, minute: isTime }),
-  seed: isText,
-  settings: isShaped({ statistics: isFlag }),
+  },
+  reminder: { hour: isTime, minute: isTime },
+  settings: { statistics: isFlag },
 };
 
-const isEntry = isShaped({
+const entryShape: Shape = {
   challengeId: isText,
   day: isDay,
   deletedAt: isMaybe(isTime),
   finishedAt: isMaybe(isTime),
   id: isText,
+  journeyId: isMaybe(isText),
   longer: isMaybe(isRating),
   note: isMaybe(isText),
   photo: isMaybe(isText),
-  source: isOneOf('daily', 'extra', 'first', 'journey'),
-  status: isOneOf('active', 'done', 'swapped'),
+  source: isText,
+  status: isText,
   updatedAt: isTime,
-});
+};
+
+const isKnownSource = isOneOf('daily', 'extra', 'first', 'journey');
+const isKnownStatus = isOneOf('active', 'done', 'swapped');
+
+/** Whether a newer version of the app wrote an entry this one can't show. */
+export const isFromLater: Check = (value) =>
+  isFields(value) &&
+  isText(value.source) &&
+  isText(value.status) &&
+  !(isKnownSource(value.source) && isKnownStatus(value.status));
 
 const isPace = isShaped({ day: isDay, pace: isRating });
 
-type Opened = { isDamaged: boolean; state?: Partial<StretchState> };
+type Repaired = { isDamaged: boolean; value?: Fields };
 
-// Version 0 lacked some parts. They are left out here, so they start at their
-// defaults. Damaged parts are left out too, and everything around them is kept.
-export const openSaved = (text: string): Opened => {
-  const parsed = attempt((): unknown => JSON.parse(text));
-  const saved = parsed.hasFailed ? undefined : parsed.value;
-
-  if (!isFields(saved) || !isFields(saved.state)) {
+// A bad field gets its default. Without one it is left out, or takes the whole
+// value with it when the value makes no sense without it.
+const repair = (value: unknown, shape: Shape, defaults?: Fields): Repaired => {
+  if (!isFields(value)) {
     return { isDamaged: true };
   }
 
-  const state: Fields = { ...saved.state, version: 1 };
-  let isDamaged = false;
+  const bad = Object.keys(shape).filter((key) => !shape[key](value[key]));
 
-  const drop = (key: string): void => {
-    isDamaged = true;
-    Reflect.deleteProperty(state, key);
+  if (bad.some((key) => !defaults && !shape[key](undefined))) {
+    return { isDamaged: true };
+  }
+
+  return {
+    isDamaged: bad.length > 0,
+    value: {
+      ...value,
+      ...Object.fromEntries(bad.map((key) => [key, defaults?.[key]])),
+    },
+  };
+};
+
+/** Splits saved entries into those this version can show and the rest. */
+const openEntries = (
+  saved: unknown,
+): { entries: Fields; hidden: Fields; isDamaged: boolean } => {
+  const entries: Fields = {};
+  const hidden: Fields = {};
+  const items = isFields(saved) ? Object.entries(saved) : [];
+  let isDamaged = !isFields(saved);
+
+  for (const [id, item] of items) {
+    if (isFromLater(item)) {
+      hidden[id] = item;
+      continue;
+    }
+
+    const entry = repair(item, entryShape);
+
+    isDamaged ||= entry.isDamaged;
+
+    if (entry.value) {
+      entries[id] = entry.value;
+    }
+  }
+
+  return { entries, hidden, isDamaged };
+};
+
+const openDrafts = (saved: unknown): Repaired => {
+  const drafts = isFields(saved) ? Object.entries(saved) : [];
+  const good = drafts.filter(([, text]) => isText(text));
+
+  return {
+    isDamaged: !isFields(saved) || good.length < drafts.length,
+    value: Object.fromEntries(good),
+  };
+};
+
+const openPaces = (
+  saved: unknown,
+): { isDamaged: boolean; value: unknown[] } => {
+  const paces: unknown[] = Array.isArray(saved) ? saved : [];
+  const value = paces.filter((pace) => isPace(pace));
+
+  return {
+    isDamaged: !Array.isArray(saved) || value.length < paces.length,
+    value,
+  };
+};
+
+type Opened = { isDamaged: boolean; state: StretchState };
+
+/** Checks what was saved. What is missing or damaged starts at its default. */
+export const openSaved = (
+  { state, version }: Save,
+  defaults: StretchState,
+): Opened => {
+  const saved: Fields = { ...defaults, ...state };
+  const usual: Fields = defaults;
+  const { entries, hidden, isDamaged } = openEntries(saved.entries);
+  const checked: Record<string, { isDamaged: boolean; value?: unknown }> = {
+    drafts: openDrafts(saved.drafts),
+    paces: openPaces(saved.paces),
   };
 
-  for (const [key, check] of Object.entries(checks)) {
-    if (state[key] !== undefined && !check(state[key])) {
-      drop(key);
-    }
+  for (const [key, check] of Object.entries(values)) {
+    checked[key] = check(saved[key])
+      ? { isDamaged: false, value: saved[key] }
+      : { isDamaged: true, value: usual[key] };
   }
 
-  for (const [key, check] of [
-    ['drafts', isText],
-    ['entries', isEntry],
-  ] as const) {
-    const items = state[key];
+  for (const [key, shape] of Object.entries(shapes)) {
+    const start = isFields(usual[key]) ? usual[key] : undefined;
+    const { isDamaged: isBad, value = start } =
+      saved[key] === undefined
+        ? { isDamaged: false }
+        : repair(saved[key], shape, start);
 
-    if (isFields(items)) {
-      const good = Object.entries(items).filter(([, item]) => check(item));
-
-      isDamaged ||= good.length < Object.keys(items).length;
-      state[key] = Object.fromEntries(good);
-    } else if (items !== undefined) {
-      drop(key);
-    }
+    checked[key] = { isDamaged: isBad, value };
   }
 
-  if (Array.isArray(state.paces)) {
-    const good = state.paces.filter((pace) => isPace(pace));
-
-    isDamaged ||= good.length < state.paces.length;
-    state.paces = good;
-  } else if (state.paces !== undefined) {
-    drop('paces');
-  }
-
-  return { isDamaged, state };
+  return {
+    isDamaged:
+      isDamaged || Object.values(checked).some((part) => part.isDamaged),
+    state: {
+      ...saved,
+      ...Object.fromEntries(
+        Object.entries(checked).map(([key, { value }]) => [key, value]),
+      ),
+      entries,
+      hidden,
+      version,
+    } as StretchState,
+  };
 };

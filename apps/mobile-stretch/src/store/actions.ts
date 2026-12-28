@@ -3,6 +3,7 @@ import { createEntryActions } from './entryActions';
 import { removePhotos } from './photos';
 import { createProfileActions } from './profileActions';
 import { createStartActions } from './startActions';
+import { createSyncActions } from './syncActions';
 import {
   type Actions,
   type Creator,
@@ -12,16 +13,18 @@ import {
 
 type Input = {
   clearDisk: () => void;
+  isSaved: () => boolean;
   makeState: () => StretchState;
   report: Report;
 };
 
 export const createActions =
-  ({ clearDisk, makeState, report }: Input): Creator<Actions> =>
+  ({ clearDisk, isSaved, makeState, report }: Input): Creator<Actions> =>
   (...api) => ({
-    ...createEntryActions(report)(...api),
+    ...createEntryActions({ isSaved, report })(...api),
     ...createProfileActions(...api),
     ...createStartActions(...api),
+    ...createSyncActions(...api),
     removeAll: () => {
       const [set, get] = api;
       const hasFailed = [attempt(clearDisk), attempt(removePhotos)].some(

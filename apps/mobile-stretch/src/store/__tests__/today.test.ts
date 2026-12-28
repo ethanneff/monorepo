@@ -90,7 +90,7 @@ describe('today', () => {
     it('never repeats a challenge from the same day', () => {
       expect.assertions(2);
 
-      const saved = { stretch: '{"state":{"seed":"one"}}' };
+      const saved = { 'stretch/stretch': '{"state":{"seed":"one"}}' };
       const { challengeId } = makePhone(saved)
         .open()
         .getState()
@@ -193,6 +193,42 @@ describe('today', () => {
 
       expect(days).toStrictEqual([today, today]);
       expect(actions.swap(actions.openToday(false).id, false)).toBe('done');
+    });
+  });
+
+  describe('swap with a draft', () => {
+    it('changes nothing until the draft may be discarded', () => {
+      expect.assertions(5);
+
+      const { actions } = store.getState();
+      const { id } = actions.openToday(false);
+
+      actions.saveDraft(id, 'Mine');
+
+      const { drafts, entries } = store.getState();
+
+      expect(actions.swap(id, false)).toBe('hasDraft');
+      expect(actions.swap(id, false, { discardDraft: false })).toBe('hasDraft');
+      expect(store.getState()).toMatchObject({ drafts, entries });
+      expect(actions.swap(id, false, { discardDraft: true })).toBe('done');
+      expect(store.getState().drafts).toStrictEqual({});
+    });
+
+    it('does not ask about an empty draft, or when there is no swap', () => {
+      expect.assertions(2);
+
+      const { actions } = store.getState();
+      const { id } = actions.openToday(false);
+
+      actions.saveDraft(id, ' ');
+
+      expect(actions.swap(id, false)).toBe('done');
+
+      const next = actions.openToday(false);
+
+      actions.saveDraft(next.id, 'Mine');
+
+      expect(actions.swap(next.id, false)).toBe('needsPlus');
     });
   });
 

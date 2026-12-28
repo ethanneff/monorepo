@@ -9,6 +9,8 @@ export type Entry = {
   deletedAt?: number;
   finishedAt?: number;
   id: string;
+  /** The journey this was a day of. */
+  journeyId?: string;
   longer?: Rating;
   note?: string;
   photo?: string;

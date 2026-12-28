@@ -1,7 +1,8 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { makeEntry } from '@/rules/testing';
 import { type Entry } from '@/types';
 import {
+  getOpenDrafts,
   selectCategoryPoints,
   selectDone,
   selectExtras,
@@ -24,6 +25,10 @@ const makeState = (...entries: Entry[]) => ({
 });
 
 describe('selectors', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it('finds today’s entry among extras, swaps, and the first challenge', () => {
     expect.assertions(2);
 
@@ -50,6 +55,40 @@ describe('selectors', () => {
         monday,
       ),
     ).toBe(done);
+  });
+
+  it('finds open entries from earlier days with a draft, newest first', () => {
+    expect.assertions(3);
+
+    jest.useFakeTimers({ now: at(monday) });
+
+    const open = { status: 'active' } as const;
+    const older = makeEntry('2026-12-20', { ...open, source: 'extra' });
+    const newer = makeEntry(sunday, open);
+    const blank = makeEntry('2026-12-22', open);
+    const bare = makeEntry('2026-12-23', open);
+    const swapped = makeEntry('2026-12-24', { status: 'swapped' });
+    const current = makeEntry(monday, open);
+    const all = [older, newer, blank, bare, swapped, current];
+    const state = {
+      ...makeState(...all),
+      drafts: {
+        [blank.id]: ' ',
+        [current.id]: 'Today',
+        [newer.id]: 'Newer',
+        [older.id]: 'Older',
+        [swapped.id]: 'Gone',
+      },
+    };
+
+    const later = { ...state, seed: 'x' };
+
+    expect(getOpenDrafts(state)).toStrictEqual([newer, older]);
+    expect(getOpenDrafts(later)).toBe(getOpenDrafts(state));
+
+    jest.setSystemTime(at('2026-12-29'));
+
+    expect(getOpenDrafts(state)).toStrictEqual([current, newer, older]);
   });
 
   it('lists today’s extras', () => {
@@ -129,6 +168,27 @@ describe('selectors', () => {
       expect(selectRecapDue(state, at(sunday, 17))).toBe(week);
       expect(selectRecapDue(state, at(monday))).toBe(week);
       expect(selectRecapDue(state, at('2027-01-03', 17))).toBeUndefined();
+    });
+
+    it('is due after one was shown while the clock was ahead', () => {
+      expect.assertions(2);
+
+      const early = { ...state, recapWeek: '2027-03-01' };
+
+      expect(selectRecapDue(early, at(sunday, 18))).toBe(week);
+      expect(
+        selectRecapDue({ ...early, recapWeek: week }, at(sunday, 18)),
+      ).toBeUndefined();
+    });
+
+    it('shows no older recap when flying west after one', () => {
+      expect.assertions(1);
+
+      const both = makeState(makeEntry('2026-12-16'), makeEntry('2026-12-23'));
+
+      expect(
+        selectRecapDue({ ...both, recapWeek: week }, at(sunday, 15)),
+      ).toBeUndefined();
     });
 
     it('is not due once shown, or for a week with nothing done', () => {

@@ -10,7 +10,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { getPoints } from '@/rules/points';
 import { findEntry } from '../entries';
 import { getPhotoUri } from '../photos';
-import { at, getReported, makePhone, secret } from '../testing';
+import { at, clearPhotos, getReported, makePhone, secret } from '../testing';
 
 jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
 
@@ -19,11 +19,7 @@ const taken = 'file:///phone/cache/taken.png';
 const photos = new Directory(Paths.document, 'photos');
 
 const resetPhone = (): void => {
-  const root = new Directory('file:///phone');
-
-  root.create({ idempotent: true });
-  root.delete();
-  Paths.document.create();
+  clearPhotos();
   new File(taken).writeSync('picture');
 };
 
@@ -107,6 +103,70 @@ describe('a finished challenge', () => {
     expect(getReported(phone.reports)).not.toContain(secret);
   });
 
+  it('keeps the note it was given as a draft when the photo fails', () => {
+    expect.assertions(2);
+
+    const { actions } = store.getState();
+
+    actions.saveDraft(id, 'Old');
+    actions.finish(id, { note: 'New', photo: 'file:///gone/a.png' });
+
+    expect(phone.open().getState().drafts).toStrictEqual({ [id]: 'New' });
+
+    actions.finish(id, {});
+
+    expect(store.getState().entries[id].note).toBe('New');
+  });
+
+  it('says when it was not saved, stays open, and can be tried again', () => {
+    expect.assertions(5);
+
+    const { actions } = store.getState();
+    const answer = { longer: 4, note: 'Only here', photo: taken } as const;
+
+    actions.startJourney('courage', false);
+    phone.failing.add('set');
+
+    const { entries, journey } = store.getState();
+
+    expect(actions.finish(id, answer)).toBe('notSaved');
+    expect(store.getState()).toMatchObject({
+      drafts: { [id]: 'Only here' },
+      entries,
+      journey,
+    });
+    expect(photos.list()).toStrictEqual([]);
+
+    phone.failing.clear();
+
+    expect([actions.finish(id, answer), photos.list().length]).toStrictEqual([
+      'done',
+      1,
+    ]);
+    expect(phone.open().getState()).toMatchObject({
+      drafts: {},
+      entries: { [id]: { longer: 4, note: 'Only here', status: 'done' } },
+    });
+  });
+
+  it('keeps the photo of a memory whose deletion was not saved', () => {
+    expect.assertions(2);
+
+    const { actions } = store.getState();
+
+    actions.finish(id, { photo: taken });
+    phone.failing.add('set');
+    actions.removeEntry(id);
+
+    expect(photos.list()).toHaveLength(1);
+
+    phone.failing.clear();
+    actions.goToStep('interests');
+    phone.open();
+
+    expect(photos.list()).toStrictEqual([]);
+  });
+
   it('uses the draft unless another note is given, then clears it', () => {
     expect.assertions(3);
 
@@ -170,7 +230,7 @@ describe('a finished challenge', () => {
       updatedAt: at(today, 11),
     });
     expect([entry?.note, entry?.photo]).toStrictEqual([undefined, undefined]);
-    expect(phone.files.get('stretch')).not.toContain('Good');
+    expect(phone.files.values().toArray().join(' ')).not.toContain('Good');
     expect(photos.list()).toStrictEqual([]);
     expect(actions.openToday(false).id).toBe(id);
   });
@@ -184,7 +244,7 @@ describe('removeAll', () => {
   it('deletes memories, photos, drafts, and damaged copies', () => {
     expect.assertions(5);
 
-    const phone = makePhone({ stretch: 'damaged' });
+    const phone = makePhone({ 'stretch/stretch': 'damaged' });
     const store = phone.open();
     const { actions, seed } = store.getState();
 
@@ -211,11 +271,13 @@ describe('removeAll', () => {
   it('does not bring damaged text back', () => {
     expect.assertions(2);
 
-    const phone = makePhone({ stretch: 'damaged' });
+    const phone = makePhone({ 'stretch/stretch': 'damaged' });
     const store = phone.open();
 
     expect(store.getState().actions.removeAll()).toBe('done');
-    expect(phone.files.keys().toArray()).toStrictEqual(['stretch']);
+    expect(phone.files.keys().toArray()).not.toContain(
+      'stretch/stretch-damaged-1',
+    );
   });
 
   it('says when something could not be deleted', () => {

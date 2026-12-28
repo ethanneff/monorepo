@@ -22,7 +22,8 @@ jest.mock('../../challenges/journeys', () => {
 const today = '2026-12-28';
 
 describe('journeys', () => {
-  let store = makePhone().open();
+  let phone = makePhone();
+  let store = phone.open();
 
   const openOn = (offset: number, isPlus: boolean) => {
     jest.setSystemTime(at(addDays(today, offset)));
@@ -40,7 +41,8 @@ describe('journeys', () => {
 
   beforeEach(() => {
     jest.useFakeTimers({ now: at(today) });
-    store = makePhone().open();
+    phone = makePhone();
+    store = phone.open();
   });
 
   afterEach(() => {
@@ -98,6 +100,7 @@ describe('journeys', () => {
     expect(actions.openToday(false)).toMatchObject({
       challengeId: 'social-001',
       id,
+      journeyId: 'courage',
       source: 'journey',
       updatedAt: at(today, 10),
     });
@@ -141,6 +144,79 @@ describe('journeys', () => {
     actions.startJourney('play', true);
 
     expect(openOn(1, true).challengeId).toBe('creative-001');
+  });
+
+  it('goes on when a clock that was ahead is corrected', () => {
+    expect.assertions(3);
+
+    const { actions } = store.getState();
+
+    jest.setSystemTime(at(addDays(today, 30)));
+    actions.startJourney('courage', true);
+    finishOn(30, true);
+
+    expect(openOn(0, true)).toMatchObject({
+      challengeId: 'social-002',
+      source: 'journey',
+    });
+    expect(store.getState().journey?.startedOn).toBe(today);
+
+    finishOn(0, true);
+
+    expect(openOn(1, true).challengeId).toBe('social-003');
+  });
+
+  it('counts only days that belong to it', () => {
+    expect.assertions(4);
+
+    const { actions } = store.getState();
+
+    // A day of another journey, from while the clock was ahead, done later.
+    jest.setSystemTime(at(addDays(today, 30)));
+    actions.startJourney('courage', true);
+
+    const old = openOn(30, true);
+
+    openOn(0, true);
+    actions.startJourney('play', true);
+    actions.finish(old.id, {});
+
+    const next = openOn(0, true);
+
+    expect(old.journeyId).toBe('courage');
+    expect(next).toMatchObject({
+      challengeId: 'creative-001',
+      journeyId: 'play',
+    });
+
+    actions.swap(next.id, true);
+
+    expect(finishOn(0, true)).not.toBe('creative-001');
+    expect(openOn(1, true)).toMatchObject({
+      challengeId: 'creative-002',
+      journeyId: 'play',
+    });
+  });
+
+  it('is not over when its last day could not be saved', () => {
+    expect.assertions(3);
+
+    const { actions } = store.getState();
+
+    actions.startJourney('play', true);
+    finishOn(0, true);
+
+    const { id } = openOn(1, true);
+
+    phone.failing.add('set');
+
+    expect(actions.finish(id, {})).toBe('notSaved');
+    expect(store.getState().journey?.id).toBe('play');
+
+    phone.failing.clear();
+    actions.finish(id, {});
+
+    expect(store.getState().journey).toBeUndefined();
   });
 
   it('goes on after a swapped day', () => {

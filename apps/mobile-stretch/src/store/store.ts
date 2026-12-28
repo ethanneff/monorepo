@@ -4,8 +4,11 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 import { createActions } from './actions';
+import { attempt } from './attempt';
+import { type Fields, isFields } from './checks';
+import { sweepPhotos } from './photos';
 import { report as reportLater } from './reporter';
-import { createStorage, type Disk } from './storage';
+import { createStorage, type OpenDisk } from './storage';
 import { type Report, type StretchState, type StretchStore } from './types';
 
 const NAME = 'stretch';
@@ -14,6 +17,7 @@ const makeState = (): StretchState => ({
   choices: { comfort: 1, exclusions: [], interests: [] },
   drafts: {},
   entries: {},
+  hidden: {},
   offers: { lapseAsked: false, recapShown: false },
   onboarding: { step: 'welcome' },
   paces: [],
@@ -24,15 +28,15 @@ const makeState = (): StretchState => ({
 });
 
 export const createStretch = ({
-  disk,
+  openDisk,
   report,
 }: {
-  disk: Disk;
+  openDisk: OpenDisk;
   report: Report;
 }) => {
-  const storage = createStorage(disk, report);
+  const storage = createStorage({ makeState, name: NAME, openDisk, report });
 
-  return create<StretchStore>()(
+  const store = create<StretchStore>()(
     persist(
       immer((...api) => ({
         ...makeState(),
@@ -40,18 +44,37 @@ export const createStretch = ({
           clearDisk: () => {
             storage.removeItem(NAME);
           },
+          isSaved: storage.isSaved,
           makeState,
           report,
         })(...api),
       })),
       {
         name: NAME,
-        partialize: (state) => ({ ...state, actions: undefined }),
+        partialize: ({ hidden, ...state }) => ({
+          ...state,
+          actions: undefined,
+          entries: { ...hidden, ...state.entries } as StretchState['entries'],
+        }),
         storage,
         version: 1,
       },
     ),
   );
+
+  // When something could not be read, its photo may still be wanted.
+  if (storage.isComplete()) {
+    const { entries, hidden } = store.getState();
+    const kept = [...Object.values(entries), ...Object.values(hidden)]
+      .filter((entry) => isFields(entry) && entry.deletedAt === undefined)
+      .map((entry) => (entry as Fields).photo);
+
+    attempt(() => {
+      sweepPhotos(new Set(kept));
+    });
+  }
+
+  return store;
 };
 
 export type Stretch = ReturnType<typeof createStretch>;
@@ -59,6 +82,6 @@ export type Stretch = ReturnType<typeof createStretch>;
 /** Everything the phone remembers about this person. */
 export const useStretch: Stretch = createStretch({
   // A damaged file is thrown away by default. This keeps what can be read.
-  disk: createMMKV({ id: NAME, recoveryStrategy: 'recover-on-error' }),
+  openDisk: (id) => createMMKV({ id, recoveryStrategy: 'recover-on-error' }),
   report: reportLater,
 });

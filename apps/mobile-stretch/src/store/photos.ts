@@ -27,6 +27,21 @@ export const removePhoto = (name: string): void => {
   }
 };
 
+/** Deletes the photos of copies and removals that were cut short. */
+export const sweepPhotos = (kept: Set<unknown>): void => {
+  const folder = getFolder();
+
+  if (!folder.exists) {
+    return;
+  }
+
+  for (const photo of folder.list()) {
+    if (!kept.has(photo.name)) {
+      photo.delete();
+    }
+  }
+};
+
 export const removePhotos = (): void => {
   const folder = getFolder();
 
