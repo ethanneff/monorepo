@@ -67,7 +67,7 @@ describe('app', () => {
   it('opens on the welcome screen the first time', async () => {
     await openApp();
 
-    expect(screen.getByText('Welcome')).toBeTruthy();
+    expect(screen.getByText('Get started')).toBeTruthy();
     expect(hide).toHaveBeenCalledTimes(1);
   });
 
@@ -75,7 +75,7 @@ describe('app', () => {
     actions().goToStep('pace');
     await openApp();
 
-    expect(screen.getByText('Pace')).toBeTruthy();
+    expect(screen.getByText('How fast did last week go by?')).toBeTruthy();
   });
 
   it('opens the tabs after onboarding', async () => {
@@ -83,7 +83,7 @@ describe('app', () => {
     await openApp();
 
     expect(screen.getAllByText('Today').length).toBeGreaterThan(0);
-    expect(screen.queryByText('Welcome')).toBeNull();
+    expect(screen.queryByText('Get started')).toBeNull();
   });
 
   it('shows the first screen while the store never answers', async () => {
@@ -134,7 +134,9 @@ describe('app', () => {
     firstLink.mockResolvedValue('stretch://test/day30?open=Insights');
     await openApp();
 
-    await expect(screen.findAllByText('Insights')).resolves.not.toHaveLength(0);
+    await expect(
+      screen.findByText('Your last two weeks'),
+    ).resolves.toBeTruthy();
   });
 
   it('follows a link while it is open', async () => {
