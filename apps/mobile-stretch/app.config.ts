@@ -1,5 +1,5 @@
 import { type ConfigContext, type ExpoConfig } from 'expo/config';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 export const keys = [
@@ -15,9 +15,24 @@ export const keys = [
 
 const legal = ['legal/privacy.md', 'legal/terms.md'];
 
+/** Let the app run without our Firebase project. They reach nobody. */
+const standIns = {
+  android: './plugins/firebase/stand-in.json',
+  ios: './plugins/firebase/stand-in.plist',
+};
+
+/** The private Firebase files that Git ignores and this computer doesn't have. */
+const findMissing = (config: Partial<ExpoConfig>, projectRoot: string) =>
+  (['android', 'ios'] as const).flatMap((system) => {
+    const file = config[system]?.googleServicesFile;
+    return file && !existsSync(path.join(projectRoot, file))
+      ? [{ file: path.basename(file), system }]
+      : [];
+  });
+
 /**
 Stops a build that would ship with a service turned off, with test tools, or
-with a blank in what people agree to.
+with a blank in what people agree to. Other builds work without Firebase's files.
 */
 const appConfig = ({
   config,
@@ -56,7 +71,23 @@ const appConfig = ({
       );
     }
   }
-  return config as ExpoConfig;
+
+  const withoutFile = findMissing(config, projectRoot);
+  if (environment === 'production' && !isWeb && !isCheck) {
+    if (withoutFile.length > 0) {
+      const names = withoutFile.map(({ file }) => file).join(' and ');
+      throw new Error(`Download ${names} from Firebase. See the README.`);
+    }
+  }
+  return {
+    ...config,
+    ...Object.fromEntries(
+      withoutFile.map(({ system }) => [
+        system,
+        { ...config[system], googleServicesFile: standIns[system] },
+      ]),
+    ),
+  } as ExpoConfig;
 };
 
 export default appConfig;

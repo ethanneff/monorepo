@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from '@jest/globals';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { type ExpoConfig } from 'expo/config';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import appConfig, { keys } from '../../app.config';
@@ -12,7 +13,10 @@ const context = {
 };
 
 /** A production build with every key, and these terms. */
-const buildWith = (terms: string) => {
+const buildWith = (
+  terms: string,
+  config: Partial<ExpoConfig> = context.config,
+) => {
   const projectRoot = mkdtempSync(path.join(tmpdir(), 'stretch-'));
 
   mkdirSync(path.join(projectRoot, 'legal'));
@@ -24,7 +28,7 @@ const buildWith = (terms: string) => {
     process.env[key] = 'key';
   }
 
-  return () => appConfig({ ...context, projectRoot });
+  return () => appConfig({ ...context, config, projectRoot });
 };
 
 describe('appConfig', () => {
@@ -97,6 +101,50 @@ describe('appConfig', () => {
     process.env.EXPO_PUBLIC_ENVIRONMENT = 'staging';
 
     expect(appConfig(context)).toStrictEqual(context.config);
+  });
+
+  describe('without the private Firebase files', () => {
+    const files = {
+      ...context.config,
+      android: { googleServicesFile: './google-services.json' },
+      ios: { bundleIdentifier: 'a.b', googleServicesFile: './Private.plist' },
+    };
+
+    it('uses the made-up ones, and keeps those that are there', () => {
+      expect.assertions(1);
+
+      process.env.EXPO_PUBLIC_ENVIRONMENT = 'development';
+
+      const projectRoot = mkdtempSync(path.join(tmpdir(), 'stretch-'));
+
+      writeFileSync(path.join(projectRoot, 'Private.plist'), '');
+
+      expect(
+        appConfig({ ...context, config: files, projectRoot }),
+      ).toStrictEqual({
+        ...files,
+        android: { googleServicesFile: './plugins/firebase/stand-in.json' },
+      });
+    });
+
+    it('stops a production build', () => {
+      expect.assertions(1);
+
+      const build = buildWith('# Terms', files);
+
+      expect(build).toThrow('google-services.json and Private.plist');
+    });
+
+    it.each(['stand-in.json', 'stand-in.plist'])('has %s', (name) => {
+      expect.assertions(1);
+
+      expect(
+        readFileSync(
+          path.join(__dirname, '../../plugins/firebase', name),
+          'utf8',
+        ),
+      ).toContain('com.ethanneff.mobile.stretch');
+    });
   });
 
   it('allows missing keys in development', () => {
