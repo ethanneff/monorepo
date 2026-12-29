@@ -27,6 +27,8 @@ export const TextAction = ({
       justifyContent: 'center',
       minHeight: spacing.$48,
       minWidth: spacing.$48,
+      // Two lines of large text would touch the edge of what they are in.
+      paddingVertical: spacing.$8,
     }}
   >
     <Words

@@ -4,10 +4,9 @@ import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { type Rating } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
-import { ChangeAnnouncement } from '@/ui/ChangeAnnouncement';
 import { Page } from '@/ui/Page';
 import { RatingScale } from '@/ui/RatingScale';
-import { Words } from '@/ui/Words';
+import { Reply } from '@/ui/Reply';
 import { paceWords } from './paceWords';
 import { findAnswer, getQuestion } from './weeks';
 
@@ -61,14 +60,10 @@ export const PaceQuestion = ({ isNew, onAnswered, week }: Properties) => {
         onChange={setPace}
         value={pace}
       />
-      <ChangeAnnouncement text={reply} />
-      {reply === undefined ? null : (
-        <Words
-          size="strong"
-          textAlign="center"
-          title={reply}
-        />
-      )}
+      <Reply
+        isStrong
+        text={reply ?? ''}
+      />
     </Page>
   );
 };

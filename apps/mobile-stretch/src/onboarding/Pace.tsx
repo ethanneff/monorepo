@@ -1,10 +1,9 @@
 import { useStretch } from '@/store/store';
 import { type Rating } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
-import { ChangeAnnouncement } from '@/ui/ChangeAnnouncement';
 import { Page } from '@/ui/Page';
 import { RatingScale } from '@/ui/RatingScale';
-import { Words } from '@/ui/Words';
+import { Reply } from '@/ui/Reply';
 import { useStep } from './useStep';
 
 const TITLE = 'How fast did last week go by?';
@@ -48,8 +47,7 @@ export const PaceScreen = () => {
         onChange={handleChange}
         value={pace}
       />
-      <ChangeAnnouncement text={answer} />
-      {answer ? <Words title={answer} /> : null}
+      <Reply text={answer ?? ''} />
     </Page>
   );
 };

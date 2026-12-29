@@ -50,7 +50,8 @@ const sizes: Record<
   { fontSize: number; minHeight: number; most: number }
 > = {
   code: { fontSize: 28, minHeight: 64, most: 1.4 },
-  line: { fontSize: 18, minHeight: 64, most: 1.8 },
+  // Any larger, and a small phone cuts the example of an email address.
+  line: { fontSize: 18, minHeight: 64, most: 1.65 },
   note: { fontSize: 16, minHeight: 112, most: 2 },
   search: { fontSize: 17, minHeight: 56, most: 1.8 },
 };
