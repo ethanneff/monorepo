@@ -18,14 +18,16 @@ export const MonthPart = ({ day }: { readonly day: string }) => {
     () => getMonth(Object.values(entries), day),
     [day, entries],
   );
-  const saved = weeks.flat().filter(({ state }) => state === 'done').length;
+  const saved = weeks.flat().filter(({ state }) => state === 'done');
+  const first = saved.at(0);
 
-  return (
+  // Someone can have been away for longer than the weeks here.
+  return first ? (
     <View gap={spacing.$8}>
       <SectionTitle title="Your days so far" />
       <Words
         color="mutedForeground"
-        title={`${count(saved, 'day')} saved in ${count(weeks.length, 'week')}`}
+        title={`${count(saved.length, 'day')} saved since ${formatDay(first.day)}`}
       />
       <DayLetters />
       {weeks.map((days) => (
@@ -36,5 +38,5 @@ export const MonthPart = ({ day }: { readonly day: string }) => {
         />
       ))}
     </View>
-  );
+  ) : null;
 };

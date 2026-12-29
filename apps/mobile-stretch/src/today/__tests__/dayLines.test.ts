@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { renderHook } from '@testing-library/react-native';
 import { makeEntry } from '@/rules/testing';
+import { useStretch } from '@/store/store';
+import { challenges } from '../../challenges/library';
 import { getPickReason } from '../../challenges/pickReason';
 import { useDayLines } from '../useDayLines';
 
@@ -47,5 +49,38 @@ describe('why a challenge was picked', () => {
   it('gives no reason for a journey, or on a day with words of its own', async () => {
     await expect(getLines('journey')).resolves.toStrictEqual([]);
     await expect(getLines('daily', true)).resolves.toStrictEqual([]);
+  });
+});
+
+describe('what came of the days before', () => {
+  const [challenge] = challenges;
+  const waiting = { challenge, day: 4, id: 'play', title: '30 Days of Play' };
+  const deleted = makeEntry(day, { deletedAt: 1, id: 'deleted' });
+
+  const getAll = async (hasMoment: boolean) => {
+    const entry = makeEntry(day, { status: 'active' });
+    const { result } = await renderHook(() =>
+      useDayLines({ day, entry, hasMoment, waiting }),
+    );
+
+    return result.current;
+  };
+
+  beforeEach(() => {
+    reason.mockReturnValue(undefined);
+    useStretch.setState({ entries: { deleted } });
+  });
+
+  it('says that a journey waits, and why a day is open again', async () => {
+    await expect(getAll(false)).resolves.toStrictEqual([
+      'Your free days of 30 Days of Play are done. Day 4 is waiting below.',
+      'You deleted what you saved today, so today is open again.',
+    ]);
+  });
+
+  it('says one thing at most on a day with words of its own', async () => {
+    await expect(getAll(true)).resolves.toStrictEqual([
+      'You deleted what you saved today, so today is open again.',
+    ]);
   });
 });

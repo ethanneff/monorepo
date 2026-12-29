@@ -68,6 +68,9 @@ describe('what else today shows', () => {
         .map(({ props }) => String(props.accessibilityLabel));
 
       expect(weeks).toHaveLength(6);
+      expect(
+        screen.getByText('25 days saved since Sunday, November 29'),
+      ).toBeTruthy();
       expect(weeks.join(' ')).toMatch(/ felt (?:a bit|much) longer\./u);
     });
 

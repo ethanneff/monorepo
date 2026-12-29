@@ -67,5 +67,10 @@ export const useDayLines = ({
     ? `Your free days of ${waiting.title} are done. Day ${waiting.day} is waiting below.`
     : undefined;
 
-  return [wait ?? journeyLine ?? reason, news, again];
+  const change = again ?? news;
+
+  // The challenge has to stay in view under them.
+  return hasMoment && change
+    ? [change]
+    : [wait ?? journeyLine ?? reason, change];
 };
