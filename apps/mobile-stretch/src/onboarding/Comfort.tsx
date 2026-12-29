@@ -1,5 +1,6 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
+import { type Ability } from '@/challenges/types';
 import { useStretch } from '@/store/store';
 import { type Comfort, type Exclusion } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
@@ -8,7 +9,7 @@ import { OptionTile } from '@/ui/OptionTile';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { Words } from '@/ui/Words';
-import { exclusions, getExample, levels } from './firsts';
+import { abilities, exclusions, getExample, levels } from './firsts';
 import { toggle } from './toggle';
 import { useStep } from './useStep';
 
@@ -27,6 +28,12 @@ const handleExclusion = (id: Exclusion) => () => {
     ...choices,
     exclusions: toggle(choices.exclusions, id),
   });
+};
+
+const handleAbility = (ability: Ability) => () => {
+  const { actions, choices } = useStretch.getState();
+
+  actions.setChoices({ ...choices, hard: toggle(choices.hard ?? [], ability) });
 };
 
 export const ComfortScreen = () => {
@@ -90,6 +97,25 @@ export const ComfortScreen = () => {
             checked={choices.exclusions.includes(id)}
             key={id}
             onPress={handleExclusion(id)}
+            role="checkbox"
+            title={title}
+          />
+        ))}
+      </View>
+      <View gap={spacing.$12}>
+        <View gap={spacing.$4}>
+          <SectionTitle title="Is any of this hard for you?" />
+          <Words
+            color="mutedForeground"
+            title="Optional. We’ll leave out challenges that need it, or change them so they don’t."
+          />
+        </View>
+        {abilities.map(({ ability, detail, title }) => (
+          <OptionTile
+            checked={choices.hard?.includes(ability) === true}
+            detail={detail}
+            key={ability}
+            onPress={handleAbility(ability)}
             role="checkbox"
             title={title}
           />

@@ -1415,7 +1415,7 @@ export const creative: Challenge[] = [
     category: 'creative',
     comfort: 3,
     cost: 'free',
-    exclusions: [],
+    exclusions: ['strangers'],
     id: 'creative-099',
     minutes: 10,
     text: 'Write a rhyming five-star review of a small local place you love, and post it on Google Maps.',

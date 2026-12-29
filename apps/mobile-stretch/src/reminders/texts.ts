@@ -181,6 +181,9 @@ export const everyday: ReminderText[] = [
   },
 ];
 
+const addArticle = (kind: string): string =>
+  `${/^[aeiou]/u.test(kind) ? 'an' : 'a'} ${kind}`;
+
 /** For the day after a finished challenge. `kind` is a category, in general words. */
 export const afterMemory: ((kind: string) => ReminderText)[] = [
   (kind) => ({
@@ -192,7 +195,7 @@ export const afterMemory: ((kind: string) => ReminderText)[] = [
     title: 'Yesterday is a keeper',
   }),
   (kind) => ({
-    body: `Yesterday had a ${kind} moment. See what today has.`,
+    body: `Yesterday had ${addArticle(kind)} moment. See what today has.`,
     title: 'Two days, two stories',
   }),
   () => ({
@@ -200,7 +203,7 @@ export const afterMemory: ((kind: string) => ReminderText)[] = [
     title: 'Remember yesterday?',
   }),
   (kind) => ({
-    body: `After a ${kind} one yesterday, how about a change?`,
+    body: `After ${addArticle(kind)} one yesterday, how about a change?`,
     title: 'And now for something else',
   }),
   () => ({

@@ -1,7 +1,7 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { type Ability, type Choices } from '@/challenges/types';
-import { exclusions, levels } from '@/onboarding/firsts';
+import { type Choices } from '@/challenges/types';
+import { abilities, exclusions, levels } from '@/onboarding/firsts';
 import { toggle } from '@/onboarding/toggle';
 import { useStretch } from '@/store/store';
 import { type Category } from '@/types';
@@ -12,29 +12,6 @@ import { SectionTitle } from '@/ui/SectionTitle';
 import { Words } from '@/ui/Words';
 
 const COMFORT = 'How far to stretch';
-
-const abilities: { ability: Ability; detail: string; title: string }[] = [
-  {
-    ability: 'hearing',
-    detail: 'Listening for sounds, music, or voices',
-    title: 'Hearing',
-  },
-  {
-    ability: 'seeing',
-    detail: 'Looking for things, colors, or light',
-    title: 'Seeing',
-  },
-  {
-    ability: 'moving',
-    detail: 'Walking, stairs, lifting, or using both hands',
-    title: 'Moving',
-  },
-  {
-    ability: 'standing',
-    detail: 'Staying on your feet for a while',
-    title: 'Standing',
-  },
-];
 
 const change = (make: (choices: Choices) => Partial<Choices>) => () => {
   const { actions, choices } = useStretch.getState();

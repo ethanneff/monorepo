@@ -126,7 +126,7 @@ describe('getOfferCopy', () => {
       trigger: 'onboarding',
     });
 
-    expect(copy.title).toBe('Want more like that?');
+    expect(copy.title).toMatch(/^Want more [a-z]+ days\?$/u);
     expect(copy.lead).toBe(
       'You started with something social, and you like creative and mindful things too. With Stretch+ you get:',
     );

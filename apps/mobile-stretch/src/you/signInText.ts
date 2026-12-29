@@ -53,6 +53,9 @@ export const explain = (
     case 'offline': {
       return 'You’re offline. Try again when you’re connected.';
     }
+    case 'slow': {
+      return 'That took too long. Check your connection, then try again.';
+    }
     case 'wait': {
       return 'That was a lot of tries. Wait a minute, then try again.';
     }

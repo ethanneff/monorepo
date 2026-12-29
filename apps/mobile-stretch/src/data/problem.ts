@@ -1,5 +1,5 @@
 export type Problem =
-  'address' | 'blocked' | 'code' | 'offline' | 'unknown' | 'wait';
+  'address' | 'blocked' | 'code' | 'offline' | 'slow' | 'unknown' | 'wait';
 
 const read = (error: unknown): Record<string, unknown> =>
   typeof error === 'object' && error !== null ? { ...error } : {};
@@ -8,7 +8,7 @@ const networkNames = new Set([
   'AuthRetryableFetchError',
   'FunctionsFetchError',
 ]);
-const networkWords = ['network request failed', 'failed to fetch', 'timed out'];
+const networkWords = ['network request failed', 'failed to fetch'];
 
 /** What went wrong with an account, in terms a screen can explain. */
 export const getProblem = (error: unknown): Problem => {
@@ -19,12 +19,21 @@ export const getProblem = (error: unknown): Problem => {
     return 'blocked';
   }
 
+  // The sign-in library gives a failing server the same name as no connection.
+  if (typeof status === 'number' && status >= 500) {
+    return 'unknown';
+  }
+
   if (
     isOffline === true ||
     networkNames.has(name) ||
     networkWords.some((words) => message.toLowerCase().includes(words))
   ) {
     return 'offline';
+  }
+
+  if (message.toLowerCase().includes('timed out')) {
+    return 'slow';
   }
 
   if (status === 429) {

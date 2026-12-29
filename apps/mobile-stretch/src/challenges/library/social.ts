@@ -852,6 +852,7 @@ export const social: Challenge[] = [
     exclusions: ['goingOut', 'strangers'],
     id: 'social-070',
     minutes: 10,
+    needs: ['daylight'],
     text: 'Borrow something small from a neighbor instead of buying it, and tell them what it is for.',
     why: 'A borrowed ladle has started more than one friendship.',
   },

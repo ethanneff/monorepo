@@ -207,7 +207,8 @@ export const getOfferCopy = ({
         ? { lead: GET, title: NOTHING_YET }
         : {
             lead: `You started with something ${category}${describeOthers(category, state.choices.interests)}. ${GET}`,
-            title: 'Want more like that?',
+            // A small phone leaves out the sentence above, so this one is about them too.
+            title: `Want more ${category} days?`,
           }),
     };
   }

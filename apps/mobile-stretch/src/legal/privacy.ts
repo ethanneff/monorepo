@@ -31,6 +31,7 @@ export const privacy: LegalPage = {
           'your challenges and journey, with their dates, your notes, how long each day felt, and whether a day has a photo',
           'your interests, comfort level, and what you asked to leave out',
           'what you asked to have made easier: hearing, moving, seeing, or standing, if you picked any',
+          'whether you work with others and whether you’re up early, if you told us',
           'your answers about how fast your weeks went, and your reminder time',
         ],
         'This is encrypted on its way to our server. It is not end-to-end encrypted, so we could read it. We don’t, unless you ask us for help with it or the law requires it.',

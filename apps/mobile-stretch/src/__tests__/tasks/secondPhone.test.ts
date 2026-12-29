@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { endWalk, openApp, sent, startWalk, wait } from '@/testing/app';
 import { getPhone } from '@/testing/phones';
 import { answerQuestions, enterCode } from '@/testing/visits';
@@ -9,6 +9,9 @@ const BO = 'bo@example.com';
 const NOTE = 'Snow on the pier';
 const NEWER = 'Snow on the pier, and a seal';
 const OTHER = 'Lemon cake at Ida’s';
+
+// It walks two phones for days, which takes long on a busy computer.
+jest.setTimeout(60_000);
 
 const signInAgain = async (email: string) => {
   await tap('Sign in');

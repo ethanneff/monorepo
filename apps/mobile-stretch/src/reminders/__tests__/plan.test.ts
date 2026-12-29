@@ -4,7 +4,7 @@ import { at } from '@/store/testing';
 import { type Category, type Entry } from '@/types';
 import { categories } from '@/ui/categories';
 import { planReminders, planTrialReminder } from '../plan';
-import { everyday, lastDay } from '../texts';
+import { afterMemory, everyday, lastDay } from '../texts';
 
 const TODAY = '2026-12-28';
 const reminder = { hour: 9, minute: 0 };
@@ -132,6 +132,15 @@ describe('planReminders', () => {
 });
 
 describe('reminder texts', () => {
+  it('puts the right article before every kind of challenge', () => {
+    const words = afterMemory.flatMap((make) =>
+      ['adventurous', 'creative'].map((kind) => make(kind).body),
+    );
+
+    expect(words.join(' ')).not.toMatch(/\b(?:a adventurous|an creative)/u);
+    expect(words.join(' ')).toMatch(/an adventurous/u);
+  });
+
   it('has at least 40, all different', () => {
     expect(new Set(everyday.map(({ title }) => title)).size).toBe(
       everyday.length,

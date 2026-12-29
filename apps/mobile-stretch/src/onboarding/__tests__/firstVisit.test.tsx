@@ -40,6 +40,7 @@ describe('first visit', () => {
     await press('Continue');
     await tap('radio', /^Bold/u);
     await tap('checkbox', 'Spending money');
+    await tap('checkbox', /^Standing/u);
     await press('Continue');
     await tap('radio', /^2 of 5/u);
     await press('Continue');
@@ -64,6 +65,7 @@ describe('first visit', () => {
       choices: {
         comfort: 3,
         exclusions: ['spending'],
+        hard: ['standing'],
         interests: ['mindful'],
       },
       onboarding: { step: 'offer' },

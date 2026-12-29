@@ -3,14 +3,16 @@ import { type DimensionValue } from 'react-native';
 import { type WeekDay } from './getWeek';
 
 const DOT = 4;
+const REST = 8;
 const LINE = 8;
 const OPEN = 12;
 
-/** A day as long as it felt. A day without one is a dot, and today is still open. */
+/** A day as long as it felt. One without is a dot, a rest day a small ring, and today is still open. */
 export const DayMark = ({ length = 1, state }: Omit<WeekDay, 'day'>) => {
   type Mark = {
     color?: string;
-    hasEdge?: boolean;
+    /** The color of a ring, for a day without a fill. */
+    edge?: string;
     height: number;
     width: DimensionValue;
   };
@@ -25,10 +27,10 @@ export const DayMark = ({ length = 1, state }: Omit<WeekDay, 'day'>) => {
       width: `${length * 16 + 12}%`,
     },
     missed: { color: colors.mutedForeground, height: DOT, width: DOT },
-    rest: { color: colors.mutedForeground, height: DOT, width: DOT },
-    today: { hasEdge: true, height: OPEN, width: OPEN },
+    rest: { edge: colors.mutedForeground, height: REST, width: REST },
+    today: { edge: colors.primary, height: OPEN, width: OPEN },
   };
-  const { color, hasEdge = false, height, width } = marks[state];
+  const { color, edge, height, width } = marks[state];
 
   return (
     <View
@@ -39,9 +41,9 @@ export const DayMark = ({ length = 1, state }: Omit<WeekDay, 'day'>) => {
     >
       <View
         backgroundColor={color}
-        borderColor={colors.primary}
+        borderColor={edge}
         borderRadius={height / 2}
-        borderWidth={hasEdge ? 2 : 0}
+        borderWidth={edge === undefined ? 0 : 2}
         height={height}
         width={width}
       />

@@ -26,7 +26,8 @@ export const TimePreset = ({ isChecked, onPress, time, title }: Properties) => {
         backgroundColor: isChecked ? colors.accent : colors.card,
         borderColor: isChecked ? colors.primary : colors.input,
         borderRadius: borderRadius.$16,
-        borderWidth: 1,
+        // Nothing else marks the choice for someone who doesn't see the colors.
+        borderWidth: isChecked ? 2.5 : 1,
         flex: isLarge ? undefined : 1,
         justifyContent: 'center',
         minHeight: spacing.$56,

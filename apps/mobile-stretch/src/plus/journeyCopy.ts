@@ -84,7 +84,7 @@ const getStatusFacts = (
           : [
               {
                 icon: icons.opened,
-                text: 'On the free plan you get the first three days. After that the journey waits, and your daily challenges go on.',
+                text: 'On the free plan you get the first three days of one journey, so pick the one you like most. After that it waits, and your daily challenges go on.',
               },
             ]),
         ...(other
@@ -170,7 +170,7 @@ export const getJourneyDetail = (
     return `${done} of ${length} days done`;
   }
 
-  return status === 'open' && !isPlus ? 'Three days free' : undefined;
+  return status === 'open' && !isPlus ? 'Pick one to try free' : undefined;
 };
 
 /** What to ask before another journey takes the place of the one under way. */

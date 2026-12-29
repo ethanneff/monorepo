@@ -15,6 +15,20 @@ Run `status` first. If a round is open, continue it at the first unfinished step
 
 Use Node 24 (`nvm use 24`). Start every agent fresh, give it only its brief, and wrap each step in `step start NAME` and `step end NAME`.
 
+## Quick round
+
+**The default. It takes at most 20 minutes, and Ethan starts each one.** Note the start time first, and at 20 minutes end with what is finished. Use [the full round](#the-round) only when Ethan asks for a full review, such as before launch.
+
+| Minutes  | Do                                                                                                                                                                                         |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0 to 3   | Commit what is loose, start the repo's tests, and run `shoot.py` with `--only` for about 20 screens, on an iPhone SE and a larger iPhone at the same time                                  |
+| 3 to 8   | Grade with four agents at once, each with `quick-grade.md` and a deadline: onboarding, habit, and revenue; ease, visual, and accessibility; speed, privacy, and code; challenges and store |
+| 8 to 10  | Check each reported problem yourself in the code or the picture, then `add`, `verify`, and `close`                                                                                         |
+| 10 to 18 | Fix the top of `rank`, small ones first, with tests. Mark them `fixed` in the next round, so no score counts a fix that nobody graded                                                      |
+| 18 to 20 | Lint, test, commit, push, and send Ethan the scores. Then wait for him                                                                                                                     |
+
+Quick scores are rough: most checks rest on code and tests, not on a walk. Say so with the scores. Only a full round can confirm that a category is over 9.
+
 ## The round
 
 ### 1. Build

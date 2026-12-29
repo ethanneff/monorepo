@@ -1,6 +1,6 @@
 import { challenges } from '@/challenges/library';
 import { isPossible } from '@/challenges/pickPool';
-import { type Challenge, type Choices } from '@/challenges/types';
+import { type Ability, type Challenge, type Choices } from '@/challenges/types';
 import { useStretch } from '@/store/store';
 import {
   type Category,
@@ -32,6 +32,30 @@ export const exclusions: { id: Exclusion; title: string }[] = [
   { id: 'goingOut', title: 'Going out' },
   { id: 'company', title: 'Needing other people around' },
 ];
+
+export const abilities: { ability: Ability; detail: string; title: string }[] =
+  [
+    {
+      ability: 'hearing',
+      detail: 'Listening for sounds, music, or voices',
+      title: 'Hearing',
+    },
+    {
+      ability: 'seeing',
+      detail: 'Looking for things, colors, or light',
+      title: 'Seeing',
+    },
+    {
+      ability: 'moving',
+      detail: 'Walking, stairs, lifting, or using both hands',
+      title: 'Moving',
+    },
+    {
+      ability: 'standing',
+      detail: 'Staying on your feet for a while',
+      title: 'Standing',
+    },
+  ];
 
 /** Each category's first challenge takes a minute and suits everyone. */
 const getFirst = (category: Category): Challenge => {

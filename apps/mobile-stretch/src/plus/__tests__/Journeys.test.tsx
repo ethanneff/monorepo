@@ -57,7 +57,9 @@ describe('journeys', () => {
   it('gives a free person the first three days, and says so before', async () => {
     const { getPath, getRoute } = await openJourneys();
 
-    expect(screen.getByText(/you get the first three days/u)).toBeTruthy();
+    expect(
+      screen.getByText(/you get the first three days of one journey/u),
+    ).toBeTruthy();
 
     await press('Start the free three days');
 
