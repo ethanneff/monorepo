@@ -15,7 +15,7 @@ What only Ethan can do before and after Stretch goes to the stores, in order. Ea
 **1. The name and the price**
 
 - [ ] Pick a name: "Stretch", or one from the [listing](./listing.md#name). Have a trademark search done for it. A new name has to come before all later steps.
-- [ ] Say yes to $39.99 a year and $9.99 a month, or pick others. They are set in step 9 only. The app and the pictures name no price, apart from the two review screenshots.
+- [x] The price is $39.99 a year and $9.99 a month, from [the research](../../../tooling/stretch-loop/BENCHMARKS.md#what-the-closest-apps-charge). They are set in step 9 only. The app and the pictures name no price, apart from the two review screenshots.
 
 **2. The lawyer**
 
@@ -23,7 +23,7 @@ What only Ethan can do before and after Stretch goes to the stores, in order. Ea
 - [ ] Send `legal/terms.md` and `legal/privacy.md`, and ask:
   - Which law applies, and where are disputes settled? Does the limit on responsibility hold?
   - Is the way we handle [state age laws](./review-notes.md#state-age-laws) enough? Above all: someone who refuses to share an age range can use Stretch, as before. In California, is asking a duty for an app like this one from January 1, 2027?
-  - "What to make easier" stores whether seeing, hearing, moving, or standing is hard for someone, if they sign in. Does a health data law, such as Washington's, ask for more than the privacy policy says?
+  - "Is any of this hard for you?" stores whether seeing, hearing, moving, or standing is hard for someone, if they sign in. Does a health data law, such as Washington's, ask for more than the privacy policy says?
   - Does California's privacy law apply to an app this small?
 
 ## Accounts

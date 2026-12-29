@@ -30,6 +30,32 @@ describe('going back in the first visit', () => {
     jest.useRealTimers();
   });
 
+  it('gives an example that fits what is hard', async () => {
+    useStretch.getState().actions.setChoices({
+      ...state().choices,
+      comfort: 1,
+      hard: ['seeing'],
+      interests: ['mindful'],
+    });
+    await openOnboarding('comfort');
+
+    expect(screen.queryByText(/flashlight/u)).toBeNull();
+    expect(screen.getByText('One you could get')).toBeTruthy();
+  });
+
+  it('starts with the version that fits what is hard', async () => {
+    useStretch.getState().actions.setChoices({
+      ...state().choices,
+      hard: ['hearing'],
+      interests: ['mindful'],
+    });
+    await openOnboarding('challenge');
+    await press('Show me');
+
+    expect(screen.queryByText(/quietest sound/u)).toBeNull();
+    expect(screen.getByText('Done it')).toBeTruthy();
+  });
+
   it('keeps the answers and the step when going back', async () => {
     await openOnboarding('interests');
     await tap('checkbox', /^Social/u);

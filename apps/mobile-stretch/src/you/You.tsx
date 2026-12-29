@@ -83,7 +83,7 @@ export const YouScreen = ({ route }: Properties) => {
       <View gap={spacing.$4}>
         <SectionTitle title="Your challenges" />
         <ListRow
-          detail="Interests, comfort, easier versions, and what to leave out"
+          detail="Interests, comfort, what’s hard for you, and what to leave out"
           icon={icons.choices}
           onPress={open('Choices')}
           title="Choices"

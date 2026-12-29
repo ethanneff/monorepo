@@ -5,6 +5,7 @@ import { type Category } from '@/types';
 import { categories } from '@/ui/categories';
 import { formatDay } from '@/ui/formatDay';
 import { Heading } from '@/ui/Heading';
+import { useTextSize } from '@/ui/useTextSize';
 import { Words } from '@/ui/Words';
 import { count } from './count';
 import { type Moment } from './getMoment';
@@ -18,7 +19,14 @@ type Properties = {
   readonly moment?: Moment;
 };
 
-const getFirstWords = (hasDone: boolean, picked?: string): string => {
+const getFirstWords = (
+  hasDone: boolean,
+  isLarge: boolean,
+  picked?: string,
+): string => {
+  // Large words would push the challenge off a small screen.
+  if (isLarge) return hasDone ? 'One more, if you like.' : 'Picked for you.';
+
   if (!hasDone) {
     return picked
       ? `This is something ${picked}, as you picked.`
@@ -32,6 +40,7 @@ const getFirstWords = (hasDone: boolean, picked?: string): string => {
 
 const getWords = (
   moment: Moment,
+  isLarge: boolean,
   picked?: Category,
 ): { detail: string; title: string } => {
   // Every kind has its words, which the types check.
@@ -39,7 +48,7 @@ const getWords = (
   switch (moment.kind) {
     case 'first': {
       return {
-        detail: getFirstWords(moment.entry !== undefined, picked),
+        detail: getFirstWords(moment.entry !== undefined, isLarge, picked),
         title: moment.entry ? 'Your first day is saved' : 'Your first day',
       };
     }
@@ -89,8 +98,9 @@ export const Greeting = ({ category, day, lines, moment }: Properties) => {
     ({ choices }) =>
       category !== undefined && choices.interests.includes(category),
   );
+  const { isLarge } = useTextSize();
   const picked = isPicked ? category : undefined;
-  const words = moment ? getWords(moment, picked) : undefined;
+  const words = moment ? getWords(moment, isLarge, picked) : undefined;
 
   return (
     <View gap={spacing.$4}>

@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { track } from '@/analytics';
 import { getChallenge } from '@/challenges/library';
+import { isUnsuited } from '@/store/entries';
 import { selectLastSwap, selectToday } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
@@ -17,6 +18,7 @@ type Input = {
 
 /** Swaps today's challenge, and takes a swap back until the next answer. */
 export const useSwap = ({ day, entry, isPlus, onSwapped }: Input) => {
+  const choices = useStretch((state) => state.choices);
   const entries = useStretch((state) => state.entries);
   const lastSwap = useStretch((state) => selectLastSwap(state, day));
   const [swappedId, setSwappedId] = useState<string>();
@@ -82,7 +84,10 @@ export const useSwap = ({ day, entry, isPlus, onSwapped }: Input) => {
     handleSwap,
     /** Left out while there is no swap to take back. */
     handleUndo: lastSwap && handleUndo,
-    left: getSwapsLeft(Object.values(entries), day, isPlus),
+    left: getSwapsLeft(Object.values(entries), day, {
+      isPlus,
+      isUnsuited: entry !== undefined && isUnsuited(entry, choices),
+    }),
     swappedId,
   };
 };

@@ -28,7 +28,7 @@ export const ChoicesScreen = () => {
       title="Choices"
     >
       <View gap={spacing.$12}>
-        <SectionTitle title="More of these" />
+        <SectionTitle title="Interests" />
         {(Object.keys(categories) as Category[]).map((category) => (
           <OptionTile
             checked={choices.interests.includes(category)}
@@ -64,10 +64,10 @@ export const ChoicesScreen = () => {
       </View>
       <View gap={spacing.$12}>
         <View gap={spacing.$4}>
-          <SectionTitle title="What to make easier" />
+          <SectionTitle title="Is any of this hard for you?" />
           <Words
             color="mutedForeground"
-            title="Pick what’s hard for you. Challenges that need it stay away, or come in a version that works without it."
+            title="Challenges that need it stay away, or come in a version that works without it."
           />
         </View>
         {abilities.map(({ ability, detail, title }) => (

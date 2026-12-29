@@ -37,6 +37,11 @@ export const isPossible = (
   );
 };
 
+/** Whether the person's own choices still allow a challenge, whatever the time or the day. */
+export const suitsChoices = (challenge: Challenge, choices: Choices): boolean =>
+  challenge.comfort <= choices.comfort &&
+  isPossible(challenge, choices, ['daylight', 'errand']);
+
 export const needsLight = ({ needs }: Challenge): boolean =>
   needs?.includes('daylight') === true;
 

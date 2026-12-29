@@ -5,7 +5,13 @@ import { getDay } from '@/rules/days';
 import { getSwapLimit } from '@/rules/limits';
 import { type Entry } from '@/types';
 import { attempt } from './attempt';
-import { findDraft, findEntry, getNextTime, hasDraft } from './entries';
+import {
+  findDraft,
+  findEntry,
+  getNextTime,
+  hasDraft,
+  isUnsuited,
+} from './entries';
 import { getOtherEnding } from './journey';
 import { removePhoto } from './photos';
 import { makeToday, pickToday } from './pickToday';
@@ -85,7 +91,7 @@ export const createSwapActions: Creator<SwapActions> = (set, get) => ({
       return 'limit';
     }
 
-    if (swaps >= getSwapLimit(isPlus)) {
+    if (swaps >= getSwapLimit(isPlus) && !isUnsuited(old, get().choices)) {
       return 'needsPlus';
     }
 

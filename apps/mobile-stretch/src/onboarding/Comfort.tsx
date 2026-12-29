@@ -1,6 +1,7 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { type Ability } from '@/challenges/types';
+import { getVersion, needsEasier } from '@/challenges/version';
 import { useStretch } from '@/store/store';
 import { type Comfort, type Exclusion } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';
@@ -39,7 +40,9 @@ const handleAbility = (ability: Ability) => () => {
 export const ComfortScreen = () => {
   const choices = useStretch((state) => state.choices);
   const moveOn = useStep('comfort');
-  const example = getExample(choices);
+  const challenge = getExample(choices);
+  const example =
+    challenge && getVersion(challenge, needsEasier(challenge, choices.hard));
   const spoken = example && `One you could get: ${example.text}`;
 
   return (

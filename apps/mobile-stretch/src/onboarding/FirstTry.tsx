@@ -2,6 +2,7 @@ import { View } from '@shared/components';
 import { useCallback, useRef } from 'react';
 import { track } from '@/analytics';
 import { getChallenge } from '@/challenges/library';
+import { getVersion, needsEasier } from '@/challenges/version';
 import { now } from '@/clock';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
@@ -28,11 +29,12 @@ type Properties = {
 export const FirstTry = ({ entry, isNew, onDone }: Properties) => {
   const { isShort } = useTextSize();
   const revealedAtRef = useRef(0);
-  const interests = useStretch(({ choices }) => choices.interests);
+  const { hard, interests } = useStretch((state) => state.choices);
   const firsts = getFirsts(interests);
   const [next] = firsts;
   const challenge = getChallenge(entry?.challengeId ?? '') ?? next;
-  const { category, id, minutes, text } = challenge;
+  const { category, id } = challenge;
+  const { minutes, text } = getVersion(challenge, needsEasier(challenge, hard));
   const kind = categories[category].title.toLowerCase();
 
   const isRevealing = useCallback(

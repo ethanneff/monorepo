@@ -1,5 +1,6 @@
 import { getChallenge } from '@/challenges/library';
-import { type Ability } from '@/challenges/types';
+import { suitsChoices } from '@/challenges/pickPool';
+import { type Ability, type Choices } from '@/challenges/types';
 import { getVersion, needsEasier } from '@/challenges/version';
 import { now } from '@/clock';
 import { type Entry } from '@/types';
@@ -72,4 +73,23 @@ export const getEntryText = (
   const challenge = getChallenge(entry.challengeId);
 
   return challenge && getVersion(challenge, isEasier(entry, hard)).text;
+};
+
+/**
+Whether new choices leave out an entry's challenge, so it can be swapped for free.
+A journey grows bolder than the comfort level on purpose, so that alone says nothing.
+*/
+export const isUnsuited = (
+  { challengeId, source }: Entry,
+  choices: Choices,
+): boolean => {
+  const challenge = getChallenge(challengeId);
+
+  return (
+    challenge !== undefined &&
+    !suitsChoices(
+      challenge,
+      source === 'journey' ? { ...choices, comfort: 3 } : choices,
+    )
+  );
 };

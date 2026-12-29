@@ -71,7 +71,7 @@ The same for both stores. Apple advises against prices in the text, because they
 ```text
 Do weeks blur together? Stretch gives you one small challenge a day, so today has something new in it.
 
-Draw your front door from memory. Let a coin make your next five small choices. Ask a stranger whether a hot dog is a sandwich. Doing one takes 15 minutes at most, and you choose how bold they are. A few send you somewhere first. You can leave those out.
+Draw your front door from memory. Let a coin make your next five small choices. Give the plainest thing on your desk a museum title. Doing one takes 15 minutes at most, and you choose how bold they are. A few send you somewhere first. You can leave those out.
 
 How it works
 - See today's challenge. Not for you? Swap it.

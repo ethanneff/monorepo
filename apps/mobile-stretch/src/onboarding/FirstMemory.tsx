@@ -1,6 +1,7 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { getChallenge } from '@/challenges/library';
+import { getVersion } from '@/challenges/version';
 import { getPoints } from '@/rules/points';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
@@ -23,6 +24,7 @@ export const FirstMemory = ({ entry }: Properties) => {
   const choices = useStretch((state) => state.choices);
   const moveOn = useStep('challenge');
   const challenge = getChallenge(entry.challengeId);
+  const version = challenge && getVersion(challenge, entry.easier === true);
   const points = `+${getPoints(entry)} points`;
 
   return (
@@ -41,7 +43,7 @@ export const FirstMemory = ({ entry }: Properties) => {
       }
     >
       <GradientCard
-        accessibilityLabel={`Your first memory, ${points}. ${challenge?.text} ${challenge?.why}`}
+        accessibilityLabel={`Your first memory, ${points}. ${version?.text} ${version?.why}`}
         fills
         hasRings
         // What the answers changed comes after it, and has to show too.
@@ -68,11 +70,11 @@ export const FirstMemory = ({ entry }: Properties) => {
         <Words
           isOnGradient
           size="section"
-          title={challenge?.text ?? ''}
+          title={version?.text ?? ''}
         />
         <Words
           isOnGradient
-          title={challenge?.why ?? ''}
+          title={version?.why ?? ''}
         />
       </GradientCard>
       <Words title={describeChoices(choices)} />

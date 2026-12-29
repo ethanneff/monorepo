@@ -1239,7 +1239,7 @@ export const creative: Challenge[] = [
       text: 'Write a tiny poem, sign it “a neighbor,” and post it in an online group for your area.',
       why: 'Between the lost cat and the guitar lessons, there’s you.',
     },
-    exclusions: ['goingOut'],
+    exclusions: ['goingOut', 'strangers'],
     id: 'creative-086',
     minutes: 15,
     text: 'Write a tiny poem, sign it “a neighbor,” and pin it to a community notice board.',

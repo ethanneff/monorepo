@@ -12,6 +12,7 @@ import { type Category } from '@/types';
 import { describeMinutes } from '@/words';
 import { categories } from './categories';
 import { ClosedChallenge } from './ClosedChallenge';
+import { CornerRings } from './CornerRings';
 import { Glyph } from './Glyph';
 import { GradientCard } from './GradientCard';
 import { OpeningRings } from './OpeningRings';
@@ -128,6 +129,7 @@ export const ChallengeCard = ({
             size={getSize(text)}
             title={text}
           />
+          {fills ? <CornerRings /> : null}
         </View>
       </Animated.View>
       <Animated.View

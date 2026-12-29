@@ -35,18 +35,18 @@ Notes, photos, searches, and how days or weeks felt never go to analytics or err
 
 Choose **Yes, we collect data from this app**, then these ten types. All but the two under Diagnostics are **linked to the person**, because the account ID goes with them after sign-in. None is used for **tracking**.
 
-| Type                               | Purpose                      | Why                                                                                                                  |
-| ---------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Contact Info: Email Address        | App Functionality            | Sign-in                                                                                                              |
-| User Content: Other User Content   | App Functionality            | Notes and saved progress, when signed in                                                                             |
-| Sensitive Info                     | App Functionality            | "What to make easier" says what is hard for someone, and Apple counts a disability as sensitive. Only when signed in |
-| Identifiers: User ID               | App Functionality, Analytics | The account ID                                                                                                       |
-| Identifiers: Device ID             | App Functionality, Analytics | The IDs for this copy of the app. Never the advertising ID                                                           |
-| Purchases: Purchase History        | App Functionality, Analytics | RevenueCat, which requires both                                                                                      |
-| Usage Data: Product Interaction    | Analytics                    | The events                                                                                                           |
-| Location: Coarse Location          | App Functionality, Analytics | The country, for RevenueCat. After a yes, worked out from the IP address by the analytics vendors                    |
-| Diagnostics: Crash Data            | App Functionality            | Crashlytics and Sentry. **Not linked**                                                                               |
-| Diagnostics: Other Diagnostic Data | App Functionality            | Device details and steps in error reports. **Not linked**                                                            |
+| Type                               | Purpose                      | Why                                                                                                                           |
+| ---------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Contact Info: Email Address        | App Functionality            | Sign-in                                                                                                                       |
+| User Content: Other User Content   | App Functionality            | Notes and saved progress, when signed in                                                                                      |
+| Sensitive Info                     | App Functionality            | "Is any of this hard for you?" says what is hard for someone, and Apple counts a disability as sensitive. Only when signed in |
+| Identifiers: User ID               | App Functionality, Analytics | The account ID                                                                                                                |
+| Identifiers: Device ID             | App Functionality, Analytics | The IDs for this copy of the app. Never the advertising ID                                                                    |
+| Purchases: Purchase History        | App Functionality, Analytics | RevenueCat, which requires both                                                                                               |
+| Usage Data: Product Interaction    | Analytics                    | The events                                                                                                                    |
+| Location: Coarse Location          | App Functionality, Analytics | The country, for RevenueCat. After a yes, worked out from the IP address by the analytics vendors                             |
+| Diagnostics: Crash Data            | App Functionality            | Crashlytics and Sentry. **Not linked**                                                                                        |
+| Diagnostics: Other Diagnostic Data | App Functionality            | Device details and steps in error reports. **Not linked**                                                                     |
 
 Leave these out, because nothing sends them: photos, search history, contacts, health, precise location, payment details, advertising data. Apple and Google take the payment outside the app.
 

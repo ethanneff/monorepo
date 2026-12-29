@@ -506,7 +506,7 @@ export const mindful: Challenge[] = [
     exclusions: [],
     id: 'mindful-034',
     minutes: 3,
-    text: 'Close your eyes and walk through a store you knew as a kid until you can almost smell it.',
+    text: 'Sit down, close your eyes, and picture yourself walking through a store you knew as a kid, shelf by shelf.',
     why: 'The shelves are still stocked in there.',
   },
   {
@@ -1304,8 +1304,8 @@ export const mindful: Challenge[] = [
     exclusions: ['goingOut', 'strangers'],
     id: 'mindful-087',
     minutes: 10,
-    needs: ['daylight'],
-    text: 'Ask someone out with a dog which spot their dog always has to stop and smell.',
+    needs: ['daylight', 'errand'],
+    text: 'Next time you pass someone walking a dog, ask which spot the dog always has to stop and smell.',
     why: 'There is a second map of your neighborhood, and a dog has it.',
   },
   {

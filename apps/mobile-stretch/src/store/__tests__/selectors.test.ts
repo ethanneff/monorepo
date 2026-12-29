@@ -185,6 +185,16 @@ describe('selectors', () => {
       expect(selectRecapDue(state, at('2027-01-03', 17))).toBeUndefined();
     });
 
+    it('waits a week for someone who began on Friday or later', () => {
+      expect.assertions(2);
+
+      const begun = makeState(makeEntry('2026-12-25'));
+      const kept = makeState(makeEntry('2026-12-25'), makeEntry('2026-12-30'));
+
+      expect(selectRecapDue(begun, at(sunday, 18))).toBeUndefined();
+      expect(selectRecapDue(kept, at('2027-01-03', 18))).toBe('2026-12-28');
+    });
+
     it('is due after one was shown while the clock was ahead', () => {
       expect.assertions(2);
 

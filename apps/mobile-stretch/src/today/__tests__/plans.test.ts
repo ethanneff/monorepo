@@ -27,7 +27,7 @@ const getPromised = () =>
   getTomorrow(getState(), today, false).map(({ id }) => id);
 
 const getSwaps = (isPlus: boolean) =>
-  getSwapsLeft(Object.values(getState().entries), today, isPlus);
+  getSwapsLeft(Object.values(getState().entries), today, { isPlus });
 
 const finishToday = () => {
   const { id } = actions().openToday(false);
@@ -168,6 +168,37 @@ describe('plans', () => {
 
       expect(getSwaps(isPlus)).toBe(0);
       expect(swap()).toBe(last);
+    });
+
+    it('swaps for free what new choices leave out', () => {
+      actions().swap(actions().openToday(false).id, false);
+
+      const { id } = actions().openToday(false);
+
+      phone.store.setState((state) => {
+        state.entries[id].challengeId = 'social-040';
+      });
+
+      expect(getSwaps(false)).toBe(0);
+      expect(actions().swap(id, false)).toBe('needsPlus');
+
+      actions().setChoices({
+        ...getState().choices,
+        exclusions: ['strangers'],
+      });
+
+      expect(actions().swap(id, false)).toBe('done');
+    });
+
+    it('says before the tap that it is free', () => {
+      actions().swap(actions().openToday(false).id, false);
+
+      const entries = Object.values(getState().entries);
+
+      expect(
+        getSwapsLeft(entries, today, { isPlus: false, isUnsuited: true }),
+      ).toBe(1);
+      expect(getSwapsLeft(entries, today, { isPlus: false })).toBe(0);
     });
   });
 

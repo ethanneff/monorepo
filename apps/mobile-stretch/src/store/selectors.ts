@@ -11,6 +11,7 @@ import { canFinish, hasDraft } from './entries';
 import { type StretchState } from './types';
 
 const SUNDAY = 6;
+const LAST_START = 3;
 const RECAP_HOUR = 17;
 
 type Entries = StretchState['entries'];
@@ -234,15 +235,17 @@ export const selectRecapDue = (
   const start = getWeekStart(today);
   const isReady = today === addDays(start, SUNDAY) && hour >= RECAP_HOUR;
   const week = isReady ? start : addDays(start, -7);
-  const isActive = Object.values(entries).some(
-    (entry) =>
-      isFinished(entry) && entry.day >= week && entry.day <= addDays(week, 6),
-  );
+  const days = Object.values(entries)
+    .filter((entry) => isFinished(entry))
+    .map(({ day }) => day);
+  const isActive = days.some((day) => day >= week && day <= addDays(week, 6));
+  // Someone who began on Friday or later has too little of a week to compare.
+  const isWhole = days.some((day) => day <= addDays(week, LAST_START));
 
   // One shown while the clock was ahead says nothing about this week.
   const wasShown = week <= recapWeek && recapWeek <= start;
 
-  return isActive && !wasShown ? week : undefined;
+  return isActive && isWhole && !wasShown ? week : undefined;
 };
 
 const findUnsent = remember(

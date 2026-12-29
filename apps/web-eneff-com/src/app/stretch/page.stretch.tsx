@@ -60,7 +60,7 @@ const StretchPage = () => (
         <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed">
           Do weeks blur together? Stretch gives you one small challenge a day,
           so today has something new in it. Draw your front door from memory.
-          Ask a stranger whether a hot dog is a sandwich.
+          Give the plainest thing on your desk a museum title.
         </p>
         <GetStretch />
       </header>

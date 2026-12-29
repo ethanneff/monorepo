@@ -19,12 +19,17 @@
       "persistent": true
     },
     "lint": {
+      "dependsOn": ["transit"],
       "inputs": ["$TURBO_DEFAULT$"],
       "outputs": [".cache/eslint", ".cache/tsconfig.tsbuildinfo"]
     },
     "test": {
+      "dependsOn": ["transit"],
       "inputs": ["$TURBO_DEFAULT$"],
       "outputs": [".cache/jest/**"]
+    },
+    "transit": {
+      "dependsOn": ["^transit"]
     }
   },
   "ui": "tui"
