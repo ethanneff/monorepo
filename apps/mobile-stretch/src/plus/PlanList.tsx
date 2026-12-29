@@ -1,6 +1,8 @@
 import { View } from '@shared/components';
 import { type Package } from '@shared/services';
 import { spacing } from '@shared/utils';
+import { Fragment } from 'react';
+import { Announcement } from '@/ui/Announcement';
 import { Notice } from '@/ui/Notice';
 import { useTextSize } from '@/ui/useTextSize';
 import { PlansWaiting } from './PlansWaiting';
@@ -54,11 +56,14 @@ export const PlanList = ({ chosen, onChoose, plans }: Properties) => {
           : `We can’t reach ${storeName} right now, so there are no prices to show. Check your connection and try again. The free plan works offline.`;
 
       return (
-        <Notice
-          isNew
-          text={text}
-          tone={plans.status === 'slow' ? 'info' : 'offline'}
-        />
+        <Fragment>
+          {/* Nobody asked for it, so the page doesn't leave its title for it. */}
+          <Announcement text={text} />
+          <Notice
+            text={text}
+            tone={plans.status === 'slow' ? 'info' : 'offline'}
+          />
+        </Fragment>
       );
     }
     default: {
