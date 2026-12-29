@@ -2,15 +2,14 @@ import { addEventListener } from '@react-native-community/netinfo';
 import { getAccess } from '@/access';
 import { now } from '@/clock';
 import { services } from '@/services';
-import { getProfile } from '@/store/profile';
 import { selectUnsent } from '@/store/selectors';
+import { getUnsentSettings, type Settings } from '@/store/settings';
 import { useStretch } from '@/store/store';
-import { type Profile } from '@/store/types';
 import {
   AccountError,
   BATCH,
   fetchEntries,
-  fetchProfile,
+  fetchSettings,
   push,
 } from './remote';
 import { getSyncOwner, useStatus } from './status';
@@ -27,7 +26,7 @@ const work: {
 
 const isStill = (owner: string): boolean => getSyncOwner() === owner;
 
-const pullPages = async (owner: string, profile?: Profile): Promise<void> => {
+const pullPages = async (owner: string, settings?: Settings): Promise<void> => {
   const { actions, synced } = useStretch.getState();
   const { isLast, ...page } = await fetchEntries(synced.after);
 
@@ -36,21 +35,21 @@ const pullPages = async (owner: string, profile?: Profile): Promise<void> => {
     return;
   }
 
-  actions.mergeRemote({ ...page, profile });
+  actions.mergeRemote({ ...page, settings });
 
   if (!isLast) {
-    await pullPages(owner, profile);
+    await pullPages(owner, settings);
   }
 };
 
 const pull = async (owner: string): Promise<void> => {
   const { actions, synced } = useStretch.getState();
 
-  await pullPages(owner, await fetchProfile());
+  await pullPages(owner, await fetchSettings());
 
   // The account's challenge for today, or a pick made with its seed.
   if (
-    synced.profile === undefined &&
+    synced.settings === undefined &&
     isStill(owner) &&
     useStretch.getState().onboarding.finishedAt !== undefined
   ) {
@@ -58,32 +57,32 @@ const pull = async (owner: string): Promise<void> => {
   }
 };
 
-const isProfileUnsent = (): boolean => {
-  const { profileUpdatedAt, synced } = useStretch.getState();
+const hasUnsent = (): boolean => {
+  const state = useStretch.getState();
 
-  return synced.profile !== profileUpdatedAt;
+  return (
+    selectUnsent(state).length > 0 ||
+    Object.keys(getUnsentSettings(state)).length > 0
+  );
 };
-
-const hasUnsent = (): boolean =>
-  isProfileUnsent() || selectUnsent(useStretch.getState()).length > 0;
 
 const send = async (owner: string): Promise<void> => {
   const state = useStretch.getState();
   const unsent = selectUnsent(state);
   const entries = unsent.slice(0, BATCH);
-  const profile = isProfileUnsent() ? getProfile(state) : undefined;
+  const settings = getUnsentSettings(state);
 
-  if (!profile && entries.length === 0) {
+  if (entries.length === 0 && Object.keys(settings).length === 0) {
     return;
   }
 
-  await push(entries, profile);
+  await push(entries, settings);
 
   if (!isStill(owner)) {
     return;
   }
 
-  state.actions.markSent({ entries, profile });
+  state.actions.markSent({ entries, settings });
 
   if (unsent.length > BATCH) {
     await send(owner);
@@ -169,7 +168,7 @@ const watch = (): void => {
   useStretch.subscribe((state, previous) => {
     if (
       state.entries === previous.entries &&
-      state.profileUpdatedAt === previous.profileUpdatedAt &&
+      state.changedAt === previous.changedAt &&
       state.synced === previous.synced
     ) {
       return;

@@ -1,6 +1,9 @@
 import { randomUUID } from 'expo-crypto';
 import { createMMKV } from 'react-native-mmkv';
 import { now } from '@/clock';
+import { joinEntries } from '@/data/entries';
+import { isSameRow, type Row as SentRow, toEntry, toRow } from '@/data/rows';
+import { joinSettings, type Settings } from '@/store/settings';
 import { getSavedStore } from './memory';
 
 type Body = Record<string, unknown>;
@@ -9,11 +12,11 @@ type Person = {
   codeSentAt?: number;
   id: string;
   isMember: boolean;
-  profile?: { profile: Body; updated_at: number };
+  profile?: { profile: Settings };
   rows: Record<string, Row>;
 };
 
-type Row = Body & { id: string; saved_at: string; updated_at: number };
+type Row = SentRow & { saved_at: string };
 
 /** The code every made-up email holds. Any other one is refused. */
 export const CODE = '123456';
@@ -81,47 +84,25 @@ const verify = (email: string, code: string): Response =>
     return answer(makeSession(email, person.id));
   });
 
-const isOpen = ({ status }: Row): boolean =>
-  status === 'active' || status === 'swapped';
-
-/** What a deleted memory loses. */
+/** What a deleted day loses. */
 const said = {
   easier: null,
   finished_at: null,
   has_photo: false,
   journey_id: null,
-  longer: null,
-  note: null,
 };
 
-/** The rules of `stretch_push`, which the database tests check. */
+/** What `stretch_push` does. `orders.test.ts` holds both to the same rules. */
 const joinRows = (sent: Row, old: Row | undefined, savedAt: string): Row => {
-  const isDeleted = (row: Row): boolean => typeof row.deleted_at === 'number';
-  const row = { ...sent, ...(isDeleted(sent) && said), saved_at: savedAt };
+  const row = toEntry({
+    ...sent,
+    ...(sent.deleted_at !== null && said),
+  });
+  const joined = joinEntries(row, old ? toEntry(old) : row);
 
-  if (!old) {
-    return row;
-  }
-
-  const isSame = isOpen(old) === isOpen(sent);
-  const isNewer = isSame ? sent.updated_at > old.updated_at : isOpen(old);
-  const [winner, other] = isNewer ? [row, old] : [old, row];
-
-  if (isDeleted(winner) || isOpen(other)) {
-    return isNewer
-      ? { ...winner, updated_at: Math.max(sent.updated_at, old.updated_at) }
-      : old;
-  }
-
-  const joined = {
-    ...winner,
-    longer: winner.longer ?? other.longer,
-    note: winner.note ?? other.note,
-  };
-  const isChanged =
-    isNewer || joined.longer !== old.longer || joined.note !== old.note;
-
-  return isChanged ? { ...joined, saved_at: savedAt } : old;
+  return old && isSameRow(joined, toEntry(old))
+    ? old
+    : { ...toRow(joined), saved_at: savedAt };
 };
 
 const save = (person: Person, { entries, profile }: Body): void => {
@@ -135,14 +116,10 @@ const save = (person: Person, { entries, profile }: Body): void => {
     person.rows[sent.id] = joinRows(sent, old, savedAt);
   }
 
-  if (!profile) {
-    return;
-  }
-
-  const { updatedAt, ...rest } = profile as Body & { updatedAt: number };
-
-  if (!person.profile || updatedAt > person.profile.updated_at) {
-    person.profile = { profile: rest, updated_at: updatedAt };
+  if (profile) {
+    person.profile = {
+      profile: joinSettings(person.profile?.profile ?? {}, profile as Settings),
+    };
   }
 };
 

@@ -6,20 +6,22 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { File } from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 import { getPhotoUri } from '../photos';
-import { getProfile } from '../profile';
 import { selectUnsent } from '../selectors';
+import { getSettings, getUnsentSettings } from '../settings';
 import { at, clearPhotos, makePhone } from '../testing';
 
 const today = '2026-12-28';
 const taken = 'file:///phone/cache/taken.png';
+const photos = new Directory(Paths.document, 'photos');
 
 describe('one phone, more than one person', () => {
   let phone = makePhone();
   let store = phone.open();
 
   const get = () => store.getState();
+  const getText = () => phone.files.values().toArray().join(' ');
   const finishToday = (note: string) => {
     get().actions.finish(get().actions.openToday(true).id, {
       longer: 4,
@@ -95,7 +97,7 @@ describe('one phone, more than one person', () => {
     store = phone.open();
 
     expect(get().entries).toStrictEqual(entries);
-    expect(phone.files.has('stretch-kept/ann')).toBe(false);
+    expect(phone.files.has('stretch-kept-ann/state')).toBe(false);
   });
 
   it('keeps a waiting payment in mind, whoever signs in or out', () => {
@@ -135,7 +137,7 @@ describe('one phone, more than one person', () => {
       [...phone.files]
         .filter(([, text]) => text.includes('Ann wrote'))
         .map(([path]) => path),
-    ).toStrictEqual(['stretch-kept/ann']);
+    ).toStrictEqual(['stretch-kept-ann/state']);
 
     finishToday('A guest');
     get().actions.openAccount('ann');
@@ -164,20 +166,47 @@ describe('one phone, more than one person', () => {
   });
 
   it('sends everything again after signing in again', () => {
-    expect.assertions(3);
+    expect.assertions(4);
 
     get().actions.openAccount('ann');
     finishToday('Mine');
     get().actions.markSent({
       entries: Object.values(get().entries),
-      profile: getProfile(get()),
+      settings: getSettings(get()),
     });
 
     expect(selectUnsent(get())).toHaveLength(0);
+    expect(getUnsentSettings(get())).toStrictEqual({});
 
     get().actions.openAccount('ann');
 
     expect(selectUnsent(get())).toHaveLength(1);
-    expect(get().synced.profile).toBe(get().profileUpdatedAt);
+    // It still knows the account, so its own changes count.
+    expect(get().synced.settings).toStrictEqual({});
+  });
+
+  describe('deleting everything', () => {
+    beforeEach(() => {
+      get().actions.openAccount('ann');
+      finishToday('Ann wrote this');
+      get().actions.openAccount('bob');
+      finishToday('Bob wrote this');
+    });
+
+    it('leaves alone what others put away, and can say so', () => {
+      get().actions.removeAll();
+
+      expect(getText()).toContain('Ann wrote');
+      expect(getText()).not.toContain('Bob wrote');
+      expect(photos.list()).toHaveLength(1);
+      expect(get().actions.countPutAway()).toBe(1);
+    });
+
+    it('takes that too when it is asked to', () => {
+      expect(get().actions.removeAll({ withPutAway: true })).toBe('done');
+      expect(getText()).not.toMatch(/wrote/u);
+      expect(photos.exists).toBe(false);
+      expect(get().actions.countPutAway()).toBe(0);
+    });
   });
 });

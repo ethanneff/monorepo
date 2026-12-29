@@ -2,6 +2,7 @@ import { refreshAccess } from '@/access';
 import { forgetAge, refreshAge } from '@/age/age';
 import { now } from '@/clock';
 import { addDays, getDay, getWeekStart } from '@/rules/days';
+import { getTimesAt } from '@/store/settings';
 import { useStretch } from '@/store/store';
 import { type StretchState } from '@/store/types';
 import { type Rating } from '@/types';
@@ -117,10 +118,12 @@ const writeDay = ({ daysAgo, isRecapWaiting = false }: Day): void => {
     },
     onboarding: { finishedAt: first.finishedAt, step: 'offer' },
     paces: makePaces(first.day, recapWeek),
-    profileUpdatedAt: first.updatedAt,
     recapWeek,
     reminder: { hour: 9, minute: 0 },
   });
+  useStretch.setState((state) => ({
+    changedAt: getTimesAt(state, first.updatedAt),
+  }));
 };
 
 const startOver = (): void => {

@@ -7,8 +7,6 @@ import {
   jest,
 } from '@jest/globals';
 import { Directory, File, Paths } from 'expo-file-system';
-import { makeEntry } from '@/rules/testing';
-import { type Entry } from '@/types';
 import { getPhotoUri } from '../photos';
 import { selectUnsent } from '../selectors';
 import { at, clearPhotos, makePhone, secret } from '../testing';
@@ -27,20 +25,6 @@ describe('an answer that is not saved yet', () => {
 
   const get = () => store.getState();
   const draft = () => get().drafts[id];
-
-  const arrive = (changes: Partial<Entry> = {}) => {
-    const theirs = makeEntry(today, {
-      ...get().entries[id],
-      finishedAt: 5,
-      longer: 2,
-      note: 'From there',
-      updatedAt: 5,
-      ...changes,
-      status: 'done',
-    });
-
-    get().actions.mergeRemote({ entries: [theirs] });
-  };
 
   beforeEach(() => {
     jest.useFakeTimers({ now: at(today) });
@@ -127,6 +111,23 @@ describe('an answer that is not saved yet', () => {
     ]);
   });
 
+  it('says so when the phone can not save the photo, and can try again', () => {
+    const { actions } = get();
+
+    phone.failing.add('set');
+
+    expect(actions.saveDraft(id, { note: 'Kept', photo: taken })).toBe(
+      'photoFailed',
+    );
+    expect(draft()).toStrictEqual({ note: 'Kept' });
+    expect(photos.list()).toStrictEqual([]);
+
+    phone.failing.clear();
+
+    expect(actions.saveDraft(id, { photo: taken })).toBe('done');
+    expect(photos.list()).toHaveLength(1);
+  });
+
   it('is deleted with its photo', () => {
     const { actions } = get();
 
@@ -188,50 +189,6 @@ describe('an answer that is not saved yet', () => {
       expect(get().entries[id].deletedAt).toBeUndefined();
       expect(selectUnsent(get()).map((entry) => entry.id)).toContain(id);
       expect(get().drafts).toStrictEqual({});
-    });
-  });
-
-  describe('when another phone finished the day meanwhile', () => {
-    it('is added to it, and nothing of either is lost', () => {
-      const { actions } = get();
-
-      actions.saveDraft(id, { note: 'From' });
-      arrive();
-      actions.saveDraft(id, { note: 'From here', photo: taken });
-
-      expect(actions.finish(id, { longer: 5 })).toBe('joined');
-      expect(get().entries[id]).toMatchObject({
-        finishedAt: 5,
-        longer: 5,
-        note: 'From there\n\nFrom here',
-      });
-      expect(get().entries[id].photo).toBeDefined();
-      expect(get().entries[id].updatedAt).toBeGreaterThan(5);
-      expect(actions.finish(id, { longer: 1, note: 'x' })).toBe('again');
-    });
-
-    it('does not say the same words twice', () => {
-      const { actions } = get();
-
-      actions.saveDraft(id, { note: 'From there' });
-      arrive();
-      actions.finish(id, {});
-
-      expect(get().entries[id]).toMatchObject({
-        longer: 2,
-        note: 'From there',
-      });
-    });
-
-    it('is deleted when the other phone deleted the memory', () => {
-      const { actions } = get();
-
-      actions.saveDraft(id, { note: 'Private', photo: taken });
-      arrive({ deletedAt: 6, longer: undefined, note: undefined });
-
-      expect(get().drafts).toStrictEqual({});
-      expect(photos.list()).toStrictEqual([]);
-      expect(actions.finish(id, {})).toBe('missing');
     });
   });
 });

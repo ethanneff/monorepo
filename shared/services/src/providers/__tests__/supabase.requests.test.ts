@@ -64,11 +64,30 @@ describe('a request to Supabase', () => {
 
   it('still ends when its caller ends it', async () => {
     const caller = new AbortController();
-    const { isEnded, send } = getSend(() => Promise.resolve({} as Response));
+    const { isEnded, send } = getSend(
+      (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(new Error('Stopped'));
+          });
+        }),
+    );
 
-    await send(URL, { signal: caller.signal });
+    const answer = send(URL, { signal: caller.signal });
     caller.abort();
 
+    await expect(answer).rejects.toThrow('Stopped');
     expect(isEnded()).toBe(true);
+  });
+
+  it.each([
+    { how: 'an answer', reply: () => Promise.resolve({} as Response) },
+    { how: 'an error', reply: () => Promise.reject(new Error('No network')) },
+  ])('leaves no timer behind after $how', async ({ reply }) => {
+    const { send } = getSend(reply);
+
+    await Promise.allSettled([send(URL)]);
+
+    expect(jest.getTimerCount()).toBe(0);
   });
 });

@@ -8,7 +8,8 @@ import { type Entry } from '@/types';
 import { findEntry, getNextTime, hasDraft } from './entries';
 import { getProgress } from './journey';
 import { makeToday, pickToday, type Start } from './pickToday';
-import { selectExtras, selectToday } from './selectors';
+import { selectExtras, selectToday, selectUndone } from './selectors';
+import { changeSettings } from './settings';
 import { type Creator, type StartActions } from './types';
 
 const makeEntry = (entry: Start): Entry => ({
@@ -40,6 +41,23 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
         return entry;
       }
 
+      const undone = selectUndone(state, today);
+
+      // Deleting today's memory gives the day back, with the same challenge.
+      if (undone) {
+        const { challengeId, source } = undone;
+        const journeyId = source === 'journey' ? state.journey?.id : undefined;
+
+        return add(
+          makeToday(state, {
+            challengeId,
+            day: today,
+            source,
+            ...(journeyId !== undefined && { journeyId }),
+          }),
+        );
+      }
+
       // A clock that was ahead can leave a start that would take too long.
       const journey =
         state.journey && state.journey.startedOn > addDays(today, 1)
@@ -51,9 +69,8 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
           : undefined;
 
       if (journey !== state.journey) {
-        set({
-          journey,
-          profileUpdatedAt: getNextTime(state.profileUpdatedAt),
+        set((draft) => {
+          changeSettings(draft, { journey });
         });
       }
 
@@ -170,11 +187,9 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
       const isWaiting = entry !== undefined && isInUse(entry);
 
       set((draft) => {
-        draft.journey = {
-          id,
-          startedOn: isWaiting ? addDays(today, 1) : today,
-        };
-        draft.profileUpdatedAt = getNextTime(draft.profileUpdatedAt);
+        changeSettings(draft, {
+          journey: { id, startedOn: isWaiting ? addDays(today, 1) : today },
+        });
 
         const { challengeId } = getProgress(draft, isPlus);
 

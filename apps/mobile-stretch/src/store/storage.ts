@@ -6,6 +6,7 @@ import { type Report, type SavedState, type StretchState } from './types';
 
 /** The part of an MMKV file that the store uses. */
 export type Disk = {
+  /** Deletes all of it, so nothing can be read in the file. Throws when it can't. */
   clearAll: () => void;
   getString: (key: string) => string | undefined;
   set: (key: string, value: string) => void;

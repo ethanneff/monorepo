@@ -9,7 +9,9 @@ import {
 import { Directory, File, Paths } from 'expo-file-system';
 import { getPoints } from '@/rules/points';
 import { findEntry } from '../entries';
+import { getProgress } from '../journey';
 import { getPhotoUri } from '../photos';
+import { selectStreak } from '../selectors';
 import { at, clearPhotos, getReported, makePhone, secret } from '../testing';
 
 jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
@@ -151,21 +153,21 @@ describe('a finished challenge', () => {
     });
   });
 
-  it('keeps the photo of a memory whose deletion was not saved', () => {
-    expect.assertions(2);
+  it('keeps a memory whose deletion was not saved, and can try again', () => {
+    expect.assertions(5);
 
     const { actions } = store.getState();
 
     actions.finish(id, { photo: taken });
     phone.failing.add('set');
-    actions.removeEntry(id);
 
+    expect(actions.removeEntry(id)).toBe('notSaved');
+    expect(store.getState().entries[id].deletedAt).toBeUndefined();
     expect(photos.list()).toHaveLength(1);
 
     phone.failing.clear();
-    actions.goToStep('interests');
-    phone.open();
 
+    expect(actions.removeEntry(id)).toBe('done');
     expect(photos.list()).toStrictEqual([]);
   });
 
@@ -212,8 +214,8 @@ describe('a finished challenge', () => {
     expect(store.getState().entries[id].day).toBe(today);
   });
 
-  it('loses its note and photo when deleted, and is not replaced', () => {
-    expect.assertions(5);
+  it('loses its note and photo when deleted', () => {
+    expect.assertions(4);
 
     const { actions } = store.getState();
 
@@ -230,6 +232,47 @@ describe('a finished challenge', () => {
     expect([entry?.note, entry?.photo]).toStrictEqual([undefined, undefined]);
     expect(phone.files.values().toArray().join(' ')).not.toContain('Good');
     expect(photos.list()).toStrictEqual([]);
-    expect(actions.openToday(false).id).toBe(id);
+  });
+
+  it('gives its day back when today’s is deleted, with the same challenge', () => {
+    const { actions } = store.getState();
+    const { challengeId } = actions.openToday(false);
+
+    actions.finish(id, { longer: 4 });
+    actions.removeEntry(id);
+
+    const again = actions.openToday(false);
+
+    expect(again).toMatchObject({ challengeId, day: today, status: 'active' });
+    expect(again.id).not.toBe(id);
+    expect(actions.openToday(false)).toBe(again);
+
+    actions.finish(again.id, { longer: 5 });
+
+    expect(selectStreak(store.getState(), today).total).toBe(1);
+    expect(actions.openToday(false).id).toBe(again.id);
+  });
+
+  it('gives a journey’s day back too, and goes on after it', () => {
+    const { actions } = store.getState();
+
+    actions.startJourney('courage', true);
+
+    const first = actions.openToday(true);
+
+    actions.finish(first.id, {});
+    actions.removeEntry(first.id);
+
+    const again = actions.openToday(true);
+
+    expect(again).toMatchObject({
+      challengeId: first.challengeId,
+      journeyId: 'courage',
+      source: 'journey',
+    });
+
+    actions.finish(again.id, {});
+
+    expect(getProgress(store.getState(), true).done).toBe(1);
   });
 });

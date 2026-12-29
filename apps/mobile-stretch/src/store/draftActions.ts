@@ -7,6 +7,7 @@ import {
   type Input,
   isMemory,
 } from './entryTools';
+import { findDraftNote } from './findDraftNote';
 import { keepPhoto } from './photos';
 import { type Creator, type Draft, type DraftActions } from './types';
 
@@ -45,6 +46,13 @@ export const createDraftActions =
           forgetPhoto(draft.photo);
         }
       },
+      openDraft: (id) => {
+        const { joins, ...draft } = findDraft(get(), id) ?? {};
+
+        if (joins) {
+          setDraft(id, { ...draft, note: findDraftNote(get(), id) });
+        }
+      },
       saveDraft: (id, given) => {
         // One that another phone finished still takes what is written here.
         if (!canFinish(get(), id) && !isMemory(findEntry(get(), id))) {
@@ -69,6 +77,14 @@ export const createDraftActions =
         setDraft(id, mergeDraft(old, { ...answer, photo }));
 
         if (!isSaved()) {
+          // The words are still here to save again. The photo would be gone.
+          if (copy.value !== undefined) {
+            setDraft(id, mergeDraft(old, answer));
+            forgetPhoto(copy.value);
+
+            return 'photoFailed';
+          }
+
           return 'done';
         }
 

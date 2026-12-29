@@ -8,19 +8,10 @@ import {
 } from '@jest/globals';
 import { makeEntry } from '@/rules/testing';
 import { type Entry } from '@/types';
+import { selectUnsent } from '../selectors';
 import { at, makePhone } from '../testing';
-import { type Profile } from '../types';
 
 const today = '2026-12-28';
-
-const profile: Profile = {
-  choices: { comfort: 3, exclusions: ['spending'], interests: ['social'] },
-  paces: [{ day: '2026-12-01', pace: 5 }],
-  prefersEasier: true,
-  reminder: { hour: 7, minute: 30 },
-  seed: 'theirs',
-  updatedAt: at(today, 12),
-};
 
 const make = (id: string, updatedAt: number, note: string): Entry =>
   makeEntry(today, { id, note, updatedAt });
@@ -128,26 +119,31 @@ describe('changes and other phones', () => {
   });
 
   it('never touches photos or drafts', () => {
-    expect.assertions(2);
+    expect.assertions(3);
 
     const mine = makeEntry(today, { id: 'a', photo: 'a.png' });
-    const drafts = { a: { note: 'Still writing' } };
+    const drafts = { a: { note: 'Still writing', photo: 'draft.png' } };
 
     store.setState({ drafts, entries: { a: mine } });
     store.getState().actions.mergeRemote({
       entries: [
         makeEntry(today, { id: 'a', note: 'There', updatedAt: 9 }),
-        makeEntry(today, { id: 'b', photo: 'b.png' }),
+        makeEntry(today, { id: 'b', photoElsewhere: true }),
       ],
     });
 
     const { entries } = store.getState();
 
-    expect(store.getState().drafts).toStrictEqual(drafts);
+    expect(store.getState().drafts).toStrictEqual({
+      a: { ...drafts.a, joins: true },
+    });
     expect([entries.a, entries.b.photo]).toStrictEqual([
-      // The account does not know of the photo yet, so this is sent.
-      { ...mine, note: 'There', updatedAt: 10 },
+      { ...mine, note: 'There', updatedAt: 9 },
       undefined,
+    ]);
+    // The account does not know of the photo yet.
+    expect(selectUnsent(store.getState()).map(({ id }) => id)).toStrictEqual([
+      'a',
     ]);
   });
 
@@ -178,31 +174,5 @@ describe('changes and other phones', () => {
       entries: { a: { updatedAt: 3 } },
       hidden: {},
     });
-  });
-
-  it('takes a profile only when it is newer', () => {
-    expect.assertions(3);
-
-    const { actions } = store.getState();
-    const { updatedAt, ...parts } = profile;
-
-    actions.setReminder({ hour: 9, minute: 0 });
-    actions.mergeRemote({ entries: [], profile: { ...profile, updatedAt: 1 } });
-
-    expect(store.getState().reminder).toStrictEqual({ hour: 9, minute: 0 });
-
-    actions.mergeRemote({ entries: [], profile });
-
-    expect(store.getState()).toMatchObject({
-      ...parts,
-      profileUpdatedAt: updatedAt,
-    });
-
-    actions.mergeRemote({
-      entries: [],
-      profile: { ...profile, reminder: undefined, updatedAt: updatedAt + 1 },
-    });
-
-    expect(store.getState().reminder).toBeUndefined();
   });
 });

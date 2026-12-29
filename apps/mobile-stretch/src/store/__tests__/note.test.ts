@@ -1,6 +1,7 @@
-import { describe, expect, it } from '@jest/globals';
+import { beforeEach, describe, expect, it } from '@jest/globals';
+import { Directory, File, Paths } from 'expo-file-system';
 import { makeEntry } from '@/rules/testing';
-import { makePhone } from '../testing';
+import { clearPhotos, makePhone } from '../testing';
 
 const open = () => {
   const phone = makePhone();
@@ -64,5 +65,73 @@ describe('the note of a memory', () => {
 
     expect(saveNote('a', 'Too late')).toBe('missing');
     expect(store.getState().entries.a.note).toBeUndefined();
+  });
+});
+
+describe('the photo of a memory', () => {
+  const picked = 'file:///phone/cache/taken.png';
+  const photos = new Directory(Paths.document, 'photos');
+
+  beforeEach(() => {
+    clearPhotos();
+    new File(picked).writeSync('picture');
+  });
+
+  it('is not called added when the phone can not save it', () => {
+    const { phone, store } = open();
+    const { setPhoto } = store.getState().actions;
+    const before = store.getState().entries.a;
+
+    phone.failing.add('set');
+
+    expect(setPhoto('a', picked)).toBe('notSaved');
+    expect(store.getState().entries.a).toStrictEqual(before);
+    expect(photos.list()).toStrictEqual([]);
+    // It can have been taken in the app, and exist nowhere else.
+    expect(new File(picked).exists).toBe(true);
+
+    phone.failing.clear();
+
+    setPhoto('a', picked);
+
+    expect(phone.open().getState().entries.a.photo).toBeDefined();
+  });
+
+  it('is not called removed either', () => {
+    const { phone, store } = open();
+    const { setPhoto } = store.getState().actions;
+
+    setPhoto('a', picked);
+    phone.failing.add('set');
+
+    expect(setPhoto('a')).toBe('notSaved');
+    expect(store.getState().entries.a.photo).toBeDefined();
+    expect(photos.list()).toHaveLength(1);
+
+    phone.failing.clear();
+
+    expect([setPhoto('a'), photos.list().length]).toStrictEqual(['done', 0]);
+  });
+
+  it('leaves the time of the note alone, so a later one still wins', () => {
+    const { store } = open();
+    const { actions } = store.getState();
+
+    actions.setPhoto('a', picked);
+    actions.setRating('a', 2);
+
+    expect(store.getState().entries.a).toMatchObject({ noteAt: 5 });
+    expect(store.getState().entries.a.updatedAt).toBeGreaterThan(5);
+
+    actions.mergeRemote({
+      entries: [
+        makeEntry('2026-12-20', { id: 'a', note: 'There', updatedAt: 6 }),
+      ],
+    });
+
+    expect(store.getState().entries.a).toMatchObject({
+      longer: 2,
+      note: 'There',
+    });
   });
 });

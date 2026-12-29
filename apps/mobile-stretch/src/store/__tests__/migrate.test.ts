@@ -37,7 +37,7 @@ describe('what version 1 saved', () => {
       a: { note: 'Half a thought' },
       b: { note: '' },
     });
-    expect(state).toMatchObject({ prefersEasier: false, version: 2 });
+    expect(state).toMatchObject({ prefersEasier: false, version: 3 });
     expect(phone.reports).toStrictEqual([]);
 
     state.actions.goToStep('interests');
@@ -100,6 +100,44 @@ describe('what version 1 saved', () => {
     store.getState().actions.openAccount('ann');
 
     expect(store.getState().drafts).toStrictEqual({ a: { note: 'Ann’s' } });
+  });
+});
+
+describe('what version 2 saved', () => {
+  const old = {
+    choices: { comfort: 2, exclusions: ['spending'], interests: [] },
+    journey: { id: 'courage', startedOn: '2026-12-20' },
+    profileUpdatedAt: 50,
+    seed: 'mine',
+  };
+
+  it('gives every setting the time they all had together', () => {
+    const { phone, state } = open(
+      { ...old, synced: { entries: { a: 1 }, profile: 50 } },
+      2,
+    );
+
+    expect(state.changedAt).toMatchObject({
+      comfort: 50,
+      'exclusions.spending': 50,
+      journey: 50,
+      seed: 50,
+    });
+    expect(state.changedAt).not.toHaveProperty('reminder');
+    // It has met the account, and sends each setting once more.
+    expect(state.synced).toStrictEqual({
+      after: undefined,
+      entries: { a: 1 },
+      settings: {},
+    });
+    expect(state).not.toHaveProperty('profileUpdatedAt');
+    expect(phone.reports).toStrictEqual([]);
+  });
+
+  it('has not met an account when it never did', () => {
+    const { state } = open({ ...old, synced: { entries: {} } }, 2);
+
+    expect(state.synced.settings).toBeUndefined();
   });
 });
 

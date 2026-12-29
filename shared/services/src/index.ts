@@ -19,3 +19,4 @@ export type {
   UpdatesProvider,
   User,
 } from './types';
+export { wipe } from './wipe';

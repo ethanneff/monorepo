@@ -3,6 +3,7 @@ import { type Choices } from '@/challenges/types';
 import { type SavedAccess } from '@/rules/access';
 import { type Payment } from '@/rules/payment';
 import { type Entry, type Rating } from '@/types';
+import { type Settings } from './settings';
 
 export type Actions = DraftActions &
   EntryActions &
@@ -11,8 +12,16 @@ export type Actions = DraftActions &
   StartActions &
   SwapActions &
   SyncActions & {
-    /** Deletes everything this app holds about the person from the phone. */
-    removeAll: () => 'done' | 'failed';
+    /**
+    How many people signed out here and kept their days on this phone. They are
+    out of sight until that person signs in again.
+    */
+    countPutAway: () => number;
+    /**
+    Deletes everything this app holds about the person from the phone. What others
+    put away stays, unless `withPutAway` asks for that too.
+    */
+    removeAll: (options?: { withPutAway?: boolean }) => 'done' | 'failed';
   };
 
 export type Creator<Result> = StateCreator<
@@ -24,6 +33,11 @@ export type Creator<Result> = StateCreator<
 
 /** An answer about a day that is not saved yet, so closing the app keeps it. */
 export type Draft = {
+  /**
+  Another phone changed the day's note since this was written. `findDraftNote`
+  gives both, so saving loses neither.
+  */
+  joins?: boolean;
   longer?: Rating;
   note?: string;
   /** The name of a photo the app already keeps. `getPhotoUri` says where. */
@@ -33,6 +47,11 @@ export type Draft = {
 export type DraftActions = {
   /** Deletes a draft, with its photo. */
   discardDraft: (id: string) => void;
+  /**
+  Puts a note that another phone wrote meanwhile into the draft, so an editor that
+  shows `findDraftNote` can change all of it. Call it when that editor opens.
+  */
+  openDraft: (id: string) => void;
   /**
   Changes the parts of a draft that are given, and removes those given as
   `undefined`. A photo is where the picked one is now: the app keeps a copy, and
@@ -46,16 +65,27 @@ export type DraftActions = {
 export type EntryActions = {
   /**
   Deletes a memory and all the person said about it. Its day and challenge stay,
-  so other phones learn of it and the challenge rests.
+  so other phones learn of it and the challenge rests. Today's can then be done
+  again. After `notSaved` the memory is as it was.
   */
-  removeEntry: (id: string) => void;
+  removeEntry: (id: string) => 'done' | 'missing' | 'notSaved';
   /**
   Changes the note of a memory. After `notSaved` the memory is as it was, and the
-  new words are its draft.
+  new words are its draft. If another phone changed the note while these words
+  were written, both are kept.
   */
   saveNote: (id: string, text: string) => 'done' | 'missing' | 'notSaved';
   /** Chooses the easier version of a challenge, or the first one. */
   setEasier: (id: string, easier: boolean) => void;
+  /**
+  Puts a picked photo in the place of a memory's own, or only removes that one.
+  After anything but `done` the memory is as it was, and the picked photo is still
+  where it was.
+  */
+  setPhoto: (
+    id: string,
+    picked?: string,
+  ) => 'done' | 'missing' | 'notSaved' | 'photoFailed';
   /** Changes how long a memory felt. After `notSaved` it is as it was. */
   setRating: (id: string, longer: Rating) => 'done' | 'missing' | 'notSaved';
 };
@@ -95,16 +125,6 @@ export type Pace = {
   /** Set on a first pace that answers a recap, so there is no starting point. */
   isAnswer?: boolean;
   pace: Rating;
-};
-
-/** What an account keeps besides entries. With the seed and the journey, every phone picks the same challenge. */
-export type Profile = Pick<
-  StretchState,
-  'choices' | 'journey' | 'paces' | 'prefersEasier' | 'reminder' | 'seed'
-> & {
-  /** When they finished onboarding, so another phone can skip it. */
-  finishedAt?: number;
-  updatedAt: number;
 };
 
 export type ProfileActions = {
@@ -168,6 +188,8 @@ export type StartActions = {
 export type StretchState = {
   /** What the store last said about Stretch+, and when. */
   access?: SavedAccess;
+  /** When each setting that an account keeps last changed. See `settings.ts`. */
+  changedAt: Record<string, number>;
   choices: Choices;
   drafts: Record<string, Draft>;
   entries: Record<string, Entry>;
@@ -189,12 +211,16 @@ export type StretchState = {
   paces: Pace[];
   /** A payment for Stretch+ that the store did not confirm yet. */
   payment?: Payment;
+  /** The day a photo is being picked for. Android can close the app meanwhile. */
+  picking?: string;
+  /** The first day this phone has a reminder planned for, and when. */
+  plannedFor?: Reminder & { day: string };
   /** Whether the easier version of a challenge shows first. */
   prefersEasier: boolean;
-  /** When something in the profile last changed. */
-  profileUpdatedAt: number;
   /** The Monday of the last week whose recap was shown. */
   recapWeek?: string;
+  /** The last day this phone showed a reminder. Never two on one day. */
+  remindedOn?: string;
   reminder?: Reminder;
   /** A time that was picked before the reminder is on. */
   reminderDraft?: Reminder;
@@ -234,7 +260,7 @@ export type SyncActions = {
   */
   closeAccount: () => 'done' | 'failed';
   /** Remembers that the account now has these. */
-  markSent: (sent: { entries: Entry[]; profile?: Profile }) => void;
+  markSent: (sent: { entries: Entry[]; settings: Settings }) => void;
   /**
   Takes what changed later in the account than on the phone. Photos and drafts
   stay as they are.
@@ -243,7 +269,8 @@ export type SyncActions = {
     /** The last row that arrived, to ask for the ones after it. */
     after?: Cursor;
     entries: Entry[];
-    profile?: Profile;
+    /** All that the account has. Left out when it has none. */
+    settings?: Settings;
   }) => void;
   /**
   Shows this account's data. What nobody owns becomes theirs, and what someone
@@ -256,8 +283,8 @@ export type Synced = {
   after?: Cursor;
   /** The time of the change the account has, by entry. */
   entries: Record<string, number>;
-  /** The same for the profile. Missing until this phone has met the account. */
-  profile?: number;
+  /** The same for each setting. Missing until this phone has met the account. */
+  settings?: Record<string, number>;
 };
 
 /** The place of a row in the account, by the server's time. */

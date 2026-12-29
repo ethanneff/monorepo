@@ -143,7 +143,7 @@ describe('syncing with an account', () => {
 
     write('Ann wrote this');
     await enter('ann@example.com');
-    useStretch.setState({ entries: {}, synced: { entries: {}, profile: 1 } });
+    useStretch.setState({ entries: {}, synced: { entries: {}, settings: {} } });
 
     const late = syncNow();
 

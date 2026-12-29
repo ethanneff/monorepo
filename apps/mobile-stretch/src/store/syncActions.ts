@@ -1,18 +1,27 @@
 import { mergeEntries } from '@/data/entries';
+import { isSameRow } from '@/data/rows';
 import { type Entry } from '@/types';
 import { attempt } from './attempt';
-import { hasDraft } from './entries';
-import { isFromLater } from './migrate';
+import { findEntry, hasDraft } from './entries';
+import { addToMemory, isBlank } from './entryTools';
 import { getPhotoNames, removePhoto } from './photos';
-import { getProfile, mergeProfiles } from './profile';
+import {
+  getSettings,
+  joinSettings,
+  meetSettings,
+  openSettings,
+  type Settings,
+} from './settings';
 import { type Shelf } from './shelf';
 import {
   type Creator,
+  type Draft,
   type Report,
   type StretchState,
   type SyncActions,
   type Synced,
 } from './types';
+import { isFromLater } from './upgrade';
 
 export type Input = {
   clearDisk: () => void;
@@ -25,11 +34,92 @@ export type Input = {
 /** A pick nobody used yet. Another phone's pick for the day can replace it. */
 const isUntouched = (state: StretchState, entry: Entry): boolean =>
   entry.status === 'active' &&
-  entry.updatedAt === 0 &&
+  entry.updatedAt <= 0 &&
   !hasDraft(state, entry.id);
 
 const getTimes = (entries: Entry[]): Synced['entries'] =>
   Object.fromEntries(entries.map(({ id, updatedAt }) => [id, updatedAt]));
+
+const getSettingTimes = (settings: Settings): Record<string, number> =>
+  Object.fromEntries(
+    Object.entries(settings).map(([key, { at }]) => [key, at]),
+  );
+
+/** Settings after hearing from the account. Without news they stay as they are. */
+const hearSettings = (
+  state: StretchState,
+  theirs: Settings | undefined,
+): Partial<StretchState> => {
+  if (!theirs) {
+    return {};
+  }
+
+  const join = state.synced.settings ? joinSettings : meetSettings;
+
+  return openSettings(join(getSettings(state), theirs), state);
+};
+
+/** Which days the account has just as they are here, and which it lacks. */
+const getSynced = (
+  { entries: old }: Synced,
+  theirs: Entry[],
+  merged: Map<string, Entry>,
+): Synced['entries'] => {
+  const same = theirs.filter((entry) => {
+    const mine = merged.get(entry.id);
+
+    return mine !== undefined && isSameRow(mine, entry);
+  });
+  const news = new Set(theirs.map(({ id }) => id));
+
+  return {
+    ...Object.fromEntries(Object.entries(old).filter(([id]) => !news.has(id))),
+    ...getTimes(same),
+  };
+};
+
+/**
+What becomes of words, a photo, or an answer that waits here when the account's
+copy of the day arrives.
+*/
+const meetDraft = (
+  draft: Draft,
+  old: Entry | undefined,
+  entry: Entry | undefined,
+): { draft?: Draft; entry?: Entry } => {
+  // About a day that was only let go elsewhere, it can still be saved here.
+  if (entry?.status !== 'done') {
+    return { draft, entry };
+  }
+
+  // What was about a memory that was deleted elsewhere goes with it.
+  if (entry.deletedAt !== undefined) {
+    return { entry };
+  }
+
+  const { longer, note, photo, ...rest } = draft;
+  const hasWords = !isBlank(note);
+  const words: Draft | undefined = hasWords
+    ? { ...rest, note, ...(entry.note !== old?.note && { joins: true }) }
+    : undefined;
+
+  if (old?.status === 'done') {
+    return { draft: { ...draft, ...words }, entry };
+  }
+
+  // Another phone finished a day that was begun here. A photo and an answer have
+  // a place in it at once. Words wait until the person sees both notes.
+  return {
+    draft: words,
+    entry:
+      longer === undefined && photo === undefined
+        ? entry
+        : addToMemory(entry, {
+            longer: entry.longer ?? longer,
+            photo: entry.photo ?? photo,
+          }),
+  };
+};
 
 export const createSyncActions =
   ({
@@ -79,26 +169,20 @@ export const createSyncActions =
 
         return 'done';
       },
-      markSent: ({ entries, profile }) => {
+      markSent: ({ entries, settings }) => {
         set((state) => {
           Object.assign(state.synced.entries, getTimes(entries));
-
-          if (profile) {
-            state.synced.profile = profile.updatedAt;
-          }
+          state.synced.settings = {
+            ...state.synced.settings,
+            ...getSettingTimes(settings),
+          };
         });
       },
-      mergeRemote: ({ after, entries, profile }) => {
+      mergeRemote: ({ after, entries, settings }) => {
         const state = get();
         const { synced } = state;
-        const merged = profile
-          ? mergeProfiles(
-              getProfile(state),
-              profile,
-              synced.profile !== undefined,
-            )
-          : getProfile(state);
-        const hasNewSeed = merged.seed !== state.seed;
+        const heard = hearSettings(state, settings);
+        const hasNewSeed = (heard.seed ?? state.seed) !== state.seed;
         const mine = [
           ...Object.values(state.entries),
           ...(Object.values(state.hidden) as Entry[]),
@@ -110,38 +194,30 @@ export const createSyncActions =
         const next = Object.fromEntries(
           all.filter(([, entry]) => !isFromLater(entry)),
         );
-        // Words about a memory that was deleted elsewhere go with it. Those
-        // about a day that was only let go there can still be saved here.
-        const drafts = Object.fromEntries(
-          Object.entries(state.drafts).filter(
-            ([id]) =>
-              !Object.hasOwn(next, id) ||
-              next[id].status !== 'done' ||
-              next[id].deletedAt === undefined,
-          ),
-        );
+        const drafts: StretchState['drafts'] = {};
+
+        for (const [id, draft] of Object.entries(state.drafts)) {
+          const meeting = meetDraft(
+            draft,
+            findEntry(state, id),
+            findEntry({ entries: next }, id),
+          );
+
+          if (meeting.entry) next[id] = meeting.entry;
+          if (meeting.draft) drafts[id] = meeting.draft;
+        }
 
         set({
-          choices: merged.choices,
+          ...heard,
           drafts,
           entries: next,
           hidden: Object.fromEntries(
             all.filter(([, entry]) => isFromLater(entry)),
           ),
-          journey: merged.journey,
-          onboarding: {
-            ...state.onboarding,
-            finishedAt: state.onboarding.finishedAt ?? merged.finishedAt,
-          },
-          paces: merged.paces,
-          prefersEasier: merged.prefersEasier,
-          profileUpdatedAt: merged.updatedAt,
-          reminder: merged.reminder,
-          seed: merged.seed,
           synced: {
             after: after ?? synced.after,
-            entries: { ...synced.entries, ...getTimes(entries) },
-            profile: profile?.updatedAt ?? synced.profile,
+            entries: getSynced(synced, entries, new Map(all)),
+            settings: settings ? getSettingTimes(settings) : synced.settings,
           },
         });
 
@@ -164,7 +240,9 @@ export const createSyncActions =
 
         if (state.owner === owner) {
           // The account can have been emptied since, so everything is sent again.
-          set({ synced: { entries: {}, profile: state.synced.profile } });
+          set({
+            synced: { entries: {}, settings: state.synced.settings && {} },
+          });
 
           return 'done';
         }
@@ -194,7 +272,7 @@ export const createSyncActions =
               statistics:
                 found?.settings.statistics ?? theirs.settings.statistics,
             },
-            synced: { entries: {}, profile: theirs.synced.profile },
+            synced: { entries: {}, settings: theirs.synced.settings && {} },
           });
         } else {
           show({ ...found, owner, synced: { entries: {} } });

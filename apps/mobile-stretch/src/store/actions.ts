@@ -21,18 +21,27 @@ export const createActions =
     ...createSyncActions({ clearDisk, isSaved, makeState, report, shelf })(
       ...api,
     ),
-    removeAll: () => {
+    countPutAway: () => {
+      const count = attempt(shelf.count);
+
+      // What can't be read is still there, so it is not called nothing.
+      return count.hasFailed ? 1 : count.value;
+    },
+    removeAll: ({ withPutAway = false } = {}) => {
       const [set, get] = api;
       const { owner } = get();
       const hasFailed = [
         attempt(clearDisk),
         attempt(() => {
-          if (owner !== undefined) shelf.drop(owner);
+          if (withPutAway) shelf.clear();
+          else if (owner !== undefined) shelf.drop(owner);
         }),
         attempt(() => {
           removePhotos(shelf.getPhotos());
         }),
-        attempt(clearCopies),
+        attempt(() => {
+          clearCopies();
+        }),
       ].some((step) => step.hasFailed);
 
       const { actions } = get();

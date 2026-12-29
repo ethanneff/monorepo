@@ -72,12 +72,12 @@ describe('what is saved', () => {
     const state = phone.open().getState();
 
     expect(state).toMatchObject({
+      changedAt: {},
       choices: { comfort: 2, exclusions: ['spending'], interests: [] },
       drafts: {},
       entries: { [entry.id]: entry },
       paces: [],
-      profileUpdatedAt: 0,
-      version: 2,
+      version: 3,
     });
     expect(state.seed).not.toBe('');
     expect(phone.reports).toStrictEqual([]);

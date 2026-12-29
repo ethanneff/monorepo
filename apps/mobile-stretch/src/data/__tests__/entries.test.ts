@@ -66,8 +66,8 @@ describe('mergeEntries', () => {
       );
 
       expect(fromHere).toMatchObject({ note: 'Mine', status: 'done' });
-      // The account still has the swap, so this has to be sent.
-      expect(fromHere.updatedAt).not.toBe(there);
+      // Its own time stays, so a change made after it still wins.
+      expect(fromHere.updatedAt).toBe(here);
       expect(fromThere).toMatchObject({
         note: 'Mine',
         status: 'done',
@@ -94,9 +94,10 @@ describe('mergeEntries', () => {
 
       expect(here).toMatchObject({ longer: 4, note: 'Written' });
       expect(there).toMatchObject({ longer: 4, note: 'Written' });
-      // Neither is what the account has, so both are sent.
-      expect(here.updatedAt).toBeGreaterThan(2);
-      expect(there.updatedAt).not.toBe(1);
+      expect([here, there].map(({ updatedAt }) => updatedAt)).toStrictEqual([
+        2, 2,
+      ]);
+      expect(here).toMatchObject({ longerAt: 1, noteAt: 1 });
     });
 
     it('keeps a note empty that someone emptied', () => {

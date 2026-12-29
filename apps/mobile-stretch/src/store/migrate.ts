@@ -14,11 +14,14 @@ import {
 } from './checks';
 import { type Save } from './pack';
 import { type StretchState } from './types';
+import { isFromLater, splitTimes, upgrade } from './upgrade';
 
 /** The format this version of the app saves. */
-export const VERSION = 2;
+export const VERSION = 3;
 
 const isRating = isOneOf(1, 2, 3, 4, 5);
+const isTimes: Check = (value) =>
+  isFields(value) && Object.values(value).every((time) => isTime(time));
 
 const values: Shape = {
   access: isMaybe(
@@ -29,18 +32,22 @@ const values: Shape = {
         answeredAt: isMaybe(isTime),
         endsAt: isMaybe(isTime),
         isActive: isFlag,
+        isRefunded: isMaybe(isFlag),
         isTrial: isFlag,
         packageId: isMaybe(isText),
+        paymentFailed: isMaybe(isFlag),
         willRenew: isFlag,
       }),
     }),
   ),
+  changedAt: isTimes,
   lapse: isMaybe(isText),
   owner: isMaybe(isText),
   payment: isMaybe(isShaped({ isPaid: isMaybe(isFlag), startedAt: isTime })),
+  picking: isMaybe(isText),
   prefersEasier: isFlag,
-  profileUpdatedAt: isTime,
   recapWeek: isMaybe(isDay),
+  remindedOn: isMaybe(isDay),
   seed: isText,
 };
 
@@ -73,19 +80,20 @@ const shapes: Record<string, Shape> = {
       'welcome',
     ),
   },
+  plannedFor: { ...reminderShape, day: isDay },
   reminder: reminderShape,
   reminderDraft: reminderShape,
   settings: { statistics: isMaybe(isFlag) },
   synced: {
     after: isMaybe(isShaped({ id: isText, time: isText })),
-    entries: (value) =>
-      isFields(value) && Object.values(value).every((time) => isTime(time)),
-    profile: isMaybe(isTime),
+    entries: isTimes,
+    settings: isMaybe(isTimes),
   },
 };
 
 const entryShape: Shape = {
   challengeId: isText,
+  clearedAt: isMaybe(isTime),
   day: isDay,
   deletedAt: isMaybe(isTime),
   easier: isMaybe(isFlag),
@@ -93,7 +101,9 @@ const entryShape: Shape = {
   id: isText,
   journeyId: isMaybe(isText),
   longer: isMaybe(isRating),
+  longerAt: isMaybe(isTime),
   note: isMaybe(isText),
+  noteAt: isMaybe(isTime),
   photo: isMaybe(isText),
   photoElsewhere: isMaybe(isFlag),
   source: isText,
@@ -102,20 +112,11 @@ const entryShape: Shape = {
 };
 
 const draftShape: Shape = {
+  joins: isMaybe(isFlag),
   longer: isMaybe(isRating),
   note: isMaybe(isText),
   photo: isMaybe(isText),
 };
-
-const isKnownSource = isOneOf('daily', 'extra', 'first', 'journey');
-const isKnownStatus = isOneOf('active', 'done', 'swapped');
-
-/** Whether a newer version of the app wrote an entry this one can't show. */
-export const isFromLater: Check = (value) =>
-  isFields(value) &&
-  isText(value.source) &&
-  isText(value.status) &&
-  !(isKnownSource(value.source) && isKnownStatus(value.status));
 
 const isPace = isShaped({ day: isDay, pace: isRating });
 
@@ -195,61 +196,6 @@ const openPaces = (
   };
 };
 
-const mapFields = (
-  value: unknown,
-  change: (item: unknown) => unknown,
-): unknown =>
-  isFields(value)
-    ? Object.fromEntries(
-        Object.entries(value).map(([key, item]) => [key, change(item)]),
-      )
-    : value;
-
-const said = new Set(['finishedAt', 'journeyId', 'longer']);
-
-/** Before version 2, a deleted memory kept what the person said about it. */
-const forgetDeleted = (entry: unknown): unknown =>
-  !isFields(entry) || entry.deletedAt === undefined || isFromLater(entry)
-    ? entry
-    : Object.fromEntries(
-        Object.entries(entry).filter(([key]) => !said.has(key)),
-      );
-
-// Before version 2, a draft was the text of a note, and the end of Stretch+ was
-// shown only once ever. One that was shown is the one the phone still knows.
-const upgrade = (state: Fields, version: number): Fields => {
-  if (version >= VERSION) {
-    return state;
-  }
-
-  const { access, drafts, entries, offers } = state;
-  const { endsAt, isActive } =
-    isFields(access) && isFields(access.subscription)
-      ? access.subscription
-      : {};
-  const { lapseAsked, ...shown } = isFields(offers) ? offers : {};
-
-  return {
-    ...state,
-    ...(drafts !== undefined && {
-      drafts: mapFields(drafts, (draft) =>
-        isText(draft) ? { note: draft } : draft,
-      ),
-    }),
-    ...(entries !== undefined && {
-      entries: mapFields(entries, forgetDeleted),
-    }),
-    ...(isFields(offers) && {
-      offers: {
-        ...shown,
-        ...(lapseAsked === true &&
-          isActive === false &&
-          endsAt !== undefined && { lapseShownFor: endsAt }),
-      },
-    }),
-  };
-};
-
 type Opened = { isDamaged: boolean; state: StretchState };
 
 /**
@@ -284,17 +230,19 @@ export const openSaved = (
     checked[key] = { isDamaged: isBad, value };
   }
 
+  const opened = {
+    ...saved,
+    ...Object.fromEntries(
+      Object.entries(checked).map(([key, { value }]) => [key, value]),
+    ),
+    entries,
+    hidden,
+    version: Math.max(version, VERSION),
+  } as StretchState;
+
   return {
     isDamaged:
       isDamaged || Object.values(checked).some((part) => part.isDamaged),
-    state: {
-      ...saved,
-      ...Object.fromEntries(
-        Object.entries(checked).map(([key, { value }]) => [key, value]),
-      ),
-      entries,
-      hidden,
-      version: Math.max(version, VERSION),
-    } as StretchState,
+    state: version < VERSION ? splitTimes(opened, saved) : opened,
   };
 };

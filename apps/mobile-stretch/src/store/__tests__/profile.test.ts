@@ -26,34 +26,60 @@ describe('what a person chose', () => {
     jest.useRealTimers();
   });
 
-  it('marks when choices, paces, and the reminder changed', () => {
+  it('marks when each choice, pace, and reminder changed, and only that', () => {
     expect.assertions(6);
 
     const { actions } = store.getState();
     const reminder = { hour: 9, minute: 0 };
-    const changes = [
-      () => {
-        actions.setChoices({ comfort: 2, exclusions: [], interests: [] });
-      },
-      () => {
-        actions.setStartingPace(4);
-      },
-      () => {
-        actions.answerRecap('2026-12-21', 3);
-      },
-      () => {
-        actions.setReminder(reminder);
-      },
-      () => {
-        actions.setPrefersEasier(true);
-      },
+    const changes: [string[], () => void][] = [
+      [
+        ['comfort', 'exclusions.physical'],
+        () => {
+          actions.setChoices({
+            comfort: 2,
+            exclusions: ['physical'],
+            interests: [],
+          });
+        },
+      ],
+      [
+        ['paces.start'],
+        () => {
+          actions.setStartingPace(4);
+        },
+      ],
+      [
+        ['paces.2026-12-27'],
+        () => {
+          actions.answerRecap('2026-12-21', 3);
+        },
+      ],
+      [
+        ['reminder'],
+        () => {
+          actions.setReminder(reminder);
+        },
+      ],
+      [
+        ['prefersEasier'],
+        () => {
+          actions.setPrefersEasier(true);
+        },
+      ],
     ];
 
-    for (const [index, change] of changes.entries()) {
-      jest.setSystemTime(at(today, 10 + index));
+    for (const [index, [keys, change]] of changes.entries()) {
+      const time = at(today, 10 + index);
+
+      jest.setSystemTime(time);
       change();
 
-      expect(store.getState().profileUpdatedAt).toBe(at(today, 10 + index));
+      expect(
+        Object.entries(store.getState().changedAt)
+          .filter(([, changedAt]) => changedAt === time)
+          .map(([key]) => key)
+          .sort((a, b) => a.localeCompare(b)),
+      ).toStrictEqual(keys);
     }
 
     expect(store.getState()).toMatchObject({
@@ -139,30 +165,29 @@ describe('what a person chose', () => {
 
     actions.setReminder({ hour: 9, minute: 0 });
     jest.setSystemTime(at('2026-12-20'));
-    actions.setChoices({ comfort: 2, exclusions: [], interests: [] });
-    actions.setStartingPace(4);
-    actions.answerRecap('2026-12-14', 3);
+    actions.setReminder({ hour: 10, minute: 0 });
     actions.setReminder(undefined);
 
-    expect(store.getState().profileUpdatedAt).toBe(at(today) + 4);
+    expect(store.getState().changedAt.reminder).toBe(at(today) + 2);
   });
 
   it('marks when onboarding ends and a journey starts, for other phones', () => {
-    expect.assertions(3);
+    expect.assertions(2);
 
     const { actions } = store.getState();
 
     actions.finishOnboarding();
-
-    expect(store.getState().profileUpdatedAt).toBe(at(today));
-
+    jest.setSystemTime(at(today, 10));
     actions.finishOnboarding();
 
-    expect(store.getState().profileUpdatedAt).toBe(at(today));
+    expect(store.getState().changedAt).toStrictEqual({
+      finishedAt: at(today),
+      seed: at(today),
+    });
 
     actions.startJourney('courage', false);
 
-    expect(store.getState().profileUpdatedAt).toBe(at(today) + 1);
+    expect(store.getState().changedAt.journey).toBe(at(today, 10));
   });
 
   it('remembers onboarding, offers, the lapse, and statistics', () => {

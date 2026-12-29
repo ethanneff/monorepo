@@ -1,8 +1,12 @@
+import { wipe } from '@shared/services';
 import { createMMKV } from 'react-native-mmkv';
 import { refreshAccess } from '@/access';
+import { forgetAge } from '@/age/age';
 import { forgetHeld } from '@/analytics';
 import { now } from '@/clock';
 import { services } from '@/services';
+import { attempt } from '@/store/attempt';
+import { isBlank } from '@/store/disk';
 import { clearShown } from '@/store/photos';
 import { useStretch } from '@/store/store';
 import { hasBackup } from './remote';
@@ -20,10 +24,15 @@ export const CODE_LASTS_MS = 60 * 60 * 1000;
 const KEY = 'sent-code';
 
 // The phone can close the app while someone reads the code in their email.
-const disk = createMMKV({ id: 'stretch-sign-in' });
+const FILE = 'stretch-sign-in';
+const disk = createMMKV({ id: FILE });
+
+/** Where the sign-in service keeps the session. */
+const SESSION_FILE = 'supabase-auth';
 
 export const forgetCode = (): void => {
-  disk.remove(KEY);
+  // It holds the person's email address.
+  wipe(disk);
 };
 
 /** The code someone is still waiting for, if it can still be good. */
@@ -87,6 +96,13 @@ export const signIn = async (
   return tryToSync();
 };
 
+/** Whether the email address and the session are gone from the phone's files. */
+const isForgotten = (): boolean => {
+  const check = attempt(() => [FILE, SESSION_FILE].every((id) => isBlank(id)));
+
+  return !check.hasFailed && check.value;
+};
+
 const leave = (): void => {
   forgetCode();
   useStatus.setState({
@@ -109,7 +125,9 @@ export const signOut = async (
 
   leave();
 
-  return shown === 'failed' && choice === 'remove' ? 'failed' : result;
+  return choice === 'remove' && (shown === 'failed' || !isForgotten())
+    ? 'failed'
+    : result;
 };
 
 const findBackup = async (): Promise<Backup> => {
@@ -140,6 +158,10 @@ const deleteOnServer = async (): Promise<void> => {
 /**
 Deletes the account's data on the server, if there is one, then the phone's. When
 the server part fails it rejects with a `DeletionError`, and the phone keeps all.
+
+Someone signed out deletes everything on this phone, also what was put away when
+someone signed out. With an account, what others put away here stays. Say so first:
+`countPutAway` in the store's actions tells whether there is any.
 */
 export const deleteEverything = async (
   hasAccount: boolean,
@@ -148,11 +170,14 @@ export const deleteEverything = async (
     await deleteOnServer();
   }
 
-  const result = useStretch.getState().actions.removeAll();
+  const result = useStretch
+    .getState()
+    .actions.removeAll({ withPutAway: !hasAccount });
   const shown = await clearShown();
 
   forgetHeld();
+  forgetAge();
   leave();
 
-  return shown === 'failed' ? 'failed' : result;
+  return shown === 'failed' || !isForgotten() ? 'failed' : result;
 };

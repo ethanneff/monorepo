@@ -1,6 +1,8 @@
-import { type Profile, type Synced } from '@/store/types';
+import { type Settings } from '@/store/settings';
+import { type Synced } from '@/store/types';
 import { type Entry } from '@/types';
 import { supabase } from './client';
+import { type Row, toEntry, toRow } from './rows';
 
 /** How many entries go up in one request. */
 export const BATCH = 200;
@@ -19,23 +21,6 @@ type Result = {
   data: unknown;
   error: null | { code?: string };
   status: number;
-};
-
-type Row = {
-  challenge_id: string;
-  day: string;
-  deleted_at: null | number;
-  easier: boolean | null;
-  finished_at: null | number;
-  has_photo: boolean;
-  id: string;
-  journey_id: null | string;
-  longer: Entry['longer'] | null;
-  note: null | string;
-  saved_at: string;
-  source: Entry['source'];
-  status: Entry['status'];
-  updated_at: number;
 };
 
 /** Says only what kind of failure it was. The database's own words can quote a note. */
@@ -65,39 +50,6 @@ const open = ({ data, error, status }: Result): unknown => {
   return data;
 };
 
-const toRow = (entry: Entry): Omit<Row, 'saved_at'> => ({
-  challenge_id: entry.challengeId,
-  day: entry.day,
-  deleted_at: entry.deletedAt ?? null,
-  easier: entry.easier ?? null,
-  finished_at: entry.finishedAt ?? null,
-  has_photo: Boolean(entry.photo) || entry.photoElsewhere === true,
-  id: entry.id,
-  journey_id: entry.journeyId ?? null,
-  longer: entry.longer ?? null,
-  note: entry.note ?? null,
-  source: entry.source,
-  status: entry.status,
-  updated_at: entry.updatedAt,
-});
-
-/** The database says nothing with `null`, and the phone by leaving it out. */
-const toEntry = (row: Row): Entry => ({
-  challengeId: row.challenge_id,
-  day: row.day,
-  ...(row.deleted_at !== null && { deletedAt: row.deleted_at }),
-  ...(row.easier !== null && { easier: row.easier }),
-  ...(row.finished_at !== null && { finishedAt: row.finished_at }),
-  id: row.id,
-  ...(row.journey_id !== null && { journeyId: row.journey_id }),
-  ...(row.longer !== null && { longer: row.longer }),
-  ...(row.note !== null && { note: row.note }),
-  ...(row.has_photo && { photoElsewhere: true }),
-  source: row.source,
-  status: row.status,
-  updatedAt: row.updated_at,
-});
-
 /** What arrived in the account since the last look, by the server's clock. */
 export const fetchEntries = async (
   after: Cursor | undefined,
@@ -107,7 +59,7 @@ export const fetchEntries = async (
       after_id: after?.id ?? '',
       after_time: after?.time ?? '-infinity',
     }),
-  ) as Row[];
+  ) as (Row & { saved_at: string })[];
   const last = rows.at(-1);
 
   return {
@@ -117,17 +69,18 @@ export const fetchEntries = async (
   };
 };
 
-export const fetchProfile = async (): Promise<Profile | undefined> => {
+/** What the account keeps of the person's settings, if anything. */
+export const fetchSettings = async (): Promise<Settings | undefined> => {
   const row = open(
     await getClient()
       .from('stretch_profiles')
-      .select('profile, updated_at')
+      .select('profile')
       // Sync tries again by itself, and says at once when the phone is offline.
       .retry(false)
       .maybeSingle(),
-  ) as null | { profile: Omit<Profile, 'updatedAt'>; updated_at: number };
+  ) as null | { profile: Settings };
 
-  return row ? { ...row.profile, updatedAt: row.updated_at } : undefined;
+  return row?.profile;
 };
 
 /**
@@ -139,12 +92,12 @@ export const hasBackup = async (): Promise<boolean> =>
 
 export const push = async (
   entries: Entry[],
-  profile?: Profile,
+  settings: Settings = {},
 ): Promise<void> => {
   open(
     await getClient().rpc('stretch_push', {
       entries: entries.map((entry) => toRow(entry)),
-      ...(profile && { profile }),
+      ...(Object.keys(settings).length > 0 && { profile: settings }),
     }),
   );
 };

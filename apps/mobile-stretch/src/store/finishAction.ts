@@ -10,6 +10,7 @@ import {
   isEasier,
 } from './entries';
 import {
+  addToMemory,
   createEntryTools,
   dropDraft,
   forgetPicked,
@@ -19,6 +20,7 @@ import {
 } from './entryTools';
 import { getProgress } from './journey';
 import { keepPhoto } from './photos';
+import { changeSettings } from './settings';
 import {
   type Creator,
   type Draft,
@@ -27,25 +29,6 @@ import {
 } from './types';
 
 type Answer = Parameters<FinishAction['finish']>[1];
-
-/** Both notes of a day that two phones finished. One within the other is one. */
-const joinNotes = (saved = '', added = ''): string | undefined => {
-  if (isBlank(added) || saved.includes(added.trim())) {
-    return saved || undefined;
-  }
-
-  return isBlank(saved) || added.includes(saved.trim())
-    ? added
-    : `${saved}\n\n${added}`;
-};
-
-const join = (entry: Entry, { longer, note, photo }: Draft): Entry => ({
-  ...entry,
-  longer: longer ?? entry.longer,
-  note: joinNotes(entry.note, note),
-  photo: photo ?? entry.photo,
-  updatedAt: getNextTime(entry.updatedAt),
-});
 
 const finishOpen = (
   entry: Entry,
@@ -73,8 +56,7 @@ const endJourney = (state: StretchState): void => {
     return;
   }
 
-  state.journey = undefined;
-  state.profileUpdatedAt = getNextTime(state.profileUpdatedAt);
+  changeSettings(state, { journey: undefined });
 };
 
 const addAnswer = (
@@ -122,7 +104,7 @@ export const createFinishAction =
 
         const all = { ...unsaved, photo: copy.value ?? draft?.photo };
         const next = isJoining
-          ? join(entry, all)
+          ? addToMemory(entry, all)
           : finishOpen(
               { ...entry, ...(easier !== undefined && { easier }) },
               all,

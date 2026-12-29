@@ -7,6 +7,8 @@ import { type StretchState } from './types';
 /** Where the phone's photo picker puts its own copy of a photo. */
 const PICKER = 'ImagePicker';
 const SHARED = 'shared';
+/** Where `expo-sharing` puts a copy of its own on an iPhone. */
+const SENT = 'expo-sharing-tmp';
 const EXPORT = 'export';
 
 const getFolder = (): Directory => new Directory(Paths.document, 'photos');
@@ -114,15 +116,22 @@ export const holdShared = (uri: string, name: string): string => {
 
 /**
 Deletes the copies of private things that sharing, exporting, and picking a photo
-leave behind. Throws when it can't.
+leave behind. Throws when it can't, or when one is still there. While a photo is
+being picked, the picker's copy has to stay.
 */
-export const clearCopies = (): void => {
-  for (const name of [PICKER, SHARED, EXPORT]) {
-    const folder = new Directory(Paths.cache, name);
+export const clearCopies = (withPicked = true): void => {
+  const folders = [SHARED, SENT, EXPORT, ...(withPicked ? [PICKER] : [])].map(
+    (name) => new Directory(Paths.cache, name),
+  );
 
+  for (const folder of folders) {
     if (folder.exists) {
       folder.delete();
     }
+  }
+
+  if (folders.some((folder) => folder.exists)) {
+    throw new Error('Stretch could not delete its copies');
   }
 };
 

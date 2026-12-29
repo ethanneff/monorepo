@@ -8,6 +8,7 @@ import { AppState } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
 import { AccessDeniedError } from '../errors';
 import { type AuthProvider, type EmailProvider, type User } from '../types';
+import { wipe } from '../wipe';
 
 type Options = { key: string; url: string };
 
@@ -22,21 +23,32 @@ every later request would wait behind it.
 */
 const fetchInTime: typeof fetch = async (input, init) => {
   const limit = new AbortController();
+  const caller = init?.signal;
+  const timers: ReturnType<typeof setTimeout>[] = [];
   const stop = () => {
     limit.abort();
   };
 
-  init?.signal?.addEventListener('abort', stop);
+  caller?.addEventListener('abort', stop);
 
   const late = new Promise<never>((_resolve, reject) => {
-    // It runs on after the answer came, because the rest can still be on its way.
-    setTimeout(() => {
-      stop();
-      reject(new TypeError('Network request timed out'));
-    }, LIMIT_MS);
+    timers.push(
+      setTimeout(() => {
+        stop();
+        reject(new TypeError('Network request timed out'));
+      }, LIMIT_MS),
+    );
   });
 
-  return Promise.race([fetch(input, { ...init, signal: limit.signal }), late]);
+  try {
+    return await Promise.race([
+      fetch(input, { ...init, signal: limit.signal }),
+      late,
+    ]);
+  } finally {
+    for (const timer of timers) clearTimeout(timer);
+    caller?.removeEventListener('abort', stop);
+  }
 };
 
 const createStorage = () => {
@@ -45,6 +57,8 @@ const createStorage = () => {
     getItem: (name: string) => storage.getString(name) ?? null,
     removeItem: (name: string) => {
       storage.remove(name);
+      // It holds the person's email address and the keys to their account.
+      if (name === SESSION_KEY) wipe(storage);
     },
     setItem: (name: string, value: string) => {
       storage.set(name, value);

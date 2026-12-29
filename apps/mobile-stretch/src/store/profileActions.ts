@@ -1,6 +1,6 @@
 import { now } from '@/clock';
 import { addDays, getDay } from '@/rules/days';
-import { getNextTime } from './entries';
+import { changeSettings } from './settings';
 import { type Creator, type ProfileActions } from './types';
 
 export const createProfileActions: Creator<ProfileActions> = (set) => ({
@@ -13,21 +13,21 @@ export const createProfileActions: Creator<ProfileActions> = (set) => ({
     const day = addDays(week, 6);
 
     set((state) => {
-      const answer = state.paces.find(
+      const place = state.paces.findIndex(
         (old, index) => old.day === day && (index > 0 || old.isAnswer),
       );
 
-      if (answer) {
-        answer.pace = pace;
-      } else {
-        state.paces.push(
-          state.paces.length > 0
-            ? { day, pace }
-            : { day, isAnswer: true, pace },
-        );
-      }
-
-      state.profileUpdatedAt = getNextTime(state.profileUpdatedAt);
+      changeSettings(state, {
+        paces:
+          place === -1
+            ? [
+                ...state.paces,
+                state.paces.length > 0
+                  ? { day, pace }
+                  : { day, isAnswer: true, pace },
+              ]
+            : state.paces.with(place, { ...state.paces[place], pace }),
+      });
     });
   },
   finishOnboarding: () => {
@@ -36,8 +36,11 @@ export const createProfileActions: Creator<ProfileActions> = (set) => ({
         return;
       }
 
-      state.onboarding.finishedAt = now();
-      state.profileUpdatedAt = getNextTime(state.profileUpdatedAt);
+      changeSettings(state, {
+        onboarding: { ...state.onboarding, finishedAt: now() },
+      });
+      // From now on this person's challenges come from it, on every phone.
+      state.changedAt.seed = state.changedAt.finishedAt;
     });
   },
   goToStep: (step) => {
@@ -50,21 +53,18 @@ export const createProfileActions: Creator<ProfileActions> = (set) => ({
   },
   setChoices: (choices) => {
     set((state) => {
-      state.choices = choices;
-      state.profileUpdatedAt = getNextTime(state.profileUpdatedAt);
+      changeSettings(state, { choices });
     });
   },
   setPrefersEasier: (prefersEasier) => {
     set((state) => {
-      state.prefersEasier = prefersEasier;
-      state.profileUpdatedAt = getNextTime(state.profileUpdatedAt);
+      changeSettings(state, { prefersEasier });
     });
   },
   setReminder: (reminder) => {
     set((state) => {
-      state.reminder = reminder;
+      changeSettings(state, { reminder });
       state.reminderDraft = undefined;
-      state.profileUpdatedAt = getNextTime(state.profileUpdatedAt);
     });
   },
   setReminderDraft: (reminder) => {
@@ -74,8 +74,12 @@ export const createProfileActions: Creator<ProfileActions> = (set) => ({
     set((state) => {
       const start = { day: getDay(now()), pace };
 
-      state.paces.splice(0, state.paces.at(0)?.isAnswer ? 0 : 1, start);
-      state.profileUpdatedAt = getNextTime(state.profileUpdatedAt);
+      changeSettings(state, {
+        paces: [
+          start,
+          ...state.paces.slice(state.paces.at(0)?.isAnswer ? 0 : 1),
+        ],
+      });
     });
   },
   setStatistics: (statistics) => {

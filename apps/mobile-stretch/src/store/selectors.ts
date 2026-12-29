@@ -47,8 +47,8 @@ const getExtras = remember((entries: Entries, today: string): Entry[] =>
     (entry) =>
       entry.day === today &&
       entry.source === 'extra' &&
-      // One that was put back leaves its place free.
-      (entry.status !== 'active' || entry.deletedAt === undefined),
+      // One that was put back or deleted leaves its place free.
+      entry.deletedAt === undefined,
   ),
 );
 
@@ -95,9 +95,9 @@ const isMain = ({ source }: Entry): boolean =>
 
 const compareLatest = (a: Entry, b: Entry): number => b.updatedAt - a.updatedAt;
 
-// The daily pick or a journey's day. One that was deleted after it was done
-// still counts, because the day has had its challenge. An undone swap leaves two
-// open ones, and the one that was brought back changed last.
+// The daily pick or a journey's day. One whose memory was deleted no longer
+// counts, so the day can be done again. An undone swap leaves two open ones, and
+// the one that was brought back changed last.
 export const selectToday = (
   { entries }: Pick<StretchState, 'entries'>,
   today: string,
@@ -105,12 +105,31 @@ export const selectToday = (
   const found = Object.values(entries)
     .filter(
       (entry) =>
-        entry.day === today && isMain(entry) && entry.status !== 'swapped',
+        entry.day === today &&
+        isMain(entry) &&
+        entry.status !== 'swapped' &&
+        entry.deletedAt === undefined,
     )
     .sort(compareLatest);
 
   return found.find(({ status }) => status === 'done') ?? found.at(0);
 };
+
+/** What was done on a day and then deleted, if anything. */
+export const selectUndone = (
+  { entries }: Pick<StretchState, 'entries'>,
+  day: string,
+): Entry | undefined =>
+  Object.values(entries)
+    .filter(
+      (entry) =>
+        entry.day === day &&
+        isMain(entry) &&
+        entry.status === 'done' &&
+        entry.deletedAt !== undefined,
+    )
+    .sort(compareLatest)
+    .at(0);
 
 /**
 The challenge that was swapped away last on a day, while its swap can still be

@@ -6,6 +6,7 @@
     "react-native": "0.88.2"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@hot-updater/react-native": "1.2.12",
     "@jest/globals": "30.5.2",
     "@react-native-firebase/analytics": "27.2.0",
@@ -35,7 +36,9 @@
     "./revenuecat": "./src/providers/revenuecat.ts",
     "./sentry": "./src/providers/sentry.ts",
     "./supabase": "./src/providers/supabase.ts",
-    "./testing": "./src/testing/fakeProviders.ts"
+    "./testing": "./src/testing/fakeProviders.ts",
+    "./testing/database": "./src/testing/database.ts",
+    "./testing/database-environment": "./testing/databaseEnvironment.js"
   },
   "name": "@shared/services",
   "private": true,

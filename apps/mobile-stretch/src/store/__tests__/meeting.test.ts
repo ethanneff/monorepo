@@ -7,24 +7,33 @@ import {
   jest,
 } from '@jest/globals';
 import { makeEntry } from '@/rules/testing';
-import { getProfile } from '../profile';
 import { selectToday } from '../selectors';
+import { getSettings, getUnsentSettings, type Settings } from '../settings';
 import { at, makePhone } from '../testing';
-import { type Profile } from '../types';
 
 const today = '2026-12-28';
 
-const theirs: Profile = {
-  choices: { comfort: 3, exclusions: [], interests: ['social'] },
-  finishedAt: 5,
-  journey: { id: 'courage', startedOn: '2026-12-20' },
-  paces: [
-    { day: '2026-12-01', pace: 5 },
-    { day: '2026-12-13', pace: 3 },
-  ],
-  prefersEasier: true,
-  seed: 'theirs',
-  updatedAt: 10,
+const journey = { id: 'courage', startedOn: '2026-12-20' };
+const theirs: Settings = {
+  comfort: { at: 10, value: 3 },
+  finishedAt: { at: 5, value: 5 },
+  'interests.social': { at: 10, value: true },
+  journey: { at: 10, value: journey },
+  'paces.2026-12-13': { at: 10, value: 3 },
+  'paces.start': { at: 1, value: { day: '2026-12-01', pace: 5 } },
+  prefersEasier: { at: 10, value: true },
+  reminder: { at: 0, value: null },
+  seed: { at: 5, value: 'theirs' },
+};
+
+/** A phone that has met the account. */
+const openMet = () => {
+  const phone = makePhone().open();
+
+  phone.getState().actions.openAccount('ann');
+  phone.getState().actions.mergeRemote({ entries: [], settings: theirs });
+
+  return phone;
 };
 
 describe('a phone that meets an account', () => {
@@ -51,17 +60,24 @@ describe('a phone that meets an account', () => {
     const { id } = get().actions.openToday(true);
 
     get().actions.openAccount('ann');
-    get().actions.mergeRemote({ entries: [], profile: theirs });
+    get().actions.mergeRemote({ entries: [], settings: theirs });
 
     expect(get()).toMatchObject({
-      choices: theirs.choices,
-      journey: theirs.journey,
-      paces: [...theirs.paces, { day: '2026-12-27', pace: 2 }],
+      choices: { comfort: 3, exclusions: [], interests: ['social'] },
+      journey,
+      paces: [
+        { day: '2026-12-01', pace: 5 },
+        { day: '2026-12-13', pace: 3 },
+        { day: '2026-12-27', pace: 2 },
+      ],
       seed: 'theirs',
     });
     // The pick made with the old seed gives way to the account's.
     expect(get().entries).not.toHaveProperty(id);
-    expect(get().profileUpdatedAt).toBeGreaterThan(at(today));
+    // Only the answer the account lacks is sent.
+    expect(Object.keys(getUnsentSettings(get()))).toStrictEqual([
+      'paces.2026-12-27',
+    ]);
   });
 
   it('shows the challenge the other phone shows', () => {
@@ -76,7 +92,7 @@ describe('a phone that meets an account', () => {
     get().actions.openAccount('ann');
     get().actions.mergeRemote({
       entries: [entry],
-      profile: { ...theirs, seed: other.seed },
+      settings: { ...theirs, seed: { at: 5, value: other.seed } },
     });
 
     expect(selectToday(get(), today)).toMatchObject({
@@ -89,7 +105,7 @@ describe('a phone that meets an account', () => {
     expect.assertions(1);
 
     get().actions.openAccount('ann');
-    get().actions.mergeRemote({ entries: [], profile: theirs });
+    get().actions.mergeRemote({ entries: [], settings: theirs });
 
     expect(get().onboarding.finishedAt).toBe(5);
   });
@@ -105,42 +121,98 @@ describe('a phone that meets an account', () => {
     get().actions.openAccount('ann');
     get().actions.mergeRemote({
       entries: [],
-      profile: {
+      settings: {
         ...theirs,
-        finishedAt: undefined,
-        updatedAt: at(today, 20),
+        finishedAt: { at: 0, value: null },
+        seed: { at: 0, value: 'zzz' },
       },
     });
 
     expect(get().seed).toBe(seed);
-    expect(get().profileUpdatedAt).toBe(at(today, 20) + 1);
+    expect(get().paces).toMatchObject([{ day: today, pace: 2 }, { pace: 3 }]);
   });
 
-  it('later takes the newest profile, and keeps every recap answer', () => {
-    expect.assertions(2);
-
+  it('keeps a reminder just chosen here, when the account never had one', () => {
+    get().actions.setReminder({ hour: 8, minute: 0 });
     get().actions.openAccount('ann');
-    get().actions.mergeRemote({ entries: [], profile: theirs });
-    get().actions.answerRecap('2026-12-21', 2);
+    get().actions.mergeRemote({ entries: [], settings: theirs });
 
-    const mine = getProfile(get());
+    expect(get().reminder).toStrictEqual({ hour: 8, minute: 0 });
+  });
 
-    get().actions.mergeRemote({
-      entries: [],
-      profile: {
-        ...theirs,
-        paces: [...theirs.paces, { day: '2026-12-20', pace: 4 }],
-        updatedAt: mine.updatedAt - 1,
-      },
+  describe('after that', () => {
+    it('keeps the changes of both phones, whoever syncs first', () => {
+      const [first, second] = [openMet(), openMet()].map(
+        (phone) => phone.getState,
+      );
+
+      // One is offline, and the other changes something else later.
+      first().actions.setChoices({
+        ...first().choices,
+        exclusions: ['physical'],
+        interests: [],
+      });
+      first().actions.startJourney('noticing', true);
+      jest.setSystemTime(at(today, 11));
+      second().actions.setChoices({
+        ...second().choices,
+        exclusions: ['spending'],
+        hasJob: true,
+      });
+      second().actions.setReminder({ hour: 19, minute: 0 });
+
+      const [early, late] = [first(), second()].map((state) =>
+        getSettings(state),
+      );
+
+      first().actions.mergeRemote({ entries: [], settings: late });
+      second().actions.mergeRemote({ entries: [], settings: early });
+
+      for (const state of [first(), second()]) {
+        expect(state).toMatchObject({
+          choices: { comfort: 3, hasJob: true, interests: [] },
+          journey: { id: 'noticing' },
+          reminder: { hour: 19, minute: 0 },
+        });
+        expect(
+          state.choices.exclusions.toSorted((a, b) => a.localeCompare(b)),
+        ).toStrictEqual(['physical', 'spending']);
+      }
+
+      expect(getSettings(first())).toStrictEqual(getSettings(second()));
     });
 
-    expect(get().paces.map(({ day }) => day)).toStrictEqual([
-      '2026-12-01',
-      '2026-12-13',
-      '2026-12-20',
-      '2026-12-27',
-    ]);
-    expect(get().profileUpdatedAt).toBe(mine.updatedAt + 1);
+    it('lets something be turned off everywhere', () => {
+      const phone = openMet().getState;
+
+      phone().actions.setReminder({ hour: 9, minute: 0 });
+      jest.setSystemTime(at(today, 11));
+      phone().actions.mergeRemote({
+        entries: [],
+        settings: {
+          ...getSettings(phone()),
+          'interests.social': { at: at(today, 10), value: false },
+          journey: { at: at(today, 10), value: null },
+          reminder: { at: at(today, 10), value: null },
+        },
+      });
+
+      expect(phone().reminder).toBeUndefined();
+      expect(phone().journey).toBeUndefined();
+      expect(phone().choices.interests).toStrictEqual([]);
+    });
+
+    it('sends only what the account has not heard', () => {
+      const { getState } = openMet();
+
+      expect(getUnsentSettings(getState())).toStrictEqual({});
+
+      getState().actions.setPrefersEasier(false);
+
+      expect(getUnsentSettings(getState())).toStrictEqual({
+        prefersEasier: { at: at(today), value: false },
+      });
+    });
   });
 
   it('says when a photo is on the other phone, and counts it', () => {

@@ -11,6 +11,7 @@ const photos = new Directory(Paths.document, 'photos');
 const copies = [
   ['ImagePicker', 'a.jpg'],
   ['shared', 'week.jpg'],
+  ['expo-sharing-tmp', 'week.jpg.jpeg'],
   ['export', 'page.html'],
 ];
 
@@ -39,7 +40,7 @@ describe('what is left behind', () => {
 
     leaveCopies();
 
-    expect(countCopies()).toBe(3);
+    expect(countCopies()).toBe(copies.length);
 
     store.getState().actions.removeAll();
 
@@ -62,7 +63,7 @@ describe('what is left behind', () => {
       photo: new File(Paths.cache, 'ImagePicker/a.jpg').uri,
     });
 
-    expect(countCopies()).toBe(2);
+    expect(countCopies()).toBe(copies.length - 1);
     expect(photos.list()).toHaveLength(1);
   });
 });

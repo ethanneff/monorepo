@@ -1,12 +1,19 @@
 import { now } from '@/clock';
+import { type Entry } from '@/types';
+import { attempt } from './attempt';
 import { findDraft, findEntry, getNextTime } from './entries';
 import {
   createEntryTools,
   dropDraft,
+  forgetPicked,
   type Input,
   isBlank,
   isMemory,
+  joinNotes,
+  touch,
 } from './entryTools';
+import { omit } from './omit';
+import { keepPhoto } from './photos';
 import { type Creator, type EntryActions } from './types';
 
 /** Changes to days that someone already has. */
@@ -24,13 +31,12 @@ export const createEntryActions =
         const entry = findEntry(get(), id);
 
         if (!isMemory(entry)) {
-          return;
+          return 'missing';
         }
 
         const { challengeId, day, photo, source, status, updatedAt } = entry;
         const draft = findDraft(get(), id);
-
-        set((state) => {
+        const isKept = change((state) => {
           state.entries[id] = {
             challengeId,
             day,
@@ -42,15 +48,17 @@ export const createEntryActions =
           };
           dropDraft(state, id);
         });
-        saveTwice();
 
-        // Until this is saved, a restart brings the memory back.
-        if (!input.isSaved()) {
-          return;
+        // A restart would bring the memory back, so it is not called deleted.
+        if (!isKept) {
+          return 'notSaved';
         }
 
+        saveTwice();
         forgetPhoto(photo);
         forgetPhoto(draft?.photo);
+
+        return 'done';
       },
       saveNote: (id, text) => {
         const entry = findEntry(get(), id);
@@ -63,11 +71,18 @@ export const createEntryActions =
         // An emptied note is not the same as none: another phone's older one
         // must not come back.
         const empty = entry.note === undefined ? undefined : '';
+        const words = draft?.joins ? joinNotes(entry.note, text) : text;
+        const times = touch(entry);
+        const next: Entry = {
+          ...entry,
+          ...times,
+          longer: entry.longer ?? draft?.longer,
+          note: isBlank(words) ? empty : words,
+          noteAt: times.updatedAt,
+          photo: entry.photo ?? draft?.photo,
+        };
         const isKept = change((state) => {
-          Object.assign(state.entries[id], {
-            note: isBlank(text) ? empty : text,
-            updatedAt: getNextTime(entry.updatedAt),
-          });
+          state.entries[id] = next;
           dropDraft(state, id);
         });
 
@@ -78,7 +93,10 @@ export const createEntryActions =
         }
 
         saveTwice();
-        forgetPhoto(draft?.photo);
+
+        if (draft?.photo !== next.photo) {
+          forgetPhoto(draft?.photo);
+        }
 
         return 'done';
       },
@@ -90,11 +108,45 @@ export const createEntryActions =
         }
 
         set((state) => {
-          Object.assign(state.entries[id], {
-            easier,
-            updatedAt: getNextTime(entry.updatedAt),
-          });
+          Object.assign(state.entries[id], { ...touch(entry), easier });
         });
+      },
+      setPhoto: (id, picked) => {
+        const entry = findEntry(get(), id);
+
+        if (!isMemory(entry)) {
+          return 'missing';
+        }
+
+        const copy = attempt(() =>
+          picked === undefined ? undefined : keepPhoto(picked),
+        );
+
+        if (copy.hasFailed) {
+          input.report(new Error('Stretch could not keep a photo'));
+
+          return 'photoFailed';
+        }
+
+        const isKept = change((state) => {
+          state.entries[id] = {
+            ...omit(entry, 'photoElsewhere'),
+            ...touch(entry),
+            photo: copy.value,
+          };
+        });
+
+        // The picker's copy stays, so the person can try again.
+        if (!isKept) {
+          forgetPhoto(copy.value);
+
+          return 'notSaved';
+        }
+
+        forgetPicked(picked);
+        forgetPhoto(entry.photo);
+
+        return 'done';
       },
       setRating: (id, longer) => {
         const entry = findEntry(get(), id);
@@ -104,9 +156,12 @@ export const createEntryActions =
         }
 
         const isKept = change((state) => {
+          const times = touch(entry);
+
           Object.assign(state.entries[id], {
+            ...times,
             longer,
-            updatedAt: getNextTime(entry.updatedAt),
+            longerAt: times.updatedAt,
           });
         });
 

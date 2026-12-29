@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { makeEntry } from '@/rules/testing';
-import { AccountError, fetchEntries, fetchProfile, push } from '../remote';
+import { AccountError, fetchEntries, fetchSettings, push } from '../remote';
 
 const NOTE = 'marker-word';
 
@@ -47,7 +47,7 @@ describe('an error from the account', () => {
     for (const ask of [
       () => push([makeEntry('2026-12-28', { note: NOTE })]),
       () => fetchEntries(undefined),
-      fetchProfile,
+      fetchSettings,
     ]) {
       try {
         // eslint-disable-next-line no-await-in-loop -- one after the other
