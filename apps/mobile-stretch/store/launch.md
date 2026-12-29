@@ -45,7 +45,7 @@ What only Ethan can do before and after Stretch goes to the stores, in order. Ea
 
 ## Server
 
-The project is `ptmlwnvdwsdwnxlxjhil`, which Legacy and MindLoop use too. Run the commands from the root of the repo. The first one asks you to sign in.
+The project is `ptmlwnvdwsdwnxlxjhil`, which Legacy and MindLoop use too. Run the commands from the root of the repo. They ask you to sign in, and for the database password, which is under Project settings > Database.
 
 **6. Database and functions**
 
