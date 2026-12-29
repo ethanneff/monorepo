@@ -69,7 +69,7 @@ describe('a challenge for the next errand', () => {
 
     expect(getKept()?.challengeId).toBe('creative-043');
     expect(getTodayEntry().id).toBe(id);
-    expect(screen.getByText('Open until January 3, 2027')).toBeTruthy();
+    expect(screen.getByText('Open until Sunday')).toBeTruthy();
     expect(
       screen.getByRole('button', { name: 'Swap it for another' }),
     ).toBeTruthy();

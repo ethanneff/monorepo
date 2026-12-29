@@ -1,3 +1,5 @@
+import { View } from '@shared/components';
+import { spacing } from '@shared/utils';
 import { useCallback, useMemo } from 'react';
 import { getVersion, needsEasier } from '@/challenges/version';
 import { useStretch } from '@/store/store';
@@ -35,10 +37,12 @@ export const ErrandOffer = ({ day }: { readonly day: string }) => {
       text={version.text}
       title="For your next errand"
     >
-      <Words
-        size="detail"
-        title={`${describeMinutes(version)}, besides today’s own`}
-      />
+      <View paddingTop={spacing.$8}>
+        <Words
+          size="detail"
+          title={`${describeMinutes(version)}, besides today’s own`}
+        />
+      </View>
     </NoteCard>
   );
 };

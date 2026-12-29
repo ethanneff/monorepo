@@ -1,3 +1,4 @@
+import { View } from '@shared/components';
 import { useCallback } from 'react';
 import { getChallenge } from '@/challenges/library';
 import { useAppNavigation } from '@/navigation/routes';
@@ -17,6 +18,7 @@ import { Invitation } from './Invitation';
 import { MomentPart } from './MomentPart';
 import { PaymentRow } from './PaymentRow';
 import { SwapAction } from './SwapAction';
+import { SwapLink } from './SwapLink';
 import { SwapOffer } from './SwapOffer';
 import { ThisWeek } from './ThisWeek';
 import { TodayPanel } from './TodayPanel';
@@ -82,13 +84,6 @@ export const OpenDay = ({
     navigation.navigate('Reflect', { entryId: id });
   }, [id, navigation]);
 
-  const swap = (
-    <SwapAction
-      left={left}
-      onSwap={handleSwap}
-    />
-  );
-
   return (
     <Page
       footer={
@@ -97,7 +92,14 @@ export const OpenDay = ({
           title="Done it"
         />
       }
-      second={isLarge ? undefined : swap}
+      second={
+        isLarge ? undefined : (
+          <SwapAction
+            left={left}
+            onSwap={handleSwap}
+          />
+        )
+      }
     >
       <Greeting
         category={challenge?.category}
@@ -111,24 +113,31 @@ export const OpenDay = ({
       {entry && !challenge ? (
         <Notice text="This challenge needs a newer version of Stretch. Update the app to see it." />
       ) : (
-        <TodayPanel
-          closedTitle={isExtra ? 'One more, if you like' : undefined}
-          entry={entry}
-          isOpen={isOpen}
-          onUndo={handleUndo}
-          swappedId={swappedId}
-        />
+        <View flexGrow={1}>
+          <TodayPanel
+            closedTitle={isExtra ? 'One more, if you like' : undefined}
+            entry={entry}
+            isOpen={isOpen}
+            onUndo={handleUndo}
+            swappedId={swappedId}
+          />
+          {/* At large text it stays in reach of the challenge it changes. */}
+          {isLarge ? (
+            <SwapLink
+              left={left}
+              onSwap={handleSwap}
+            />
+          ) : null}
+          <SwapOffer
+            isPlus={isPlus}
+            left={left}
+          />
+        </View>
       )}
       {/* The reveal and another version bring new words. A swapped one gets the focus. */}
       <ChangeAnnouncement
         key={id}
         text={isOpen ? text : undefined}
-      />
-      {/* At large text it stays with the challenge, in reach of what it changes. */}
-      {isLarge ? swap : null}
-      <SwapOffer
-        isPlus={isPlus}
-        left={left}
       />
       {news ? <WaitingRow waiting={news} /> : null}
       <ErrandCard

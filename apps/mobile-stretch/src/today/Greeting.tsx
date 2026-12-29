@@ -47,7 +47,7 @@ const getWords = (
       return {
         detail: moment.category
           ? `${categories[moment.category].title} challenges have felt longest to you, so you’ll see a few more of them.`
-          : 'Two weeks of days you can tell apart.',
+          : moment.line,
         title: 'Two weeks in',
       };
     }

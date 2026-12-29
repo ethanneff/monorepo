@@ -86,6 +86,7 @@ describe('getMoment', () => {
       category: 'mindful',
       entry: entries[0],
       kind: 'fortnight',
+      line: '6 days saved in two weeks, and 3 of them felt longer.',
     });
   });
 
@@ -95,7 +96,12 @@ describe('getMoment', () => {
 
     expect(
       getMoment([...everyDay(3), noted, first, daysAgo(13)], today),
-    ).toStrictEqual({ category: undefined, entry: noted, kind: 'fortnight' });
+    ).toStrictEqual({
+      category: undefined,
+      entry: noted,
+      kind: 'fortnight',
+      line: '6 days saved in two weeks, and 1 of them felt longer.',
+    });
   });
 
   it('names no kind of day when that could be chance', () => {

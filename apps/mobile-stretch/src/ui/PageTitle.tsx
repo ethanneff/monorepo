@@ -6,15 +6,17 @@ import { Words } from './Words';
 type Properties = {
   readonly isNew?: boolean;
   readonly lead?: string;
+  readonly spoken?: string;
   readonly title?: string;
 };
 
-export const PageTitle = ({ isNew, lead, title }: Properties) =>
+export const PageTitle = ({ isNew, lead, spoken, title }: Properties) =>
   title === undefined ? null : (
     <View gap={spacing.$8}>
       <Heading
         isNew={isNew}
         size="title"
+        spoken={spoken}
         title={title}
       />
       {lead === undefined ? null : (

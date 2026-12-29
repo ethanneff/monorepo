@@ -23,7 +23,6 @@ import { getReward, type Reward } from './getReward';
 import { GoneChallenge } from './GoneChallenge';
 import { LevelLine } from './LevelLine';
 import { useArrival } from './useArrival';
-import { useSpokenReward } from './useSpokenReward';
 
 const FELT_LONGER = 4;
 
@@ -35,7 +34,7 @@ const getTitle = ({ day, longer }: Entry, today: string): string => {
     : 'You kept a piece of that day';
 };
 
-/** What a screen reader says after the title. */
+/** What a screen reader says with the title. */
 const describeReward = ({
   category,
   isNewLevel,
@@ -64,8 +63,6 @@ export const RewardScreen = ({ route }: ScreenProperties<'Reward'>) => {
     [entries, entry, today],
   );
 
-  useSpokenReward(reward ? describeReward(reward) : '', hasArrived);
-
   const handleClose = useCallback(() => {
     navigation.navigate('Tabs', { screen: 'Today' }, { pop: true });
   }, [navigation]);
@@ -74,6 +71,7 @@ export const RewardScreen = ({ route }: ScreenProperties<'Reward'>) => {
     return <GoneChallenge />;
   }
 
+  const title = getTitle(entry, today);
   const level = reward.category ? (
     <LevelLine
       category={reward.category}
@@ -91,8 +89,10 @@ export const RewardScreen = ({ route }: ScreenProperties<'Reward'>) => {
           title={isTodayDone ? 'See you tomorrow' : 'Show me today’s'}
         />
       }
+      isNew={hasArrived}
       lead={getJourneyLine({ entries, journey }, entry)}
-      title={getTitle(entry, today)}
+      spokenTitle={`${title}. ${describeReward(reward)}`}
+      title={title}
     >
       <GradientCard
         fills={!isShort}

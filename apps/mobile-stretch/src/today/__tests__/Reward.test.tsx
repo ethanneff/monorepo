@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Fragment } from 'react';
-import { AccessibilityInfo } from 'react-native';
 import { now } from '@/clock';
 import { getDay } from '@/rules/days';
+import { makeEntry } from '@/rules/testing';
 import { selectExtras } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { fakeNavigation } from '@/testing/fakeNavigation';
@@ -13,7 +13,6 @@ import { ConfirmBox } from '@/ui/ConfirmBox';
 import { answer, pressAndGo, setTextSize } from '@/ui/testing';
 import { ChallengeScreen } from '../Challenge';
 import { RewardScreen } from '../Reward';
-import { settle } from '../testing';
 
 jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
 
@@ -38,7 +37,7 @@ describe('reward', () => {
     await finish(5);
 
     expect(
-      screen.getByRole('header', { name: 'That day just got wider' }),
+      screen.getByRole('header', { name: /^That day just got wider\./u }),
     ).toBeTruthy();
     expect(screen.getByLabelText('+20 points')).toBeTruthy();
     expect(screen.getByLabelText('2 days in a row')).toBeTruthy();
@@ -71,28 +70,39 @@ describe('reward', () => {
     expect(screen.queryByText(/Down|Up/u)).toBeNull();
   });
 
-  it('says the points and a new level after a screen reader read the title', async () => {
-    jest.useFakeTimers();
+  it('says the points and a new level where a screen reader starts', async () => {
+    const { entries } = useStretch.getState();
+    const { id } = actions().openToday(false);
 
-    const announce = jest.spyOn(
-      AccessibilityInfo,
-      'announceForAccessibilityWithOptions',
-    );
+    // Enough of the same kind to reach a level with this one.
+    useStretch.setState({
+      entries: {
+        ...entries,
+        [id]: {
+          ...useStretch.getState().entries[id],
+          challengeId: 'social-001',
+        },
+        old: makeEntry('2026-12-01', {
+          challengeId: 'social-003',
+          id: 'old',
+          longer: 4,
+          note: 'Mei',
+        }),
+        older: makeEntry('2026-12-02', {
+          challengeId: 'social-004',
+          id: 'older',
+          longer: 4,
+          note: 'Mei',
+        }),
+      },
+    });
     await finish(5);
 
-    expect(announce).not.toHaveBeenCalled();
-
-    // The screen arrives, and then the title is read.
-    await settle(1000);
-    await settle(1000);
-
-    jest.useRealTimers();
-
-    expect(announce).toHaveBeenCalledTimes(1);
-    expect(announce).toHaveBeenCalledWith(
-      expect.stringMatching(/^20 points\./u),
-      { queue: true },
-    );
+    expect(
+      screen.getByRole('header', {
+        name: 'That day just got wider. 20 points. You reached Social level 2.',
+      }),
+    ).toBeTruthy();
   });
 
   it('stays honest about a day that flew by', async () => {
@@ -100,7 +110,7 @@ describe('reward', () => {
 
     expect(screen.queryByText('That day just got wider')).toBeNull();
     expect(
-      screen.getByRole('header', { name: 'You kept a piece of today' }),
+      screen.getByRole('header', { name: /^You kept a piece of today\./u }),
     ).toBeTruthy();
   });
 

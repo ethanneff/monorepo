@@ -2,10 +2,16 @@ import { getLongestCategory } from '@/challenges/pickLongest';
 import { addDays } from '@/rules/days';
 import { isFinished } from '@/rules/entries';
 import { type Category, type Entry } from '@/types';
+import { describeTwoWeeks } from './describeTwoWeeks';
 
 /** What today gives that the day before did not, from what the person wrote. */
 export type Moment =
-  | { category: Category | undefined; entry: Entry; kind: 'fortnight' }
+  | {
+      category: Category | undefined;
+      entry: Entry;
+      kind: 'fortnight';
+      line: string;
+    }
   | { entry: Entry; kind: 'return'; total: number }
   | { entry: Entry; kind: 'second' }
   | { entry: Entry | undefined; kind: 'week' }
@@ -100,6 +106,7 @@ export const getMoment = (
         category: getLongestCategory(past),
         entry: getLongest(lately) ?? last,
         kind,
+        line: describeTwoWeeks(past, today),
       };
     }
     case 'month': {

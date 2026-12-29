@@ -7,6 +7,8 @@ type Properties = {
   readonly isNew?: boolean;
   readonly isOnGradient?: boolean;
   readonly size: 'section' | 'title';
+  /** What a screen reader says instead. It starts with the title. */
+  readonly spoken?: string;
   readonly textAlign?: 'center';
   readonly title: string;
 };
@@ -16,6 +18,7 @@ export const Heading = ({
   isNew = false,
   isOnGradient,
   size,
+  spoken,
   textAlign,
   title,
 }: Properties) => {
@@ -23,7 +26,7 @@ export const Heading = ({
 
   return (
     <View
-      accessibilityLabel={title}
+      accessibilityLabel={spoken ?? title}
       accessibilityRole="header"
       accessible
       flexShrink={1}

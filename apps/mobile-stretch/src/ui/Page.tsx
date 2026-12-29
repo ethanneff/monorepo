@@ -30,6 +30,11 @@ type Properties = {
   after the page instead, so there is room to read.
   */
   readonly second?: ReactNode;
+  /**
+  The title with news that a look at the page gives at once. A screen reader starts
+  at the title, and cuts off anything it is told before it gets there.
+  */
+  readonly spokenTitle?: string;
   readonly title?: string;
 };
 
@@ -44,6 +49,7 @@ export const Page = ({
   lead,
   scrolls = true,
   second,
+  spokenTitle,
   title,
 }: Properties) => {
   const { colors, spacing, theme } = useTheme();
@@ -72,6 +78,7 @@ export const Page = ({
     <PageTitle
       isNew={isNew}
       lead={lead}
+      spoken={spokenTitle}
       title={title}
     />
   );

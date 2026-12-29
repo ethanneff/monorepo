@@ -4,7 +4,6 @@ import { SectionTitle } from '@/ui/SectionTitle';
 import { EntryRow } from './EntryRow';
 import { type Moment } from './getMoment';
 import { MonthPart } from './MonthPart';
-import { TwoWeeksLine } from './TwoWeeksLine';
 
 type Properties = { readonly day: string; readonly moment: Moment };
 
@@ -44,7 +43,6 @@ export const MomentPart = ({ day, moment }: Properties) => {
   return title && entry ? (
     <View gap={spacing.$8}>
       <SectionTitle title={title} />
-      {moment.kind === 'fortnight' ? <TwoWeeksLine day={day} /> : null}
       <EntryRow entry={entry} />
     </View>
   ) : null;
