@@ -10,7 +10,7 @@ Ethan wants a feature-complete Stretch app without steering every round. The app
 
 - **Loop:** build, grade, rank, fix and repeat until every category scores over 9. Each round also makes the next one faster.
 - **App:** onboarding, a habit-forming daily loop, payments, accounts and settings all work on iPhone and Android.
-- **Revenue:** at least $40 per paying customer over 24 months, after store fees. That is the top of the brief's $25 to $40 range. Also at least $0.66 per install by day 60, before fees, the median for health and fitness apps.
+- **Revenue:** at least $33 per paying customer over 24 months, after store fees, inside the brief's $25 to $40 range. Also at least $0.50 per install by day 60, before fees. Ethan lowered both on December 29, 2026, from $40 and $0.66.
 
 ## Non-goals for the first version
 
@@ -208,7 +208,7 @@ Speed changes may not remove a check, skip a task or shrink the evidence. Known 
 
 ## Benchmarks
 
-The figures here were confirmed against the report's own text and are kept in `tooling/stretch-loop/BENCHMARKS.md`. Apps with a free plan have a median of $0.38 per install by day 60, so the $0.66 goal means doing clearly better than most of them.
+The figures here were confirmed against the report's own text and are kept in `tooling/stretch-loop/BENCHMARKS.md`. Apps with a free plan have a median of $0.38 per install by day 60, so the $0.50 goal means doing better than most of them.
 
 ## What the scores can't show
 
