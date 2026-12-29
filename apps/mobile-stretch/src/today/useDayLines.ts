@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import { getPickReason } from '@/challenges/pickReason';
+import { type WaitingDay } from '@/plus/getWaitingDay';
+import { selectUndone } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
 import { describeReason } from './describeReason';
@@ -11,16 +13,19 @@ type Input = {
   entry?: Entry;
   /** A special day has words of its own. */
   hasMoment: boolean;
+  /** The day of a journey that began to wait for Stretch+. */
+  waiting?: WaitingDay;
 };
 
 /**
 What to know before the challenge: which day of a journey it is or why it was
-picked, and what a miss would do or has done.
+picked, what a miss would do or has done, and why a day is open again.
 */
 export const useDayLines = ({
   day,
   entry,
   hasMoment,
+  waiting,
 }: Input): (string | undefined)[] => {
   const choices = useStretch((state) => state.choices);
   const entries = useStretch((state) => state.entries);
@@ -53,5 +58,14 @@ export const useDayLines = ({
       ? getJourneyLine({ entries, journey }, entry)
       : undefined;
 
-  return [journeyLine ?? reason, news];
+  const again =
+    entry?.status === 'active' && selectUndone({ entries }, day)
+      ? 'You deleted what you saved today, so today is open again.'
+      : undefined;
+
+  const wait = waiting
+    ? `Your free days of ${waiting.title} are done. Day ${waiting.day} is waiting below.`
+    : undefined;
+
+  return [wait ?? journeyLine ?? reason, news, again];
 };

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Fragment } from 'react';
+import { AccessibilityInfo } from 'react-native';
 import { now } from '@/clock';
 import { getDay } from '@/rules/days';
 import { selectExtras } from '@/store/selectors';
@@ -12,6 +13,7 @@ import { ConfirmBox } from '@/ui/ConfirmBox';
 import { answer, pressAndGo, setTextSize } from '@/ui/testing';
 import { ChallengeScreen } from '../Challenge';
 import { RewardScreen } from '../Reward';
+import { settle } from '../testing';
 
 jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
 
@@ -60,14 +62,37 @@ describe('reward', () => {
     });
   });
 
-  it('says how the day moved the meter', async () => {
-    await finish(5);
+  it('never says that an answer took something away', async () => {
+    await finish(1);
 
     expect(
-      screen.getByRole('progressbar', {
-        name: /(?:Down|Up) \d+ with this day/u,
-      }),
+      screen.getByRole('progressbar', { name: /They felt/u }),
     ).toBeTruthy();
+    expect(screen.queryByText(/Down|Up/u)).toBeNull();
+  });
+
+  it('says the points and a new level after a screen reader read the title', async () => {
+    jest.useFakeTimers();
+
+    const announce = jest.spyOn(
+      AccessibilityInfo,
+      'announceForAccessibilityWithOptions',
+    );
+    await finish(5);
+
+    expect(announce).not.toHaveBeenCalled();
+
+    // The screen arrives, and then the title is read.
+    await settle(1000);
+    await settle(1000);
+
+    jest.useRealTimers();
+
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith(
+      expect.stringMatching(/^20 points\./u),
+      { queue: true },
+    );
   });
 
   it('stays honest about a day that flew by', async () => {

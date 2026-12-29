@@ -1,5 +1,7 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
+import { useStretch } from '@/store/store';
+import { type Category } from '@/types';
 import { categories } from '@/ui/categories';
 import { formatDay } from '@/ui/formatDay';
 import { Heading } from '@/ui/Heading';
@@ -8,27 +10,38 @@ import { count } from './count';
 import { type Moment } from './getMoment';
 
 type Properties = {
+  /** Today's kind, which the first day speaks of. */
+  readonly category?: Category;
   readonly day: string;
   /** What to know before the challenge, after the words of a special day. */
   readonly lines: (string | undefined)[];
   readonly moment?: Moment;
 };
 
-const getWords = (moment: Moment): { detail: string; title: string } => {
+const getFirstWords = (hasDone: boolean, picked?: string): string => {
+  if (!hasDone) {
+    return picked
+      ? `This is something ${picked}, as you picked.`
+      : 'This challenge was picked to fit your choices.';
+  }
+
+  return picked
+    ? `What you just did counts. If you’d like one more today, here is something ${picked}, as you picked.`
+    : 'What you just did counts. Here is one more for today, only if you like.';
+};
+
+const getWords = (
+  moment: Moment,
+  picked?: Category,
+): { detail: string; title: string } => {
   // Every kind has its words, which the types check.
   // eslint-disable-next-line default-case
   switch (moment.kind) {
     case 'first': {
-      return moment.entry
-        ? {
-            detail:
-              'What you just did counts. Here is one more for today, only if you like.',
-            title: 'Your first day is saved',
-          }
-        : {
-            detail: 'This challenge was picked to fit your choices.',
-            title: 'Your first day',
-          };
+      return {
+        detail: getFirstWords(moment.entry !== undefined, picked),
+        title: moment.entry ? 'Your first day is saved' : 'Your first day',
+      };
     }
     case 'fortnight': {
       return {
@@ -48,8 +61,8 @@ const getWords = (moment: Moment): { detail: string; title: string } => {
       return {
         detail:
           moment.total === 1
-            ? 'The day you saved is still here, and a new run starts today.'
-            : `All ${count(moment.total, 'day')} you saved are still here, and a new run starts today.`,
+            ? 'The day you saved is still here, and today can be the next one.'
+            : `All ${count(moment.total, 'day')} you saved are still here, and today can be the next one.`,
         title: 'Welcome back',
       };
     }
@@ -71,8 +84,13 @@ const getWords = (moment: Moment): { detail: string; title: string } => {
 };
 
 /** The quiet lines above the challenge, and the screen's name when read out. */
-export const Greeting = ({ day, lines, moment }: Properties) => {
-  const words = moment ? getWords(moment) : undefined;
+export const Greeting = ({ category, day, lines, moment }: Properties) => {
+  const isPicked = useStretch(
+    ({ choices }) =>
+      category !== undefined && choices.interests.includes(category),
+  );
+  const picked = isPicked ? category : undefined;
+  const words = moment ? getWords(moment, picked) : undefined;
 
   return (
     <View gap={spacing.$4}>

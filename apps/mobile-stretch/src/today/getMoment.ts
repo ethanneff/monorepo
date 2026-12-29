@@ -1,10 +1,11 @@
 import { getLongestCategory } from '@/challenges/pickLongest';
+import { addDays } from '@/rules/days';
 import { isFinished } from '@/rules/entries';
 import { type Category, type Entry } from '@/types';
 
 /** What today gives that the day before did not, from what the person wrote. */
 export type Moment =
-  | { category: Category | undefined; kind: 'fortnight' }
+  | { category: Category | undefined; entry: Entry; kind: 'fortnight' }
   | { entry: Entry; kind: 'return'; total: number }
   | { entry: Entry; kind: 'second' }
   | { entry: Entry | undefined; kind: 'week' }
@@ -44,8 +45,7 @@ const hasNote = ({ note = '' }: Entry): boolean => note.trim() !== '';
 
 /** The day that felt longest, one with a note if several did. */
 const getLongest = (entries: Entry[]): Entry | undefined =>
-  entries
-    .filter(({ longer }) => longer !== undefined)
+  [...entries]
     .sort(
       (a, b) =>
         (b.longer ?? 0) - (a.longer ?? 0) ||
@@ -93,7 +93,14 @@ export const getMoment = (
 
   switch (kind) {
     case 'fortnight': {
-      return { category: getLongestCategory(past), kind };
+      // The day of the first week was shown a week ago.
+      const lately = past.filter((entry) => entry.day > addDays(today, -7));
+
+      return {
+        category: getLongestCategory(past),
+        entry: getLongest(lately) ?? last,
+        kind,
+      };
     }
     case 'month': {
       return { kind };
@@ -102,7 +109,9 @@ export const getMoment = (
       return { entry: first, kind };
     }
     case 'week': {
-      return { entry: getLongest(past), kind };
+      const rated = past.filter(({ longer }) => longer !== undefined);
+
+      return { entry: getLongest(rated), kind };
     }
     default: {
       return undefined;

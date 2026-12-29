@@ -4,7 +4,7 @@ import { getLevel, getPoints } from '@/rules/points';
 import { getStreak } from '@/rules/streak';
 import { type Category, type Entry } from '@/types';
 
-type Reward = {
+export type Reward = {
   category: Category | undefined;
   isNewLevel: boolean;
   /** The level of the challenge's category. */
@@ -14,8 +14,6 @@ type Reward = {
   /** How many of the last 7 days had something new. */
   newDays: number;
   points: number;
-  /** Where the meter was, when this day has an answer that can move it. */
-  previousMeter: number | undefined;
   restsLeft: number;
   streak: number;
   toNextLevel: number;
@@ -46,8 +44,6 @@ export const getReward = (
     meter: getMeter(entries, today),
     newDays: getNewDays(entries, today),
     points,
-    previousMeter:
-      entry.longer === undefined ? undefined : getMeter(others, today),
     restsLeft,
     streak: current,
     toNextLevel: next - before - points,

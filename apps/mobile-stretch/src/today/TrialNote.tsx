@@ -1,10 +1,9 @@
-import { useCallback, useState } from 'react';
-import { refreshAccess } from '@/access';
+import { useCallback } from 'react';
 import { useAppNavigation } from '@/navigation/routes';
-import { getCancelPlace, getCancelTime } from '@/plus/storeName';
+import { getCancelTime } from '@/plus/storeName';
+import { useManage } from '@/plus/useManage';
 import { usePlans } from '@/plus/usePlans';
 import { type Trial } from '@/plus/useTrial';
-import { services } from '@/services';
 import { ChangeAnnouncement } from '@/ui/ChangeAnnouncement';
 import { formatDay } from '@/ui/formatDay';
 import { Notice } from '@/ui/Notice';
@@ -15,7 +14,7 @@ import { NoteCard } from './NoteCard';
 export const TrialNote = ({ trial }: { readonly trial: Trial }) => {
   const navigation = useAppNavigation();
   const { items } = usePlans();
-  const [canManage, setCanManage] = useState(true);
+  const { manage, problem } = useManage();
   const { endsOn, line, packageId, willRenew } = trial;
   const plan = items.find(({ id }) => id === packageId);
   const next = plan
@@ -29,21 +28,10 @@ export const TrialNote = ({ trial }: { readonly trial: Trial }) => {
     navigation.navigate('TrialGains');
   }, [navigation]);
 
-  const handleManage = useCallback(async () => {
-    try {
-      setCanManage(true);
-      await services.purchases.manage();
-      await refreshAccess();
-    } catch (error) {
-      services.errors.capture(error);
-      setCanManage(false);
-    }
-  }, []);
-
   return (
     <NoteCard
       actions={[
-        ...(willRenew ? [{ onPress: handleManage, title: words.manage }] : []),
+        ...(willRenew ? [{ onPress: manage, title: words.manage }] : []),
         ...(line
           ? [{ onPress: handleGains, title: 'See what it gave you' }]
           : []),
@@ -52,9 +40,9 @@ export const TrialNote = ({ trial }: { readonly trial: Trial }) => {
       title={`Your free trial ends ${formatDay(endsOn)}`}
     >
       <ChangeAnnouncement text={willRenew ? undefined : text} />
-      {canManage ? null : (
+      {problem === undefined ? null : (
         <Notice
-          text={`We couldn’t open your plan. You can change or cancel it in ${getCancelPlace()}.`}
+          text={problem}
           tone="error"
         />
       )}

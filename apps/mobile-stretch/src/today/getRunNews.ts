@@ -24,7 +24,7 @@ export const getRunNews = (
 
   if (current > 0) {
     return restsLeft === 0 && current >= RUN
-      ? `A rest day would end your ${count(current, 'day')}. Something small today keeps them.`
+      ? `A rest day would end your ${count(current, 'day')} in a row. Something small today keeps them going.`
       : undefined;
   }
 
@@ -38,6 +38,6 @@ export const getRunNews = (
   const { current: before } = getStreak(done, lastVisit);
 
   return before >= RUN
-    ? `Your run of ${count(before, 'day')} ended, and that’s all right. All ${count(total, 'day')} you saved are still here, and a new run starts today.`
+    ? `Your ${count(before, 'day')} in a row ended, and that’s all right. All ${count(total, 'day')} you saved are still here, and today can be the next one.`
     : undefined;
 };

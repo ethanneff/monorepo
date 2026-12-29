@@ -11,13 +11,7 @@ import { omit } from './omit';
 import { getTimesAt } from './settings';
 import { type StretchState } from './types';
 
-const isKnownSource = isOneOf(
-  'daily',
-  'errand',
-  'extra',
-  'first',
-  'journey',
-);
+const isKnownSource = isOneOf('daily', 'errand', 'extra', 'first', 'journey');
 const isKnownStatus = isOneOf('active', 'done', 'swapped');
 
 /** Whether a newer version of the app wrote an entry this one can't show. */

@@ -1,10 +1,9 @@
 import { spacing } from '@shared/utils';
 import { useMemo } from 'react';
-import { getVersion } from '@/challenges/version';
 import { useStretch } from '@/store/store';
 import { GradientCard } from '@/ui/GradientCard';
 import { Words } from '@/ui/Words';
-import { describeMinutes } from '@/words';
+import { describeTime } from './describeTime';
 import { getTomorrow } from './getTomorrow';
 
 type Properties = { readonly day: string; readonly isPlus: boolean };
@@ -14,21 +13,20 @@ export const TomorrowCard = ({ day, isPlus }: Properties) => {
   const choices = useStretch((state) => state.choices);
   const entries = useStretch((state) => state.entries);
   const journey = useStretch((state) => state.journey);
-  const prefersEasier = useStretch((state) => state.prefersEasier);
   const seed = useStretch((state) => state.seed);
-  const tomorrow = useMemo(
+  const next = useMemo(
     () => getTomorrow({ choices, entries, journey, seed }, day, isPlus),
     [choices, day, entries, isPlus, journey, seed],
   );
-  const title = `Tomorrow: something ${tomorrow?.category ?? 'new'}`;
-  const detail = tomorrow
-    ? `About ${describeMinutes(getVersion(tomorrow, prefersEasier))}`
-    : '';
+  // Whichever comes, its kind is the same.
+  const category = next.at(0)?.category;
+  const title = `Tomorrow: something ${category ?? 'new'}`;
+  const detail = describeTime(next, choices.hard);
 
   return (
     <GradientCard
       accessibilityLabel={`${title}. ${detail}`}
-      colors={tomorrow?.category}
+      colors={category}
       justifyContent="space-between"
       minHeight={spacing.$176}
     >

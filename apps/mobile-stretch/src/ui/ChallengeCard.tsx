@@ -17,6 +17,7 @@ import { GradientCard } from './GradientCard';
 import { OpeningRings } from './OpeningRings';
 import { closedRings } from './rings';
 import { textSizes } from './textSizes';
+import { useNewPart } from './useNewPart';
 import { useTextSize } from './useTextSize';
 import { Words } from './Words';
 
@@ -26,6 +27,8 @@ type Properties = {
   readonly closedTitle?: string;
   /** Grows into the room its parent has. */
   readonly fills?: boolean;
+  /** For one that replaced another: the page and a screen reader go here. */
+  readonly isNew?: boolean;
   /** Changing it to true reveals the challenge. */
   readonly isOpen?: boolean;
   readonly minutes: number;
@@ -44,6 +47,7 @@ export const ChallengeCard = ({
   category,
   closedTitle = 'Today’s challenge is ready',
   fills = false,
+  isNew = false,
   isOpen = true,
   minutes,
   text,
@@ -58,6 +62,7 @@ export const ChallengeCard = ({
   const closedHeight =
     closedRings[0] + 2 * (2 * spacing.$24 + line * (isLarge ? 3 : 2));
   const [wasClosed, setWasClosed] = useState(!isOpen);
+  const ref = useNewPart(isNew);
   const openness = useSharedValue(isOpen ? 1 : 0);
 
   if (!isOpen && !wasClosed) setWasClosed(true);
@@ -87,6 +92,7 @@ export const ChallengeCard = ({
           flexGrow={1}
           gap={spacing.$16}
           importantForAccessibility={isOpen ? 'auto' : 'no-hide-descendants'}
+          ref={ref}
         >
           {/* First, so a long challenge never pushes it off a small screen. */}
           <View

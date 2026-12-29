@@ -17,15 +17,6 @@ const getMeter = (value: number) =>
     value: { max: 100, min: 0, now: value },
   });
 
-const drawMoving = (hasArrived: boolean) => (
-  <RingMeter
-    hasArrived={hasArrived}
-    newDays={3}
-    previous={40}
-    value={60}
-  />
-);
-
 describe('stepRings', () => {
   beforeEach(() => {
     setTextSize(1);
@@ -124,35 +115,4 @@ describe('ringMeter', () => {
       expect(screen.queryByText('0')).toBeNull();
     },
   );
-
-  it.each([
-    [40, 60, 'Up 20 with this day'],
-    [60, 40, 'Down 20 with this day'],
-    [60, 60, 'The same as before this day'],
-  ])('says how it went from %s to %s', async (previous, value, words) => {
-    await render(
-      <RingMeter
-        newDays={3}
-        previous={previous}
-        value={value}
-      />,
-    );
-
-    expect(getMeter(value).props.accessibilityLabel).toContain(words);
-    expect(
-      screen.getByText(words, { includeHiddenElements: true }),
-    ).toBeTruthy();
-  });
-
-  it('moves from where it was, with its number, once the screen is there', async () => {
-    await render(drawMoving(false));
-
-    expect(getMeter(40)).toBeTruthy();
-    expect(screen.getByText('40')).toBeTruthy();
-
-    await screen.rerender(drawMoving(true));
-
-    expect(getMeter(60)).toBeTruthy();
-    expect(screen.getByText('60')).toBeTruthy();
-  });
 });

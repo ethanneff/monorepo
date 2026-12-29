@@ -67,7 +67,7 @@ describe('what else today shows', () => {
         .getAllByLabelText(/^Week of /u)
         .map(({ props }) => String(props.accessibilityLabel));
 
-      expect(weeks).toHaveLength(5);
+      expect(weeks).toHaveLength(6);
       expect(weeks.join(' ')).toMatch(/ felt (?:a bit|much) longer\./u);
     });
 
@@ -88,7 +88,7 @@ describe('what else today shows', () => {
 
       expect(
         screen.getByText(
-          `All ${size} days you saved are still here, and a new run starts today.`,
+          `All ${size} days you saved are still here, and today can be the next one.`,
         ),
       ).toBeTruthy();
       expect(

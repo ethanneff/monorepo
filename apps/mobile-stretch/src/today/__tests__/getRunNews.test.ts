@@ -15,9 +15,9 @@ const getNews = (entries: Parameters<typeof getRunNews>[0], offset: number) =>
   getRunNews(entries, addDays(monday, offset));
 
 const ENDS =
-  'A rest day would end your 5 days. Something small today keeps them.';
+  'A rest day would end your 5 days in a row. Something small today keeps them going.';
 const ENDED =
-  'Your run of 5 days ended, and that’s all right. All 5 days you saved are still here, and a new run starts today.';
+  'Your 5 days in a row ended, and that’s all right. All 5 days you saved are still here, and today can be the next one.';
 
 describe('getRunNews', () => {
   it('says when a miss today would end the run', () => {

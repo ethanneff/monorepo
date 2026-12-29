@@ -26,7 +26,6 @@ export const ExampleReward = () => (
       <RingMeter
         isOnGradient
         newDays={5}
-        previous={58}
         value={72}
       />
     </GradientCard>

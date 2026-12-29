@@ -69,7 +69,7 @@ describe('what today says before the challenge', () => {
 
       expect(
         screen.getByText(
-          /^A rest day would end your 13 days\. Something small today keeps them\.$/u,
+          /^A rest day would end your 13 days in a row\. Something small today keeps them going\.$/u,
         ),
       ).toBeTruthy();
     });
@@ -77,7 +77,7 @@ describe('what today says before the challenge', () => {
     it('says once that they ended, with what is kept', async () => {
       await miss(5);
 
-      expect(screen.getByText(/^Your run of \d+ days ended/u)).toBeTruthy();
+      expect(screen.getByText(/^Your \d+ days in a row ended/u)).toBeTruthy();
 
       await screen.unmount();
       jest.setSystemTime(at('2027-01-03', 9));

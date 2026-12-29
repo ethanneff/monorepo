@@ -24,34 +24,20 @@ const describeFeeling = (newDays: number, value?: number): string => {
   return `${newDays === 1 ? 'It' : 'They'} ${feelings[step]}`;
 };
 
-const describeChange = (previous?: number, value?: number): string[] => {
-  if (previous === undefined || value === undefined) {
-    return [];
-  }
-
-  if (previous === value) {
-    return ['The same as before this day'];
-  }
-
-  return [
-    `${value > previous ? 'Up' : 'Down'} ${Math.abs(value - previous)} with this day`,
-  ];
-};
-
-/** What the meter says, with what is new first. Days without a challenge are not counted. */
+/**
+What the meter says. Days without a challenge are not counted. It never says that
+a day moved it: an honest low answer is no loss. Weeks are compared in the recap.
+*/
 export const describeMeter = ({
   newDays,
-  previous,
   value,
 }: {
   newDays: number;
-  previous?: number;
   value?: number;
 }): string[] =>
   newDays === 0
     ? ['Finish a challenge to start it']
     : [
-        ...describeChange(previous, value),
         `${count(newDays, 'day')} with something new`,
         describeFeeling(newDays, value),
       ];

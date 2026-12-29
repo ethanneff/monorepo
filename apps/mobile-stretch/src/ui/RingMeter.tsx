@@ -8,7 +8,7 @@ import { useTextSize } from './useTextSize';
 import { Words } from './Words';
 
 type Properties = {
-  /** False while the screen still comes in, so nobody misses how it moves. */
+  /** False while the screen still comes in, so nobody misses its rings. */
   readonly hasArrived?: boolean;
   /** Rings open from it once it has arrived. The card around it clips them. */
   readonly hasRings?: boolean;
@@ -16,8 +16,6 @@ type Properties = {
   readonly isOnGradient?: boolean;
   /** How many of the last 7 days had something new. */
   readonly newDays: number;
-  /** Where the meter was before this day. It moves from there, and says so. */
-  readonly previous?: number;
   readonly size?: 'large' | 'small';
   /** From 0 to 100, or nothing until someone says how a day felt. */
   readonly value?: number;
@@ -35,15 +33,13 @@ export const RingMeter = ({
   hasRings = false,
   isOnGradient = false,
   newDays,
-  previous,
   size = 'large',
   value,
 }: Properties) => {
   const { isLarge } = useTextSize();
   const isSmall = size === 'small';
   const ring = getRing(isSmall, isLarge);
-  const shown = hasArrived ? value : (previous ?? value);
-  const lines = describeMeter({ newDays, previous, value });
+  const lines = describeMeter({ newDays, value });
 
   return (
     <View
@@ -58,13 +54,13 @@ export const RingMeter = ({
           size={ring.size}
           thickness={ring.thickness}
           trackColor={isOnGradient ? `${gradientForeground}40` : undefined}
-          value={shown === undefined ? undefined : shown / 100}
+          value={value === undefined ? undefined : value / 100}
         >
-          {shown === undefined ? null : (
+          {value === undefined ? null : (
             <Words
               isOnGradient={isOnGradient}
               size={isSmall ? 'meterSmall' : 'meter'}
-              title={String(shown)}
+              title={String(value)}
             />
           )}
         </ProgressRing>

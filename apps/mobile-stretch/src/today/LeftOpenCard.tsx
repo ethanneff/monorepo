@@ -20,7 +20,7 @@ export const LeftOpenCard = ({ entry, hasDraft, onLetGo }: Properties) => {
   const navigation = useAppNavigation();
   const { day, id } = entry;
   const note = useStretch((state) => findDraft(state, id)?.note);
-  const prefersEasier = useStretch((state) => state.prefersEasier);
+  const hard = useStretch(({ choices }) => choices.hard);
   // Another phone can have swapped today's while someone wrote about it here.
   const when = day === getDay(now()) ? 'earlier today' : formatDay(day);
   const draftTitle = `${note?.trim() ? 'A note' : 'Unfinished'} from ${when}`;
@@ -58,7 +58,7 @@ export const LeftOpenCard = ({ entry, hasDraft, onLetGo }: Properties) => {
         { onPress: handleFinish, title: 'Finish it' },
         { onPress: handleLetGo, title: 'Let it go' },
       ]}
-      text={getEntryText(entry, prefersEasier) ?? ''}
+      text={getEntryText(entry, hard) ?? ''}
       title={hasDraft ? draftTitle : 'Yesterday’s is still open'}
     />
   );

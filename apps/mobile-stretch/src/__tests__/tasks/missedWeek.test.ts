@@ -13,7 +13,7 @@ describe('task 3: coming back after a missed week', () => {
     await openApp(phone, 'missedWeek');
     see(
       'Welcome back',
-      'All 10 days you saved are still here, and a new run starts today.',
+      'All 10 days you saved are still here, and today can be the next one.',
     );
     seeNo(/broke|lost|missed/iu);
     await finishToday();

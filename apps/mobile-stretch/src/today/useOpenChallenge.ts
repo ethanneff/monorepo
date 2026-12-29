@@ -30,13 +30,16 @@ export const useOpenChallenge = (
 
   useFocusEffect(
     useCallback(() => {
-      if (!isReady || isOpen) {
+      if (!isReady) {
         return undefined;
       }
 
-      if (id === undefined) {
+      // With Stretch+, a journey that waited goes on in the place of this one.
+      if (id === undefined || isPlus) {
         useStretch.getState().actions.openToday(isPlus);
+      }
 
+      if (id === undefined || isOpen) {
         return undefined;
       }
 

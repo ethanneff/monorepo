@@ -9,10 +9,9 @@ import {
 import { act, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Linking } from 'react-native';
 import { track } from '../../analytics';
-import { getChallenge } from '../../challenges/library';
 import { useStretch } from '../../store/store';
 import { at } from '../../store/testing';
-import { answer, setTextSize } from '../../ui/testing';
+import { answer, pressAndGo, setTextSize } from '../../ui/testing';
 import { getSpoken, getTodayEntry, openApp, press, settle } from '../testing';
 
 jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
@@ -60,6 +59,16 @@ describe('today, swapping', () => {
     expect(screen.queryByRole('button', { name: 'Done it' })).toBeNull();
   });
 
+  it('puts nothing to tap in the place of the last swap', async () => {
+    await openApp('day14');
+    await press('Swap it for another');
+
+    expect(screen.getByText('No swaps left today')).toBeTruthy();
+    expect(
+      screen.queryByRole('button', { name: 'Swap it for another' }),
+    ).toBeNull();
+  });
+
   it('allows three with Stretch+, then says so', async () => {
     await openApp('day14', { store: 'plus' });
     await press('Swap it for another');
@@ -67,7 +76,7 @@ describe('today, swapping', () => {
     await press('Swap it for another');
 
     expect(screen.queryByRole('button', { name: /^Swap/u })).toBeNull();
-    expect(screen.getByText('That was the last swap for today')).toBeTruthy();
+    expect(screen.getByText('No swaps left today')).toBeTruthy();
   });
 
   it('can be undone until the next answer, and costs nothing then', async () => {
@@ -79,11 +88,11 @@ describe('today, swapping', () => {
 
     const other = getTodayEntry();
 
-    await press('Undo');
+    await press('Undo the swap');
 
     expect(getTodayEntry().id).toBe(id);
     expect(screen.getByLabelText(getSpoken(getTodayEntry()))).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Undo the swap' })).toBeNull();
 
     await press('Swap it for another');
 
@@ -93,17 +102,57 @@ describe('today, swapping', () => {
       useStretch.getState().actions.saveDraft(other.id, { longer: 4 });
     });
 
-    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Undo the swap' })).toBeNull();
   });
 
-  it('tells a screen reader what came', async () => {
-    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  it('takes a screen reader to what came', async () => {
+    const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent');
 
     await openApp('day14');
+
+    expect(focus).not.toHaveBeenCalled();
+
     await press('Swap it for another');
 
-    expect(announce).toHaveBeenLastCalledWith(
-      String(getChallenge(getTodayEntry().challengeId)?.text),
+    expect(focus).toHaveBeenCalledTimes(1);
+    expect(focus).toHaveBeenLastCalledWith(expect.anything(), 'focus');
+
+    await press('Undo the swap');
+
+    expect(focus).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the old challenge under the new one until that is there', async () => {
+    await openApp('day14');
+
+    const old = getSpoken(getTodayEntry());
+
+    await pressAndGo(
+      screen.getByRole('button', { name: 'Swap it for another' }),
+    );
+
+    expect(
+      screen.getByLabelText(old, { includeHiddenElements: true }),
+    ).toBeTruthy();
+    expect(screen.queryByLabelText(old)).toBeNull();
+
+    await settle();
+
+    expect(
+      screen.queryByLabelText(old, { includeHiddenElements: true }),
+    ).toBeNull();
+  });
+
+  it('comes right after the challenge at large text', async () => {
+    setTextSize(3);
+    await openApp('day14');
+
+    const names = screen
+      .getAllByRole(/button|header/u)
+      .map(({ props }) => String(props.accessibilityLabel));
+
+    expect(names.indexOf('Swap it for another')).toBeLessThan(
+      names.indexOf('This week'),
     );
   });
 

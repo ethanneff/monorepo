@@ -16,7 +16,7 @@ export type Actions = DraftActions &
     out of sight until that person signs in again.
     */
     countPutAway: () => number;
-    /** How many finished days they have together, or nothing when it can't be read. */
+    /** Their finished days together, or nothing when they can't be read. */
     countPutAwayDays: () => number | undefined;
     /**
     Deletes everything this app holds about the person from the phone. What others
@@ -174,9 +174,8 @@ export type StartActions = {
   */
   openToday: (isPlus: boolean) => Entry;
   /**
-  Puts an extra back that nobody finished, so another can take its place today,
-  or lets go of a challenge for the next errand.
-  A draft is only lost with `discardDraft`.
+  Puts an extra back that nobody finished, so another can take its place, or lets
+  go of one for an errand. A draft is only lost with `discardDraft`.
   */
   putBack: (
     id: string,
@@ -193,10 +192,7 @@ export type StartActions = {
     id: string,
     isPlus: boolean,
   ) => 'done' | 'missing' | 'needsPlus';
-  /**
-  Keeps a challenge for the next errand open for `ERRAND_DAYS`, beside each day's
-  own one. It is one at a time, and `selectErrand` finds it.
-  */
+  /** Keeps one challenge for the next errand open, for `ERRAND_DAYS`. */
   takeErrand: (challengeId: string) => void;
 };
 

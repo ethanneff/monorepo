@@ -22,20 +22,9 @@ describe('getReward', () => {
       meter: 90,
       newDays: 2,
       points: 20,
-      previousMeter: 80,
       restsLeft: 2,
       streak: 2,
       toNextLevel: 10,
-    });
-  });
-
-  it('says nothing moved the meter without an answer', () => {
-    const entries = [make('2026-12-28', 1), makeEntry(today)];
-
-    expect(getReward(entries, entries[1], today)).toMatchObject({
-      meter: 80,
-      newDays: 2,
-      previousMeter: undefined,
     });
   });
 

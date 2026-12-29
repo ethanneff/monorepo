@@ -19,19 +19,25 @@ type Properties = {
   readonly closedTitle?: string;
   /** Nothing while it is being chosen, which looks like a closed card. */
   readonly entry?: Entry;
+  /** For one that took the place of another: a screen reader goes to it. */
+  readonly isNew?: boolean;
   readonly isOpen?: boolean;
+  /** Given while the swap that brought it can be undone. */
+  readonly onUndo?: () => void;
 };
 
-/** A challenge, why it is worth doing, and its other version. */
+/** A challenge, why it is worth doing, its other version, and the way back. */
 export const ChallengePanel = ({
   closedTitle,
   entry,
+  isNew,
   isOpen = true,
+  onUndo,
 }: Properties) => {
-  const prefersEasier = useStretch((state) => state.prefersEasier);
+  const hard = useStretch(({ choices }) => choices.hard);
   const challenge = entry && getChallenge(entry.challengeId);
   const { category = 'mindful', easier } = challenge ?? {};
-  const showsEasier = entry !== undefined && isEasier(entry, prefersEasier);
+  const showsEasier = entry !== undefined && isEasier(entry, hard);
   const {
     minutes = 1,
     text = '',
@@ -59,6 +65,7 @@ export const ChallengePanel = ({
         category={category}
         closedTitle={closedTitle}
         fills
+        isNew={isNew}
         isOpen={isOpen}
         minutes={minutes}
         text={text}
@@ -77,16 +84,28 @@ export const ChallengePanel = ({
             title={why}
           />
         ) : null}
-        {easier && entry?.status === 'active' ? (
-          <TextAction
-            onPress={handleSwitch}
-            title={
-              showsEasier
-                ? 'Show the original version'
-                : 'Show an easier version'
-            }
-          />
-        ) : null}
+        <View
+          columnGap={spacing.$24}
+          flexDirection="row"
+          flexWrap="wrap"
+        >
+          {easier && entry?.status === 'active' ? (
+            <TextAction
+              onPress={handleSwitch}
+              title={
+                showsEasier
+                  ? 'Show the original version'
+                  : 'Show an easier version'
+              }
+            />
+          ) : null}
+          {onUndo ? (
+            <TextAction
+              onPress={onUndo}
+              title="Undo the swap"
+            />
+          ) : null}
+        </View>
       </Animated.View>
     </View>
   );

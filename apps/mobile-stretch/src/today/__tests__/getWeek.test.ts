@@ -61,7 +61,7 @@ describe('getWeek', () => {
 });
 
 describe('getMonth', () => {
-  it('starts in the week of the first day, at most five weeks back', () => {
+  it('starts in the week of the first day, at most six weeks back', () => {
     const recent = getMonth([makeEntry('2026-12-16')], today);
     const old = getMonth([makeEntry('2026-06-01')], today);
 
@@ -70,7 +70,15 @@ describe('getMonth', () => {
       '2026-12-21',
       '2026-12-28',
     ]);
-    expect(old).toHaveLength(5);
+    expect(old).toHaveLength(6);
+  });
+
+  it('holds every day of a month that began on a Sunday', () => {
+    const weeks = getMonth([makeEntry('2026-11-29')], '2026-12-28');
+
+    expect(weeks.flat().filter(({ state }) => state === 'done')).toHaveLength(
+      1,
+    );
   });
 });
 

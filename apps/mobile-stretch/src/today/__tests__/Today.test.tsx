@@ -192,10 +192,12 @@ describe('today', () => {
       ).toBeTruthy();
     });
 
-    it('shows the easier version first to someone who prefers it', async () => {
+    it('shows the easier version first to someone who finds the other one hard', async () => {
       await openApp('day14');
       await act(() => {
-        useStretch.getState().actions.setPrefersEasier(true);
+        const { actions, choices } = useStretch.getState();
+
+        actions.setChoices({ ...choices, hard: ['seeing'] });
       });
       await showEasy();
 

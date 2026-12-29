@@ -6,23 +6,32 @@ import { getProgress } from '@/store/journey';
 import { type StretchState } from '@/store/types';
 
 /**
-The challenge that comes tomorrow if nothing changes before then, so what Today
-says about it is true. Ask only once today is done.
+What can come tomorrow if nothing changes before then, so what Today says about it
+is true. It is one challenge, or two of the same kind: the second comes when the
+app is opened while there is enough daylight. Ask only once today is done.
 */
 export const getTomorrow = (
   state: Pick<StretchState, 'choices' | 'entries' | 'journey' | 'seed'>,
   today: string,
   isPlus: boolean,
-): Challenge | undefined => {
+): Challenge[] => {
   const { choices, entries, seed } = state;
   const next = getProgress(state, isPlus).challengeId;
 
-  return next === undefined
-    ? pickDaily({
-        choices,
-        entries: Object.values(entries),
-        seed,
-        today: addDays(today, 1),
-      })
-    : getChallenge(next);
+  if (next !== undefined) {
+    const challenge = getChallenge(next);
+
+    return challenge ? [challenge] : [];
+  }
+
+  const pick = (isLight: boolean): Challenge =>
+    pickDaily({
+      choices,
+      entries: Object.values(entries),
+      isLight,
+      seed,
+      today: addDays(today, 1),
+    });
+
+  return [...new Set([pick(false), pick(true)])];
 };

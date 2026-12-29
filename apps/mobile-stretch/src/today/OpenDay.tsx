@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { getChallenge } from '@/challenges/library';
 import { useAppNavigation } from '@/navigation/routes';
+import { CardNotice } from '@/plus/CardNotice';
 import { getEntryText } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
@@ -9,18 +9,23 @@ import { ActionButton } from '@/ui/ActionButton';
 import { ChangeAnnouncement } from '@/ui/ChangeAnnouncement';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
-import { ChallengePanel } from './ChallengePanel';
+import { useTextSize } from '@/ui/useTextSize';
+import { ErrandCard } from './ErrandCard';
 import { type Moment } from './getMoment';
 import { Greeting } from './Greeting';
 import { Invitation } from './Invitation';
 import { MomentPart } from './MomentPart';
 import { PaymentRow } from './PaymentRow';
-import { SwapActions } from './SwapActions';
+import { SwapAction } from './SwapAction';
+import { SwapOffer } from './SwapOffer';
 import { ThisWeek } from './ThisWeek';
+import { TodayPanel } from './TodayPanel';
 import { TrialNote } from './TrialNote';
 import { useDayLines } from './useDayLines';
 import { useEndingTrial } from './useEndingTrial';
 import { useSwap } from './useSwap';
+import { useWaiting } from './useWaiting';
+import { WaitingRow } from './WaitingRow';
 
 type Properties = {
   readonly day: string;
@@ -43,15 +48,23 @@ export const OpenDay = ({
   time,
 }: Properties) => {
   const navigation = useAppNavigation();
-  const prefersEasier = useStretch((state) => state.prefersEasier);
-  const text = entry && getEntryText(entry, prefersEasier);
+  const { isLarge } = useTextSize();
+  const hard = useStretch(({ choices }) => choices.hard);
+  const text = entry && getEntryText(entry, hard);
   const trial = useEndingTrial(day);
   const id = entry?.id;
   const challenge = entry && getChallenge(entry.challengeId);
   // Someone who just did the first one owes nothing more today.
   const isExtra = moment?.kind === 'first' && moment.entry !== undefined;
+  const waiting = useWaiting(isPlus);
+  const news = waiting?.isNews ? waiting : undefined;
 
-  const lines = useDayLines({ day, entry, hasMoment: moment !== undefined });
+  const lines = useDayLines({
+    day,
+    entry,
+    hasMoment: moment !== undefined,
+    waiting: news,
+  });
   const { handleSwap, handleUndo, left, swappedId } = useSwap({
     day,
     entry,
@@ -69,6 +82,13 @@ export const OpenDay = ({
     navigation.navigate('Reflect', { entryId: id });
   }, [id, navigation]);
 
+  const swap = (
+    <SwapAction
+      left={left}
+      onSwap={handleSwap}
+    />
+  );
+
   return (
     <Page
       footer={
@@ -77,43 +97,44 @@ export const OpenDay = ({
           title="Done it"
         />
       }
-      second={
-        <SwapActions
-          isPlus={isPlus}
-          left={left}
-          onSwap={handleSwap}
-          onUndo={handleUndo}
-        />
-      }
+      second={isLarge ? undefined : swap}
     >
       <Greeting
+        category={challenge?.category}
         day={day}
         lines={lines}
         moment={moment}
       />
       <PaymentRow />
+      <CardNotice />
       {trial ? <TrialNote trial={trial} /> : <Invitation time={time} />}
       {entry && !challenge ? (
         <Notice text="This challenge needs a newer version of Stretch. Update the app to see it." />
       ) : (
-        <Animated.View
-          entering={
-            id !== undefined && id === swappedId
-              ? FadeIn.duration(300)
-              : undefined
-          }
-          key={id === swappedId ? id : 'first'}
-          style={{ flexGrow: 1 }}
-        >
-          <ChallengePanel
-            closedTitle={isExtra ? 'One more, if you like' : undefined}
-            entry={entry}
-            isOpen={isOpen}
-          />
-        </Animated.View>
+        <TodayPanel
+          closedTitle={isExtra ? 'One more, if you like' : undefined}
+          entry={entry}
+          isOpen={isOpen}
+          onUndo={handleUndo}
+          swappedId={swappedId}
+        />
       )}
-      {/* The reveal, a swap, and another version each bring new words. */}
-      <ChangeAnnouncement text={isOpen ? text : undefined} />
+      {/* The reveal and another version bring new words. A swapped one gets the focus. */}
+      <ChangeAnnouncement
+        key={id}
+        text={isOpen ? text : undefined}
+      />
+      {/* At large text it stays with the challenge, in reach of what it changes. */}
+      {isLarge ? swap : null}
+      <SwapOffer
+        isPlus={isPlus}
+        left={left}
+      />
+      {news ? <WaitingRow waiting={news} /> : null}
+      <ErrandCard
+        day={day}
+        mayOffer={!moment && !news && !trial}
+      />
       {moment ? (
         <MomentPart
           day={day}

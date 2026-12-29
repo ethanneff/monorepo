@@ -1,10 +1,12 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
+import { CardNotice } from '@/plus/CardNotice';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { EntryRow } from './EntryRow';
+import { ErrandCard } from './ErrandCard';
 import { getJourneyLine } from './getJourneyLine';
 import { type Moment } from './getMoment';
 import { Invitation } from './Invitation';
@@ -36,18 +38,18 @@ export const DoneDay = ({ day, entry, isPlus, moment, time }: Properties) => {
       title="Today is done"
     >
       <PaymentRow />
+      <CardNotice />
       {trial ? <TrialNote trial={trial} /> : null}
       <Invitation time={time} />
       <TomorrowCard
         day={day}
         isPlus={isPlus}
       />
-      {entry.deletedAt === undefined ? (
-        <View gap={spacing.$4}>
-          <SectionTitle title="Today’s memory" />
-          <EntryRow entry={entry} />
-        </View>
-      ) : null}
+      <View gap={spacing.$4}>
+        <SectionTitle title="Today’s memory" />
+        <EntryRow entry={entry} />
+      </View>
+      <ErrandCard day={day} />
       {moment ? (
         <MomentPart
           day={day}

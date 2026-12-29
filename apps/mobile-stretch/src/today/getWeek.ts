@@ -13,7 +13,8 @@ export type WeekDay = {
   state: 'ahead' | 'before' | 'done' | 'missed' | 'rest' | 'today';
 };
 
-const MOST_WEEKS = 5;
+/** Thirty days can touch this many, when the first is late in its week. */
+const MOST_WEEKS = 6;
 
 const getDays = (entries: Entry[], monday: string, today: string) => {
   const finished = entries.filter(isFinished);
@@ -52,7 +53,7 @@ const getDays = (entries: Entry[], monday: string, today: string) => {
 export const getWeek = (entries: Entry[], today: string): WeekDay[] =>
   getDays(entries, getWeekStart(today), today);
 
-/** The weeks since the first day, at most the last five. */
+/** The weeks since the first day, at most the last six. */
 export const getMonth = (entries: Entry[], today: string): WeekDay[][] => {
   const [first = today] = entries
     .filter(isFinished)

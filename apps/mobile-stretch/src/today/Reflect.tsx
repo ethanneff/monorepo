@@ -25,10 +25,10 @@ const getArrival = (id: string) => {
     draft: findDraft(state, id) ?? {},
     isOpen: canFinish(state, id),
     question:
-      entry?.day === getDay(now())
+      entry?.source === 'errand' || entry?.day === getDay(now())
         ? 'Did today feel longer?'
         : 'Did that day feel longer?',
-    text: entry && getEntryText(entry, state.prefersEasier),
+    text: entry && getEntryText(entry, state.choices.hard),
   };
 };
 

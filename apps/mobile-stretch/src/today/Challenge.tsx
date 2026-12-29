@@ -1,11 +1,11 @@
 import { useCallback } from 'react';
 import { getChallenge } from '@/challenges/library';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
+import { putBack } from '@/plus/putBack';
 import { findEntry, getEntryText } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
 import { ChangeAnnouncement } from '@/ui/ChangeAnnouncement';
-import { confirm } from '@/ui/confirm';
 import { formatDay } from '@/ui/formatDay';
 import { Page } from '@/ui/Page';
 import { Words } from '@/ui/Words';
@@ -17,7 +17,7 @@ export const ChallengeScreen = ({ route }: ScreenProperties<'Challenge'>) => {
   const { entryId } = route.params;
   const navigation = useAppNavigation();
   const entry = useStretch((state) => findEntry(state, entryId));
-  const prefersEasier = useStretch((state) => state.prefersEasier);
+  const hard = useStretch(({ choices }) => choices.hard);
   const challenge = entry && getChallenge(entry.challengeId);
   const isDone = entry?.status === 'done';
 
@@ -31,28 +31,7 @@ export const ChallengeScreen = ({ route }: ScreenProperties<'Challenge'>) => {
   }, [entryId, isDone, navigation]);
 
   const handlePutBack = useCallback(async () => {
-    const putBack = (discardDraft: boolean) =>
-      useStretch.getState().actions.putBack(entryId, { discardDraft });
-    let result = putBack(false);
-
-    if (result === 'hasDraft') {
-      const isSure = await confirm({
-        action: 'Put it back and delete it',
-        detail:
-          'You started saving it. Putting it back deletes what you added.',
-        isDestructive: true,
-        keep: 'Keep this one',
-        title: 'Put this challenge back?',
-      });
-
-      if (!isSure) {
-        return;
-      }
-
-      result = putBack(true);
-    }
-
-    if (result === 'done') {
+    if (await putBack(entryId)) {
       navigation.goBack();
     }
   }, [entryId, navigation]);
@@ -84,7 +63,7 @@ export const ChallengeScreen = ({ route }: ScreenProperties<'Challenge'>) => {
         title={formatDay(entry.day)}
       />
       <ChallengePanel entry={entry} />
-      <ChangeAnnouncement text={getEntryText(entry, prefersEasier)} />
+      <ChangeAnnouncement text={getEntryText(entry, hard)} />
     </Page>
   );
 };

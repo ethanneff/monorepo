@@ -39,6 +39,16 @@ describe('journeys', () => {
     return challengeId;
   };
 
+  /** Does the free days of one, and opens the day after them. */
+  const doFreeDays = () => {
+    store.getState().actions.startJourney('courage', false);
+    finishOn(0, false);
+    finishOn(1, false);
+    finishOn(2, false);
+
+    return openOn(3, false);
+  };
+
   beforeEach(() => {
     jest.useFakeTimers({ now: at(today) });
     phone = makePhone();
@@ -89,19 +99,10 @@ describe('journeys', () => {
   });
 
   describe('one that waited for Stretch+', () => {
-    const wait = () => {
-      store.getState().actions.startJourney('courage', false);
-      finishOn(0, false);
-      finishOn(1, false);
-      finishOn(2, false);
-
-      return openOn(3, false);
-    };
-
     it('goes on at once with its next day', () => {
       expect.assertions(2);
 
-      const { id, source } = wait();
+      const { id, source } = doFreeDays();
 
       expect(source).toBe('daily');
       expect(openOn(3, true)).toMatchObject({
@@ -115,7 +116,7 @@ describe('journeys', () => {
     it('leaves alone what someone began', () => {
       expect.assertions(2);
 
-      const { challengeId, id } = wait();
+      const { challengeId, id } = doFreeDays();
 
       store.getState().actions.saveDraft(id, {});
 

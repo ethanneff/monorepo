@@ -23,7 +23,8 @@ const phone = { store: makePhone().open() };
 const getState = () => phone.store.getState();
 const actions = () => getState().actions;
 const leftOpen = () => getLeftOpen(getState(), Date.now());
-const getPromised = () => getTomorrow(getState(), today, false)?.id;
+const getPromised = () =>
+  getTomorrow(getState(), today, false).map(({ id }) => id);
 
 const getSwaps = (isPlus: boolean) =>
   getSwapsLeft(Object.values(getState().entries), today, isPlus);
@@ -58,14 +59,33 @@ describe('plans', () => {
 
       const promised = getPromised();
 
-      expect(openTomorrow().challengeId).toBe(promised);
+      expect(promised).toContain(openTomorrow().challengeId);
+    });
+
+    it('has the same kind for a light day and a dark one', () => {
+      finishToday();
+
+      const categories = Array.from({ length: 60 }, (_, index) =>
+        getTomorrow(
+          {
+            ...getState(),
+            choices: { ...getState().choices, comfort: 3 },
+            seed: `seed ${index}`,
+          },
+          '2027-06-15',
+          false,
+        ).map(({ category }) => category),
+      );
+
+      expect(categories.some(({ length }) => length > 1)).toBe(true);
+      expect(categories.every((all) => new Set(all).size === 1)).toBe(true);
     });
 
     it('knows the next day of a journey', () => {
       actions().startJourney('noticing', false);
       finishToday();
 
-      expect(getPromised()).toBe('creative-002');
+      expect(getPromised()).toStrictEqual(['creative-002']);
       expect(openTomorrow().challengeId).toBe('creative-002');
     });
 
@@ -79,7 +99,7 @@ describe('plans', () => {
       actions().finish(id, { longer: 4 });
       actions().startJourney('courage', false);
 
-      expect(getPromised()).toBe(first);
+      expect(getPromised()).toStrictEqual([first]);
       expect(openTomorrow().challengeId).toBe(first);
     });
 
@@ -94,8 +114,8 @@ describe('plans', () => {
 
       const promised = getPromised();
 
-      expect(promised).not.toBe(first);
-      expect(openTomorrow().challengeId).toBe(promised);
+      expect(promised).not.toContain(first);
+      expect(promised).toContain(openTomorrow().challengeId);
     });
   });
 

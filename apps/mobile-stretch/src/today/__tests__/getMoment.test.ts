@@ -84,8 +84,18 @@ describe('getMoment', () => {
 
     expect(getMoment(entries, today)).toStrictEqual({
       category: 'mindful',
+      entry: entries[0],
       kind: 'fortnight',
     });
+  });
+
+  it('has a day of their own on day 14, also when none was rated', () => {
+    const noted = daysAgo(4, { id: 'noted', note: 'Cardamom' });
+    const first = daysAgo(12, { id: 'first', longer: 5, note: 'The pier' });
+
+    expect(
+      getMoment([...everyDay(3), noted, first, daysAgo(13)], today),
+    ).toStrictEqual({ category: undefined, entry: noted, kind: 'fortnight' });
   });
 
   it('names no kind of day when that could be chance', () => {
