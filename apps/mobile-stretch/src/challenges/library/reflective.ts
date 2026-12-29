@@ -913,9 +913,9 @@ export const reflective: Challenge[] = [
     cost: 'free',
     exclusions: [],
     id: 'reflective-070',
-    minutes: 7,
-    text: 'Send a friend a voice message that walks them through a place you both knew, room by room.',
-    why: 'You built the place again, and now you can both go in.',
+    minutes: 6,
+    text: 'Tell a friend about a place you both knew that is gone now, and ask what they would save from it.',
+    why: 'Between the two of you, most of it is still standing.',
   },
   {
     category: 'reflective',
