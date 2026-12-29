@@ -109,7 +109,7 @@ describe('journeys', () => {
     const [question] = useQuestions.getState();
 
     expect(question.detail).toBe(
-      '30 Days of Courage keeps its place. You can go back to it, and it goes on with day 2.',
+      '30 Days of Courage keeps its place. Go back to it any time, and day 2 comes next.',
     );
 
     await act(() => {

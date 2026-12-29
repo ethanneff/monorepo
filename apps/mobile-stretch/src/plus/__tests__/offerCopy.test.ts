@@ -59,7 +59,7 @@ describe('the offer from You', () => {
     });
 
     expect(title).toBe('Your social days feel longest');
-    expect(benefits[0].text).toContain('social ones too');
+    expect(benefits[0].text).toBe('Up to three extra social challenges a day');
   });
 
   it('counts what someone kept when no kind is ahead', () => {

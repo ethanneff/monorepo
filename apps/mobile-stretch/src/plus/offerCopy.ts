@@ -116,7 +116,7 @@ const getOwn = (
 /** For someone who did the free days of a journey. */
 const getWaitingCopy = ({ day, title }: WaitingDay): Copy => ({
   benefits: list('journeys', {
-    text: `The rest of ${title}, and both other journeys`,
+    text: `All of ${title}, and two more`,
   }),
   lead: `You’ve done ${day - 1} days of ${title}. ${PART}`,
   title: `Day ${day} is waiting for you`,
@@ -134,7 +134,7 @@ const getPlainCopy = (
   if (longest) {
     return {
       benefits: list('extras', {
-        text: `Up to three extra challenges a day, ${longest} ones too`,
+        text: `Up to three extra ${longest} challenges a day`,
       }),
       lead: `That’s what your own answers say. ${GET}`,
       title: `Your ${longest} days feel longest`,

@@ -20,7 +20,9 @@ type Properties = {
 };
 
 const start = (id: string, isPlus: boolean): void => {
-  useStretch.getState().actions.startJourney(id, isPlus);
+  if (useStretch.getState().actions.startJourney(id, isPlus) !== 'done') {
+    return;
+  }
 
   const { done, when } = getJourneyView(useStretch.getState(), {
     id,

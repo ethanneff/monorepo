@@ -51,7 +51,7 @@ describe('task 4: start a trial, cancel it, and lapse', () => {
     await openTab('Today');
     see('Your free trial has ended', 'You haven’t paid anything');
     see('All 12 of your memories');
-    await tap('It costs too much', 'Answer', 'Carry on with the free plan');
+    await tap('It costs too much', 'Carry on with the free plan');
     see('Done it');
 
     await openApp(phone);

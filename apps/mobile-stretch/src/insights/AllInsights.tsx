@@ -60,7 +60,7 @@ export const AllInsights = ({ insights, today }: Properties) => {
         ))}
       </View>
       {comparisons.length === 0 ? null : (
-        <View gap={spacing.$20}>
+        <View gap={clear.length === 0 ? spacing.$8 : spacing.$20}>
           <SectionTitle title="What else your answers say" />
           {clear.map((comparison) => (
             <ComparisonBars

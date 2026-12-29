@@ -186,7 +186,7 @@ export const getSwitchQuestion = ({
   const kept =
     other.done === 0
       ? `You haven’t done a day of ${other.title} yet, so nothing is lost.`
-      : `${other.title} keeps its place. You can go back to it, and it goes on with day ${other.done + 1}.`;
+      : `${other.title} keeps its place. Go back to it any time, and day ${other.done + 1} comes next.`;
 
   return {
     action: 'Switch',

@@ -115,7 +115,7 @@ describe('paths through the app, with a marker word in every note', () => {
     await fireEvent.press(
       screen.getByRole('radio', { name: 'It costs too much' }),
     );
-    await press('Answer');
+    await press('Carry on with the free plan');
 
     expect(track.mock.calls).toStrictEqual([
       ['lapse_answered', { day_number: 29, reason: 'price' }],

@@ -23,6 +23,7 @@ import { WeekTitle } from './WeekTitle';
 import { WeekWaiting } from './WeekWaiting';
 
 const TITLE = 'Memories';
+const INSIGHTS = 'Which days feel longest to you';
 
 const getKey = (row: Row): string =>
   row.type === 'week' ? row.week : row.entry.id;
@@ -119,12 +120,21 @@ export const MemoriesScreen = () => {
             {waiting === undefined ? null : <WeekWaiting week={waiting} />}
             <View gap={spacing.$8}>
               <SearchLink isPlus={isPlus} />
-              <ListRow
-                detail="Which days feel longest to you"
-                icon={icons.insights}
-                onPress={handleInsights}
-                title="Insights"
-              />
+              {isPlus ? (
+                <ListRow
+                  detail={INSIGHTS}
+                  icon={icons.insights}
+                  onPress={handleInsights}
+                  title="Insights"
+                />
+              ) : (
+                <PlusRow
+                  detail={INSIGHTS}
+                  icon={icons.insights}
+                  onPress={handleInsights}
+                  title="Insights"
+                />
+              )}
             </View>
             {rows.length === 0 ? (
               <Words

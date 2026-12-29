@@ -86,9 +86,7 @@ describe('a tapped reminder', () => {
 
     expect(screen.getByText('What happens next')).toBeTruthy();
 
-    await fireEvent.press(
-      screen.getByRole('button', { name: 'Keep Stretch+' }),
-    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Go back' }));
     await settle();
 
     expect(isTab('You').selected).toBe(true);
