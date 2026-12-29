@@ -1,4 +1,5 @@
 import { getChallenge } from '@/challenges/library';
+import { ERRAND_DAYS } from '@/challenges/pickErrand';
 import { getLocal } from '@/clock';
 import { addDays, getWeekStart } from '@/rules/days';
 import { isFinished } from '@/rules/entries';
@@ -52,14 +53,20 @@ const getExtras = remember((entries: Entries, today: string): Entry[] =>
   ),
 );
 
+/** The last day a challenge can be done on. One for an errand waits longer. */
+const getLastDay = ({ day, source }: Entry): string =>
+  source === 'errand' ? addDays(day, ERRAND_DAYS - 1) : day;
+
 const findOpenDrafts = remember(
   (entries: Entries, drafts: StretchState['drafts'], today: string): Entry[] =>
     Object.values(entries)
       .filter(
-        ({ day, deletedAt, id, status }) =>
-          canFinish({ drafts, entries }, id) &&
-          hasDraft({ drafts }, id) &&
-          (day < today || status === 'swapped' || deletedAt !== undefined),
+        (entry) =>
+          canFinish({ drafts, entries }, entry.id) &&
+          hasDraft({ drafts }, entry.id) &&
+          (getLastDay(entry) < today ||
+            entry.status === 'swapped' ||
+            entry.deletedAt !== undefined),
       )
       .sort(compareNewest),
 );
@@ -155,6 +162,22 @@ export const selectLastSwap = (
     ? last
     : undefined;
 };
+
+/** The challenge someone keeps for their next errand, while its week lasts. */
+export const selectErrand = (
+  { entries }: Pick<StretchState, 'entries'>,
+  today: string,
+): Entry | undefined =>
+  Object.values(entries)
+    .filter(
+      (entry) =>
+        entry.source === 'errand' &&
+        entry.status === 'active' &&
+        entry.deletedAt === undefined &&
+        getLastDay(entry) >= today,
+    )
+    .sort(compareLatest)
+    .at(0);
 
 /** Every extra started today and not put back, in the order they were started. */
 export const selectExtras = (state: StretchState, today: string): Entry[] =>

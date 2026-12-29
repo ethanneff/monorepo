@@ -200,6 +200,20 @@ describe('one phone, more than one person', () => {
       expect(getText()).not.toContain('Bob wrote');
       expect(photos.list()).toHaveLength(1);
       expect(get().actions.countPutAway()).toBe(1);
+      expect(get().actions.countPutAwayDays()).toBe(1);
+    });
+
+    it('counts no days that were deleted, or that can’t be read', () => {
+      const [mine] = Object.keys(get().entries);
+
+      get().actions.removeEntry(mine);
+      get().actions.openAccount('ann');
+
+      expect(get().actions.countPutAwayDays()).toBe(0);
+
+      phone.failing.add('getString');
+
+      expect(get().actions.countPutAwayDays()).toBeUndefined();
     });
 
     it('takes that too when it is asked to', () => {

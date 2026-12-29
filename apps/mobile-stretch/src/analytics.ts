@@ -26,6 +26,7 @@ const words: string extends Word ? never : Record<Word, true> = {
   creative: true,
   curious: true,
   daily: true,
+  errand: true,
   extra: true,
   extras: true,
   feature: true,

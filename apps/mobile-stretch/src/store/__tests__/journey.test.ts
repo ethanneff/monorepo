@@ -88,6 +88,42 @@ describe('journeys', () => {
     expect(openOn(4, true).challengeId).toBe('social-004');
   });
 
+  describe('one that waited for Stretch+', () => {
+    const wait = () => {
+      store.getState().actions.startJourney('courage', false);
+      finishOn(0, false);
+      finishOn(1, false);
+      finishOn(2, false);
+
+      return openOn(3, false);
+    };
+
+    it('goes on at once with its next day', () => {
+      expect.assertions(2);
+
+      const { id, source } = wait();
+
+      expect(source).toBe('daily');
+      expect(openOn(3, true)).toMatchObject({
+        challengeId: 'social-004',
+        id,
+        journeyId: 'courage',
+        source: 'journey',
+      });
+    });
+
+    it('leaves alone what someone began', () => {
+      expect.assertions(2);
+
+      const { challengeId, id } = wait();
+
+      store.getState().actions.saveDraft(id, {});
+
+      expect(openOn(3, true).challengeId).toBe(challengeId);
+      expect(openOn(4, true).challengeId).toBe('social-004');
+    });
+  });
+
   it('replaces today’s untouched challenge', () => {
     expect.assertions(2);
 

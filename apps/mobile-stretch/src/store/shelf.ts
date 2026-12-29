@@ -1,3 +1,4 @@
+import { isFinished } from '@/rules/entries';
 import { attempt } from './attempt';
 import { isTexts } from './checks';
 import { openSaved } from './migrate';
@@ -11,6 +12,8 @@ export type Shelf = {
   clear: () => void;
   /** How many people have something put away. Throws when it can't be known. */
   count: () => number;
+  /** How many finished days all of them have. Throws when it can't be known. */
+  countDays: () => number;
   /** Forgets what was put away for someone. Throws when it can't. */
   drop: (owner: string) => void;
   /** The names of every photo put away. Throws when one can't be known. */
@@ -97,6 +100,10 @@ export const createShelf = (
       list.clearAll();
     },
     count: () => getOwners().length,
+    countDays: () =>
+      getOwners()
+        .flatMap((owner) => Object.values(read(owner)?.entries ?? {}))
+        .filter((entry) => isFinished(entry)).length,
     drop,
     getPhotos: () =>
       getOwners().flatMap((owner) => getPhotoNames(read(owner) ?? {})),

@@ -27,6 +27,11 @@ export const createActions =
       // What can't be read is still there, so it is not called nothing.
       return count.hasFailed ? 1 : count.value;
     },
+    countPutAwayDays: () => {
+      const count = attempt(shelf.countDays);
+
+      return count.hasFailed ? undefined : count.value;
+    },
     removeAll: ({ withPutAway = false } = {}) => {
       const [set, get] = api;
       const { owner } = get();

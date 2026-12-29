@@ -5,12 +5,17 @@ import { now } from '@/clock';
 import { addDays, getDay } from '@/rules/days';
 import { EXTRAS_A_DAY } from '@/rules/limits';
 import { type Entry } from '@/types';
-import { findEntry, getNextTime, hasDraft } from './entries';
+import { findDraft, findEntry, getNextTime, hasDraft } from './entries';
 import { getProgress } from './journey';
 import { makeToday, pickToday, type Start } from './pickToday';
-import { selectExtras, selectToday, selectUndone } from './selectors';
+import {
+  selectErrand,
+  selectExtras,
+  selectToday,
+  selectUndone,
+} from './selectors';
 import { changeSettings } from './settings';
-import { type Creator, type StartActions } from './types';
+import { type Creator, type StartActions, type StretchState } from './types';
 
 const makeEntry = (entry: Start): Entry => ({
   ...entry,
@@ -18,6 +23,31 @@ const makeEntry = (entry: Start): Entry => ({
   status: 'active',
   updatedAt: now(),
 });
+
+/** Puts a journey's day in the place of an open challenge. */
+const goOn = (state: StretchState, { id, updatedAt }: Entry, next?: string) => {
+  Object.assign(state.entries[id], {
+    challengeId: next,
+    easier: undefined,
+    journeyId: state.journey?.id,
+    source: 'journey',
+    updatedAt: getNextTime(updatedAt),
+  });
+};
+
+/** The day of a journey that should be here instead, after it waited. */
+const getWaited = (
+  state: StretchState,
+  { day, id, source, status }: Entry,
+  isPlus: boolean,
+): string | undefined =>
+  source === 'daily' &&
+  status === 'active' &&
+  findDraft(state, id) === undefined &&
+  state.journey &&
+  state.journey.startedOn <= day
+    ? getProgress(state, isPlus).challengeId
+    : undefined;
 
 export const createStartActions: Creator<StartActions> = (set, get) => {
   const add = (entry: Entry): Entry => {
@@ -38,7 +68,17 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
       const entry = selectToday(state, today);
 
       if (entry) {
-        return entry;
+        const waited = getWaited(state, entry, isPlus);
+
+        if (waited === undefined) {
+          return entry;
+        }
+
+        set((draft) => {
+          goOn(draft, entry, waited);
+        });
+
+        return get().entries[entry.id];
       }
 
       const undone = selectUndone(state, today);
@@ -88,7 +128,8 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
       const entry = findEntry(get(), id);
 
       if (
-        entry?.source !== 'extra' ||
+        !entry ||
+        !(entry.source === 'extra' || entry.source === 'errand') ||
         entry.status !== 'active' ||
         entry.deletedAt !== undefined
       ) {
@@ -191,20 +232,27 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
           journey: { id, startedOn: isWaiting ? addDays(today, 1) : today },
         });
 
-        const { challengeId } = getProgress(draft, isPlus);
-
         if (entry && !isWaiting) {
-          Object.assign(draft.entries[entry.id], {
-            challengeId,
-            easier: undefined,
-            journeyId: id,
-            source: 'journey',
-            updatedAt: getNextTime(entry.updatedAt),
-          });
+          goOn(draft, entry, getProgress(draft, isPlus).challengeId);
         }
       });
 
       return 'done';
+    },
+    takeErrand: (challengeId) => {
+      const day = getDay(now());
+      const id = `${get().seed}-errand-${day}`;
+
+      if (
+        !getChallenge(challengeId) ||
+        findEntry(get(), id) ||
+        selectErrand(get(), day)
+      ) {
+        return;
+      }
+
+      // Two phones of one person take the same one.
+      add({ ...makeEntry({ challengeId, day, source: 'errand' }), id });
     },
   };
 };

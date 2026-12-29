@@ -24,7 +24,7 @@ export type Entry = {
   photo?: string;
   /** Its photo is on the phone it was added on. */
   photoElsewhere?: boolean;
-  source: 'daily' | 'extra' | 'first' | 'journey';
+  source: 'daily' | 'errand' | 'extra' | 'first' | 'journey';
   status: 'active' | 'done' | 'swapped';
   /** When it last changed. A pick that nobody used yet counts as before all changes. */
   updatedAt: number;
