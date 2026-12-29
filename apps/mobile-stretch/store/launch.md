@@ -1,0 +1,234 @@
+# Launch checklist
+
+What only Ethan can do before and after Stretch goes to the stores, in order. Each step says where, and what to paste. Rules and laws were read on December 28, 2026.
+
+**Start steps 1 to 5 now.** They wait for other people, and nothing else has to be ready.
+
+| Step                              | Why it takes long                                                            |
+| --------------------------------- | ---------------------------------------------------------------------------- |
+| 2. The lawyer                     | Reads two texts and answers the questions below                              |
+| 3. Apple's Small Business Program | The lower fee starts 15 days after the end of Apple's month that you join in |
+| 5. Google's closed test           | 12 people for 14 days in a row, after a build is up                          |
+
+## Decide
+
+**1. The name and the price**
+
+- [ ] Pick a name: "Stretch", or one from the [listing](./listing.md#name). Have a trademark search done for it. A new name has to come before all later steps.
+- [ ] Say yes to $39.99 a year and $9.99 a month, or pick others. They are set in step 9 only. The app and the pictures name no price, apart from the two review screenshots.
+
+**2. The lawyer**
+
+- [ ] Fill in the last line of `legal/terms.md`: your postal address and phone number, which Apple asks for. Run `node src/legal/generate.ts` in `apps/mobile-stretch`, and commit both files. A store build stops until then, and eneff.com leaves out all Stretch pages.
+- [ ] Send `legal/terms.md` and `legal/privacy.md`, and ask:
+  - Which law applies, and where are disputes settled? Does the limit on responsibility hold?
+  - Is the way we handle [state age laws](./review-notes.md#state-age-laws) enough? Above all: someone who refuses to share an age range can use Stretch, as before. In California, is asking a duty for an app like this one from January 1, 2027?
+  - "What to make easier" stores whether seeing, hearing, moving, or standing is hard for someone, if they sign in. Does a health data law, such as Washington's, ask for more than the privacy policy says?
+  - Does California's privacy law apply to an app this small?
+
+## Accounts
+
+**3. Apple**
+
+- [ ] Join the [Developer Program](https://developer.apple.com/programs/enroll/). As an individual, your own name is shown as the seller.
+- [ ] [App Store Connect](https://appstoreconnect.apple.com) > Business: accept the **Paid Apps** agreement, and add the bank account and tax forms.
+- [ ] [Join the Small Business Program](https://developer.apple.com/app-store/small-business-program/enroll/). **Apple keeps 15% instead of 30% only after this.** List any other developer account you own or control.
+
+**4. Google**
+
+- [ ] Open a [Play Console](https://play.google.com/console/signup) account, and set up a payments profile. Subscriptions cost 15% from the first dollar, with nothing to join.
+
+**5. Google's closed test.** Only for a personal account made after November 13, 2023.
+
+- [ ] Find 12 people with Android phones. In Play Console > Test and release > Testing > Closed testing, add their Google addresses, once step 13 has made a build.
+- [ ] After 14 days in a row with all 12, choose **Apply for production** on the Dashboard.
+
+## Server
+
+The project is `ptmlwnvdwsdwnxlxjhil`, which Legacy and MindLoop use too. Run the commands from the root of the repo. The first one asks you to sign in.
+
+**6. Database and functions**
+
+- [ ] See what would change. It should list only `20261228000000_stretch.sql` and `20261228000001_demo_sign_in.sql`. If it says that remote migrations are missing here, run `npx supabase@latest migration fetch --workdir shared/services` first. If it lists anything else, stop.
+
+  ```sh
+  npx supabase@latest login
+  npx supabase@latest link --workdir shared/services --project-ref ptmlwnvdwsdwnxlxjhil
+  npx supabase@latest db push --linked --workdir shared/services --dry-run
+  ```
+
+- [ ] Do it. Both only add tables and functions, and change nothing that the other apps use.
+
+  ```sh
+  npx supabase@latest db push --linked --workdir shared/services
+  npx supabase@latest functions deploy --workdir shared/services --project-ref ptmlwnvdwsdwnxlxjhil
+  ```
+
+**7. Server secrets.** They delete people at the vendors, and let app reviewers sign in.
+
+- [ ] Get each value, and put them in a file outside the repo, such as `~/stretch-secrets.env`:
+
+  ```sh
+  # Where to write when a vendor did not confirm a deletion.
+  DELETION_EMAIL=
+  # https://us.posthog.com/settings/user-api-keys: New key, for the shared project only, scope person:write only.
+  POSTHOG_DELETION_KEY=
+  # PostHog > Settings > Project: the number.
+  POSTHOG_PROJECT_ID=
+  # RevenueCat > the Stretch project > API keys: a new secret key, V1.
+  STRETCH_REVENUECAT_SECRET=
+  # Google Cloud > Stretch's Firebase project. Turn on "Google Analytics Admin API". Then IAM > Service accounts > Create,
+  # Keys > Add key > JSON. Paste the whole file as one line between single quotes. In Google Analytics > Admin >
+  # Property access management, add the account's email as Editor.
+  GOOGLE_DELETION_ACCOUNT=
+  # Google Analytics > Admin > Property details: the number.
+  STRETCH_ANALYTICS_PROPERTY=
+  # An address that never signed in to one of our apps, and that takes mail. ethan.t.neff+stretch-review@gmail.com works.
+  STRETCH_DEMO_EMAIL=
+  # Six digits you make up. Not 123456.
+  STRETCH_DEMO_CODE=
+  ```
+
+- [ ] Send them, then check that the [list](https://supabase.com/dashboard/project/ptmlwnvdwsdwnxlxjhil/functions/secrets) has all eight, and `RESEND_API_KEY` and `EMAIL_DOMAIN` too:
+
+  ```sh
+  npx supabase@latest secrets set --project-ref ptmlwnvdwsdwnxlxjhil --env-file ~/stretch-secrets.env
+  ```
+
+**8. The sign-in email.** All in the [Supabase dashboard](https://supabase.com/dashboard/project/ptmlwnvdwsdwnxlxjhil).
+
+- [ ] Authentication > Emails > SMTP settings: Resend is set. Without it, a free project may not be able to change the texts below.
+- [ ] Authentication > Emails > Templates: paste this into both **Confirm sign up**, which new people get, and **Magic link**, which everyone else gets. It names no app, because all apps send it.
+
+  Subject:
+
+  ```text
+  Your sign-in code: {{ .Token }}
+  ```
+
+  Body:
+
+  ```html
+  <p>Type this code in the app to sign in:</p>
+  <p style="font-size: 32px; letter-spacing: 6px">
+    <strong>{{ .Token }}</strong>
+  </p>
+  <p>
+    It works for one hour. If you didn't ask for it, you can ignore this email.
+  </p>
+  ```
+
+- [ ] Authentication > Sign In / Providers > Email: the code has **6** digits and lasts **3600** seconds.
+- [ ] Project settings > JWT keys: the current key is asymmetric (ES256 or RS256). Otherwise no function works.
+
+## Products
+
+The values are in the listing, under [Subscriptions](./listing.md#subscriptions).
+
+**9. In the stores**
+
+- [ ] App Store Connect > Apps > **+**: bundle ID `com.ethanneff.mobile.stretch`. Then Monetization > Subscriptions: one group with both plans, each with its price, its review screenshot, and its review notes. Add the 14-day trial to the yearly one as an introductory offer.
+- [ ] The same page: turn on **Billing Grace Period**.
+- [ ] Play Console > Create app, then Monetize with Play > Products > Subscriptions: one subscription, two base plans. Add the trial as an offer on the yearly one, for new customers. Set the age rating of the subscription.
+
+**10. RevenueCat**
+
+- [ ] [RevenueCat](https://app.revenuecat.com) > the Stretch project > Apps: add the App Store app and the Play Store app. Each page asks for that store's key and links to a guide for it. Turn on the server notifications it offers for both.
+- [ ] Product catalog: import the products. Make the entitlement `premium`, and attach all of them. Make one offering, set it as default, with the packages `$rc_annual` and `$rc_monthly`.
+- [ ] Integrations: leave **PostHog** and all others off. The privacy policy promises it.
+
+## Web pages
+
+**11. Put eneff.com/stretch online**
+
+- [ ] Merge the pull request once step 2 is done. Vercel's build log must not say "this build leaves out eneff.com/stretch".
+- [ ] Let the stores read the four pages. [Vercel](https://vercel.com/dashboard) > the eneff.com project > Firewall > **⋯** > Configure > Add New > Rule:
+
+  | Field | Value                                 |
+  | ----- | ------------------------------------- |
+  | Name  | Stretch pages for the app stores      |
+  | If    | Request Path, Starts with, `/stretch` |
+  | Then  | Bypass                                |
+
+  Save Rule, Review Changes, Publish. The bot check stays on for the rest of the site.
+
+- [ ] Check it. Each line must say 200:
+
+  ```sh
+  for page in "" /privacy /terms /delete-account; do curl -s -o /dev/null -w "%{http_code} $page\n" "https://eneff.com/stretch$page"; done
+  ```
+
+## Vendors
+
+**12. Settings and agreements**
+
+- [ ] Set what ["True only if"](./privacy-labels.md#true-only-if) lists, or the privacy answers are wrong.
+- [ ] Accept a data processing agreement with Supabase, Resend, Google, PostHog, Sentry, and RevenueCat.
+
+## The build
+
+**13. Make it**
+
+- [ ] Fill in `apps/mobile-stretch/.env.local`, with `EXPO_PUBLIC_ENVIRONMENT=production` and RevenueCat's two public keys from its API keys page. Then follow [For the stores](../README.MD#for-the-stores).
+- [ ] In Xcode > Signing & Capabilities, pick your team. **Declared Age Range** must be in the list. Add **In-App Purchase**.
+- [ ] Upload to TestFlight, and to the closed test of step 5.
+
+**14. Try it on real phones,** which no simulator can stand in for
+
+- [ ] Buy, cancel, and restore, with a sandbox account on iPhone and a [license tester](https://support.google.com/googleplay/android-developer/answer/6062777) on Android. On Android, switch to another app while Google's sheet is open, come back, and finish.
+- [ ] Sign in with a new address, and with one that signed in before. Both get a code.
+- [ ] iPhone: Settings > Developer > Sandbox Apple Account > Manage > Age Assurance, pick **16 to 17**. Stretch must say "Stretch is for adults". Pick **18+**, tap **Check again**, and it opens.
+- [ ] Delete an account that said yes to statistics. No email about it may arrive at `DELETION_EMAIL`.
+- [ ] Open it once on an iPad.
+
+## The store pages
+
+**15. Fill in the forms.** All answers are written down.
+
+- [ ] Texts, category, web addresses, age rating, and other questions: [listing](./listing.md).
+- [ ] Pictures: `store/pictures`, in the order of [the table](./listing.md#the-pictures).
+- [ ] App Privacy at Apple, Data safety at Google: [privacy labels](./privacy-labels.md).
+- [ ] Availability: **United States only,** at both. That keeps your address and phone number off the store page, which the EU asks for, and takes European law off the lawyer's list.
+
+**16. The demo account.** Do this right before each time you send the app for review, so its last day is yesterday.
+
+- [ ] Get the secret key at [API keys](https://supabase.com/dashboard/project/ptmlwnvdwsdwnxlxjhil/settings/api-keys). Then, in `apps/mobile-stretch`:
+
+  ```sh
+  read -rs "SUPABASE_SECRET_KEY?Secret key: " && export SUPABASE_SECRET_KEY
+  node --no-warnings --env-file=.env.local --env-file="$HOME/stretch-secrets.env" scripts/demo-account.ts
+  ```
+
+  It makes the account, or empties it and fills it again: 60 made-up memories, and Stretch+ for a year.
+
+- [ ] Sign in with it on a phone, with the address and code of step 7. If it says to wait, wait a minute.
+- [ ] Paste the [notes for reviewers](./review-notes.md#notes-to-paste), with the address and code filled in. At Apple: App Review Information, with **Sign-in required** on. At Google: Monitor and improve > Policy and programs > App content > Sign-in details > Add new instructions. Say under "Any other instructions" that the code never changes.
+
+**17. Send it**
+
+- [ ] Apple: add both subscriptions to the version before **Add for Review**. The first ones must go with a version.
+- [ ] Choose to release by hand at both stores, so they start on the same day.
+
+## After launch
+
+**18. On the day**
+
+- [ ] In `apps/web-eneff-com/src/utils/stretch.ts`, fill in `stores` and merge. eneff.com/stretch then says "Get it" instead of "Coming to". Every shared week leads there.
+
+  ```ts
+  const stores: { apple?: string; google?: string } = {
+    apple:
+      'https://apps.apple.com/us/app/id<the number in App Store Connect, App Information>',
+    google:
+      'https://play.google.com/store/apps/details?id=com.ethanneff.mobile.stretch',
+  };
+  ```
+
+- [ ] Move `~/stretch-secrets.env` into your password manager. The next review needs it again.
+
+**19. From then on**
+
+- [ ] Answer [deletion requests by email](../../../shared/services/README.md#deleting-someone-at-the-vendors) within 30 days. The page and the policy promise it.
+- [ ] Leave the demo account on while Stretch is in the stores, because Google can review at any time. If its code gets around, change `STRETCH_DEMO_CODE` as in step 7, and in both stores' forms.
+- [ ] Before a change to what Stretch collects, sells, or does: tell Apple and Google first. [Texas asks for it](./review-notes.md#state-age-laws).
+- [ ] Look at the age laws again before **May 6, 2027** (Utah) and **July 1, 2027** (Louisiana, and California for older installs).

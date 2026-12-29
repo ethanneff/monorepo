@@ -4,24 +4,24 @@ One small new thing to do each day, and a place to remember it. An Expo app for 
 
 - What it should do: [design, Part 1](../../docs/superpowers/specs/2026-12-27-stretch-loop-design.md)
 - Where the idea came from: [the first brief](./docs/brief.md). Where they differ, the design wins.
-- For the stores: [listing](./store/listing.md), [privacy labels](./store/privacy-labels.md), [review notes](./store/review-notes.md)
+- For the stores: [launch checklist](./store/launch.md), [listing](./store/listing.md), [privacy labels](./store/privacy-labels.md), [review notes](./store/review-notes.md)
 
 ## Set up once
 
 You need a Mac with Node 24, pnpm 10, Xcode and its command line tools, CocoaPods, and, for Android, Android Studio with a virtual phone and Java 17.
 
-1. From the root of the repo:
+From the root of the repo:
 
-   ```sh
-   nvm use 24
-   pnpm install
-   cd apps/mobile-stretch
-   cp .env.example .env.local
-   ```
+```sh
+nvm use 24
+pnpm install
+cd apps/mobile-stretch
+cp .env.example .env.local
+```
 
-2. Download two files from the Stretch project in the [Firebase console](https://console.firebase.google.com) and put them in this folder: `GoogleService-Info.plist` for iPhone and `google-services.json` for Android. Git ignores both, and native builds fail without them.
+That is enough to run the app. Every service without a key is off, buying uses a made-up store, and Firebase gets made-up files from `plugins/firebase`, which reach nobody. To turn on accounts, statistics, or real purchases, fill in `.env.local`. Its comments say what each key is for. **Those values end up inside the app, so never put a secret there.**
 
-That is enough to run the app. Every service without a key is off, and buying uses a made-up store. To turn on accounts, statistics, or real purchases, fill in `.env.local`. Its comments say what each key is for. **Those values end up inside the app, so never put a secret there.**
+**Only for crash reports, statistics, and production builds:** ask Ethan for access to the Stretch project in the [Firebase console](https://console.firebase.google.com). Put its `GoogleService-Info.plist` and `google-services.json` in this folder. Git ignores both. Then run `pnpm build:mobile`.
 
 ## Run it
 
@@ -31,7 +31,7 @@ pnpm dev:ios       # or: pnpm dev:android
 
 This makes the native project, builds the app, installs it on the phone you pick, and starts Metro. The first build takes a few minutes. After that, `pnpm dev` starts Metro alone, and changes to TypeScript appear in the app as you save.
 
-Build again only when a native package, `app.json`, `firebase.json`, or a picture in `src/assets/images` changes. `ios/` and `android/` are made from those files and ignored by Git, so never edit them by hand. To start them over, run `pnpm build:mobile`.
+Build again only when a native package, `app.json`, `firebase.json`, `plugins`, `modules`, or a picture in `src/assets/images` changes. `ios/` and `android/` are made from those files and ignored by Git, so never edit them by hand. To start them over, run `pnpm build:mobile`.
 
 **Usage statistics are off until someone says yes,** which the app asks on the first challenge's reward. Until then `track` keeps events in memory. Error reports are always on and never hold what someone wrote.
 
@@ -52,7 +52,7 @@ xcrun simctl openurl booted 'stretch://test/day14?store=trial'    # with a trial
 xcrun simctl openurl booted 'stretch://test/new?open=Comfort'     # one step of the first visit
 ```
 
-On Android: `adb shell am start -a android.intent.action.VIEW -d 'stretch://test'`. All names are in `src/testing/links.ts`. Production builds have none of this, and `pnpm check:bundle` proves it.
+On Android: `adb shell am start -a android.intent.action.VIEW -d 'stretch://test'`. All names are in `src/testing/links.ts`. Production builds have none of this, and `pnpm check:bundle` proves it. GitHub runs it for every change to the app.
 
 ## Test it
 
@@ -60,7 +60,7 @@ On Android: `adb shell am start -a android.intent.action.VIEW -d 'stretch://test
 pnpm test                       # all tests
 pnpm exec jest src/today        # one folder
 CI=true pnpm lint               # types and lint, without fixing
-pnpm check:bundle               # no test tools in a production build, and Hermes accepts it
+pnpm check:bundle               # no test tools in a production build, and Hermes accepts it. Takes a minute
 ```
 
 ## Find your way around
@@ -75,13 +75,15 @@ pnpm check:bundle               # no test tools in a production build, and Herme
 | `src/navigation`                                                                   | Which screen opens which                                                                  |
 | `src/services.ts`                                                                  | The only file that names a vendor. See [shared services](../../shared/services/README.md) |
 | `src/data`                                                                         | Saving to an account                                                                      |
+| `src/age`, `modules/age-check`                                                     | The [age check](./store/review-notes.md#state-age-laws), where the law asks for one       |
+| `scripts/demo-account.ts`                                                          | Fills the account that app reviewers sign in with                                         |
 | `src/testing`                                                                      | Test links and the made-up store                                                          |
 
 Only `src/clock.ts` reads the real time, so tests and the test menu can move it.
 
 ## Build a release
 
-Release builds need `EXPO_PUBLIC_ENVIRONMENT`. `staging` keeps the test links and allows missing keys. `production` stops if a key is missing, or if `legal/terms.md` or `legal/privacy.md` has a `[TO FILL IN]` blank.
+Release builds need `EXPO_PUBLIC_ENVIRONMENT`. `staging` keeps the test links and allows missing keys. `production` stops if a key or a Firebase file is missing, or if `legal/terms.md` or `legal/privacy.md` has a `[TO FILL IN]` blank.
 
 **To try one on a simulator:**
 
@@ -101,7 +103,27 @@ cd ../android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a 
 
 RevenueCat's test key crashes release builds on purpose, so those two keys stay empty. The last part of the Android command keeps a test build from sending its code map to Firebase.
 
-**For the stores**, set `EXPO_PUBLIC_ENVIRONMENT=production`, fill in every key, sign with the store's certificates, and archive in Xcode or run `./gradlew bundleRelease`. That has not been done yet. [Review notes](./store/review-notes.md) list what is missing.
+### For the stores
+
+Fill in every key in `.env.local`, with `EXPO_PUBLIC_ENVIRONMENT=production`, and run `pnpm build:mobile`.
+
+- **iPhone:** open `ios/Stretch.xcworkspace` in Xcode. Choose your team, then Product > Archive, then Distribute App.
+- **Android:** make an upload key once, and keep the file and its password safe. Google asks for the same key for every update.
+
+  ```sh
+  keytool -genkeypair -keystore ~/stretch-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+  ```
+
+  Then build. The file is `app/build/outputs/bundle/release/app-release.aab`.
+
+  ```sh
+  read -rs "PASSWORD?Password of the key: "
+  cd android && ./gradlew bundleRelease -Pandroid.injected.signing.store.file="$HOME/stretch-upload.jks" \
+    -Pandroid.injected.signing.store.password="$PASSWORD" -Pandroid.injected.signing.key.password="$PASSWORD" \
+    -Pandroid.injected.signing.key.alias=upload
+  ```
+
+This has not been done yet. The [launch checklist](./store/launch.md) has it in its place among everything else.
 
 After a native change, run `pnpm exec hot-updater fingerprint create` and commit `fingerprint.json`. It stops an over-the-air update from reaching an app it doesn't fit.
 

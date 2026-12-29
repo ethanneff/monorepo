@@ -27,6 +27,8 @@ const phones = {
 const phone = phones[store];
 const [command, ...targets] = control.split(' ');
 const folder = path.join(import.meta.dirname, 'screens', store);
+/** What Apple's reviewers see beside each subscription. Nobody else does. */
+const offers = path.join(import.meta.dirname, 'subscriptions');
 
 const run = (...values: string[]): string =>
   execFileSync(command, [...targets, ...values], {
@@ -51,7 +53,7 @@ const pressButton = (label: string): void => {
   run('press', target, '--settle');
 };
 
-const picture = (name: string): void => {
+const picture = (name: string, place = folder): void => {
   // Something may still be opening.
   rest(1500);
   const shot = path.join(tmpdir(), 'stretch-screen.png');
@@ -61,7 +63,7 @@ const picture = (name: string): void => {
     ...'-s format jpeg -s formatOptions 95'.split(' '),
     shot,
     '--out',
-    path.join(folder, `${name}.jpg`),
+    path.join(place, `${name}.jpg`),
   ]);
   process.stdout.write(`${store}: ${name}\n`);
 };
@@ -111,6 +113,14 @@ const screens: Record<string, () => void> = {
     picture('journeys');
     run('settings', 'appearance', 'light');
   },
+  ...(store === 'apple' && {
+    subscriptions: () => {
+      open('day1?open=Offer');
+      picture('yearly', offers);
+      run('find', 'Monthly', 'click', '--first');
+      picture('monthly', offers);
+    },
+  }),
   week: () => {
     open('day14?open=Recap');
     pressButton('Change my answer');
@@ -120,7 +130,10 @@ const screens: Record<string, () => void> = {
   },
 };
 
-mkdirSync(folder, { recursive: true });
+for (const place of [folder, offers]) {
+  mkdirSync(place, { recursive: true });
+}
+
 run('open', APP, '--relaunch', '--no-snapshot');
 run('settings', 'appearance', 'light');
 

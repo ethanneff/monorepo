@@ -71,7 +71,7 @@ The same for both stores. Apple advises against prices in the text, because they
 ```text
 Do weeks blur together? Stretch gives you one small challenge a day, so today has something new in it.
 
-Draw your front door from memory. Let a coin make your next five small choices. Ask a stranger whether a hot dog is a sandwich. Doing one never takes more than 15 minutes, and you choose how bold they are.
+Draw your front door from memory. Let a coin make your next five small choices. Ask a stranger whether a hot dog is a sandwich. Doing one takes 15 minutes at most, and you choose how bold they are. A few send you somewhere first. You can leave those out.
 
 How it works
 - See today's challenge. Not for you? Swap it.
@@ -111,7 +111,7 @@ Privacy policy: https://eneff.com/stretch/privacy
 
 ## Web addresses
 
-The pages are in `apps/web-eneff-com`, and go online when they are merged. Open each one before sending the listing.
+The pages are in `apps/web-eneff-com`.
 
 | Asked for as                                            | Address                                    |
 | ------------------------------------------------------- | ------------------------------------------ |
@@ -158,6 +158,8 @@ After a change to a screen in the table. You need a Mac with Chrome, Node 24, an
    node store/pictures/shoot.ts google "<device command>"
    ```
 
+   The one for Apple also takes the two review screenshots of the subscriptions. Only those: add `subscriptions`.
+
 4. Make the pictures, which takes 10 seconds. The words and colors are at the top of `make.ts`.
 
    ```sh
@@ -185,8 +187,11 @@ One group, so nobody can pay twice. Prices are from the design and are set in th
 - **Group display name:** Stretch+
 - **Google benefits (four, 40 characters each):** "Three swaps and three extras a day", "Every 30-day journey", "All your memories, with search", "Insights by category and over time"
 - **RevenueCat:** entitlement `premium`, one current offering with the packages `$rc_annual` and `$rc_monthly`.
-- Turn on the billing grace period in both stores. The app keeps Stretch+ on during it.
-- Leave Family Sharing off. It can't be turned off again, and it lowers what a family pays.
+- **Billing grace period:** 16 days for all renewals at Apple. Leave Google's grace period and account hold as they are. The app keeps Stretch+ on during it, and says that the payment failed.
+- **Family Sharing:** off. It can't be turned off again, and it lowers what a family pays.
+- **Age rating of each subscription (Google):** 18 and over. Texas wants one for everything an app sells, not only for the app.
+- **App Review screenshot (Apple):** [yearly.jpg](./pictures/subscriptions/yearly.jpg) and [monthly.jpg](./pictures/subscriptions/monthly.jpg). Apple takes any size it takes for the listing, and nobody else sees it.
+- **Review notes (Apple), for both:** "Opens the paid features of Stretch. To see the offer: You tab, scroll down to Stretch+, Your plan."
 
 ## Age rating
 
@@ -196,7 +201,8 @@ The terms require 18, so both stores must say so.
 
 | Question                                                         | Answer | Why                                                                                   |
 | ---------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------- |
-| Parental controls, age assurance                                 | No     | The app has neither                                                                   |
+| Parental controls                                                | No     | The app has none                                                                      |
+| Age assurance                                                    | Yes    | It asks Apple for the age range where the law requires that. Apple counts this API    |
 | Unrestricted web access                                          | No     | It has no browser                                                                     |
 | User-generated content, social media, messaging, shared location | No     | Nobody sees what someone else wrote. Sharing goes through the phone's own share sheet |
 | Advertising                                                      | No     |                                                                                       |
@@ -212,7 +218,7 @@ The terms require 18, so both stores must say so.
 ## Other store questions
 
 - **Encryption (Apple):** only standard encryption, so none to declare. `app.json` already says so.
-- **Health apps (Google):** "My app doesn't provide any health features". Every app must answer. Challenges ask people to notice and try things. None guide stress, sleep, or meditation, and the app reads no health data. "Mindful" is one of five kinds of challenge, and Google lists mindfulness apps under stress management, so this is a judgment for Ethan. The description carries Google's medical wording either way.
+- **Health apps (Google):** "My app doesn't provide any health features". Every app must answer. Challenges ask people to notice and try things. None guide stress, sleep, or meditation, and the app reads no health data. "Mindful" is one of five kinds of challenge, and Google lists mindfulness apps under stress management, so this is a judgment. The description carries Google's medical wording either way.
 - **Ads (Google):** no ads. **Advertising ID:** not used. The app blocks the permission.
 - **Data safety and privacy labels:** see [privacy-labels.md](./privacy-labels.md).
 - **Copyright:** 2026 Ethan Neff.

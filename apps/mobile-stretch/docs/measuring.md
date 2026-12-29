@@ -4,7 +4,7 @@ How to see where people stop, and what they are worth. PostHog has what people d
 
 ## Keep RevenueCat and PostHog apart
 
-RevenueCat offers to send its events to PostHog. **Leave that off**, and PostHog's [RevenueCat source](https://posthog.com/docs/data-pipelines/sources/revenuecat) too. Both send the purchases of everyone, with [no way to leave out people who said no](https://www.revenuecat.com/docs/integrations/third-party-integrations/posthog), and the [privacy policy](../legal/privacy.md) promises them that PostHog hears nothing.
+RevenueCat offers to send its events to PostHog. **That stays off**, and PostHog's [RevenueCat source](https://posthog.com/docs/data-pipelines/sources/revenuecat) too. Both send the purchases of everyone, with [no way to leave out people who said no](https://www.revenuecat.com/docs/integrations/third-party-integrations/posthog), and the [privacy policy](../legal/privacy.md) promises them that PostHog hears nothing.
 
 So a funnel in PostHog ends when the store says yes. For what comes after, such as the first payment and renewals, read RevenueCat's charts.
 

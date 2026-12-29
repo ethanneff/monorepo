@@ -70,7 +70,7 @@ Use `apps/mobile-stretch` as the example.
 
 1. **Install.** Add `@shared/services` and only the SDKs the app uses to its `dependencies`. Expo builds in every native SDK the app depends on, so never move SDKs out of `devDependencies` in this package.
 2. **Copy the setup files:**
-   - `app.config.ts`, `metro.config.js`, `tsconfig.json`, `.env.example`
+   - `app.config.ts`, `plugins`, `metro.config.js`, `tsconfig.json`, `.env.example`
    - `src/config.ts`, `src/services.ts`, `src/services.types.ts`, `src/services.web.ts`, `src/data/client.ts`
    - `src/testing/Services.tsx`
    - `src/__tests__/appConfig.test.ts`
@@ -79,7 +79,7 @@ Use `apps/mobile-stretch` as the example.
 5. **Create the vendor projects.** Each app gets its own Firebase, Sentry and RevenueCat projects. Every app uses the same Supabase, PostHog, Hot Updater and Resend. Name a project `eneff-<app>` when one app owns it, and `eneff-apps` when they share it. Save `google-services.json` and `GoogleService-Info.plist` in the app folder. Native builds fail without them. Git ignores both, so download them again from Firebase on a new computer.
 6. **Fill in `.env.local`** from `.env.example`. Copy the PostHog, Supabase and Hot Updater values from another app. These values ship inside the app, so use public keys only.
 7. **Set up Hot Updater.** The server is already running, so don't run `init` again. Remove `expo-updates`, then copy `hot-updater.config.ts` and `.env.hotupdater` from Stretch. That second file holds a secret key with full database access, so never commit it. Run `pnpm exec hot-updater fingerprint create` whenever native code changes, and publish with `--channel <app>-production`.
-8. **Set up purchases.** Until the app is in a store, use RevenueCat's Test Store key for both platforms. It works only in debug builds and crashes release builds on purpose, so leave both keys empty to test a release build. Add the In-App Purchase capability in Xcode. On Android, RevenueCat recommends the `singleTop` launch mode, because the default can cancel a purchase while someone verifies a payment in another app.
+8. **Set up purchases.** Until the app is in a store, use RevenueCat's Test Store key for both platforms. It works only in debug builds and crashes release builds on purpose, so leave both keys empty to test a release build. Add the In-App Purchase capability in Xcode. On Android, add the plugin `withSingleTop` as Stretch does, because Expo's own launch mode cancels a purchase while someone approves it in their bank's app.
 9. **Check it on a phone** or a simulator with a release build and the app's "Check services" button. Push needs a real iPhone, because Firebase skips it on the simulator. The button is hidden when `EXPO_PUBLIC_ENVIRONMENT` is `production`.
 
 ## The shared backend
@@ -89,8 +89,8 @@ This is already set up. All three apps use the same project, which fits Supabase
 Run these from the repo root:
 
 - **Migrations:** `supabase link --workdir shared/services --project-ref <project>`, then `supabase db push --linked --workdir shared/services`. Hot Updater adds its own migrations to the same project. If the push says remote migrations are missing here, run `supabase migration fetch --workdir shared/services` first.
-- **Functions:** `supabase functions deploy --workdir shared/services --project-ref <project>`. Set the `RESEND_API_KEY` and `EMAIL_DOMAIN` secrets. Each app sends from `<app>@<EMAIL_DOMAIN>`. Stretch also needs the [secrets for deletion](#deleting-someone-at-the-vendors).
-- **Sign-in email:** set Resend as the SMTP provider, and show `{{ .Token }}`. Every app sends this same email, so don't name one app in it.
+- **Functions:** `supabase functions deploy --workdir shared/services --project-ref <project>`. Set the `RESEND_API_KEY` and `EMAIL_DOMAIN` secrets. Each app sends from `<app>@<EMAIL_DOMAIN>`. Stretch also has secrets for [deletion](#deleting-someone-at-the-vendors) and for [app reviewers](#let-app-reviewers-sign-in).
+- **Sign-in email:** set Resend as the SMTP provider, and show `{{ .Token }}` in both "Confirm sign up" and "Magic link". Every app sends this same email, so don't name one app in it. Its text is in Stretch's [launch checklist](../../apps/mobile-stretch/store/launch.md#server).
 - **JWT signing keys:** use asymmetric keys, or the functions reject every user.
 
 In PostHog, filter by the `App namespace` property to see one app.
@@ -128,16 +128,15 @@ create policy "own rows" on public.stretch_challenges to authenticated
 
 After `delete-account` removes someone's data here, it asks Google Analytics, PostHog, and RevenueCat to delete the person too. It answers the phone first, so a vendor that fails never stops a deletion. It tries each vendor three times, then emails the owner what to delete by hand.
 
-An app opts in through `askingApps` in `supabase/functions/delete-account/vendors.ts`. Only Stretch does. Set these with `supabase secrets set --project-ref <project> NAME=value`:
+An app opts in through `askingApps` in `supabase/functions/delete-account/vendors.ts`. Only Stretch does. Its [launch checklist](../../apps/mobile-stretch/store/launch.md#server) says where to get each secret and how to set it.
 
-| Secret                       | What it is                                                                                                                                                      |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DELETION_EMAIL`             | Where to write when a vendor didn't confirm a deletion                                                                                                          |
-| `POSTHOG_DELETION_KEY`       | A [personal API key](https://us.posthog.com/settings/user-api-keys) for the shared project only, with the scope `person:write` only                             |
-| `POSTHOG_PROJECT_ID`         | The number under Settings > Project                                                                                                                             |
-| `STRETCH_REVENUECAT_SECRET`  | A secret API key (V1) of the Stretch project in RevenueCat                                                                                                      |
-| `GOOGLE_DELETION_ACCOUNT`    | The whole JSON key of a Google service account. Turn on the Google Analytics Admin API in its project, and make the account an Editor of the Analytics property |
-| `STRETCH_ANALYTICS_PROPERTY` | The number of Stretch's Google Analytics property, under Admin > Property details                                                                               |
+| Secret                       | What it is for                                         |
+| ---------------------------- | ------------------------------------------------------ |
+| `DELETION_EMAIL`             | Where to write when a vendor didn't confirm a deletion |
+| `POSTHOG_DELETION_KEY`       | PostHog, together with `POSTHOG_PROJECT_ID`            |
+| `STRETCH_REVENUECAT_SECRET`  | RevenueCat                                             |
+| `GOOGLE_DELETION_ACCOUNT`    | Google Analytics, for all apps that ask it             |
+| `STRETCH_ANALYTICS_PROPERTY` | Which Google Analytics property is Stretch's           |
 
 - All apps share one PostHog project, so deleting an account in Stretch also deletes what PostHog counted for that person in the other apps.
 - Someone who still pays gets a new, empty record in RevenueCat the next time the store reports a payment.
@@ -150,6 +149,17 @@ An app opts in through `askingApps` in `supabase/functions/delete-account/vendor
 3. Delete the row in `app_access` with that `user_id` and the app `stretch`. That deletes everything Stretch stored. If the person has no other row there, delete the user too.
 4. Delete the same ID in Google Analytics, PostHog, and RevenueCat.
 5. Write back that it's done.
+
+### Let app reviewers sign in
+
+Apple and Google need an account that opens without a code by email. The function `demo-sign-in` gives one address per app a code that stays the same:
+
+- It is off unless `<APP>_DEMO_EMAIL` and `<APP>_DEMO_CODE` (six digits) are set.
+- It opens only an account that the server marked with `is_demo`, so a wrong address in the secret opens nobody's real account.
+- It allows 20 tries an hour, counted in `demo_tries`. Every refusal looks like a wrong code.
+- The app needs nothing for it. `auth.verifyCode()` asks the function when a code is refused.
+
+Fill the account with made-up data only. Stretch does it with `scripts/demo-account.ts`.
 
 ## Replace a vendor
 
