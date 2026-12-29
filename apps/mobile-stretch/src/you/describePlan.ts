@@ -21,6 +21,8 @@ const formatDate = (time: number, now: number): string => {
   });
 };
 
+const FAILED = 'Your last payment didn’t go through';
+
 const UNKNOWN = 'We can’t check right now';
 
 /** Stretch+ in a few words. A plan that is not active is free, whatever its dates. */
@@ -29,10 +31,15 @@ export const describePlan = ({ now, price, subscription }: Input): string => {
     return UNKNOWN;
   }
 
-  const { endsAt, isActive, isTrial, willRenew } = subscription;
+  const { endsAt, isActive, isRefunded, isTrial, paymentFailed, willRenew } =
+    subscription;
+
+  if (paymentFailed) {
+    return `${isActive ? 'On for now' : 'Free'}. ${FAILED}`;
+  }
 
   if (!isActive) {
-    return 'Free';
+    return isRefunded ? 'Free. Your last payment was refunded' : 'Free';
   }
 
   if (endsAt === undefined) {

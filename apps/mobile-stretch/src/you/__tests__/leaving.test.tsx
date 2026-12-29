@@ -206,6 +206,18 @@ describe('leaving', () => {
     expect(screen.queryByText(/about two months/u)).toBeNull();
   });
 
+  it('says how long the sign-in emails stay, only with an account', async () => {
+    await show(<DeleteAccountScreen />);
+
+    expect(screen.getByText(/^Resend keeps the sign-in emails/u)).toBeTruthy();
+
+    await cleanup();
+    get().actions.removeAll();
+    await show(<DeleteAccountScreen />);
+
+    expect(screen.queryByText(/Resend/u)).toBeNull();
+  });
+
   it('hands over the export, and says when it fails', async () => {
     await show(<ExportScreen />);
     await press('Export my days');

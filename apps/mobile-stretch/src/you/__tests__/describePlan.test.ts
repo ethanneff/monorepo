@@ -42,6 +42,22 @@ describe('describePlan', () => {
     expect(say({ endsAt: at('2026-12-31') })).toBe('Renews on December 31');
   });
 
+  it('says that a payment failed, while it is on and when it is off', () => {
+    // During the store's extra days the end has already passed.
+    expect(say({ endsAt: at('2026-12-27'), paymentFailed: true })).toBe(
+      'On for now. Your last payment didn’t go through',
+    );
+    expect(say({ isActive: false, paymentFailed: true })).toBe(
+      'Free. Your last payment didn’t go through',
+    );
+  });
+
+  it('says that a plan was refunded', () => {
+    expect(say({ isActive: false, isRefunded: true })).toBe(
+      'Free. Your last payment was refunded',
+    );
+  });
+
   it('does not guess', () => {
     const unknown = 'We can’t check right now';
 

@@ -6,7 +6,7 @@ import { useAppNavigation } from '@/navigation/routes';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { TextAction } from '@/ui/TextAction';
 import { Words } from '@/ui/Words';
-import { describeRecords, NAMELESS, VENDORS } from './deletionText';
+import { describeRecords, EMAILS, NAMELESS, VENDORS } from './deletionText';
 
 /** What deleting does not reach at once, as the privacy policy says it. */
 export const WhatStays = ({ hasAccount }: { readonly hasAccount: boolean }) => {
@@ -29,6 +29,7 @@ export const WhatStays = ({ hasAccount }: { readonly hasAccount: boolean }) => {
           />
         ))}
       </View>
+      {hasAccount ? <Words title={EMAILS} /> : null}
       <Words title={describeRecords(hasAccount)} />
       <TextAction
         onPress={handlePolicy}

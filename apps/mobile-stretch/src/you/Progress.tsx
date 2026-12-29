@@ -69,7 +69,7 @@ export const Progress = () => {
           value={current}
         />
         <Stat
-          label="longest run"
+          label="most in a row"
           value={longest}
         />
         <Stat
@@ -96,7 +96,7 @@ export const Progress = () => {
               icon={icon}
               key={category}
               label={title}
-              length={own.progress * 5}
+              share={own.progress}
               value={count(points[category], 'point')}
             />
           );

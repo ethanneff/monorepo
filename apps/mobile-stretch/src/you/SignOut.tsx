@@ -13,7 +13,9 @@ import { ActionButton } from '@/ui/ActionButton';
 import { Notice } from '@/ui/Notice';
 import { OptionTile } from '@/ui/OptionTile';
 import { Page } from '@/ui/Page';
+import { describePutAway } from './deletionText';
 import { explain } from './signInText';
+import { usePutAway } from './usePutAway';
 
 const TITLE = 'What about the days on this phone?';
 
@@ -24,6 +26,7 @@ export const SignOutScreen = () => {
   const hasPhotos = useStretch(({ entries }) =>
     Object.values(entries).some(({ photo }) => photo),
   );
+  const putAway = usePutAway();
   const [choice, setChoice] = useState<'keep' | 'remove'>('keep');
   const [isLeaving, setIsLeaving] = useState(false);
   const [problem, setProblem] = useState<string>();
@@ -116,6 +119,9 @@ export const SignOutScreen = () => {
           isNew
           text="Your photos are only on this phone, so removing deletes them for good."
         />
+      ) : null}
+      {choice === 'remove' && putAway.people > 0 ? (
+        <Notice text={describePutAway(putAway, true)} />
       ) : null}
       {choice === 'remove' && unsent > 0 ? (
         <Notice

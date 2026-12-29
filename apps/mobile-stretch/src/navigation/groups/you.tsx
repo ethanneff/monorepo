@@ -3,6 +3,7 @@ import { AppearanceScreen } from '@/you/Appearance';
 import { ChoicesScreen } from '@/you/Choices';
 import { DeleteAccountScreen } from '@/you/DeleteAccount';
 import { ExportScreen } from '@/you/Export';
+import { HelpScreen } from '@/you/Help';
 import { ReminderScreen } from '@/you/Reminder';
 import { SignInScreen } from '@/you/SignIn';
 import { SignOutScreen } from '@/you/SignOut';
@@ -19,6 +20,7 @@ export const youScreens = {
     screen: DeleteAccountScreen,
   },
   Export: { options, screen: ExportScreen },
+  Help: { options, screen: HelpScreen },
   Reminder: { options, screen: ReminderScreen },
   SignIn: { options, screen: SignInScreen },
   SignOut: { options, screen: SignOutScreen },

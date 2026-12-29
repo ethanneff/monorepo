@@ -1,6 +1,6 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { type Choices } from '@/challenges/types';
+import { type Ability, type Choices } from '@/challenges/types';
 import { exclusions, levels } from '@/onboarding/firsts';
 import { toggle } from '@/onboarding/toggle';
 import { useStretch } from '@/store/store';
@@ -9,8 +9,32 @@ import { categories } from '@/ui/categories';
 import { OptionTile } from '@/ui/OptionTile';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
+import { Words } from '@/ui/Words';
 
 const COMFORT = 'How far to stretch';
+
+const abilities: { ability: Ability; detail: string; title: string }[] = [
+  {
+    ability: 'hearing',
+    detail: 'Listening for sounds, music, or voices',
+    title: 'Hearing',
+  },
+  {
+    ability: 'seeing',
+    detail: 'Looking for things, colors, or light',
+    title: 'Seeing',
+  },
+  {
+    ability: 'moving',
+    detail: 'Walking, stairs, lifting, or using both hands',
+    title: 'Moving',
+  },
+  {
+    ability: 'standing',
+    detail: 'Staying on your feet for a while',
+    title: 'Standing',
+  },
+];
 
 const change = (make: (choices: Choices) => Partial<Choices>) => () => {
   const { actions, choices } = useStretch.getState();
@@ -18,15 +42,8 @@ const change = (make: (choices: Choices) => Partial<Choices>) => () => {
   actions.setChoices({ ...choices, ...make(choices) });
 };
 
-const handleEasier = () => {
-  const { actions, prefersEasier } = useStretch.getState();
-
-  actions.setPrefersEasier(!prefersEasier);
-};
-
 export const ChoicesScreen = () => {
   const choices = useStretch((state) => state.choices);
-  const prefersEasier = useStretch((state) => state.prefersEasier);
 
   return (
     <Page
@@ -69,14 +86,28 @@ export const ChoicesScreen = () => {
         </View>
       </View>
       <View gap={spacing.$12}>
+        <View gap={spacing.$4}>
+          <SectionTitle title="What to make easier" />
+          <Words
+            color="mutedForeground"
+            title="Pick what’s hard for you. Challenges that need it stay away, or come in a version that works without it."
+          />
+        </View>
+        {abilities.map(({ ability, detail, title }) => (
+          <OptionTile
+            checked={choices.hard?.includes(ability) === true}
+            detail={detail}
+            key={ability}
+            onPress={change(({ hard = [] }) => ({
+              hard: toggle(hard, ability),
+            }))}
+            role="checkbox"
+            title={title}
+          />
+        ))}
+      </View>
+      <View gap={spacing.$12}>
         <SectionTitle title="What fits you" />
-        <OptionTile
-          checked={prefersEasier}
-          detail="With less walking, standing, sight, or hearing. The original stays one tap away."
-          onPress={handleEasier}
-          role="checkbox"
-          title="Show easier versions first"
-        />
         <OptionTile
           checked={choices.hasJob === true}
           detail="Adds challenges for a workday, with coworkers"

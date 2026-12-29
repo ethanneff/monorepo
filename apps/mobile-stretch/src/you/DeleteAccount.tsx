@@ -7,7 +7,7 @@ import { useAccount } from '@/data/status';
 import { getStartState } from '@/navigation/getStartState';
 import { useAppNavigation } from '@/navigation/routes';
 import { getCancelPlace } from '@/plus/storeName';
-import { services } from '@/services';
+import { useManage } from '@/plus/useManage';
 import { ActionButton } from '@/ui/ActionButton';
 import { confirm } from '@/ui/confirm';
 import { icons } from '@/ui/icons';
@@ -16,8 +16,13 @@ import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { useTextSize } from '@/ui/useTextSize';
 import { words } from '@/words';
-import { describeDeleted } from './deletionText';
+import {
+  describeDeleted,
+  describePutAway,
+  describeQuestion,
+} from './deletionText';
 import { explainDeletion } from './signInText';
+import { usePutAway } from './usePutAway';
 import { WhatStays } from './WhatStays';
 import { clearExport } from './writeExport';
 
@@ -28,6 +33,8 @@ export const DeleteAccountScreen = () => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [problem, setProblem] = useState<string>();
   const hasAccount = state === 'signedIn';
+  const putAway = usePutAway();
+  const { manage, problem: planProblem } = useManage();
 
   const handleExport = useCallback(() => {
     navigation.navigate('Export');
@@ -40,17 +47,6 @@ export const DeleteAccountScreen = () => {
   const handleSignIn = useCallback(() => {
     navigation.navigate('SignIn');
   }, [navigation]);
-
-  const handleManage = useCallback(async () => {
-    try {
-      await services.purchases.manage();
-    } catch (error) {
-      services.errors.capture(error);
-      setProblem(
-        `We couldn’t open your plan. You can cancel it in ${getCancelPlace()}.`,
-      );
-    }
-  }, []);
 
   const remove = useCallback(async () => {
     setProblem(undefined);
@@ -65,7 +61,7 @@ export const DeleteAccountScreen = () => {
         action: 'OK',
         detail:
           result === 'done'
-            ? describeDeleted(hasAccount)
+            ? describeDeleted(putAway, hasAccount)
             : 'This phone held on to some files. Delete the Stretch app to remove them too.',
         title:
           result === 'done'
@@ -76,12 +72,12 @@ export const DeleteAccountScreen = () => {
       setProblem(explainDeletion(error, now()));
       setIsDeleting(false);
     }
-  }, [hasAccount, navigation]);
+  }, [hasAccount, navigation, putAway]);
 
   const handleDelete = useCallback(async () => {
     const isSure = await confirm({
       action: 'Delete',
-      detail: 'Nobody can bring it back, and that includes us.',
+      detail: describeQuestion(putAway, hasAccount),
       isDestructive: true,
       keep: 'Keep it',
       title: 'Delete everything for good?',
@@ -90,7 +86,7 @@ export const DeleteAccountScreen = () => {
     if (isSure) {
       await remove();
     }
-  }, [remove]);
+  }, [hasAccount, putAway, remove]);
 
   return (
     <Page
@@ -120,6 +116,9 @@ export const DeleteAccountScreen = () => {
           tone="error"
         />
       ) : null}
+      {putAway.people > 0 ? (
+        <Notice text={describePutAway(putAway, hasAccount)} />
+      ) : null}
       <View gap={spacing.$4}>
         <ListRow
           detail="Keep a copy of your notes and photos"
@@ -130,9 +129,15 @@ export const DeleteAccountScreen = () => {
         <ListRow
           detail={`Deleting doesn’t cancel Stretch+. If you pay for it, cancel in ${getCancelPlace()}.`}
           icon={icons.payment}
-          onPress={handleManage}
+          onPress={manage}
           title={words.manage}
         />
+        {planProblem === undefined ? null : (
+          <Notice
+            text={planProblem}
+            tone="error"
+          />
+        )}
       </View>
       <WhatStays hasAccount={hasAccount} />
       {hasAccount ? (

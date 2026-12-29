@@ -1,21 +1,10 @@
 import { useCallback, useState } from 'react';
 import { useAccess } from '@/access';
-import { storeName } from '@/plus/storeName';
-import { type CheckoutStatus, useCheckout } from '@/plus/useCheckout';
+import { checkoutCopy } from '@/plus/checkoutCopy';
+import { useCheckout } from '@/plus/useCheckout';
 import { usePlans } from '@/plus/usePlans';
 
 type Answer = { text: string; tone: 'error' | 'info' };
-
-const problems: Partial<Record<CheckoutStatus, Answer>> = {
-  notFound: {
-    text: `${storeName[0].toUpperCase()}${storeName.slice(1)} has no Stretch+ for you on this account.`,
-    tone: 'info',
-  },
-  restoreFailed: {
-    text: `We couldn’t reach ${storeName}. Try again in a moment.`,
-    tone: 'error',
-  },
-};
 
 const on: Answer = { text: 'Stretch+ is on.', tone: 'info' };
 
@@ -32,10 +21,16 @@ export const useRestore = () => {
     setHasAsked(true);
   }, [items, restore]);
 
+  const getAnswer = (): Answer | undefined => {
+    if (status === 'notFound' || status === 'restoreFailed') {
+      return checkoutCopy[status];
+    }
+
+    return hasAsked && status === 'idle' && isPlus ? on : undefined;
+  };
+
   return {
-    answer:
-      problems[status] ??
-      (hasAsked && status === 'idle' && isPlus ? on : undefined),
+    answer: getAnswer(),
     isRestoring: status === 'restoring',
     restore: handleRestore,
   };

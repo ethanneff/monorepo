@@ -28,7 +28,7 @@ export type Totals = {
   daysInAll: number;
   daysInARow: number;
   level: number;
-  longestRun: number;
+  mostDaysInARow: number;
   points: number;
   pointsByKind: Record<Category, number>;
 };
@@ -42,7 +42,7 @@ export const getTotals = (state: StretchState, today: string): Totals => {
     daysInAll: total,
     daysInARow: current,
     level: getLevel(points).level,
-    longestRun: longest,
+    mostDaysInARow: longest,
     points,
     pointsByKind,
   };
@@ -166,12 +166,12 @@ const makeTotals = ({
   daysInAll,
   daysInARow,
   level,
-  longestRun,
+  mostDaysInARow,
   points,
   pointsByKind,
 }: Totals): string =>
   [
-    `<p>Level ${level}, with ${count(points, 'point')}. ${count(daysInAll, 'day')} in all, ${daysInARow} in a row now, and ${longestRun} in the longest run.</p>`,
+    `<p>Level ${level}, with ${count(points, 'point')}. ${count(daysInAll, 'day')} in all, ${daysInARow} in a row now, and ${mostDaysInARow} in a row at most.</p>`,
     `<p class="quiet">${(Object.keys(categories) as Category[])
       .map(
         (kind) =>

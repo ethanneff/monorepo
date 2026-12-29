@@ -1,12 +1,15 @@
 import { privacy } from '@/legal/privacy';
+import { count } from '@/today/count';
 
 const WHO = 'Google, PostHog, and RevenueCat';
 
+const blocks =
+  privacy.sections.find(({ title }) => title === 'Delete your account and data')
+    ?.blocks ?? [];
+
 /** The policy's own list of what goes away by itself. */
 const getPolicyPoints = (): readonly string[] => {
-  const points = privacy.sections
-    .find(({ title }) => title === 'Delete your account and data')
-    ?.blocks.find((block) => typeof block !== 'string');
+  const points = blocks.find((block) => typeof block !== 'string');
 
   if (points === undefined) {
     throw new Error('The privacy policy no longer lists what stays');
@@ -14,6 +17,22 @@ const getPolicyPoints = (): readonly string[] => {
 
   return points;
 };
+
+/** The policy's own words about the emails with the sign-in codes. */
+const getEmailRecords = (): string => {
+  const words = blocks.find(
+    (block): block is string =>
+      typeof block === 'string' && block.startsWith('Resend keeps'),
+  );
+
+  if (words === undefined) {
+    throw new Error('The privacy policy no longer says how long emails stay');
+  }
+
+  return words;
+};
+
+export const EMAILS = getEmailRecords();
 
 export const VENDORS = `We also ask ${WHO} to delete what they hold under your account. Most of it is gone within days, and Google’s part within about two months.`;
 
@@ -29,7 +48,57 @@ export const describeRecords = (hasAccount: boolean): string =>
     ? 'Apple and Google keep their own records of what you buy.'
     : 'If you bought Stretch+, RevenueCat keeps a record of it until you write to us with the order number on your receipt. Apple and Google keep their own records of what you buy.';
 
-export const describeDeleted = (hasAccount: boolean): string =>
+/** What people who signed out here kept on this phone. */
+export type PutAway = {
+  /** Left out when the phone can't read them. */
+  days?: number;
+  people: number;
+};
+
+/** "3 days from 2 accounts that signed out here" */
+const namePutAway = ({ days, people }: PutAway): string => {
+  const what = days ? count(days, 'day') : 'what was kept';
+  const who = people === 1 ? 'an account' : count(people, 'account');
+
+  return `${what} from ${who} that signed out here`;
+};
+
+/** Before deleting: what goes besides the person's own, or stays. */
+export const describePutAway = (
+  putAway: PutAway,
+  hasAccount: boolean,
+): string =>
   hasAccount
-    ? `Nothing of yours is left on this phone or in your account. We asked ${WHO} to delete what they hold under it, which can take about two months.`
-    : 'Nothing of yours is left on this phone.';
+    ? `This leaves ${namePutAway(putAway)}. To delete that too, sign in there.`
+    : `This also deletes ${namePutAway(putAway)}. Photos, and anything not backed up, are then gone for good. To keep them, sign in there first.`;
+
+export const describeQuestion = (
+  putAway: PutAway,
+  hasAccount: boolean,
+): string => {
+  const others =
+    hasAccount || putAway.people === 0
+      ? ''
+      : `This includes ${namePutAway(putAway)}. `;
+
+  return `${others}Nobody can bring it back, and that includes us.`;
+};
+
+const describePhone = ({ people }: PutAway): string =>
+  people === 0
+    ? 'Nothing of yours is left on this phone.'
+    : 'Nothing is left on this phone. What other accounts kept here is gone too.';
+
+export const describeDeleted = (
+  putAway: PutAway,
+  hasAccount: boolean,
+): string => {
+  if (!hasAccount) return describePhone(putAway);
+
+  const rest =
+    putAway.people === 0
+      ? ''
+      : ` Still on this phone: ${namePutAway(putAway)}.`;
+
+  return `Nothing of yours is left on this phone or in your account. We asked ${WHO} to delete what they hold under it, which can take about two months.${rest}`;
+};

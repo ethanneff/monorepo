@@ -9,8 +9,6 @@ import {
   useAppNavigation,
 } from '@/navigation/routes';
 import { testTools } from '@/navigation/testTools';
-import { usePermission } from '@/permission';
-import { formatTime } from '@/reminders/formatTime';
 import { useStretch } from '@/store/store';
 import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
@@ -19,6 +17,7 @@ import { SectionTitle } from '@/ui/SectionTitle';
 import { Words } from '@/ui/Words';
 import { PlanSection } from './PlanSection';
 import { Progress } from './Progress';
+import { ReminderRow } from './ReminderRow';
 import { themes } from './themes';
 
 const accountRows = {
@@ -48,11 +47,8 @@ type Properties = {
 export const YouScreen = ({ route }: Properties) => {
   const navigation = useAppNavigation();
   const { email, state } = useAccount();
-  const { permission } = usePermission();
   const preference = useStore(({ application }) => application.themePreference);
-  const reminder = useStretch((stretch) => stretch.reminder);
   const statistics = useStretch(({ settings }) => settings.statistics === true);
-  const isReminding = reminder && permission !== 'denied';
 
   const open = useCallback(
     (
@@ -62,7 +58,7 @@ export const YouScreen = ({ route }: Properties) => {
         | 'Choices'
         | 'DeleteAccount'
         | 'Export'
-        | 'Reminder'
+        | 'Help'
         | 'SignIn',
     ) =>
       () => {
@@ -92,12 +88,7 @@ export const YouScreen = ({ route }: Properties) => {
           onPress={open('Choices')}
           title="Choices"
         />
-        <ListRow
-          icon={icons.reminder}
-          onPress={open('Reminder')}
-          title="Daily reminder"
-          value={isReminding ? formatTime(reminder) : 'Off'}
-        />
+        <ReminderRow />
       </View>
       <View gap={spacing.$4}>
         <SectionTitle title="App" />
@@ -145,6 +136,12 @@ export const YouScreen = ({ route }: Properties) => {
       </View>
       <View gap={spacing.$4}>
         <SectionTitle title="About" />
+        <ListRow
+          detail="Common questions, and how to write to us"
+          icon={icons.help}
+          onPress={open('Help')}
+          title="Help and contact"
+        />
         <ListRow
           icon={icons.terms}
           onPress={openLegal('terms')}

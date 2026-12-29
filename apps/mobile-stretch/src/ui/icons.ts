@@ -30,6 +30,7 @@ export const icons = {
   export: 'export-variant',
   extras: 'plus-circle-outline',
   gone: 'weather-sunset',
+  help: 'help-circle-outline',
   hidden: 'eye-outline',
   info: 'information-outline',
   insights: 'chart-timeline-variant',

@@ -78,7 +78,7 @@ describe('the export', () => {
         daysInAll: 1,
         daysInARow: 1,
         level: 1,
-        longestRun: 1,
+        mostDaysInARow: 1,
         points: 20,
         pointsByKind: { creative: 0, mindful: 20 },
       },

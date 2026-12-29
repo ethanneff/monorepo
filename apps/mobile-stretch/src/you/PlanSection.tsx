@@ -1,13 +1,13 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { useAccess } from '@/access';
 import { useAppNavigation } from '@/navigation/routes';
+import { CardNotice } from '@/plus/CardNotice';
 import { getPaymentCopy } from '@/plus/paymentCopy';
-import { getCancelPlace } from '@/plus/storeName';
+import { useManage } from '@/plus/useManage';
 import { usePayment } from '@/plus/usePayment';
 import { useTrial } from '@/plus/useTrial';
-import { services } from '@/services';
 import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
@@ -28,23 +28,11 @@ export const PlanSection = ({ isNew }: Properties) => {
   const payment = usePayment();
   const trial = useTrial();
   const { answer, isRestoring, restore } = useRestore();
-  const [canManage, setCanManage] = useState(true);
+  const { manage, problem } = useManage();
 
-  const handlePlan = useCallback(async () => {
-    if (!isPlus) {
-      navigation.navigate('Offer', { trigger: 'feature' });
-
-      return;
-    }
-
-    try {
-      setCanManage(true);
-      await services.purchases.manage();
-    } catch (error) {
-      services.errors.capture(error);
-      setCanManage(false);
-    }
-  }, [isPlus, navigation]);
+  const handleOffer = useCallback(() => {
+    navigation.navigate('Offer', { trigger: 'feature' });
+  }, [navigation]);
 
   const handleTrial = useCallback(() => {
     navigation.navigate('TrialGains');
@@ -59,9 +47,16 @@ export const PlanSection = ({ isNew }: Properties) => {
       <ListRow
         detail={payment ? getPaymentCopy(payment).plan : line}
         icon={icons.plus}
-        onPress={handlePlan}
+        onPress={isPlus ? manage : handleOffer}
         title={isPlus ? words.manage : 'Your plan'}
       />
+      {problem === undefined ? null : (
+        <Notice
+          text={problem}
+          tone="error"
+        />
+      )}
+      <CardNotice />
       {trial ? (
         <ListRow
           detail={trial.line ?? 'See what it opens'}
@@ -80,12 +75,6 @@ export const PlanSection = ({ isNew }: Properties) => {
         onPress={restore}
         title={words.restore}
       />
-      {canManage ? null : (
-        <Notice
-          text={`We couldn’t open your plan. You can change or cancel it in ${getCancelPlace()}.`}
-          tone="error"
-        />
-      )}
       {answer ? (
         <Notice
           isNew

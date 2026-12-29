@@ -88,6 +88,7 @@ const screens: {
   DeleteAccount: nothing,
   Export: nothing,
   Extras: nothing,
+  Help: nothing,
   Insights: nothing,
   Journeys: nothing,
   Lapse: nothing,

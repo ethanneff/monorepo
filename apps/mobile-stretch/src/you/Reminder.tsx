@@ -1,44 +1,45 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Linking } from 'react-native';
-import { usePermission } from '@/permission';
 import { TimePicker } from '@/reminders/TimePicker';
-import { useStretch } from '@/store/store';
-import { type Reminder } from '@/store/types';
+import { type ReminderStatus, useReminder } from '@/reminders/useReminder';
 import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 
-const NINE: Reminder = { hour: 9, minute: 0 };
-
 const openSettings = () => {
   void Linking.openSettings();
 };
 
-const handleChange = (time: Reminder) => {
-  useStretch.getState().actions.setReminder(time);
+/** Why a reminder that someone wants won't come. */
+const problems: Partial<
+  Record<ReminderStatus, { action: string; text: string }>
+> = {
+  blocked: {
+    action: 'Open settings',
+    text: 'Your phone is blocking notifications from Stretch. Allow them in its settings to be reminded.',
+  },
+  failed: {
+    action: 'Try again',
+    text: 'Your phone didn’t take the reminder, so it won’t come yet.',
+  },
+  unasked: {
+    action: 'Allow reminders',
+    text: 'This phone hasn’t allowed Stretch to remind you, so nothing comes yet.',
+  },
 };
 
 export const ReminderScreen = () => {
-  const reminder = useStretch((state) => state.reminder);
-  const draft = useStretch((state) => state.reminderDraft);
-  const { permission, turnOn } = usePermission();
-  const isBlocked = permission === 'denied';
+  const { setTime, status, time, toggle } = useReminder();
+  // Until a tap, the reason is part of the page and not an answer.
+  const [hasTapped, setHasTapped] = useState(false);
+  const problem = status && problems[status];
+  const isWanted = status !== undefined && status !== 'off';
 
   const handleToggle = useCallback(async () => {
-    const { actions } = useStretch.getState();
-
-    if (reminder && !isBlocked) {
-      actions.setReminder(undefined);
-      // The time comes back when someone turns the reminder on again.
-      actions.setReminderDraft(reminder);
-
-      return;
-    }
-
-    actions.setReminder(reminder ?? draft ?? NINE);
-    await turnOn();
-  }, [draft, isBlocked, reminder, turnOn]);
+    await toggle();
+    setHasTapped(true);
+  }, [toggle]);
 
   return (
     <Page
@@ -47,21 +48,24 @@ export const ReminderScreen = () => {
     >
       <ListRow
         icon={icons.reminder}
-        isOn={reminder !== undefined && !isBlocked}
+        isOn={status === 'on'}
         onPress={handleToggle}
         title="Remind me every day"
       />
-      {isBlocked ? (
+      {problem ? (
         <Notice
-          action={{ onPress: openSettings, title: 'Open settings' }}
-          isNew
-          text="Your phone is blocking notifications from Stretch. Allow them in its settings to be reminded."
+          action={{
+            onPress: status === 'blocked' ? openSettings : handleToggle,
+            title: problem.action,
+          }}
+          isNew={hasTapped}
+          text={problem.text}
         />
       ) : null}
-      {reminder && !isBlocked ? (
+      {isWanted && status !== 'blocked' ? (
         <TimePicker
-          onChange={handleChange}
-          value={reminder}
+          onChange={setTime}
+          value={time}
         />
       ) : null}
     </Page>
