@@ -10,6 +10,7 @@ import { sentry } from '@shared/services/sentry';
 import { supabaseAuth, supabaseEmail } from '@shared/services/supabase';
 import { config } from '@/config';
 import { supabase } from '@/data/client';
+import { setOnClock } from '@/reminders/setOnClock';
 import { type ServiceNames } from '@/services.types';
 
 const {
@@ -63,7 +64,7 @@ export const services = createServices<ServiceNames>({
       : []),
   ],
   purchases: testStore ? testStore.switchStores(realStore) : realStore,
-  reminders: expoNotifications(),
+  reminders: expoNotifications({ setOnClock }),
   updates:
     hotUpdaterKey && hotUpdaterUrl
       ? hotUpdater({ baseURL: hotUpdaterUrl, key: hotUpdaterKey })

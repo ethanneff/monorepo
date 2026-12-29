@@ -22,20 +22,27 @@ const pad = (part: number) => String(part).padStart(2, '0');
 const toText = ({ day, hour, minute }: NonNullable<OneTimeReminder['clock']>) =>
   `${day}T${pad(hour)}:${pad(minute)}`;
 
-/** An iPhone keeps to the clock by itself when it is given no moment. */
-const getClockTrigger = ({
+type Options = {
+  /**
+  Sets a reminder on an iPhone for a day and time on its clock. Without it, one
+  comes at the same moment after a flight. See `modules/local-reminders` in Stretch.
+  */
+  setOnClock?: (
+    reminder: ReturnType<typeof getParts> & {
+      body: string;
+      data: Record<string, unknown>;
+      id: string;
+      title: string;
+    },
+  ) => Promise<void>;
+};
+
+const getParts = ({
   day: date,
   ...clock
 }: NonNullable<OneTimeReminder['clock']>) => {
   const [year, month, day] = date.split('-').map(Number);
-  return {
-    ...clock,
-    day,
-    month,
-    repeats: false,
-    type: SchedulableTriggerInputTypes.CALENDAR,
-    year,
-  } as const;
+  return { ...clock, day, month, year };
 };
 
 /**
@@ -61,7 +68,9 @@ const isSame = (
   );
 };
 
-export const expoNotifications = (): RemindersProvider => {
+export const expoNotifications = ({
+  setOnClock,
+}: Options = {}): RemindersProvider => {
   const askPermission = createPermissionRequest(CHANNEL_ID, 'Reminders');
 
   const schedule = async (
@@ -82,16 +91,17 @@ export const expoNotifications = (): RemindersProvider => {
     const { at, body, clock, id, title } = reminder;
     const isFuture = at > Date.now();
     if (!isFuture) throw new Error(`Reminder ${id} is not in the future`);
-    return schedule(
-      { body, data: getData(reminder), id, title },
-      clock && Platform.OS === 'ios'
-        ? getClockTrigger(clock)
-        : {
-            channelId: CHANNEL_ID,
-            date: at,
-            type: SchedulableTriggerInputTypes.DATE,
-          },
-    );
+    const content = { body, data: getData(reminder), id, title };
+    if (clock && setOnClock && Platform.OS === 'ios') {
+      if (!(await askPermission())) return 'denied';
+      await setOnClock({ ...content, ...getParts(clock) });
+      return 'granted';
+    }
+    return schedule(content, {
+      channelId: CHANNEL_ID,
+      date: at,
+      type: SchedulableTriggerInputTypes.DATE,
+    });
   };
 
   return {

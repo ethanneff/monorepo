@@ -37,7 +37,7 @@ const hasPremium = await services.purchases.hasAccess('premium');
 - Purchases are linked to the person in PostHog, with or without an account, until they opt out. RevenueCat's PostHog connection uses the link. It sends the purchases of people who opted out too, so an app that promises them silence sets `isLinkedToAnalytics: false` and doesn't connect the two.
 - `reminders.setOnce()` rejects a time that has passed. Start related reminder IDs with the same prefix, such as `trial:`, so `cancelAll('trial:')` removes them together.
 - `reminders.getPermission()` never shows the phone's prompt. `unasked` means the prompt can still appear, which on Android includes people who said no once. `granted` means a reminder would show: someone who allows notifications but hides them all is `denied`.
-- Give `reminders.setOnce()` the `clock` too when a reminder belongs to a time of day. It then comes at that time after a flight. On Android that needs a receiver in the app, such as `modules/local-reminders` in Stretch.
+- Give `reminders.setOnce()` the `clock` too when a reminder belongs to a time of day. It then comes at that time after a flight. That needs a native module in the app: copy `modules/local-reminders` from Stretch.
 - Reminders on Android can come a little late. Exact alarms need a permission that Google Play allows only for alarm clocks and calendars, so don't promise a minute.
 - `wipe()` empties an MMKV file so nothing can be read in it. `clearAll()` leaves the old text in the file.
 - `reminders.onOpen()` reports each tapped reminder's ID once, including the tap that started the app. Listen as soon as the app can show the page. Tapped pushes are not reported.

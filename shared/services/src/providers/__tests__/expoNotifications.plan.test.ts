@@ -4,7 +4,6 @@ import {
   getAllScheduledNotificationsAsync,
   getNotificationChannelAsync,
   getPermissionsAsync,
-  SchedulableTriggerInputTypes,
   scheduleNotificationAsync,
 } from 'expo-notifications';
 import { Platform } from 'react-native';
@@ -17,7 +16,7 @@ jest.mock('expo-notifications', () => ({
   getNotificationChannelAsync: jest.fn(() => Promise.resolve(null)),
   getPermissionsAsync: jest.fn(),
   requestPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
-  SchedulableTriggerInputTypes: { CALENDAR: 'calendar', DATE: 'date' },
+  SchedulableTriggerInputTypes: { DATE: 'date' },
   scheduleNotificationAsync: jest.fn(() => Promise.resolve('daily')),
   setNotificationChannelAsync: jest.fn(() => Promise.resolve(null)),
 }));
@@ -87,21 +86,22 @@ describe('reminders on the phone', () => {
 
     it('is given to an iPhone as a time on the clock, in no time zone', async () => {
       jest.replaceProperty(Platform, 'OS', 'ios');
-      await expoNotifications().setOnce(followed);
+      const setOnClock = jest.fn<(reminder: object) => Promise<void>>();
 
-      expect(scheduleNotificationAsync).toHaveBeenCalledWith(
-        expect.objectContaining({
-          trigger: {
-            day: 29,
-            hour: 9,
-            minute: 5,
-            month: 12,
-            repeats: false,
-            type: SchedulableTriggerInputTypes.CALENDAR,
-            year: 2026,
-          },
-        }),
-      );
+      await expoNotifications({ setOnClock }).setOnce(followed);
+
+      expect(setOnClock).toHaveBeenCalledWith({
+        body: 'One new thing',
+        data: { clock: '2026-12-29T09:05' },
+        day: 29,
+        hour: 9,
+        id: 'day',
+        minute: 5,
+        month: 12,
+        title: 'Stretch',
+        year: 2026,
+      });
+      expect(scheduleNotificationAsync).not.toHaveBeenCalled();
     });
 
     it('tells Android the time too, for the receiver that moves it', async () => {

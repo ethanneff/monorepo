@@ -19,7 +19,6 @@ jest.mock('expo-notifications', () => ({
   getPermissionsAsync: jest.fn(),
   requestPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
   SchedulableTriggerInputTypes: {
-    CALENDAR: 'calendar',
     DAILY: 'daily',
     DATE: 'date',
   },

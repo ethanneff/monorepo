@@ -39,8 +39,8 @@ export type OneTimeReminder = {
   body: string;
   /**
   The same moment on a clock here. With it, the reminder comes when clocks show
-  this, also after a flight to another time zone. Android needs an app's own
-  receiver for that: see `modules/local-reminders` in Stretch.
+  this, also after a flight to another time zone. That needs the module
+  `modules/local-reminders` of Stretch in the app. Without it, `at` counts.
   */
   clock?: { day: string; hour: number; minute: number };
   id: string;

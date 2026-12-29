@@ -24,6 +24,7 @@ jest.mock('@hot-updater/react-native', () => ({ HotUpdater: {} }));
 jest.mock('@react-native-firebase/analytics', () => ({}));
 jest.mock('@react-native-firebase/crashlytics', () => ({}));
 jest.mock('@sentry/react-native', () => ({ init: jest.fn() }));
+jest.mock('expo', () => ({ requireOptionalNativeModule: () => null }));
 jest.mock('expo-notifications', () => ({}));
 jest.mock('posthog-react-native', () => ({ __esModule: true }));
 jest.mock('react-native-purchases', () => ({ __esModule: true }));
