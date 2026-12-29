@@ -8,9 +8,11 @@ import {
 } from '@/data/account';
 import { getStartState } from '@/navigation/getStartState';
 import { useAppNavigation } from '@/navigation/routes';
+import { usePermission } from '@/permission';
 import { useStretch } from '@/store/store';
 import { CodeStep } from './CodeStep';
 import { EmailStep } from './EmailStep';
+import { ReminderStep } from './ReminderStep';
 import { SignedInStep } from './SignedInStep';
 
 const isNewHere = (): boolean =>
@@ -21,7 +23,8 @@ export const SignInScreen = () => {
   const navigation = useAppNavigation();
   const [sent, setSent] = useState<SentCode | undefined>(getSentCode);
   const [email, setEmail] = useState(sent?.email ?? '');
-  const [result, setResult] = useState<'done' | 'waiting'>();
+  const { permission } = usePermission();
+  const [result, setResult] = useState<'done' | 'reminder' | 'waiting'>();
   // Signing in can finish onboarding, so this is how it was before.
   const isFirstVisit = useMemo(() => isNewHere(), []);
 
@@ -42,12 +45,17 @@ export const SignInScreen = () => {
       if (!isFirstVisit) {
         navigation.replace('Account');
       } else if (next === 'done' && !isNewHere()) {
-        moveOn();
+        // It came along with their days, and nothing says that it won't come.
+        if (permission === 'unasked' && useStretch.getState().reminder) {
+          setResult('reminder');
+        } else {
+          moveOn();
+        }
       } else {
         setResult(next);
       }
     },
-    [isFirstVisit, moveOn, navigation],
+    [isFirstVisit, moveOn, navigation, permission],
   );
 
   const handleRetry = useCallback(async () => {
@@ -58,6 +66,10 @@ export const SignInScreen = () => {
     forgetCode();
     setSent(undefined);
   }, []);
+
+  if (result === 'reminder') {
+    return <ReminderStep onContinue={moveOn} />;
+  }
 
   if (result) {
     return (

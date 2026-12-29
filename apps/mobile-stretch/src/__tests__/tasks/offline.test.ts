@@ -66,6 +66,7 @@ describe('task 7: a full day offline', () => {
     await openApp(second);
     await tap('Sign in');
     await enterCode('ann@example.com');
+    await tap('Not on this phone');
     see('Today is done', NOTE);
 
     expect(getPhotos(second)).toStrictEqual([]);

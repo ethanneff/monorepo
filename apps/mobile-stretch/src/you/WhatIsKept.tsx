@@ -7,7 +7,7 @@ import { Words } from '@/ui/Words';
 const facts: { detail: string; icon: IconName; title: string }[] = [
   {
     detail:
-      'Your challenges, notes, answers, points, choices, and current journey',
+      'Your challenges, notes, answers, points, choices, current journey, and reminder time',
     icon: icons.backup,
     title: 'Saved to your account',
   },

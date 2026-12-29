@@ -18,6 +18,7 @@ import { setClockOffset } from '@/clock';
 import { signOut } from '@/data/account';
 import { syncNow } from '@/data/sync';
 import { useStretch } from '@/store/store';
+import { type Reminder } from '@/store/types';
 import { services, supabase } from '@/testing/accountServices';
 import { clearBackend, CODE } from '@/testing/backend';
 import { fakeNavigation } from '@/testing/fakeNavigation';
@@ -53,6 +54,32 @@ const type = async (code: string) => {
   await fireEvent.changeText(screen.getByLabelText('Code'), code);
 };
 
+const comeBack = async (reminder?: Reminder) => {
+  const { actions } = useStretch.getState();
+
+  actions.finishOnboarding();
+  actions.setReminder(reminder);
+  await askForCode();
+  await type(CODE);
+  await waitFor(() => {
+    expect(fakeNavigation.replace).toHaveBeenCalledWith('Account');
+  });
+  await screen.unmount();
+  await act(async () => {
+    await signOut('remove');
+  });
+
+  await askForCode();
+  await type(CODE);
+};
+
+const seeTabs = () =>
+  waitFor(() => {
+    expect(fakeNavigation.reset).toHaveBeenCalledWith(
+      expect.objectContaining({ routes: [{ name: 'Tabs' }] }),
+    );
+  });
+
 describe('signing in', () => {
   beforeEach(async () => {
     clearBackend();
@@ -61,6 +88,7 @@ describe('signing in', () => {
   });
 
   afterEach(async () => {
+    jest.restoreAllMocks();
     jest.useRealTimers();
     setClockOffset(0);
     standIn.set('free');
@@ -213,27 +241,46 @@ describe('signing in', () => {
     );
   });
 
-  it('brings someone back past onboarding on a new phone', async () => {
-    useStretch.getState().actions.finishOnboarding();
-    await askForCode();
-    await type(CODE);
-    await waitFor(() => {
-      expect(fakeNavigation.replace).toHaveBeenCalledWith('Account');
-    });
-    await screen.unmount();
-    await act(async () => {
-      await signOut('remove');
+  describe('on a new phone', () => {
+    it('brings someone back past onboarding', async () => {
+      await comeBack();
+      await seeTabs();
+
+      expect(useStretch.getState().owner).toBeDefined();
     });
 
-    await askForCode();
-    await type(CODE);
+    it('asks for the reminder they had, which this phone doesn’t allow yet', async () => {
+      const permission = jest
+        .spyOn(services.reminders, 'getPermission')
+        .mockResolvedValue('unasked');
 
-    await waitFor(() => {
-      expect(fakeNavigation.reset).toHaveBeenCalledWith(
-        expect.objectContaining({ routes: [{ name: 'Tabs' }] }),
-      );
+      await comeBack({ hour: 19, minute: 0 });
+
+      await expect(
+        screen.findByText('Your days are back'),
+      ).resolves.toBeOnTheScreen();
+      expect(fakeNavigation.reset).not.toHaveBeenCalled();
+
+      permission.mockResolvedValue('granted');
+      await press('Remind me at 7:00 PM');
+      await seeTabs();
+
+      expect(useStretch.getState().reminder).toStrictEqual({
+        hour: 19,
+        minute: 0,
+      });
     });
 
-    expect(useStretch.getState().owner).toBeDefined();
+    it('goes on without it, and leaves it on for their other phone', async () => {
+      jest
+        .spyOn(services.reminders, 'getPermission')
+        .mockResolvedValue('unasked');
+      await comeBack({ hour: 19, minute: 0 });
+      await screen.findByText('Your days are back');
+      await press('Not on this phone');
+      await seeTabs();
+
+      expect(useStretch.getState().reminder).toBeDefined();
+    });
   });
 });

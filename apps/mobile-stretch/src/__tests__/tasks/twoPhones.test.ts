@@ -39,6 +39,7 @@ const getTwoPhones = async () => {
   await openApp(there);
   await tap('Sign in');
   await enterCode(ANN);
+  await tap('Remind me at 9:00 AM');
   see('Done it');
 
   return { here, there };

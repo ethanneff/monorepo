@@ -46,6 +46,8 @@ describe('task 6: sign in on a second phone', () => {
 
     await openApp(second);
     await signInAgain(ANN);
+    see('Your days are back');
+    await tap('Remind me at 9:00 AM');
     see('Today is done', '13 days in a row', NOTE);
     await tap(new RegExp(NOTE, 'u'), 'Edit note');
     await type('Your note', NEWER);
