@@ -153,6 +153,7 @@ export const openApp = async (
     registerRootComponent: (component: () => null) => {
       found.App = component;
     },
+    requireOptionalNativeModule: () => null,
   }));
   // The same person gets the same challenges in every run.
   jest.doMock('expo-crypto', () => ({

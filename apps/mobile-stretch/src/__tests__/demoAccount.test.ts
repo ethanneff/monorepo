@@ -1,10 +1,12 @@
 import { describe, expect, it } from '@jest/globals';
 import { getChallenge } from '@/challenges/library';
 import { addDays, getDay } from '@/rules/days';
+import { openSettings } from '@/store/settings';
+import { useStretch } from '@/store/store';
 import { makeDemo } from '../../scripts/demoDays';
 
 const now = new Date(2027, 1, 10, 15).getTime();
-const { entries } = makeDemo(now);
+const { entries, profile } = makeDemo(now);
 
 describe('the demo account', () => {
   it('has 60 days with one real challenge each, up to yesterday', () => {
@@ -17,6 +19,14 @@ describe('the demo account', () => {
       entries.filter(({ challenge_id: id }) => !getChallenge(id)),
     ).toStrictEqual([]);
     expect(new Set(entries.map((entry) => entry.challenge_id)).size).toBe(60);
+  });
+
+  it('skips the first visit, with choices the app can read', () => {
+    expect(openSettings(profile, useStretch.getState())).toMatchObject({
+      choices: { comfort: 2, interests: ['creative', 'mindful', 'social'] },
+      onboarding: { finishedAt: entries.at(-1)?.finished_at },
+      reminder: { hour: 9, minute: 0 },
+    });
   });
 
   it('has memories that only Stretch+ shows', () => {

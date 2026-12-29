@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Linking, Platform } from 'react-native';
 import { contact } from '@/legal/contact';
+import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
@@ -16,6 +17,7 @@ const GOOGLE_PLAY = 'https://play.google.com/store/apps';
 /** In place of the whole app, for someone the law or our terms keep out. */
 export const AgePage = ({ answer }: Properties) => {
   const { isAsking } = useAge();
+  const hasDays = useStretch(({ entries }) => Object.keys(entries).length > 0);
   const [hasChecked, setHasChecked] = useState(false);
   const [problem, setProblem] = useState<string>();
   const text = getAgeText(answer, Platform.OS === 'android');
@@ -70,7 +72,9 @@ export const AgePage = ({ answer }: Properties) => {
       title={text.title}
     >
       <Words title={text.body} />
-      <Words title="Anything you saved in Stretch is still here. Write to us if you want it, or want it deleted." />
+      {hasDays ? (
+        <Words title="What you saved in Stretch is still here. Write to us if you want it, or want it deleted." />
+      ) : null}
       <TextAction
         onPress={handleWrite}
         title={`Write to ${contact.name}`}

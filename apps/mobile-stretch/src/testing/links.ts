@@ -240,7 +240,8 @@ export const listenForLinks = (
     try {
       const state = await getLinkState(link);
 
-      if (state) {
+      // The page about age takes the place of all others.
+      if (state && navigation.isReady()) {
         navigation.reset(state);
       }
     } catch (error) {
