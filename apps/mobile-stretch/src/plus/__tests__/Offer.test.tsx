@@ -93,19 +93,22 @@ describe('the offer', () => {
     },
   );
 
-  it('keeps the price by the button at the largest text', async () => {
-    setTextSize(LARGEST_TEXT);
-    await openOffer();
+  it.each([1.35, LARGEST_TEXT])(
+    'keeps the price by the button at %s times the text',
+    async (size) => {
+      setTextSize(size);
+      await openOffer();
 
-    expect(
-      screen.getByText(
-        '14 days free, then $39.99 every year until you cancel.',
-      ),
-    ).toBeTruthy();
-    expect(
-      screen.getByText('Renews yearly until you cancel in iPhone Settings.'),
-    ).toBeTruthy();
-  });
+      expect(
+        screen.getByText(
+          '14 days free, then $39.99 every year until you cancel.',
+        ),
+      ).toBeTruthy();
+      expect(
+        screen.getByText('Renews yearly until you cancel in iPhone Settings.'),
+      ).toBeTruthy();
+    },
+  );
 
   it('remembers that it was shown', async () => {
     await openOffer({ trigger: 'recap' });

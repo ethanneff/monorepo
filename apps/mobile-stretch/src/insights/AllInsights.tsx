@@ -15,13 +15,7 @@ import {
 } from './findings';
 import { type Insights } from './getInsights';
 import { Periods } from './Periods';
-import {
-  formatMonth,
-  formatShortMonth,
-  formatShortWeek,
-  SCALE,
-  TALLER,
-} from './words';
+import { formatMonth, SCALE, shortenMonth, shortenWeek, TALLER } from './words';
 
 type Properties = { readonly insights: Insights; readonly today: string };
 
@@ -75,8 +69,8 @@ export const AllInsights = ({ insights, today }: Properties) => {
         <Periods
           detail={describeTrend(insights) ?? TALLER}
           getName={formatWeek}
-          getShort={formatShortWeek}
           periods={weeks}
+          shorten={shortenWeek}
           title="Week by week"
           today={today}
         />
@@ -85,8 +79,8 @@ export const AllInsights = ({ insights, today }: Properties) => {
         <Periods
           detail={describeMonths(months)}
           getName={formatMonth}
-          getShort={formatShortMonth}
           periods={months}
+          shorten={shortenMonth}
           title="Month by month"
           today={today}
         />

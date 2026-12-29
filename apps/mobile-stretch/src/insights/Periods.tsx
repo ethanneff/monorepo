@@ -6,16 +6,16 @@ import { Words } from '@/ui/Words';
 import { Columns } from './Columns';
 import { type Period } from './getInsights';
 import { PeriodRow } from './PeriodRow';
-import { describePeriod } from './words';
+import { describePeriod, type ShortName } from './words';
 
 type Properties = {
   /** What it shows, in words. */
   readonly detail: string;
   readonly getName: (start: string, today: string) => string;
-  /** The few letters there is room for under a column. */
-  readonly getShort: (start: string) => string;
   /** Newest first. */
   readonly periods: Period[];
+  /** The few letters there is room for under a column, after the one before it. */
+  readonly shorten: (start: string, before?: string) => ShortName;
   readonly title: string;
   readonly today: string;
 };
@@ -27,8 +27,8 @@ const MOST_NUMBERS = 8;
 export const Periods = ({
   detail,
   getName,
-  getShort,
   periods,
+  shorten,
   title,
   today,
 }: Properties) => {
@@ -50,11 +50,14 @@ export const Periods = ({
         ))
       ) : (
         <Columns
-          columns={periods.toReversed().map((period) => ({
+          columns={periods.toReversed().map((period, index, all) => ({
             average: period.average,
             key: period.start,
             label: describePeriod(getName(period.start, today), period),
-            short: getShort(period.start),
+            ...shorten(
+              period.start,
+              index === 0 ? undefined : all[index - 1].start,
+            ),
           }))}
           hasNumbers={periods.length <= MOST_NUMBERS}
         />

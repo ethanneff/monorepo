@@ -8,7 +8,7 @@ import { getFirstFreeDay } from '@/rules/limits';
 import { getRecap } from '@/rules/recap';
 import { getNearWeek } from '@/rules/weeks';
 import { type StretchState } from '@/store/types';
-import { type Entry } from '@/types';
+import { type Category, type Entry } from '@/types';
 import { icons } from '@/ui/icons';
 import { getWaitingDay, type WaitingDay } from './getWaitingDay';
 import { joinWords } from './joinWords';
@@ -162,6 +162,15 @@ const getPlainCopy = (
   };
 };
 
+/** ", and you like creative things too", for what else someone picked. */
+const describeOthers = (category: Category, interests: Category[]): string => {
+  const others = interests.filter((interest) => interest !== category);
+
+  return others.length === 0
+    ? ''
+    : `, and you like ${joinWords(others, 'and')} things too`;
+};
+
 const getWeekTitle = (days: number, when: string): string => {
   if (days === 0) {
     return NOTHING_YET;
@@ -197,7 +206,7 @@ export const getOfferCopy = ({
       ...(category === undefined
         ? { lead: GET, title: NOTHING_YET }
         : {
-            lead: `You started with something ${category}. ${GET}`,
+            lead: `You started with something ${category}${describeOthers(category, state.choices.interests)}. ${GET}`,
             title: 'Want more like that?',
           }),
     };

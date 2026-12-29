@@ -25,13 +25,24 @@ export const formatMonth = (start: string, today: string): string =>
     year: start.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric',
   });
 
-/** "12/21", for the Monday of a week. */
-export const formatShortWeek = (start: string): string =>
-  `${Number(start.slice(5, 7))}/${Number(start.slice(8))}`;
+/** What stands under a column: a few letters, and more where something begins. */
+export type ShortName = { begins?: string; short: string };
 
-/** "D" for December. */
-export const formatShortMonth = (start: string): string =>
-  formatMonth(start, start).slice(0, 1);
+/** "21" for a week by its Monday, with "Dec" where a month begins. */
+export const shortenWeek = (start: string, before = ''): ShortName => ({
+  short: String(Number(start.slice(8))),
+  ...(start.slice(0, 7) !== before.slice(0, 7) && {
+    begins: formatMonth(start, start).slice(0, 3),
+  }),
+});
+
+/** "D" for December, with "’26" where a year begins. */
+export const shortenMonth = (start: string, before = ''): ShortName => ({
+  short: formatMonth(start, start).slice(0, 1),
+  ...(start.slice(0, 4) !== before.slice(0, 4) && {
+    begins: `’${start.slice(2, 4)}`,
+  }),
+});
 
 /** "Last week, 3.8 of 5, 6 times", for a screen reader. */
 export const describePeriod = (

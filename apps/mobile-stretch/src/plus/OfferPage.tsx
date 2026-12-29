@@ -28,10 +28,14 @@ import { usePlans } from './usePlans';
 
 type Properties = Routes['Offer'] & { readonly onClose: () => void };
 
+/** From this text size on, the footer would cover the prices. */
+const FULL_FOOTER = 1.3;
+
 /** The offer, for someone without Stretch+. */
 export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
   const navigation = useAppNavigation();
-  const { isLarge } = useTextSize();
+  const { fontScale } = useTextSize();
+  const isLarge = fontScale >= FULL_FOOTER;
   const plans = usePlans();
   const handleRetry = plans.retry;
   const { permission } = usePermission();

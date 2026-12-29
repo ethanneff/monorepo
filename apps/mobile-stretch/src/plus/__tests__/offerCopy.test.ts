@@ -128,7 +128,7 @@ describe('getOfferCopy', () => {
 
     expect(copy.title).toBe('Want more like that?');
     expect(copy.lead).toBe(
-      'You started with something social. With Stretch+ you get:',
+      'You started with something social, and you like creative and mindful things too. With Stretch+ you get:',
     );
     expect(copy.benefits[0].feature).toBe('extras');
   });

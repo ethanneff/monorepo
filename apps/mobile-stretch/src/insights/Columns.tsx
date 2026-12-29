@@ -1,15 +1,13 @@
 import { useTheme, View } from '@shared/components';
 import { Words } from '@/ui/Words';
-import { getShare } from './words';
+import { getShare, type ShortName } from './words';
 
-export type Column = {
+export type Column = ShortName & {
   /** From 1 to 5, or missing when nothing was answered. */
   average: number | undefined;
   key: string;
   /** What a screen reader says for it. */
   label: string;
-  /** A few letters under it. */
-  short: string;
 };
 
 type Properties = {
@@ -33,7 +31,7 @@ export const Columns = ({ columns, hasNumbers }: Properties) => {
       columnGap={spacing.$6}
       flexDirection="row"
     >
-      {columns.map(({ average, key, label, short }) => (
+      {columns.map(({ average, begins = '', key, label, short }) => (
         <View
           accessibilityLabel={label}
           accessible
@@ -73,11 +71,21 @@ export const Columns = ({ columns, hasNumbers }: Properties) => {
               />
             </View>
           )}
-          <Words
-            lines={1}
-            size="detail"
-            title={short}
-          />
+          {/* The columns beside one that begins something leave it their room. */}
+          <View marginHorizontal={-spacing.$8}>
+            <Words
+              lines={1}
+              size="detail"
+              textAlign="center"
+              title={short}
+            />
+            <Words
+              lines={1}
+              size="detail"
+              textAlign="center"
+              title={begins}
+            />
+          </View>
         </View>
       ))}
     </View>
