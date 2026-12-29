@@ -1,4 +1,4 @@
-import { type Ref, useCallback, useImperativeHandle, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import {
   type HostInstance,
   type LayoutChangeEvent,
@@ -10,24 +10,21 @@ import {
   useReanimatedKeyboardAnimation,
 } from 'react-native-keyboard-controller';
 import { useDerivedValue, useSharedValue } from 'react-native-reanimated';
+import { type Reveal } from './reveal';
+import { type Place, usePlace } from './usePlace';
 
 type Options = {
   /** What the keyboard hides of the page before it reaches the footer. */
   covered: number;
   /** The empty room after the last part. */
   paddingBottom: number;
-  scrollRef?: Ref<KeyboardAwareScrollViewRef>;
 };
 
 /** Between a part and the edge it is scrolled away from. */
 const MARGIN = 16;
 
 /** What shows between the top of a page and its footer, wherever that is now. */
-export const useScrollRoom = ({
-  covered,
-  paddingBottom,
-  scrollRef,
-}: Options) => {
+export const useScrollRoom = ({ covered, paddingBottom }: Options) => {
   const ref = useRef<KeyboardAwareScrollViewRef>(null);
   const partRef = useRef<HostInstance>(null);
   const content = useSharedValue(0);
@@ -35,47 +32,63 @@ export const useScrollRoom = ({
   const room = useSharedValue(0);
   const { height, progress } = useReanimatedKeyboardAnimation();
 
-  useImperativeHandle(scrollRef, () => {
-    if (!ref.current) throw new Error('The page has nothing to scroll');
-
-    return ref.current;
-  }, []);
-
   const below = useDerivedValue(() => {
     const lift = -height.value - covered * progress.value;
 
     return content.value - paddingBottom - offset.value - room.value + lift;
   });
 
-  const reveal = useCallback(
-    (part: HostInstance | null) => {
-      const scroll = ref.current;
+  const find = usePlace(ref, covered);
 
-      partRef.current = part;
+  const reveal = useMemo((): Reveal => {
+    const move = (from: number, by: number) => {
+      if (by === 0) return;
 
-      if (!part || !scroll) return;
+      ref.current?.scrollTo({ animated: true, y: Math.max(0, from + by) });
+    };
+    // Never so far that its first line leaves at the top.
+    const getMove = ({ end, top }: Place) =>
+      Math.max(0, Math.min(end + MARGIN, top - MARGIN));
 
-      scroll.measureInWindow((...[, scrollTop, , scrollHeight]) => {
-        part.measureInWindow((...[, top, , partHeight]) => {
-          const lift = -height.get() - covered * progress.get();
-          const end = scrollTop + scrollHeight - lift - MARGIN;
-          // Never so far that its first line leaves at the top.
-          const move = Math.min(
-            top + partHeight - end,
-            top - scrollTop - MARGIN,
-          );
+    return {
+      cuts: (part) => {
+        let isCut = false;
 
-          if (move > 0) {
-            scroll.scrollTo({ animated: true, y: offset.get() + move });
-          }
+        find(part, ({ end }) => {
+          isCut = end > 0;
         });
-      });
-    },
-    [covered, height, offset, progress],
-  );
 
-  const revealAgain = useCallback(() => {
-    reveal(partRef.current);
+        return isCut;
+      },
+      end: (part) => {
+        find(part, ({ end, offset: from }) => {
+          move(from, Math.max(0, end + MARGIN));
+        });
+      },
+      // Its first line may be gone already, when someone types far below it.
+      follow: (part) => {
+        partRef.current = part;
+        find(part, (place) => {
+          move(place.offset, getMove(place));
+        });
+      },
+      show: (part) => {
+        find(part, (place) => {
+          const by = place.top < MARGIN ? place.top - MARGIN : getMove(place);
+
+          move(place.offset, by);
+        });
+      },
+      start: (part) => {
+        find(part, ({ offset: from, room: all, top }) => {
+          move(from, top < 0 || top > all / 2 ? top - MARGIN : 0);
+        });
+      },
+    };
+  }, [find]);
+
+  const followAgain = useCallback(() => {
+    reveal.follow(partRef.current);
   }, [reveal]);
 
   const handleContentSizeChange = useCallback(
@@ -101,8 +114,8 @@ export const useScrollRoom = ({
 
   return {
     below,
+    followAgain,
     reveal,
-    revealAgain,
     scrollProperties: {
       onContentSizeChange: handleContentSizeChange,
       onLayout: handleLayout,

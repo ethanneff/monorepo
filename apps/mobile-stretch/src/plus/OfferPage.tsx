@@ -13,13 +13,11 @@ import { TextAction } from '@/ui/TextAction';
 import { useTextSize } from '@/ui/useTextSize';
 import { Words } from '@/ui/Words';
 import { words } from '@/words';
-import { BenefitList } from './BenefitList';
 import { checkoutCopy } from './checkoutCopy';
 import { CheckoutNotice } from './CheckoutNotice';
-import { Hero } from './Hero';
 import { getOfferCopy } from './offerCopy';
+import { OfferTop } from './OfferTop';
 import { PendingPayment } from './PendingPayment';
-import { PlanList } from './PlanList';
 import { PlanTerms } from './PlanTerms';
 import { getPlanCopy } from './priceCopy';
 import { TrialSteps } from './TrialSteps';
@@ -33,8 +31,7 @@ type Properties = Routes['Offer'] & { readonly onClose: () => void };
 /** The offer, for someone without Stretch+. */
 export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
   const navigation = useAppNavigation();
-  const { isLarge, isShort } = useTextSize();
-  const isCompact = isShort && !isLarge;
+  const { isLarge } = useTextSize();
   const plans = usePlans();
   const handleRetry = plans.retry;
   const { permission } = usePermission();
@@ -103,8 +100,14 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
     );
   };
 
-  // At the largest text this would fill the screen, so it scrolls with it.
-  const freePlan = (
+  // At the largest text this would fill the screen, so it scrolls with it, and
+  // looks like the links it is with.
+  const freePlan = isLarge ? (
+    <TextAction
+      onPress={onClose}
+      title="Stay on the free plan"
+    />
+  ) : (
     <ActionButton
       kind="quiet"
       onPress={onClose}
@@ -116,10 +119,6 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
     <Page
       footer={
         <Fragment>
-          <CheckoutNotice
-            onRestore={handleRestore}
-            status={status}
-          />
           {getMain()}
           {chosen ? (
             <PlanTerms
@@ -131,24 +130,16 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
         </Fragment>
       }
     >
-      {/* All of it fits an iPhone SE: what it opens, both prices, and the button. */}
-      <View gap={isCompact ? spacing.$16 : spacing.$24}>
-        <Hero
-          isCompact={isCompact}
-          lead={copy.lead}
-          title={copy.title}
-        >
-          <BenefitList
-            benefits={copy.benefits}
-            isCompact={isCompact}
-          />
-        </Hero>
-        <PlanList
-          chosen={chosen}
-          onChoose={setPicked}
-          plans={plans}
-        />
-      </View>
+      <OfferTop
+        chosen={chosen}
+        copy={copy}
+        onChoose={setPicked}
+        plans={plans}
+      />
+      <CheckoutNotice
+        onRestore={handleRestore}
+        status={status}
+      />
       {isLarge && chosen ? <Words title={getPlanCopy(chosen).renewal} /> : null}
       {chosen ? (
         <TrialSteps

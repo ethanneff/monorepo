@@ -1,19 +1,12 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { shareAsync } from 'expo-sharing';
+import { useCallback, useRef, useState } from 'react';
 import {
-  type ComponentRef,
-  Fragment,
-  useCallback,
-  useRef,
-  useState,
-} from 'react';
-import {
-  // eslint-disable-next-line no-restricted-imports
-  View as NativeView,
+  type HostInstance,
   PixelRatio,
   Platform,
-  // The shared package has no wrapper for these two.
+  // The shared package has no wrapper for this one.
   // eslint-disable-next-line no-restricted-imports
   useWindowDimensions,
 } from 'react-native';
@@ -24,6 +17,7 @@ import { getMemoryText } from '@/memories/getMemoryText';
 import { attempt } from '@/store/attempt';
 import { clearCopies, getPhotoUri, holdShared } from '@/store/photos';
 import { ActionButton } from '@/ui/ActionButton';
+import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
@@ -48,7 +42,7 @@ export const SharePicture = ({ recap }: { readonly recap: RecapWeek }) => {
       ? { category, text: getMemoryText(bestEntry) }
       : undefined;
   const { width } = useWindowDimensions();
-  const pictureRef = useRef<ComponentRef<typeof NativeView>>(null);
+  const pictureRef = useRef<HostInstance>(null);
   const [hasNote, setHasNote] = useState(false);
   const [hasPhoto, setHasPhoto] = useState(false);
   const [state, setState] = useState<'failed' | 'idle' | 'sharing'>('idle');
@@ -115,28 +109,20 @@ export const SharePicture = ({ recap }: { readonly recap: RecapWeek }) => {
         position="absolute"
         top={0}
       >
-        <NativeView
+        <View
           collapsable={false}
           ref={pictureRef}
         >
           {renderCard(PICTURE_WIDTH / PixelRatio.get())}
-        </NativeView>
+        </View>
       </View>
       <Page
         footer={
-          <Fragment>
-            {state === 'failed' ? (
-              <Notice
-                text="The picture could not be made. Try again."
-                tone="error"
-              />
-            ) : null}
-            <ActionButton
-              loading={state === 'sharing'}
-              onPress={handleShare}
-              title="Share this picture"
-            />
-          </Fragment>
+          <ActionButton
+            loading={state === 'sharing'}
+            onPress={handleShare}
+            title="Share this picture"
+          />
         }
         lead="People see this picture and nothing else."
         title="Share your week"
@@ -146,7 +132,7 @@ export const SharePicture = ({ recap }: { readonly recap: RecapWeek }) => {
             {photo ? (
               <ListRow
                 detail="Only in this picture"
-                icon="image-outline"
+                icon={icons.photo}
                 isOn={hasPhoto}
                 onPress={handlePhoto}
                 title="Add my photo"
@@ -155,7 +141,7 @@ export const SharePicture = ({ recap }: { readonly recap: RecapWeek }) => {
             {note ? (
               <ListRow
                 detail="Only in this picture"
-                icon="text"
+                icon={icons.note}
                 isOn={hasNote}
                 onPress={handleNote}
                 title="Add my note"
@@ -181,6 +167,12 @@ export const SharePicture = ({ recap }: { readonly recap: RecapWeek }) => {
         >
           {renderCard(previewWidth)}
         </View>
+        {state === 'failed' ? (
+          <Notice
+            text="The picture could not be made. Try again."
+            tone="error"
+          />
+        ) : null}
       </Page>
     </View>
   );

@@ -1,6 +1,7 @@
 import { Touchable, useTheme } from '@shared/components';
 import { useCallback } from 'react';
 import { Glyph } from '@/ui/Glyph';
+import { icons } from '@/ui/icons';
 import { Words } from '@/ui/Words';
 
 type Properties<Value> = {
@@ -44,8 +45,8 @@ export const FilterChip = <Value,>({
       {checked ? (
         <Glyph
           color={colors.primary}
-          name="check"
-          size={18}
+          name={icons.chosen}
+          size="small"
         />
       ) : null}
       <Words

@@ -5,6 +5,7 @@ import { formatWeek } from '@/memories/formatWeek';
 import { useAppNavigation } from '@/navigation/routes';
 import { count as formatCount } from '@/today/count';
 import { ActionButton } from '@/ui/ActionButton';
+import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
@@ -70,7 +71,7 @@ export const InsightsPreview = ({ insights, today }: Properties) => {
               ? `Your ${formatCount(answers, 'answer')} compared across the ${kinds} kinds you’ve tried`
               : 'Every kind of challenge compared, as you try them'
           }
-          icon="format-list-bulleted-type"
+          icon={icons.kinds}
           title="Which kind feels longest"
         />
         <ListRow
@@ -79,7 +80,7 @@ export const InsightsPreview = ({ insights, today }: Properties) => {
               ? `${formatCount(older, 'earlier week')} you already have, and every month from here`
               : 'Every week and month from here, side by side'
           }
-          icon="chart-timeline-variant"
+          icon={icons.insights}
           title="How it changes over time"
         />
       </View>

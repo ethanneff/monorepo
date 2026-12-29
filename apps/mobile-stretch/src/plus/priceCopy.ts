@@ -4,6 +4,7 @@ import { getLocal, getTimeAt } from '@/clock';
 import { planTrialReminder } from '@/reminders/plan';
 import { addDays, getDay } from '@/rules/days';
 import { formatDay } from '@/ui/formatDay';
+import { icons } from '@/ui/icons';
 import { getCancelPlace, getCancelTime } from './storeName';
 
 type PlanCopy = {
@@ -81,7 +82,7 @@ export const getTrialSteps = ({
   return [
     {
       detail: 'All of Stretch+ opens. You pay nothing.',
-      icon: 'lock-open-outline',
+      icon: icons.opened,
       title: 'Today',
     },
     ...(reminder
@@ -90,14 +91,14 @@ export const getTrialSteps = ({
             detail: canRemind
               ? 'We remind you that the trial is ending.'
               : 'We can remind you, once you turn on notifications.',
-            icon: 'bell-outline',
+            icon: icons.reminder,
             title: formatDay(getDay(reminder.at)),
           } as const,
         ]
       : []),
     {
       detail: `You pay ${price} for the ${period}, unless you cancel ${getCancelTime()}.`,
-      icon: 'credit-card-outline',
+      icon: icons.payment,
       title: formatDay(end),
     },
   ];

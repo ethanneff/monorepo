@@ -54,7 +54,6 @@ export const ExtrasPreview = () => {
             <Glyph
               color={colors[categories[category].color]}
               name={categories[category].icon}
-              size={24}
             />
             <View
               flex={1}

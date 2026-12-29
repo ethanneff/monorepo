@@ -2,6 +2,7 @@ import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { useCallback } from 'react';
 import { useAppNavigation } from '@/navigation/routes';
+import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { type TrialGains } from './getTrialGains';
@@ -31,21 +32,21 @@ export const TrialFeatures = ({
       <SectionTitle title="Open to you now" />
       <ListRow
         detail="Up to three a day, on top of today’s"
-        icon="plus-circle-outline"
+        icon={icons.extras}
         onPress={handleExtras}
         title="Extra challenges"
         value={extras > 0 ? `${extras} done` : undefined}
       />
       <ListRow
         detail="30 days that build on each other"
-        icon="map-marker-path"
+        icon={icons.journeys}
         onPress={handleJourneys}
         title="Journeys"
         value={journeyDays > 0 ? `${journeyDays} done` : undefined}
       />
       <ListRow
         detail="Which days feel longest to you"
-        icon="chart-timeline-variant"
+        icon={icons.insights}
         onPress={handleInsights}
         title="Insights"
       />

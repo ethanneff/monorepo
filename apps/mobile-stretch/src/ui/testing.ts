@@ -8,6 +8,15 @@ export const noop = () => undefined;
 /** The largest text an iPhone offers is about 3.6 times the normal size. */
 export const LARGEST_TEXT = 3.571;
 
+/** What a page offers its parts, to see what they ask of it. */
+export const makeReveal = () => ({
+  cuts: jest.fn(() => false),
+  end: jest.fn(),
+  follow: jest.fn(),
+  show: jest.fn(),
+  start: jest.fn(),
+});
+
 /** Call before rendering. */
 export const setTextSize = (fontScale: number): void => {
   const window = { fontScale, height: 667, scale: 2, width: 375 };

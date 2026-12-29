@@ -32,7 +32,6 @@ export const TimeStep = ({ icon, onPress, title, value }: Properties) => {
       <Glyph
         color={colors.primary}
         name={icon}
-        size={24}
       />
     </Touchable>
   );

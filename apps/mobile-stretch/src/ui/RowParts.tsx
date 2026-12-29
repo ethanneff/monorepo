@@ -36,7 +36,6 @@ export const RowParts = ({
         <Glyph
           color={isDestructive ? colors.destructive : colors.primary}
           name={icon}
-          size={24}
         />
       ) : null}
       <View

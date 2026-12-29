@@ -6,6 +6,7 @@ import { getDay } from '@/rules/days';
 import { selectDone } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { EmptyState } from '@/ui/EmptyState';
+import { icons } from '@/ui/icons';
 import { Page } from '@/ui/Page';
 import { AllInsights } from './AllInsights';
 import { getInsights } from './getInsights';
@@ -31,7 +32,7 @@ export const InsightsScreen = () => {
         <EmptyState
           action={{ onPress: handleBack, title: 'Go back' }}
           detail="After a challenge, say if the day felt longer. This page shows what your answers add up to."
-          icon="chart-timeline-variant"
+          icon={icons.insights}
           title="Your insights start with one answer"
         />
       </Page>

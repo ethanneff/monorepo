@@ -1,18 +1,19 @@
 import { type IconName, useTheme, View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { Glyph } from '@/ui/Glyph';
+import { icons } from '@/ui/icons';
 import { Words } from '@/ui/Words';
 
 const facts: { detail: string; icon: IconName; title: string }[] = [
   {
     detail:
       'Your challenges, notes, answers, points, choices, and current journey',
-    icon: 'cloud-outline',
+    icon: icons.backup,
     title: 'Saved to your account',
   },
   {
     detail: 'We never upload them. Export them if you want a copy.',
-    icon: 'cellphone',
+    icon: icons.phone,
     title: 'Photos stay on this phone',
   },
 ];
@@ -34,7 +35,6 @@ export const WhatIsKept = () => {
           <Glyph
             color={colors.primary}
             name={icon}
-            size={24}
           />
           <View
             flex={1}

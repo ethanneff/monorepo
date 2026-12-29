@@ -1,5 +1,6 @@
 import { useTheme, View } from '@shared/components';
 import { Glyph } from '@/ui/Glyph';
+import { icons } from '@/ui/icons';
 import { useTextSize } from '@/ui/useTextSize';
 import { Words } from '@/ui/Words';
 
@@ -41,8 +42,8 @@ export const JourneyDays = ({ done, length }: Properties) => {
               {isDone ? (
                 <Glyph
                   color={colors.primaryForeground}
-                  name="check"
-                  size={20}
+                  name={icons.chosen}
+                  size="small"
                 />
               ) : (
                 <Words

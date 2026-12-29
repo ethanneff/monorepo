@@ -1,6 +1,6 @@
 import { CommonActions } from '@react-navigation/native';
 import { notificationAsync, NotificationFeedbackType } from 'expo-haptics';
-import { Fragment, useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { now } from '@/clock';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
 import { getDay } from '@/rules/days';
@@ -111,18 +111,10 @@ export const ReflectScreen = ({ route }: ScreenProperties<'Reflect'>) => {
   return (
     <Page
       footer={
-        <Fragment>
-          {problem === 'notSaved' ? (
-            <Notice
-              text="Your phone couldn’t save this. Everything you wrote is still here."
-              tone="error"
-            />
-          ) : null}
-          <ActionButton
-            onPress={handleSave}
-            title={problem ? 'Try again' : 'Save this day'}
-          />
-        </Fragment>
+        <ActionButton
+          onPress={handleSave}
+          title={problem ? 'Try again' : 'Save this day'}
+        />
       }
       lead={text}
       title={question}
@@ -148,6 +140,12 @@ export const ReflectScreen = ({ route }: ScreenProperties<'Reflect'>) => {
         take={photo.take}
         uri={photo.uri}
       />
+      {problem === 'notSaved' ? (
+        <Notice
+          text="Your phone couldn’t save this. Everything you wrote is still here."
+          tone="error"
+        />
+      ) : null}
     </Page>
   );
 };

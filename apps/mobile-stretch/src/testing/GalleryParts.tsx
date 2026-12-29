@@ -9,6 +9,7 @@ import { confirm } from '@/ui/confirm';
 import { EmptyState } from '@/ui/EmptyState';
 import { Field } from '@/ui/Field';
 import { GradientCard } from '@/ui/GradientCard';
+import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { MemoryRow } from '@/ui/MemoryRow';
 import { Notice } from '@/ui/Notice';
@@ -181,20 +182,20 @@ export const GalleryParts = () => {
       <View paddingTop={spacing.$16}>
         <SectionTitle title="Rows" />
         <ListRow
-          icon="bell-outline"
+          icon={icons.reminder}
           onPress={noop}
           title="Reminder"
           value="9:00 AM"
         />
         <ListRow
           detail="Counts of what is used, never what you write"
-          icon="chart-line"
+          icon={icons.statistics}
           isOn={isOn}
           onPress={handleSwitch}
           title="Usage statistics"
         />
         <ListRow
-          icon="trash-can-outline"
+          icon={icons.delete}
           isDestructive
           onPress={noop}
           title="Delete account"
@@ -229,13 +230,13 @@ export const GalleryParts = () => {
       <GallerySection title="Stretch+">
         <PlusRow
           detail="Up to three more a day, when you have the time"
-          icon="plus-circle-outline"
+          icon={icons.extras}
           onPress={noop}
           title="Extra challenges"
         />
         <PlusRow
           detail="30 days that build on each other"
-          icon="map-marker-path"
+          icon={icons.journeys}
           onPress={noop}
           title="Journeys"
         />
@@ -256,7 +257,7 @@ export const GalleryParts = () => {
         <EmptyState
           action={{ onPress: noop, title: 'Show me today’s' }}
           detail="Finish a challenge and the day is kept here."
-          icon="image-multiple-outline"
+          icon={icons.memories}
           title="No memories yet"
         />
       </GallerySection>

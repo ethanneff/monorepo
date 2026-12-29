@@ -1,5 +1,7 @@
 import { type IconName, useTheme, View } from '@shared/components';
 import { type ColorName } from '@shared/utils';
+import { type Ref } from 'react';
+import { type HostInstance } from 'react-native';
 import { Glyph } from '@/ui/Glyph';
 import { useTextSize } from '@/ui/useTextSize';
 import { Words } from '@/ui/Words';
@@ -13,6 +15,7 @@ type Properties = {
   readonly label: string;
   /** From 0 to 5, or missing when there is nothing to draw. */
   readonly length?: number;
+  readonly ref?: Ref<HostInstance>;
   /** What the bar shows, in words. */
   readonly value: string;
 };
@@ -24,6 +27,7 @@ export const BarRow = ({
   icon,
   label,
   length = 0,
+  ref,
   value,
 }: Properties) => {
   const { colors, spacing } = useTheme();
@@ -36,6 +40,7 @@ export const BarRow = ({
         .join(', ')}
       accessible
       gap={spacing.$8}
+      ref={ref}
     >
       <View
         alignItems={isLarge ? 'flex-start' : 'center'}
@@ -46,7 +51,7 @@ export const BarRow = ({
           <Glyph
             color={colors[color]}
             name={icon}
-            size={20}
+            size="small"
           />
         ) : null}
         <View

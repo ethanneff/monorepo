@@ -2,6 +2,7 @@ import { Touchable, useTheme, View } from '@shared/components';
 import { useCallback } from 'react';
 import { useAppNavigation } from '@/navigation/routes';
 import { Glyph } from '@/ui/Glyph';
+import { icons } from '@/ui/icons';
 import { PlusMark } from '@/ui/PlusMark';
 import { Words } from '@/ui/Words';
 
@@ -41,8 +42,7 @@ export const SearchLink = ({ isPlus }: { readonly isPlus: boolean }) => {
     >
       <Glyph
         color={colors.mutedForeground}
-        name="magnify"
-        size={22}
+        name={icons.search}
       />
       <View
         alignItems="center"

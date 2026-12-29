@@ -5,6 +5,7 @@ import { useAppNavigation } from '@/navigation/routes';
 import { getEntryText } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
+import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { TextAction } from '@/ui/TextAction';
@@ -48,7 +49,7 @@ export const ExtrasToday = ({ entries }: Properties) => {
           <View key={entry.id}>
             <ListRow
               detail={isDone ? 'Done' : 'Waiting for you'}
-              icon={isDone ? 'check-circle' : 'play-circle-outline'}
+              icon={isDone ? icons.done : icons.started}
               onPress={open(entry)}
               title={text}
             />

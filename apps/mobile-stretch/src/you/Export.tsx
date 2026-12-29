@@ -3,6 +3,7 @@ import { spacing } from '@shared/utils';
 import { useCallback, useState } from 'react';
 import { services } from '@/services';
 import { ActionButton } from '@/ui/ActionButton';
+import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
@@ -75,17 +76,17 @@ export const ExportScreen = () => {
       <View gap={spacing.$8}>
         <ListRow
           detail="Every challenge you finished, your notes, your points, and your days in a row. Opens in any browser."
-          icon="book-open-page-variant-outline"
+          icon={icons.reading}
           title="A page to read"
         />
         <ListRow
           detail="The ones on this phone, as they are"
-          icon="image-multiple-outline"
+          icon={icons.memories}
           title="Your photos"
         />
         <ListRow
           detail="Everything as data (JSON), for another app"
-          icon="code-json"
+          icon={icons.data}
           title="A data file"
         />
       </View>

@@ -1,5 +1,5 @@
 import { usePreventRemove } from '@react-navigation/native';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useAppNavigation } from '@/navigation/routes';
 import { findDraft } from '@/store/entries';
 import { useStretch } from '@/store/store';
@@ -16,6 +16,7 @@ export const FirstChallengeScreen = () => {
   const isAsking = useStretch(
     (state) => entry !== undefined && findDraft(state, entry.id) !== undefined,
   );
+  const [cameBack, setCameBack] = useState(false);
   const isDone = entry?.status === 'done';
 
   const handleDone = useCallback(() => {
@@ -28,6 +29,7 @@ export const FirstChallengeScreen = () => {
   usePreventRemove(isAsking && !isDone, ({ data: { action } }) => {
     if (entry && (action.type === 'GO_BACK' || action.type === 'POP')) {
       useStretch.getState().actions.discardDraft(entry.id);
+      setCameBack(true);
     } else {
       navigation.dispatch(action);
     }
@@ -42,6 +44,7 @@ export const FirstChallengeScreen = () => {
   ) : (
     <FirstTry
       entry={entry}
+      isNew={cameBack}
       onDone={handleDone}
     />
   );

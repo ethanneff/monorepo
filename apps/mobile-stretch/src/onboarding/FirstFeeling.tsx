@@ -1,5 +1,3 @@
-import { View } from '@shared/components';
-import { spacing } from '@shared/utils';
 import { useCallback, useState } from 'react';
 import { track } from '@/analytics';
 import { getChallenge } from '@/challenges/library';
@@ -10,8 +8,6 @@ import { ActionButton } from '@/ui/ActionButton';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { RatingScale } from '@/ui/RatingScale';
-import { Words } from '@/ui/Words';
-import { FocusedTitle } from './FocusedTitle';
 
 const TITLE = 'Did that minute feel longer?';
 
@@ -60,14 +56,10 @@ export const FirstFeeling = ({ entry: { challengeId, id } }: Properties) => {
           title="Save this minute"
         />
       }
+      isNew
+      lead="Compared with a minute of scrolling."
+      title={TITLE}
     >
-      <View gap={spacing.$8}>
-        <FocusedTitle title={TITLE} />
-        <Words
-          color="mutedForeground"
-          title="Compared with a minute of scrolling."
-        />
-      </View>
       <RatingScale
         accessibilityLabel={TITLE}
         high="Much longer"

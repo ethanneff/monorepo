@@ -20,10 +20,12 @@ const REVEAL_MS = 400;
 type Properties = {
   /** Missing until the challenge is revealed. */
   readonly entry?: Entry;
+  /** Whether it took the place of the question after it. */
+  readonly isNew: boolean;
   readonly onDone: () => void;
 };
 
-export const FirstTry = ({ entry, onDone }: Properties) => {
+export const FirstTry = ({ entry, isNew, onDone }: Properties) => {
   const { isShort } = useTextSize();
   const revealedAtRef = useRef(0);
   const interests = useStretch(({ choices }) => choices.interests);
@@ -99,6 +101,7 @@ export const FirstTry = ({ entry, onDone }: Properties) => {
       second={entry ? swap : swapRoom}
     >
       <SectionTitle
+        isNew={isNew}
         title={
           interests.includes(category)
             ? `You picked ${kind}, so try this`

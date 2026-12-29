@@ -1,6 +1,7 @@
 import { type IconName, Touchable, useTheme, View } from '@shared/components';
 import { type ViewStyle } from 'react-native';
 import { Glyph } from './Glyph';
+import { icons } from './icons';
 import { RowParts } from './RowParts';
 import { SwitchMark } from './SwitchMark';
 
@@ -71,8 +72,7 @@ export const ListRow = ({
       ) : (
         <Glyph
           color={colors.mutedForeground}
-          name="chevron-right"
-          size={22}
+          name={icons.open}
         />
       )}
     </Touchable>

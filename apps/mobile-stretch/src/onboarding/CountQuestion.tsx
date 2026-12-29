@@ -1,9 +1,9 @@
 import { useTheme, View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { Fragment, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
-import { Announcement } from '@/ui/Announcement';
+import { useNewPart } from '@/ui/useNewPart';
 import { useTextSize } from '@/ui/useTextSize';
 import { Words } from '@/ui/Words';
 
@@ -24,6 +24,8 @@ export const CountQuestion = () => {
     [],
   );
 
+  const ref = useNewPart(!wasAnswered && statistics !== undefined);
+
   if (wasAnswered) {
     return null;
   }
@@ -34,14 +36,17 @@ export const CountQuestion = () => {
       : 'Then we won’t. If Stretch breaks, it still sends a report, without your name. You can change this in You.';
 
     return (
-      <Fragment>
-        <Announcement text={thanks} />
+      <View
+        accessibilityLabel={thanks}
+        accessible
+        ref={ref}
+      >
         <Words
           size="detail"
           textAlign="center"
           title={thanks}
         />
-      </Fragment>
+      </View>
     );
   }
 

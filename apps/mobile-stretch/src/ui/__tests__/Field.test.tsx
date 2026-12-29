@@ -17,7 +17,7 @@ import { AccessibilityInfo } from 'react-native';
 import { palette } from '@/theme';
 import { Field } from '../Field';
 import { RevealContext } from '../reveal';
-import { getStyles, noop, setTextSize } from '../testing';
+import { getStyles, makeReveal, noop, setTextSize } from '../testing';
 
 const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
 const PROBLEM = 'That doesn’t look like an email address.';
@@ -61,9 +61,9 @@ describe('field', () => {
   );
 
   it('says what is wrong under itself, out loud, and in view', async () => {
-    const handleReveal = jest.fn();
+    const reveal = makeReveal();
     await render(
-      <RevealContext value={handleReveal}>
+      <RevealContext value={reveal}>
         <Field
           error={PROBLEM}
           label="Email address"
@@ -76,8 +76,52 @@ describe('field', () => {
 
     expect(getEdge()).toBe(palette.light.destructive);
     expect(announce).toHaveBeenCalledWith(PROBLEM);
-    expect(handleReveal).toHaveBeenCalledTimes(1);
+    expect(reveal.show).toHaveBeenCalledTimes(1);
   });
+
+  it('gives a note its text again, as an iPhone only then makes it taller', async () => {
+    await render(
+      <Field
+        defaultValue="Snow"
+        kind="note"
+        label="Words"
+        onChange={noop}
+      />,
+    );
+    const field = screen.getByLabelText('Words');
+
+    await fireEvent.changeText(field, 'Snow, and then rain');
+
+    expect(field.props.defaultValue).toBe('Snow, and then rain');
+  });
+
+  it.each([
+    ['at its end', 4, 1],
+    ['near its start', 1, 0],
+  ])(
+    'takes the page along when someone types %s',
+    async (_where, caret, times) => {
+      const reveal = makeReveal();
+      await render(
+        <RevealContext value={reveal}>
+          <Field
+            defaultValue="Snow"
+            kind="note"
+            label="Words"
+            onChange={noop}
+          />
+        </RevealContext>,
+      );
+      const field = screen.getByLabelText('Words');
+      await fireEvent(field, 'focus');
+      await fireEvent(field, 'selectionChange', {
+        nativeEvent: { selection: { end: caret, start: caret } },
+      });
+      await fireEvent(field, 'layout');
+
+      expect(reveal.end).toHaveBeenCalledTimes(times);
+    },
+  );
 
   it('can be cleared when it searches', async () => {
     const handleChange = jest.fn();

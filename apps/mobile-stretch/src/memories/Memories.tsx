@@ -10,6 +10,7 @@ import { selectDone, selectRecapDue } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { EmptyState } from '@/ui/EmptyState';
 import { Heading } from '@/ui/Heading';
+import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { Page } from '@/ui/Page';
 import { PlusRow } from '@/ui/PlusRow';
@@ -75,7 +76,7 @@ export const MemoriesScreen = () => {
         <EmptyState
           action={{ onPress: handleToday, title: 'Go to today' }}
           detail="Finish a challenge, and that day is kept here with your note and photo."
-          icon="image-multiple-outline"
+          icon={icons.memories}
           title="Your first memory is one challenge away"
         />
       </Page>
@@ -98,7 +99,7 @@ export const MemoriesScreen = () => {
             <View paddingTop={spacing.$24}>
               <PlusRow
                 detail="See and search every one of them"
-                icon="lock-open-outline"
+                icon={icons.memories}
                 onPress={handleOlder}
                 title={
                   older === 1
@@ -120,7 +121,7 @@ export const MemoriesScreen = () => {
               <SearchLink isPlus={isPlus} />
               <ListRow
                 detail="Which days feel longest to you"
-                icon="chart-timeline-variant"
+                icon={icons.insights}
                 onPress={handleInsights}
                 title="Insights"
               />

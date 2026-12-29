@@ -1,5 +1,5 @@
 import { usePreventRemove } from '@react-navigation/native';
-import { Fragment, useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, Keyboard } from 'react-native';
 import { useAppNavigation } from '@/navigation/routes';
 import { useStretch } from '@/store/store';
@@ -26,6 +26,12 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
   const { id, note = '' } = entry;
   const [text, setText] = useState(draft ?? note);
   const [hasFailed, setHasFailed] = useState(false);
+
+  // Another phone can have written about the day meanwhile. The editor then shows
+  // both notes, and the draft has to hold both before anything is changed.
+  useEffect(() => {
+    useStretch.getState().actions.openDraft(id);
+  }, [id]);
 
   const handleChange = useCallback(
     (value: string) => {
@@ -86,18 +92,10 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
   return (
     <Page
       footer={
-        <Fragment>
-          {hasFailed ? (
-            <Notice
-              text="Your phone couldn’t save this. Everything you wrote is still here."
-              tone="error"
-            />
-          ) : null}
-          <ActionButton
-            onPress={handleSave}
-            title={hasFailed ? 'Try again' : 'Save note'}
-          />
-        </Fragment>
+        <ActionButton
+          onPress={handleSave}
+          title={hasFailed ? 'Try again' : 'Save note'}
+        />
       }
       second={
         <ActionButton
@@ -117,6 +115,12 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
         placeholder="A word, a smell, what someone said"
         startsOpen
       />
+      {hasFailed ? (
+        <Notice
+          text="Your phone couldn’t save this. Everything you wrote is still here."
+          tone="error"
+        />
+      ) : null}
     </Page>
   );
 };

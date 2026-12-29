@@ -2,10 +2,8 @@ import { useTheme, View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import {
+  type HostInstance,
   Keyboard,
-  // The shared View takes no ref, and measuring needs one.
-  // eslint-disable-next-line no-restricted-imports
-  View as RNView,
   // The shared field has one line and no larger text.
   // eslint-disable-next-line no-restricted-imports
   TextInput,
@@ -15,8 +13,10 @@ import {
 import { fonts } from '@/theme';
 import { Announcement } from './Announcement';
 import { Glyph } from './Glyph';
+import { icons } from './icons';
 import { RevealContext } from './reveal';
 import { TextAction } from './TextAction';
+import { useGrowingNote } from './useGrowingNote';
 import { useTextSize } from './useTextSize';
 import { Words } from './Words';
 
@@ -74,11 +74,12 @@ export const Field = ({
 }: Properties) => {
   const { borderRadius, colors } = useTheme();
   const { fit } = useTextSize();
-  const reveal = use(RevealContext);
-  const partRef = useRef<React.ComponentRef<typeof RNView>>(null);
+  const { follow, show } = use(RevealContext);
+  const partRef = useRef<HostInstance>(null);
   const inputRef = useRef<TextInputInstance>(null);
   const [isFocused, setIsFocused] = useState(false);
-  const [isEmpty, setIsEmpty] = useState((value ?? defaultValue) === '');
+  const [typed, setTyped] = useState(defaultValue);
+  const text = value ?? typed;
   const { fontSize, minHeight, most } = sizes[kind];
   const isNote = kind === 'note';
   const isSearch = kind === 'search';
@@ -88,22 +89,24 @@ export const Field = ({
   useEffect(() => {
     if (!isFocused) return undefined;
 
-    const show = () => {
-      reveal(partRef.current);
+    const followPart = () => {
+      follow(partRef.current);
     };
-    const subscription = Keyboard.addListener('keyboardDidShow', show);
+    const subscription = Keyboard.addListener('keyboardDidShow', followPart);
 
-    show();
+    followPart();
 
     return () => {
       subscription.remove();
-      reveal(null);
+      follow(null);
     };
-  }, [isFocused, reveal]);
+  }, [follow, isFocused]);
 
   const handleErrorLayout = useCallback(() => {
-    reveal(partRef.current);
-  }, [reveal]);
+    show(partRef.current);
+  }, [show]);
+
+  const growth = useGrowingNote({ isFocused, isNote, partRef, text });
 
   const handleFocus = useCallback(() => {
     setIsFocused(true);
@@ -114,9 +117,9 @@ export const Field = ({
   }, []);
 
   const handleChange = useCallback(
-    (text: string) => {
-      setIsEmpty(text === '');
-      onChange(text);
+    (next: string) => {
+      setTyped(next);
+      onChange(next);
     },
     [onChange],
   );
@@ -128,10 +131,10 @@ export const Field = ({
   }, [handleChange]);
 
   return (
-    <RNView
+    <View
       collapsable={false}
+      gap={spacing.$8}
       ref={partRef}
-      style={{ gap: spacing.$8 }}
     >
       {hidesLabel ? null : (
         <View
@@ -157,8 +160,7 @@ export const Field = ({
         {isSearch ? (
           <Glyph
             color={colors.mutedForeground}
-            name="magnify"
-            size={22}
+            name={icons.search}
           />
         ) : null}
         <TextInput
@@ -171,7 +173,8 @@ export const Field = ({
           // eslint-disable-next-line jsx-a11y/no-autofocus
           autoFocus={startsOpen}
           cursorColor={colors.primary}
-          defaultValue={value === undefined ? defaultValue : undefined}
+          // An iPhone only makes a note taller when it is given its text again.
+          defaultValue={value === undefined ? typed : undefined}
           keyboardType={keyboardType}
           multiline={isNote}
           onBlur={handleBlur}
@@ -201,8 +204,10 @@ export const Field = ({
           }}
           textContentType={textContentType}
           value={value}
+          // eslint-disable-next-line react/jsx-props-no-spreading
+          {...growth}
         />
-        {isSearch && !isEmpty ? (
+        {isSearch && text !== '' ? (
           <TextAction
             onPress={handleClear}
             title="Clear"
@@ -223,6 +228,6 @@ export const Field = ({
           />
         </View>
       )}
-    </RNView>
+    </View>
   );
 };

@@ -4,13 +4,16 @@ import { useCallback, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
 import { isFinished } from '@/rules/entries';
-import { findDraft, findEntry } from '@/store/entries';
+import { findEntry } from '@/store/entries';
+import { findDraftNote } from '@/store/findDraftNote';
 import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
 import { confirm } from '@/ui/confirm';
 import { EmptyState } from '@/ui/EmptyState';
 import { formatDay } from '@/ui/formatDay';
+import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
+import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { Words } from '@/ui/Words';
 import { deleteMemory } from './editMemory';
@@ -25,8 +28,11 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
   const { entryId } = route.params;
   const navigation = useAppNavigation();
   const entry = useStretch((state) => findEntry(state, entryId));
-  const draft = useStretch((state) => findDraft(state, entryId)?.note);
+  const draft = useStretch((state) => findDraftNote(state, entryId));
   const [isEditing, setIsEditing] = useState(draft !== undefined);
+  const [isStillHere, setIsStillHere] = useState(false);
+
+  const [wasEditing, setWasEditing] = useState(false);
 
   const handleEdit = useCallback(() => {
     setIsEditing(true);
@@ -34,6 +40,7 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
 
   const handleClose = useCallback(() => {
     setIsEditing(false);
+    setWasEditing(true);
   }, []);
 
   const handleDelete = useCallback(async () => {
@@ -50,7 +57,12 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
       return;
     }
 
-    deleteMemory(entryId);
+    if (deleteMemory(entryId) === 'failed') {
+      setIsStillHere(true);
+
+      return;
+    }
+
     AccessibilityInfo.announceForAccessibility('Memory deleted');
     navigation.goBack();
   }, [entryId, navigation]);
@@ -65,7 +77,7 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
         <EmptyState
           action={{ onPress: handleBack, title: 'Go back' }}
           detail="It was deleted, here or on another phone."
-          icon="image-off-outline"
+          icon={icons.missing}
           title="This memory is gone"
         />
       </Page>
@@ -92,6 +104,7 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
           title={note ? 'Edit note' : 'Add a note'}
         />
       }
+      isNew={wasEditing}
       title={joinDate(formatDay(day))}
     >
       {photo ? <MemoryPhoto name={photo} /> : null}
@@ -106,12 +119,18 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
       <View>
         <PhotoActions entry={entry} />
         <ListRow
-          icon="trash-can-outline"
+          icon={icons.delete}
           isDestructive
           onPress={handleDelete}
           title="Delete this memory"
         />
       </View>
+      {isStillHere ? (
+        <Notice
+          text="Your phone couldn’t delete this memory. Check that it has free space, then try again."
+          tone="error"
+        />
+      ) : null}
     </Page>
   );
 };

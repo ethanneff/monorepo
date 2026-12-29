@@ -42,22 +42,12 @@ export const JourneysScreen = () => {
   return (
     <Page
       footer={
-        <Fragment>
-          {warning === undefined ? null : (
-            <View paddingBottom={spacing.$8}>
-              <Notice
-                isNew
-                text={warning}
-              />
-            </View>
-          )}
-          <JourneyAction
-            id={chosen.id}
-            isPlus={isPlus}
-            status={status}
-            title={action}
-          />
-        </Fragment>
+        <JourneyAction
+          id={chosen.id}
+          isPlus={isPlus}
+          status={status}
+          title={action}
+        />
       }
     >
       <Hero
@@ -80,6 +70,12 @@ export const JourneysScreen = () => {
           />
         ))}
       </View>
+      {warning === undefined ? null : (
+        <Notice
+          isNew
+          text={warning}
+        />
+      )}
       <View gap={spacing.$16}>
         <SectionTitle title={isCurrent ? 'Your days' : 'How it goes'} />
         {isCurrent ? (

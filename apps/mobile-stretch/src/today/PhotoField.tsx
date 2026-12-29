@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { useCallback } from 'react';
 import { Linking } from 'react-native';
 import { pickerProblems } from '@/memories/usePicker';
+import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { TextAction } from '@/ui/TextAction';
@@ -71,12 +72,12 @@ export const PhotoField = ({
         </View>
       ) : null}
       <ListRow
-        icon="camera-outline"
+        icon={icons.camera}
         onPress={take}
         title="Take a photo"
       />
       <ListRow
-        icon="image-outline"
+        icon={icons.photo}
         onPress={choose}
         title="Choose a photo"
       />

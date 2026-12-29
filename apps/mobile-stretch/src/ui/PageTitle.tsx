@@ -3,19 +3,25 @@ import { spacing } from '@shared/utils';
 import { Heading } from './Heading';
 import { Words } from './Words';
 
-type Properties = { readonly lead?: string; readonly title: string };
+type Properties = {
+  readonly isNew?: boolean;
+  readonly lead?: string;
+  readonly title?: string;
+};
 
-export const PageTitle = ({ lead, title }: Properties) => (
-  <View gap={spacing.$8}>
-    <Heading
-      size="title"
-      title={title}
-    />
-    {lead === undefined ? null : (
-      <Words
-        color="mutedForeground"
-        title={lead}
+export const PageTitle = ({ isNew, lead, title }: Properties) =>
+  title === undefined ? null : (
+    <View gap={spacing.$8}>
+      <Heading
+        isNew={isNew}
+        size="title"
+        title={title}
       />
-    )}
-  </View>
-);
+      {lead === undefined ? null : (
+        <Words
+          color="mutedForeground"
+          title={lead}
+        />
+      )}
+    </View>
+  );

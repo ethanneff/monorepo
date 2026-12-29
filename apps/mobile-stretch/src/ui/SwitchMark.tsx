@@ -5,10 +5,11 @@ import Animated, {
 } from 'react-native-reanimated';
 
 const KNOB = 24;
-const EDGE = 3;
+const EDGE = 4;
+const LINE = 2;
 const TRAVEL = 20;
 
-/** How a switch looks. The row around it is what a person taps. */
+/** Full while it is on, and only an outline while it is off. The row is tapped. */
 export const SwitchMark = ({ isOn }: { readonly isOn: boolean }) => {
   const { colors } = useTheme();
 
@@ -20,15 +21,17 @@ export const SwitchMark = ({ isOn }: { readonly isOn: boolean }) => {
 
   return (
     <View
-      backgroundColor={isOn ? colors.primary : colors.mutedForeground}
+      backgroundColor={isOn ? colors.primary : colors.background}
+      borderColor={isOn ? colors.primary : colors.input}
       borderRadius={KNOB / 2 + EDGE}
-      padding={EDGE}
+      borderWidth={LINE}
+      padding={EDGE - LINE}
       width={KNOB + TRAVEL + 2 * EDGE}
     >
       <Animated.View
         style={[
           {
-            backgroundColor: isOn ? colors.primaryForeground : colors.card,
+            backgroundColor: isOn ? colors.primaryForeground : colors.input,
             borderRadius: KNOB / 2,
             height: KNOB,
             width: KNOB,

@@ -12,7 +12,6 @@ import { useTextSize } from '@/ui/useTextSize';
 import { Words } from '@/ui/Words';
 import { CountQuestion } from './CountQuestion';
 import { describeChoices } from './firsts';
-import { FocusedTitle } from './FocusedTitle';
 import { useStep } from './useStep';
 
 const LONGER = 4;
@@ -22,7 +21,9 @@ type Properties = { readonly entry: Entry };
 /** What the first challenge gave: a memory, points, and what comes next. */
 export const FirstMemory = ({ entry }: Properties) => {
   const choices = useStretch((state) => state.choices);
-  const { isLarge } = useTextSize();
+  const { isLarge, isShort } = useTextSize();
+  // In the footer it would hide the memory on a small phone.
+  const isAskedInside = isLarge || isShort;
   const moveOn = useStep('challenge');
   const challenge = getChallenge(entry.challengeId);
   const points = `+${getPoints(entry)} points`;
@@ -31,7 +32,7 @@ export const FirstMemory = ({ entry }: Properties) => {
     <Page
       footer={
         <Fragment>
-          {isLarge ? null : (
+          {isAskedInside ? null : (
             <View paddingBottom={spacing.$8}>
               <CountQuestion />
             </View>
@@ -42,14 +43,13 @@ export const FirstMemory = ({ entry }: Properties) => {
           />
         </Fragment>
       }
+      isNew
+      title={
+        (entry.longer ?? 0) >= LONGER
+          ? 'There was room in that minute'
+          : 'Quick, and yours to keep'
+      }
     >
-      <FocusedTitle
-        title={
-          (entry.longer ?? 0) >= LONGER
-            ? 'There was room in that minute'
-            : 'Quick, and yours to keep'
-        }
-      />
       <GradientCard
         accessibilityLabel={`Your first memory, ${points}. ${challenge?.text} ${challenge?.why}`}
         fills
@@ -84,7 +84,7 @@ export const FirstMemory = ({ entry }: Properties) => {
         />
       </GradientCard>
       <Words title={describeChoices(choices)} />
-      {isLarge ? <CountQuestion /> : null}
+      {isAskedInside ? <CountQuestion /> : null}
     </Page>
   );
 };

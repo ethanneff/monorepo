@@ -12,6 +12,7 @@ import { ActionButton } from '@/ui/ActionButton';
 import { categories } from '@/ui/categories';
 import { ChangeAnnouncement } from '@/ui/ChangeAnnouncement';
 import { EmptyState } from '@/ui/EmptyState';
+import { icons } from '@/ui/icons';
 import { Page } from '@/ui/Page';
 import { Words } from '@/ui/Words';
 import { getExtraText } from './describeExtra';
@@ -85,7 +86,7 @@ export const ExtrasPicker = () => {
       <Page>
         <EmptyState
           detail="You’ve picked your three extras. There are three more tomorrow."
-          icon="calendar-check"
+          icon={icons.someDay}
           title="That’s plenty for one day"
         />
         <ExtrasToday entries={started} />

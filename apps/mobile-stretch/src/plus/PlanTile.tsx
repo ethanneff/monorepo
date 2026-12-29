@@ -2,6 +2,7 @@ import { Touchable, useTheme, View } from '@shared/components';
 import { type Package } from '@shared/services';
 import { useCallback } from 'react';
 import { Glyph } from '@/ui/Glyph';
+import { textSizes } from '@/ui/textSizes';
 import { useTextSize } from '@/ui/useTextSize';
 import { Words } from '@/ui/Words';
 import { getPlanCopy } from './priceCopy';
@@ -26,7 +27,8 @@ export const PlanTile = ({ checked, isBeside, item, onChoose }: Properties) => {
     perMonth,
   ].filter((detail) => detail !== undefined);
   // The room a chosen price takes, so choosing moves nothing.
-  const room = fit(34, 40, 1.6).lineHeight * fontScale;
+  const { fontSize, lineHeight, most } = textSizes.number;
+  const room = fit(fontSize, lineHeight, most).lineHeight * fontScale;
 
   const handlePress = useCallback(() => {
     onChoose(item);
@@ -65,7 +67,6 @@ export const PlanTile = ({ checked, isBeside, item, onChoose }: Properties) => {
         <Glyph
           color={checked ? colors.primary : colors.mutedForeground}
           name={checked ? 'radiobox-marked' : 'radiobox-blank'}
-          size={24}
         />
       </View>
       <View

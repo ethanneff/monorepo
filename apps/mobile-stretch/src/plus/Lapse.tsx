@@ -1,6 +1,6 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAccess } from '@/access';
 import { track } from '@/analytics';
 import { now } from '@/clock';
@@ -9,12 +9,11 @@ import { type LapseReason } from '@/services.types';
 import { selectDone, selectLapseShown } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
-import { Announcement } from '@/ui/Announcement';
+import { Heading } from '@/ui/Heading';
 import { OptionTile } from '@/ui/OptionTile';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { TextAction } from '@/ui/TextAction';
-import { Words } from '@/ui/Words';
 import { FactList } from './FactList';
 import { getLapse } from './getLapse';
 import { getLapseCopy, reasons } from './lapseCopy';
@@ -122,13 +121,11 @@ export const LapseScreen = ({ route }: ScreenProperties<'Lapse'>) => {
         </View>
       ) : null}
       {isAnswered ? (
-        <Fragment>
-          <Announcement text={THANKS} />
-          <Words
-            size="strong"
-            title={THANKS}
-          />
-        </Fragment>
+        <Heading
+          isNew
+          size="section"
+          title={THANKS}
+        />
       ) : null}
       <TextAction
         onPress={handleOffer}

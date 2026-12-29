@@ -31,7 +31,6 @@ export const LevelLine = ({ category, isNew, level, toNext }: Properties) => {
       <Glyph
         color={colors[color]}
         name={icon}
-        size={24}
       />
       <View
         flex={1}

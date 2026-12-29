@@ -29,7 +29,7 @@ export const EmptyState = ({ action, detail, icon, title }: Properties) => {
         <Glyph
           color={colors.primary}
           name={icon}
-          size={40}
+          size="large"
         />
       ) : null}
       <View gap={spacing.$8}>

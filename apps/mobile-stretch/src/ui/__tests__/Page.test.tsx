@@ -9,7 +9,12 @@ import {
 import { TabBarLayoutContext } from '@react-navigation/bottom-tabs';
 import { HeaderShownContext } from '@react-navigation/elements';
 import { Button, Text } from '@shared/components';
-import { render, screen, within } from '@testing-library/react-native';
+import {
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react-native';
 import { type ReactElement } from 'react';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import { Page } from '../Page';
@@ -100,6 +105,30 @@ describe('page', () => {
 
       expect(within(scroll).queryAllByText('Not now')).toHaveLength(count);
       expect(screen.getByText('Not now')).toBeTruthy();
+    },
+  );
+
+  it.each([
+    [1, 400, 0],
+    [LARGEST_TEXT, 200, 0],
+    [LARGEST_TEXT, 400, 1],
+  ])(
+    'at %s times the text, a footer %s high is in the page %s times',
+    async (size, height, count) => {
+      setTextSize(size);
+      await renderPage();
+      const [outside] = screen.container.queryAll(({ props }) =>
+        JSON.stringify([props.style]).includes('translateY'),
+      );
+      await fireEvent(outside, 'layout', {
+        nativeEvent: { layout: { height } },
+      });
+      const [scroll] = screen.container.queryAll(
+        ({ type }) => type === 'RCTScrollView',
+      );
+
+      expect(within(scroll).queryAllByText('Done it')).toHaveLength(count);
+      expect(screen.getByText('Done it')).toBeTruthy();
     },
   );
 

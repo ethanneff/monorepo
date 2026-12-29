@@ -24,7 +24,6 @@ export const BenefitList = ({ benefits, isCompact = false }: Properties) => (
         <Glyph
           color={gradientForeground}
           name={icon}
-          size={24}
         />
         <View flex={1}>
           <Words

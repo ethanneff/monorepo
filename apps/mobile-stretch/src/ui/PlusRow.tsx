@@ -35,7 +35,6 @@ export const PlusRow = ({ detail, icon, onPress, title }: Properties) => {
       <Glyph
         color={colors.primary}
         name={icon}
-        size={24}
       />
       <View
         flex={1}

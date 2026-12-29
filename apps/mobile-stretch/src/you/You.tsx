@@ -1,15 +1,7 @@
 import { View } from '@shared/components';
 import { useStore } from '@shared/store';
 import { spacing } from '@shared/utils';
-import { useCallback, useRef } from 'react';
-// The shared View takes no ref, and moving the focus needs one.
-import {
-  AccessibilityInfo,
-  type LayoutChangeEvent,
-  // eslint-disable-next-line no-restricted-imports
-  View as RNView,
-} from 'react-native';
-import { type KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
+import { useCallback } from 'react';
 import { useAccount } from '@/data/status';
 import {
   type Routes,
@@ -20,6 +12,7 @@ import { testTools } from '@/navigation/testTools';
 import { usePermission } from '@/permission';
 import { formatTime } from '@/reminders/formatTime';
 import { useStretch } from '@/store/store';
+import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
@@ -53,9 +46,6 @@ type Properties = {
 };
 
 export const YouScreen = ({ route }: Properties) => {
-  const pageRef = useRef<KeyboardAwareScrollViewRef>(null);
-  const planRef = useRef<React.ComponentRef<typeof RNView>>(null);
-  const isAtPlanRef = useRef(route?.params?.section !== 'plan');
   const navigation = useAppNavigation();
   const { email, state } = useAccount();
   const { permission } = usePermission();
@@ -88,40 +78,22 @@ export const YouScreen = ({ route }: Properties) => {
     [navigation],
   );
 
-  const handlePlanLayout = useCallback(({ nativeEvent }: LayoutChangeEvent) => {
-    if (isAtPlanRef.current || !planRef.current) {
-      return;
-    }
-
-    isAtPlanRef.current = true;
-    pageRef.current?.scrollTo({ animated: false, y: nativeEvent.layout.y });
-    AccessibilityInfo.sendAccessibilityEvent(planRef.current, 'focus');
-  }, []);
-
   const account = accountRows[state];
 
   return (
-    <Page
-      scrollRef={pageRef}
-      title="You"
-    >
+    <Page title="You">
       <Progress />
-      <RNView
-        onLayout={handlePlanLayout}
-        ref={planRef}
-      >
-        <PlanSection />
-      </RNView>
+      <PlanSection isNew={route?.params?.section === 'plan'} />
       <View gap={spacing.$4}>
         <SectionTitle title="Your challenges" />
         <ListRow
           detail="Interests, comfort, easier versions, and what to leave out"
-          icon="tune-variant"
+          icon={icons.choices}
           onPress={open('Choices')}
           title="Choices"
         />
         <ListRow
-          icon="bell-outline"
+          icon={icons.reminder}
           onPress={open('Reminder')}
           title="Daily reminder"
           value={isReminding ? formatTime(reminder) : 'Off'}
@@ -130,13 +102,13 @@ export const YouScreen = ({ route }: Properties) => {
       <View gap={spacing.$4}>
         <SectionTitle title="App" />
         <ListRow
-          icon="theme-light-dark"
+          icon={icons.appearance}
           onPress={open('Appearance')}
           title="Appearance"
           value={themes.find(({ id }) => id === preference)?.title}
         />
         <ListRow
-          icon="chart-line"
+          icon={icons.statistics}
           isOn={statistics}
           onPress={handleStatistics}
           title="Usage statistics"
@@ -154,18 +126,18 @@ export const YouScreen = ({ route }: Properties) => {
         <SectionTitle title="Account and data" />
         <ListRow
           detail={state === 'signedIn' ? email : account.detail}
-          icon="account-outline"
+          icon={icons.account}
           onPress={open(state === 'signedIn' ? 'Account' : 'SignIn')}
           title={account.title}
         />
         <ListRow
           detail="Your notes, photos, and progress in one folder"
-          icon="export-variant"
+          icon={icons.export}
           onPress={open('Export')}
           title="Export"
         />
         <ListRow
-          icon="trash-can-outline"
+          icon={icons.delete}
           isDestructive
           onPress={open('DeleteAccount')}
           title={state === 'signedOut' ? 'Delete everything' : 'Delete account'}
@@ -174,12 +146,12 @@ export const YouScreen = ({ route }: Properties) => {
       <View gap={spacing.$4}>
         <SectionTitle title="About" />
         <ListRow
-          icon="file-document-outline"
+          icon={icons.terms}
           onPress={openLegal('terms')}
           title="Terms"
         />
         <ListRow
-          icon="shield-lock-outline"
+          icon={icons.privacy}
           onPress={openLegal('privacy')}
           title="Privacy policy"
         />

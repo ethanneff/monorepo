@@ -7,6 +7,7 @@ import { getRecap } from '@/rules/recap';
 import { getNearWeek } from '@/rules/weeks';
 import { type StretchState } from '@/store/types';
 import { type Entry } from '@/types';
+import { icons } from '@/ui/icons';
 
 export type Benefit = { feature: Listed; icon: IconName; text: string };
 
@@ -27,22 +28,22 @@ const NOTHING_YET = 'There’s more to explore';
 const benefits: Record<Listed, Benefit> = {
   extras: {
     feature: 'extras',
-    icon: 'plus-circle-outline',
+    icon: icons.extras,
     text: 'Up to three extra challenges a day',
   },
   insights: {
     feature: 'insights',
-    icon: 'chart-line',
+    icon: icons.insights,
     text: 'See which days feel longest',
   },
   journeys: {
     feature: 'journeys',
-    icon: 'map-marker-path',
+    icon: icons.journeys,
     text: 'All three 30-day journeys',
   },
   memories: {
     feature: 'memories',
-    icon: 'image-multiple-outline',
+    icon: icons.memories,
     text: 'All your memories, with search',
   },
 };
@@ -79,7 +80,7 @@ const getOwn = (
 ): Partial<Benefit> | undefined => {
   if (feature === 'swaps') {
     return {
-      icon: 'shuffle-variant',
+      icon: icons.swaps,
       text: 'Three swaps a day instead of one',
     };
   }

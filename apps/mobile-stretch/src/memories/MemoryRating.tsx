@@ -1,7 +1,6 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { useCallback, useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
 import { getChallenge } from '@/challenges/library';
 import { now } from '@/clock';
 import { BarRow } from '@/insights/BarRow';
@@ -14,6 +13,7 @@ import { Notice } from '@/ui/Notice';
 import { RatingScale } from '@/ui/RatingScale';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { TextAction } from '@/ui/TextAction';
+import { useNewPart } from '@/ui/useNewPart';
 
 type Properties = { readonly entry: Entry };
 
@@ -21,6 +21,8 @@ type Properties = { readonly entry: Entry };
 export const MemoryRating = ({ entry }: Properties) => {
   const { challengeId, day, id, longer } = entry;
   const [isChanging, setIsChanging] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
+  const savedRef = useNewPart(isSaved && !isChanging);
   const [hasFailed, setHasFailed] = useState(false);
   const challenge = getChallenge(challengeId);
   const look = challenge ? categories[challenge.category] : undefined;
@@ -44,9 +46,7 @@ export const MemoryRating = ({ entry }: Properties) => {
       }
 
       setIsChanging(false);
-      AccessibilityInfo.announceForAccessibility(
-        `Saved. ${lengthWords[value]}`,
-      );
+      setIsSaved(true);
     },
     [id],
   );
@@ -59,6 +59,7 @@ export const MemoryRating = ({ entry }: Properties) => {
           icon={look?.icon}
           label={look?.title ?? 'This day'}
           length={longer}
+          ref={savedRef}
           value={lengthWords[longer]}
         />
         <TextAction
@@ -71,7 +72,10 @@ export const MemoryRating = ({ entry }: Properties) => {
 
   return (
     <View gap={spacing.$12}>
-      <SectionTitle title={question} />
+      <SectionTitle
+        isNew={isChanging}
+        title={question}
+      />
       <RatingScale
         accessibilityLabel={question}
         high="Much longer"

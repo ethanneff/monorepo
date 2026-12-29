@@ -12,11 +12,13 @@ import { paceWords } from './paceWords';
 import { findAnswer, getQuestion } from './weeks';
 
 type Properties = {
+  /** Whether it took the place of the look back. */
+  readonly isNew: boolean;
   readonly onAnswered: () => void;
   readonly week: string;
 };
 
-export const PaceQuestion = ({ onAnswered, week }: Properties) => {
+export const PaceQuestion = ({ isNew, onAnswered, week }: Properties) => {
   const [pace, setPace] = useState<Rating | undefined>(
     () => findAnswer(useStretch.getState().paces, week)?.pace,
   );
@@ -40,6 +42,7 @@ export const PaceQuestion = ({ onAnswered, week }: Properties) => {
           title="Show my week"
         />
       }
+      isNew={isNew}
       isQuestion
       lead="Go with your first thought. Then we’ll look back at it together."
       second={

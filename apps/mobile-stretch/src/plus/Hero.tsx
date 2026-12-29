@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import { GradientCard } from '@/ui/GradientCard';
+import { Heading } from '@/ui/Heading';
 import { Words } from '@/ui/Words';
-import { HeroTitle } from './HeroTitle';
 
 type Properties = {
   readonly children?: ReactNode;
@@ -26,9 +26,10 @@ export const Hero = ({
       hasRings={isNew}
       isCompact={isCompact}
     >
-      <HeroTitle
-        isCompact={isCompact}
-        isFocused={isNew}
+      <Heading
+        isNew={isNew}
+        isOnGradient
+        size={isCompact ? 'section' : 'title'}
         title={title}
       />
       {lead === undefined ? null : (

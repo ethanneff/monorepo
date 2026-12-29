@@ -1,7 +1,6 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { useCallback, useRef, useState } from 'react';
-import { type KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
+import { useCallback, useState } from 'react';
 import { now } from '@/clock';
 import { deleteEverything } from '@/data/account';
 import { useAccount } from '@/data/status';
@@ -11,6 +10,7 @@ import { getCancelPlace } from '@/plus/storeName';
 import { services } from '@/services';
 import { ActionButton } from '@/ui/ActionButton';
 import { confirm } from '@/ui/confirm';
+import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
@@ -23,7 +23,6 @@ import { clearExport } from './writeExport';
 
 export const DeleteAccountScreen = () => {
   const navigation = useAppNavigation();
-  const pageRef = useRef<KeyboardAwareScrollViewRef>(null);
   const { state } = useAccount();
   const { isShort } = useTextSize();
   const [isDeleting, setIsDeleting] = useState(false);
@@ -75,8 +74,6 @@ export const DeleteAccountScreen = () => {
       });
     } catch (error) {
       setProblem(explainDeletion(error, now()));
-      // It stands at the top, and the page can be scrolled.
-      pageRef.current?.scrollTo({ animated: true, y: 0 });
       setIsDeleting(false);
     }
   }, [hasAccount, navigation]);
@@ -105,7 +102,6 @@ export const DeleteAccountScreen = () => {
         />
       }
       lead={`This deletes your notes, photos, points, and choices ${hasAccount ? 'from this phone and from your account' : 'from this phone'}. It can’t be undone.`}
-      scrollRef={pageRef}
       second={
         <View paddingTop={isShort ? 0 : spacing.$8}>
           <ActionButton
@@ -127,13 +123,13 @@ export const DeleteAccountScreen = () => {
       <View gap={spacing.$4}>
         <ListRow
           detail="Keep a copy of your notes and photos"
-          icon="export-variant"
+          icon={icons.export}
           onPress={handleExport}
           title="Export first"
         />
         <ListRow
           detail={`Deleting doesn’t cancel Stretch+. If you pay for it, cancel in ${getCancelPlace()}.`}
-          icon="credit-card-outline"
+          icon={icons.payment}
           onPress={handleManage}
           title={words.manage}
         />

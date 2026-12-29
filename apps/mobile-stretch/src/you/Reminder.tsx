@@ -4,6 +4,7 @@ import { usePermission } from '@/permission';
 import { TimePicker } from '@/reminders/TimePicker';
 import { useStretch } from '@/store/store';
 import { type Reminder } from '@/store/types';
+import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
@@ -45,7 +46,7 @@ export const ReminderScreen = () => {
       title="Daily reminder"
     >
       <ListRow
-        icon="bell-outline"
+        icon={icons.reminder}
         isOn={reminder !== undefined && !isBlocked}
         onPress={handleToggle}
         title="Remind me every day"

@@ -15,6 +15,8 @@ import { ClosedChallenge } from './ClosedChallenge';
 import { Glyph } from './Glyph';
 import { GradientCard } from './GradientCard';
 import { OpeningRings } from './OpeningRings';
+import { closedRings } from './rings';
+import { textSizes } from './textSizes';
 import { useTextSize } from './useTextSize';
 import { Words } from './Words';
 
@@ -48,8 +50,13 @@ export const ChallengeCard = ({
   trip,
 }: Properties) => {
   const { icon, title } = categories[category];
-  const { isLarge } = useTextSize();
+  const { fit, fontScale, isLarge } = useTextSize();
   const duration = describeMinutes({ minutes, trip });
+  const { fontSize, lineHeight, most } = textSizes.section;
+  const line = fit(fontSize, lineHeight, most).lineHeight * fontScale;
+  // The cover never cuts its title, and its rings stay in the middle.
+  const closedHeight =
+    closedRings[0] + 2 * (2 * spacing.$24 + line * (isLarge ? 3 : 2));
   const [wasClosed, setWasClosed] = useState(!isOpen);
   const openness = useSharedValue(isOpen ? 1 : 0);
 
@@ -70,7 +77,7 @@ export const ChallengeCard = ({
     <GradientCard
       colors={category}
       fills={fills}
-      minHeight={isLarge ? 480 : 280}
+      minHeight={closedHeight}
     >
       <Animated.View style={[{ flexGrow: 1 }, openStyle]}>
         <View
@@ -98,7 +105,6 @@ export const ChallengeCard = ({
               <Glyph
                 color={gradientForeground}
                 name={icon}
-                size={22}
               />
               <Words
                 isOnGradient

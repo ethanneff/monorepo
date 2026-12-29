@@ -9,6 +9,7 @@ import { type Entry } from '@/types';
 import { Announcement } from '@/ui/Announcement';
 import { EmptyState } from '@/ui/EmptyState';
 import { Field } from '@/ui/Field';
+import { icons } from '@/ui/icons';
 import { Page } from '@/ui/Page';
 import { Words } from '@/ui/Words';
 import { findMemories } from './findMemories';
@@ -50,7 +51,7 @@ export const SearchScreen = () => {
         <EmptyState
           action={{ onPress: handleOffer, title: 'See Stretch+' }}
           detail="Find any day again by a word you wrote, a kind of challenge, or a month."
-          icon="magnify"
+          icon={icons.search}
           title="Search is part of Stretch+"
         />
       </Page>

@@ -1,16 +1,15 @@
 import { HeaderShownContext } from '@react-navigation/elements';
 import { useTheme, View } from '@shared/components';
-import { type ReactNode, type Ref, use, useCallback, useState } from 'react';
+import { type ReactNode, use, useCallback } from 'react';
 import { type LayoutChangeEvent } from 'react-native';
-import {
-  KeyboardAwareScrollView,
-  type KeyboardAwareScrollViewRef,
-} from 'react-native-keyboard-controller';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PageEnd } from './PageEnd';
 import { PageFooter } from './PageFooter';
 import { PageTitle } from './PageTitle';
 import { RevealContext } from './reveal';
-import { useFooterRoom } from './useFooterRoom';
+import { useFooterPlace } from './useFooterPlace';
+import { FOOTER_TOP, useFooterRoom } from './useFooterRoom';
 import { useScrollRoom } from './useScrollRoom';
 import { useTextSize } from './useTextSize';
 
@@ -18,12 +17,12 @@ type Properties = {
   readonly children?: ReactNode;
   /** The main action. It stays in reach of a thumb and above the keyboard. */
   readonly footer?: ReactNode;
+  /** For a page that replaced another on the same screen. Focus goes to its title. */
+  readonly isNew?: boolean;
   /** For a page that is one question. It sits lower, closer to the thumb. */
   readonly isQuestion?: boolean;
   /** A sentence under the title. */
   readonly lead?: string;
-  /** For a screen that opens further down. */
-  readonly scrollRef?: Ref<KeyboardAwareScrollViewRef>;
   /** False when a list inside does the scrolling. */
   readonly scrolls?: boolean;
   /**
@@ -40,43 +39,42 @@ const ABOVE_QUESTION = 0.15;
 export const Page = ({
   children,
   footer,
+  isNew,
   isQuestion = false,
   lead,
-  scrollRef,
   scrolls = true,
   second,
   title,
 }: Properties) => {
   const { colors, spacing, theme } = useTheme();
-  const { height: screenHeight, isLarge, isShort } = useTextSize();
-  const isSecondInside = isLarge && isShort;
+  const { height: screenHeight } = useTextSize();
   const insets = useSafeAreaInsets();
   const hasHeader = use(HeaderShownContext);
-  const [footerHeight, setFooterHeight] = useState(0);
   const { bottom, covered, footerBottom } = useFooterRoom();
-  const paddingBottom = footer ? spacing.$32 : bottom + spacing.$24;
+  const place = useFooterPlace(footer, footerBottom + FOOTER_TOP);
+  const { handlePinned, isPinned, isSecondInside } = place;
+  const paddingBottom = isPinned ? spacing.$32 : bottom + spacing.$24;
 
-  const { below, reveal, revealAgain, scrollProperties } = useScrollRoom({
+  const { below, followAgain, reveal, scrollProperties } = useScrollRoom({
     covered,
     paddingBottom,
-    scrollRef,
   });
 
   const handleFooterLayout = useCallback(
-    ({ nativeEvent }: LayoutChangeEvent) => {
-      setFooterHeight(nativeEvent.layout.height);
-      revealAgain();
+    (event: LayoutChangeEvent) => {
+      handlePinned(event);
+      followAgain();
     },
-    [revealAgain],
+    [followAgain, handlePinned],
   );
 
-  const heading =
-    title === undefined ? null : (
-      <PageTitle
-        lead={lead}
-        title={title}
-      />
-    );
+  const heading = (
+    <PageTitle
+      isNew={isNew}
+      lead={lead}
+      title={title}
+    />
+  );
 
   const inside = {
     flexGrow: 1,
@@ -94,7 +92,7 @@ export const Page = ({
     >
       {scrolls ? (
         <KeyboardAwareScrollView
-          bottomOffset={footerHeight + spacing.$32}
+          bottomOffset={place.room + spacing.$32}
           contentContainerStyle={inside}
           indicatorStyle={theme === 'dark' ? 'white' : 'black'}
           keyboardShouldPersistTaps="handled"
@@ -111,7 +109,11 @@ export const Page = ({
             ) : null}
             {heading}
             {children}
-            {isSecondInside ? second : null}
+            <PageEnd
+              main={isPinned ? undefined : footer}
+              onLayout={place.handleInside}
+              second={isSecondInside ? second : undefined}
+            />
           </RevealContext>
         </KeyboardAwareScrollView>
       ) : (
@@ -123,7 +125,7 @@ export const Page = ({
           {children}
         </View>
       )}
-      {footer ? (
+      {isPinned ? (
         <PageFooter
           below={below}
           covered={covered}

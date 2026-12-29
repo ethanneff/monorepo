@@ -1,36 +1,24 @@
-import { Text } from '@shared/components';
+import { Text, View } from '@shared/components';
 import { type ColorName } from '@shared/utils';
+import { Fragment } from 'react';
 import { type TextStyle } from 'react-native';
 import { gradientForeground, headingDigits } from '@/theme';
+import { textSizes } from './textSizes';
 import { useTextSize } from './useTextSize';
+import { splitWords, useWholeWords } from './useWholeWords';
 
 type Properties = {
   readonly color?: ColorName;
   readonly isOnGradient?: boolean;
   readonly lines?: number;
-  readonly size?: keyof typeof sizes;
+  readonly size?: keyof typeof textSizes;
   readonly style?: TextStyle;
   readonly textAlign?: TextStyle['textAlign'];
   readonly title: string;
 };
 
-// `most` is how many times larger it may get before a long word would no longer
-// fit on a small phone. At the largest text a title is still larger than a
-// section, a section than the text under it, and that than a detail.
-const sizes = {
-  action: { fontSize: 17, lineHeight: 24, most: 1.7, variant: 'small' },
-  body: { fontSize: 16, lineHeight: 24, most: 2, variant: 'p' },
-  challenge: { fontSize: 28, lineHeight: 35, most: 1.35, variant: 'h3' },
-  challengeMedium: { fontSize: 30, lineHeight: 37, most: 1.25, variant: 'h3' },
-  challengeShort: { fontSize: 34, lineHeight: 41, most: 1.15, variant: 'h3' },
-  detail: { fontSize: 14, lineHeight: 20, most: 2, variant: 'muted' },
-  meter: { fontSize: 56, lineHeight: 60, most: 1.3, variant: 'small' },
-  meterSmall: { fontSize: 22, lineHeight: 26, most: 1.7, variant: 'small' },
-  number: { fontSize: 34, lineHeight: 40, most: 1.6, variant: 'small' },
-  section: { fontSize: 20, lineHeight: 26, most: 1.95, variant: 'h4' },
-  strong: { fontSize: 16, lineHeight: 22, most: 2, variant: 'small' },
-  title: { fontSize: 32, lineHeight: 38, most: 1.4, variant: 'h1' },
-} as const;
+/** Wider than any word, so nothing in it wraps. */
+const UNWRAPPED = 10_000;
 
 /** One line of the app's type. Everything in the kit is set in these sizes. */
 export const Words = ({
@@ -42,22 +30,52 @@ export const Words = ({
   textAlign,
   title,
 }: Properties) => {
-  const { fit } = useTextSize();
-  const { fontSize, lineHeight, most, variant } = sizes[size];
+  const { fit, isLarge } = useTextSize();
+  const { fontSize, lineHeight, most, variant } = textSizes[size];
+  const { check, share, textRef, wordsRef } = useWholeWords(title, fontSize);
+  const isHeading = variant.startsWith('h');
+  const type: TextStyle = {
+    ...fit(fontSize * share, lineHeight * share, most),
+    ...(isHeading && headingDigits),
+    ...(isOnGradient && { color: gradientForeground }),
+    ...style,
+  };
 
   return (
-    <Text
-      color={color ?? (size === 'detail' ? 'mutedForeground' : 'foreground')}
-      numberOfLines={lines}
-      style={{
-        ...fit(fontSize, lineHeight, most),
-        ...(variant.startsWith('h') && headingDigits),
-        ...(isOnGradient && { color: gradientForeground }),
-        ...style,
-      }}
-      textAlign={textAlign}
-      title={title}
-      variant={variant}
-    />
+    <Fragment>
+      <Text
+        color={color ?? (size === 'detail' ? 'mutedForeground' : 'foreground')}
+        numberOfLines={lines}
+        onLayout={check}
+        ref={textRef}
+        style={type}
+        textAlign={textAlign}
+        title={title}
+        variant={variant}
+      />
+      {/* Its words, one under the other, are as wide as the longest of them. */}
+      {isHeading || isLarge ? (
+        <View
+          accessibilityElementsHidden
+          alignItems="flex-start"
+          height={0}
+          importantForAccessibility="no-hide-descendants"
+          left={0}
+          opacity={0}
+          overflow="hidden"
+          pointerEvents="none"
+          position="absolute"
+          top={0}
+          width={UNWRAPPED}
+        >
+          <Text
+            ref={wordsRef}
+            style={type}
+            title={splitWords(title).join('\n')}
+            variant={variant}
+          />
+        </View>
+      ) : null}
+    </Fragment>
   );
 };

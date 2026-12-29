@@ -1,5 +1,6 @@
 import { type Package } from '@shared/services';
 import { formatDay } from '@/ui/formatDay';
+import { icons } from '@/ui/icons';
 import { type Fact } from './FactList';
 import { type TrialGains } from './getTrialGains';
 import { getCancelTime } from './storeName';
@@ -23,7 +24,7 @@ export const getStats = ({
   ].filter(({ value }) => value > 0);
 
 const kept: Fact = {
-  icon: 'image-multiple-outline',
+  icon: icons.memories,
   text: 'Either way, everything you made is kept.',
 };
 
@@ -37,11 +38,11 @@ export const getNext = (
   if (!willRenew) {
     return [
       {
-        icon: 'calendar-check',
+        icon: icons.someDay,
         text: `It ends on ${date}. You won’t be charged.`,
       },
       {
-        icon: 'white-balance-sunny',
+        icon: icons.today,
         text: 'Then you’re on the free plan, with a new challenge every day.',
       },
       kept,
@@ -50,13 +51,13 @@ export const getNext = (
 
   return [
     {
-      icon: 'credit-card-outline',
+      icon: icons.payment,
       text: item
         ? `On ${date}, you pay ${item.price} for the ${item.period}.`
         : `On ${date}, your paid plan starts.`,
     },
     {
-      icon: 'calendar-remove-outline',
+      icon: icons.cancel,
       text: `To pay nothing, cancel ${getCancelTime()}. You still have the rest of it.`,
     },
     kept,

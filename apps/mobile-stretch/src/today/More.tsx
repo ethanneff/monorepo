@@ -2,6 +2,7 @@ import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { useCallback } from 'react';
 import { useAppNavigation } from '@/navigation/routes';
+import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { PlusRow } from '@/ui/PlusRow';
 import { SectionTitle } from '@/ui/SectionTitle';
@@ -28,7 +29,7 @@ export const More = ({ isPlus }: { readonly isPlus: boolean }) => {
       {isPlus ? (
         <ListRow
           detail="Up to three a day, by kind or by time"
-          icon="plus-circle-outline"
+          icon={icons.extras}
           onPress={handleExtras}
           title="Extra challenges"
         />
@@ -39,14 +40,14 @@ export const More = ({ isPlus }: { readonly isPlus: boolean }) => {
             ? '30 days that build on each other'
             : 'Try the first three days of one'
         }
-        icon="map-marker-path"
+        icon={icons.journeys}
         onPress={handleJourneys}
         title="Journeys"
       />
       {isPlus ? null : (
         <PlusRow
           detail="Up to three more challenges a day, by kind or by time"
-          icon="plus-circle-outline"
+          icon={icons.extras}
           onPress={handleOffer}
           title="Extra challenges"
         />

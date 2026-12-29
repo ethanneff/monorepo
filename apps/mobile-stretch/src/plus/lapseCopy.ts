@@ -1,5 +1,6 @@
 import { type LapseReason } from '@/services.types';
 import { formatDay } from '@/ui/formatDay';
+import { icons } from '@/ui/icons';
 import { type Fact } from './FactList';
 import { type Lapse } from './getLapse';
 
@@ -18,17 +19,17 @@ const getKept = (memories: number): Fact[] => [
   ...(memories > 1
     ? [
         {
-          icon: 'image-multiple-outline' as const,
+          icon: icons.memories,
           text: `All ${memories} of your memories, with their notes and photos.`,
         },
       ]
     : []),
   {
-    icon: 'eye-outline',
+    icon: icons.hidden,
     text: 'You see the last 30 days. Older ones are hidden, not deleted.',
   },
   {
-    icon: 'white-balance-sunny',
+    icon: icons.today,
     text: 'Your streak, your points, and a new challenge every day go on as before.',
   },
 ];

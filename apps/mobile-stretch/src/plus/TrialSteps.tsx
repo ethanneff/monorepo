@@ -30,7 +30,6 @@ export const TrialSteps = ({ canRemind, item }: Properties) => {
               <Glyph
                 color={colors.primary}
                 name={icon}
-                size={24}
               />
               {index < steps.length - 1 ? (
                 <View

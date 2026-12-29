@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react';
-import { FocusedTitle } from '@/onboarding/FocusedTitle';
 import { ActionButton } from '@/ui/ActionButton';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
@@ -30,6 +29,7 @@ export const SignedInStep = ({ onContinue, onRetry, result }: Properties) => {
           title="Try again"
         />
       }
+      isNew
       second={
         <ActionButton
           disabled={isTrying}
@@ -38,8 +38,8 @@ export const SignedInStep = ({ onContinue, onRetry, result }: Properties) => {
           title="Start without them for now"
         />
       }
+      title="You’re signed in"
     >
-      <FocusedTitle title="You’re signed in" />
       <Notice
         text="We couldn’t reach your saved days yet. They’re safe in your account, and appear here once you’re connected."
         tone="offline"
@@ -53,8 +53,9 @@ export const SignedInStep = ({ onContinue, onRetry, result }: Properties) => {
           title="Let’s start"
         />
       }
+      isNew
+      title="You’re signed in"
     >
-      <FocusedTitle title="You’re signed in" />
       <Words
         color="mutedForeground"
         title="Nothing is saved in this account yet. What you do from now on is backed up."

@@ -1,6 +1,6 @@
 import { Row, View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { Fragment, useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { refreshAccess } from '@/access';
 import { useAppNavigation } from '@/navigation/routes';
 import { services } from '@/services';
@@ -53,18 +53,10 @@ export const TrialSummary = ({ trial }: Properties) => {
   return (
     <Page
       footer={
-        <Fragment>
-          {canManage ? null : (
-            <Notice
-              text={`We couldn’t open your plan. You can change or cancel it in ${getCancelPlace()}.`}
-              tone="error"
-            />
-          )}
-          <ActionButton
-            onPress={handleBack}
-            title={willRenew ? `Keep ${words.plus}` : 'Go back'}
-          />
-        </Fragment>
+        <ActionButton
+          onPress={handleBack}
+          title={willRenew ? `Keep ${words.plus}` : 'Go back'}
+        />
       }
       second={
         <ActionButton
@@ -99,6 +91,12 @@ export const TrialSummary = ({ trial }: Properties) => {
         <SectionTitle title="What happens next" />
         <FactList facts={next} />
       </View>
+      {canManage ? null : (
+        <Notice
+          text={`We couldn’t open your plan. You can change or cancel it in ${getCancelPlace()}.`}
+          tone="error"
+        />
+      )}
       <ChangeAnnouncement text={willRenew ? undefined : next[0].text} />
       <TrialFeatures gains={gains} />
     </Page>

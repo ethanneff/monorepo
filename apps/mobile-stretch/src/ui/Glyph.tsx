@@ -1,16 +1,17 @@
 import { Icon, type IconName, View } from '@shared/components';
+import { type IconSize, iconSizes } from './icons';
 import { useTextSize } from './useTextSize';
 
 type Properties = {
   readonly color: string;
   readonly name: IconName;
-  readonly size: number;
+  readonly size?: IconSize;
 };
 
 const MOST = 1.5;
 
 /** An icon beside words that say the same. It grows with them and is not read out. */
-export const Glyph = ({ color, name, size }: Properties) => {
+export const Glyph = ({ color, name, size = 'medium' }: Properties) => {
   const { fontScale } = useTextSize();
 
   return (
@@ -21,7 +22,7 @@ export const Glyph = ({ color, name, size }: Properties) => {
       <Icon
         color={color}
         name={name}
-        size={size * Math.min(MOST, Math.max(1, fontScale))}
+        size={iconSizes[size] * Math.min(MOST, Math.max(1, fontScale))}
       />
     </View>
   );

@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTextSize } from './useTextSize';
 
 const SPACE_ON_KEYBOARD = 12;
+/** The room over a footer. */
+export const FOOTER_TOP = spacing.$8;
 
 /** The room under a page and its footer. */
 export const useFooterRoom = () => {

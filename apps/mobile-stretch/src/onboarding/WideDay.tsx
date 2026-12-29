@@ -1,5 +1,5 @@
 import { useReducedMotion, View } from '@shared/components';
-import { spacing } from '@shared/utils';
+import { borderRadius, spacing } from '@shared/utils';
 import { useEffect } from 'react';
 import Animated, {
   Easing,
@@ -67,7 +67,7 @@ export const WideDay = () => {
             style={[
               {
                 backgroundColor: `${gradientForeground}${day === NEW_DAY ? '' : '59'}`,
-                borderRadius: 12,
+                borderRadius: borderRadius.$12,
                 flexBasis: 0,
                 flexGrow: 1,
                 overflow: 'hidden',

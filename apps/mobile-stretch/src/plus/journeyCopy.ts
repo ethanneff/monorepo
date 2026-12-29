@@ -1,3 +1,4 @@
+import { icons } from '@/ui/icons';
 import { type Fact } from './FactList';
 import { type JourneyView } from './getJourneyView';
 
@@ -22,7 +23,7 @@ const getFacts = (
   const changed: Fact[] = [
     {
       count: adapted,
-      icon: 'tune-variant' as const,
+      icon: icons.choices,
       text:
         adapted === 1
           ? 'One day is changed to fit your choices.'
@@ -30,7 +31,7 @@ const getFacts = (
     },
     {
       count: renewed,
-      icon: 'autorenew' as const,
+      icon: icons.renewed,
       text:
         renewed === 1
           ? 'One day is new, because you did its challenge lately.'
@@ -44,14 +45,14 @@ const getFacts = (
     case 'active': {
       return [
         {
-          icon: 'calendar-check',
+          icon: icons.someDay,
           text:
             when === 'today'
               ? `Day ${done + 1} is today’s challenge.`
               : `Day ${done + 1} comes tomorrow.`,
         },
         {
-          icon: 'heart-outline',
+          icon: icons.kindness,
           text: 'A day you miss isn’t lost. The journey waits for you.',
         },
         ...changed,
@@ -60,7 +61,7 @@ const getFacts = (
     case 'locked': {
       return [
         {
-          icon: 'lock-outline',
+          icon: icons.locked,
           text: 'The free plan has the first three days of one journey, and you’ve started another one. With Stretch+ you can take all three.',
         },
         ...changed,
@@ -69,11 +70,11 @@ const getFacts = (
     case 'paused': {
       return [
         {
-          icon: 'lock-outline',
+          icon: icons.locked,
           text: `You’ve done your ${done} free days. Day ${done + 1} waits here and opens with Stretch+.`,
         },
         {
-          icon: 'white-balance-sunny',
+          icon: icons.today,
           text: 'Until then you get a daily challenge as usual, and your memories stay.',
         },
         ...changed,
@@ -81,22 +82,22 @@ const getFacts = (
     }
     default: {
       const past: Fact = {
-        icon: 'history',
+        icon: icons.past,
         text: `You’ve done ${before} days of it before.`,
       };
       const free: Fact = {
-        icon: 'lock-open-outline',
+        icon: icons.opened,
         text: 'On the free plan you get the first three days. After that the journey waits, and your daily challenges go on.',
       };
       const underWay: Fact = {
-        icon: 'map-marker-path',
+        icon: icons.journeys,
         text: `You’re on ${other} right now.`,
       };
 
       return [
         ...(before > 0 ? [past] : []),
         {
-          icon: 'white-balance-sunny',
+          icon: icons.today,
           text: 'One challenge a day, in place of your daily one. A day you miss isn’t lost.',
         },
         ...(isPlus ? [] : [free]),

@@ -6,6 +6,7 @@ import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
 import { selectRecapDue } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { EmptyState } from '@/ui/EmptyState';
+import { icons } from '@/ui/icons';
 import { Page } from '@/ui/Page';
 import { LookBack } from './LookBack';
 import { PaceQuestion } from './PaceQuestion';
@@ -24,6 +25,7 @@ export const RecapScreen = ({ route }: ScreenProperties<'Recap'>) => {
   const [isAsking, setIsAsking] = useState(
     () => !answer && getLatestWeek(useStretch.getState(), now()) === week,
   );
+  const [isNew, setIsNew] = useState(false);
   const isShown = !isEmpty && !isSharing && !isAsking;
 
   useFocusEffect(
@@ -45,10 +47,12 @@ export const RecapScreen = ({ route }: ScreenProperties<'Recap'>) => {
 
   const handleAnswered = useCallback(() => {
     setIsAsking(false);
+    setIsNew(true);
   }, []);
 
   const handleAskAgain = useCallback(() => {
     setIsAsking(true);
+    setIsNew(true);
   }, []);
 
   const handleBack = useCallback(() => {
@@ -61,7 +65,7 @@ export const RecapScreen = ({ route }: ScreenProperties<'Recap'>) => {
         <EmptyState
           action={{ onPress: handleBack, title: 'Go back' }}
           detail="A week shows up here once it has a challenge in it."
-          icon="calendar-blank-outline"
+          icon={icons.recap}
           title="Nothing from that week"
         />
       </Page>
@@ -72,11 +76,13 @@ export const RecapScreen = ({ route }: ScreenProperties<'Recap'>) => {
 
   return isAsking ? (
     <PaceQuestion
+      isNew={isNew}
       onAnswered={handleAnswered}
       week={week}
     />
   ) : (
     <LookBack
+      isNew={isNew}
       onAskAgain={handleAskAgain}
       recap={recap}
     />

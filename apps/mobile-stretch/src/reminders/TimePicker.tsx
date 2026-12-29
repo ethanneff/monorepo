@@ -1,6 +1,8 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { useCallback } from 'react';
+import { Platform } from 'react-native';
+import { icons } from '@/ui/icons';
 import { useTextSize } from '@/ui/useTextSize';
 import { Words } from '@/ui/Words';
 import { formatTime } from './formatTime';
@@ -13,6 +15,15 @@ type Properties = {
 };
 
 type Time = { hour: number; minute: number };
+
+/**
+Only alarm clocks and calendars may ask Android for exact alarms, by Google Play's
+rules. For any other app Android picks the moment, to save battery.
+*/
+const LATE =
+  Platform.OS === 'android'
+    ? 'Android can bring it a little later, to save battery.'
+    : undefined;
 
 const STEP = 30;
 const DAY = 24 * 60;
@@ -50,7 +61,7 @@ export const TimePicker = ({ onChange, value }: Properties) => {
         justifyContent="space-between"
       >
         <TimeStep
-          icon="minus"
+          icon={icons.less}
           onPress={change(move(value, -STEP))}
           title="Half an hour earlier"
           value={time}
@@ -62,7 +73,7 @@ export const TimePicker = ({ onChange, value }: Properties) => {
           title={time}
         />
         <TimeStep
-          icon="plus"
+          icon={icons.more}
           onPress={change(move(value, STEP))}
           title="Half an hour later"
           value={time}
@@ -84,6 +95,12 @@ export const TimePicker = ({ onChange, value }: Properties) => {
           />
         ))}
       </View>
+      {LATE ? (
+        <Words
+          size="detail"
+          title={LATE}
+        />
+      ) : null}
     </View>
   );
 };

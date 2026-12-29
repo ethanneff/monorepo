@@ -7,6 +7,7 @@ import { useAppNavigation } from '@/navigation/routes';
 import { selectUnsent } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { EmptyState } from '@/ui/EmptyState';
+import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { Page } from '@/ui/Page';
 import { SyncState } from './SyncState';
@@ -39,7 +40,7 @@ export const AccountScreen = () => {
         <EmptyState
           action={{ onPress: handleSignIn, title: 'Sign in' }}
           detail="Sign in to back up your days and see them on your next phone."
-          icon="account-outline"
+          icon={icons.account}
           title="You’re not signed in"
         />
       </Page>
@@ -55,12 +56,12 @@ export const AccountScreen = () => {
       <WhatIsKept />
       <View gap={spacing.$4}>
         <ListRow
-          icon="logout"
+          icon={icons.signOut}
           onPress={handleSignOut}
           title="Sign out"
         />
         <ListRow
-          icon="trash-can-outline"
+          icon={icons.delete}
           isDestructive
           onPress={handleDelete}
           title="Delete account"

@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 import { MemoriesScreen } from '@/memories/Memories';
 import { palette } from '@/theme';
 import { TodayScreen } from '@/today/Today';
+import { icons } from '@/ui/icons';
 import { YouScreen } from '@/you/You';
 import { TabLabel } from '../TabLabel';
 
@@ -43,16 +44,16 @@ const Tabs = createBottomTabNavigator({
   }),
   screens: {
     Today: {
-      options: { tabBarIcon: makeIcon('white-balance-sunny') },
+      options: { tabBarIcon: makeIcon(icons.today) },
       screen: TodayScreen,
     },
     // eslint-disable-next-line perfectionist/sort-objects -- the order on screen
     Memories: {
-      options: { tabBarIcon: makeIcon('image-multiple-outline') },
+      options: { tabBarIcon: makeIcon(icons.memories) },
       screen: MemoriesScreen,
     },
     You: {
-      options: { tabBarIcon: makeIcon('account-outline') },
+      options: { tabBarIcon: makeIcon(icons.account) },
       screen: YouScreen,
     },
   },

@@ -23,7 +23,6 @@ export const FactList = ({ facts }: Properties) => {
           <Glyph
             color={colors.primary}
             name={icon}
-            size={24}
           />
           <View flex={1}>
             <Words title={text} />

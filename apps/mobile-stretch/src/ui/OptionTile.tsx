@@ -39,7 +39,6 @@ export const OptionTile = ({
     <Glyph
       color={checked ? colors.primary : colors.mutedForeground}
       name={checked ? checkedMark : uncheckedMark}
-      size={24}
     />
   );
   const words = (
@@ -92,7 +91,6 @@ export const OptionTile = ({
           <Glyph
             color={colors[iconColor]}
             name={icon}
-            size={24}
           />
         ) : null}
         {isTall ? null : words}

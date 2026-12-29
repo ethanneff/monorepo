@@ -156,9 +156,12 @@ describe('buying from the offer', () => {
       .getAllByRole('button')
       .map(({ props }) => String(props.accessibilityLabel));
 
-    // In the footer, not only at the end of the page.
-    expect(names.lastIndexOf('Restore purchases')).toBeGreaterThan(
-      names.indexOf('Privacy'),
+    // Under the plans, and not a second time at the end of the page.
+    expect(names.filter((name) => name === 'Restore purchases')).toHaveLength(
+      1,
+    );
+    expect(names.indexOf('Restore purchases')).toBeLessThan(
+      names.indexOf('Terms'),
     );
 
     await act(() => setStore('trialUsed'));
@@ -196,7 +199,7 @@ describe('buying from the offer', () => {
   });
 
   it('asks before the phone does when reminders are not on yet', async () => {
-    const plan = jest.spyOn(services.reminders, 'setOnce');
+    const plan = jest.spyOn(services.reminders, 'plan');
 
     jest
       .spyOn(services.reminders, 'getPermission')
@@ -214,7 +217,9 @@ describe('buying from the offer', () => {
 
     await press('Remind me');
 
-    expect(plan).toHaveBeenCalledWith(expect.objectContaining({ id: 'trial' }));
+    expect(plan).toHaveBeenCalledWith('trial', [
+      expect.objectContaining({ id: 'trial' }),
+    ]);
     expect(
       screen.getByText(
         /^We’ll remind you two days before.*cancel in iPhone Settings at least 24 hours before/u,

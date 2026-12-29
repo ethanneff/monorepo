@@ -4,6 +4,7 @@ import { tryToSync } from '@/data/account';
 import { useAccount } from '@/data/status';
 import { formatTime } from '@/reminders/formatTime';
 import { count } from '@/today/count';
+import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 
@@ -42,7 +43,7 @@ export const SyncState = ({ unsent }: { readonly unsent: number }) => {
       detail={
         isSyncing || syncedAt === undefined ? undefined : formatWhen(syncedAt)
       }
-      icon="cloud-check-outline"
+      icon={icons.backupDone}
       title={isSyncing || syncedAt === undefined ? 'Backing up…' : 'Backed up'}
     />
   );

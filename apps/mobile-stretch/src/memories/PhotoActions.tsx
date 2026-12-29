@@ -3,6 +3,7 @@ import { Fragment, useCallback, useState } from 'react';
 import { AccessibilityInfo, Linking } from 'react-native';
 import { type Entry } from '@/types';
 import { confirm } from '@/ui/confirm';
+import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { addPhoto, dropPhoto } from './editMemory';
@@ -10,7 +11,10 @@ import { pickerProblems, usePicker } from './usePicker';
 
 const problems = {
   ...pickerProblems,
-  notKept: 'That photo could not be kept. Try another one.',
+  notKept:
+    'Your phone couldn’t keep that photo. Check that it has free space, or try another one.',
+  notRemoved:
+    'Your phone couldn’t remove the photo. Check that it has free space, then try again.',
 };
 
 const handleSettings = () => {
@@ -20,13 +24,13 @@ const handleSettings = () => {
 /** Adds a photo to a memory, or removes the one it has. */
 export const PhotoActions = ({ entry }: { readonly entry: Entry }) => {
   const { id, photo } = entry;
-  const [isNotKept, setIsNotKept] = useState(false);
+  const [failure, setFailure] = useState<'notKept' | 'notRemoved'>();
 
   const handlePicked = useCallback(
     (uri: string) => {
       const hasFailed = addPhoto(id, uri) === 'failed';
 
-      setIsNotKept(hasFailed);
+      setFailure(hasFailed ? 'notKept' : undefined);
 
       if (!hasFailed) {
         AccessibilityInfo.announceForAccessibility('Photo added');
@@ -39,8 +43,8 @@ export const PhotoActions = ({ entry }: { readonly entry: Entry }) => {
     choose: handleLibrary,
     problem: pickerProblem,
     take: handleCamera,
-  } = usePicker(handlePicked);
-  const problem = pickerProblem ?? (isNotKept ? 'notKept' : undefined);
+  } = usePicker(handlePicked, id);
+  const problem = pickerProblem ?? failure;
 
   const handleRemove = useCallback(async () => {
     const isSure = await confirm({
@@ -56,7 +60,13 @@ export const PhotoActions = ({ entry }: { readonly entry: Entry }) => {
       return;
     }
 
-    dropPhoto(id);
+    if (dropPhoto(id) === 'failed') {
+      setFailure('notRemoved');
+
+      return;
+    }
+
+    setFailure(undefined);
     AccessibilityInfo.announceForAccessibility('Photo removed');
   }, [id]);
 
@@ -75,19 +85,19 @@ export const PhotoActions = ({ entry }: { readonly entry: Entry }) => {
       ) : null}
       {photo ? (
         <ListRow
-          icon="image-remove-outline"
+          icon={icons.photoRemoval}
           onPress={handleRemove}
           title="Remove photo"
         />
       ) : (
         <Fragment>
           <ListRow
-            icon="camera-outline"
+            icon={icons.camera}
             onPress={handleCamera}
             title="Take a photo"
           />
           <ListRow
-            icon="image-outline"
+            icon={icons.photo}
             onPress={handleLibrary}
             title="Choose a photo"
           />

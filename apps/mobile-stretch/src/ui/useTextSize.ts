@@ -8,7 +8,7 @@ const SHORT = 700;
 
 /** The person's text size and screen, and type that grows only as far as it fits. */
 export const useTextSize = () => {
-  const { fontScale, height } = useWindowDimensions();
+  const { fontScale, height, width } = useWindowDimensions();
 
   return {
     /** A size that stops growing at `most` times itself. */
@@ -24,5 +24,7 @@ export const useTextSize = () => {
     isLarge: fontScale >= LARGE_TEXT,
     /** A footer has to leave room for the page here. */
     isShort: height < SHORT,
+    /** Of the whole screen. */
+    width,
   };
 };

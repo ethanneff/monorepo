@@ -44,7 +44,7 @@ export const RatingStep = ({
     >
       <View
         backgroundColor={colors.primary}
-        borderRadius={4}
+        borderRadius={borderRadius.$9999}
         height={6}
         width={`${value * 14}%`}
       />

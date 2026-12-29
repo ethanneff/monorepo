@@ -7,6 +7,7 @@ import {
   jest,
 } from '@jest/globals';
 import {
+  fireEvent,
   isHiddenFromAccessibility,
   render,
   screen,
@@ -15,9 +16,10 @@ import {
 import { AccessibilityInfo } from 'react-native';
 import { EmptyState } from '../EmptyState';
 import { Notice } from '../Notice';
+import { RevealContext } from '../reveal';
 import { SectionTitle } from '../SectionTitle';
 import { Stat } from '../Stat';
-import { setTextSize } from '../testing';
+import { makeReveal, setTextSize } from '../testing';
 
 const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
 
@@ -64,6 +66,30 @@ describe('notice', () => {
     );
 
     expect(announce).toHaveBeenCalledWith('Stretch+ is on.');
+  });
+
+  it.each([
+    ['an error', { tone: 'error' }, 1],
+    ['an answer', { isNew: true }, 1],
+    ['a fact', {}, 0],
+  ] as const)('brings %s into view, once', async (_what, kind, times) => {
+    const reveal = makeReveal();
+    await render(
+      <RevealContext value={reveal}>
+        <Notice
+          text="That didn’t save."
+          // eslint-disable-next-line react/jsx-props-no-spreading
+          {...kind}
+        />
+      </RevealContext>,
+    );
+    const [box] = screen.container.queryAll(
+      ({ props }) => props.onLayout !== undefined,
+    );
+    await fireEvent(box, 'layout');
+    await fireEvent(box, 'layout');
+
+    expect(reveal.show).toHaveBeenCalledTimes(times);
   });
 
   it('offers a way out', async () => {

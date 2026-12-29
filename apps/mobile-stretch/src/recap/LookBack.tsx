@@ -12,7 +12,6 @@ import { getPayment } from '@/plus/usePayment';
 import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
-import { Announcement } from '@/ui/Announcement';
 import { GradientCard } from '@/ui/GradientCard';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
@@ -24,11 +23,13 @@ import { type RecapWeek } from './useRecap';
 import { WeekBars } from './WeekBars';
 
 type Properties = {
+  /** Whether it took the place of the question. */
+  readonly isNew: boolean;
   readonly onAskAgain: () => void;
   readonly recap: RecapWeek;
 };
 
-export const LookBack = ({ onAskAgain, recap }: Properties) => {
+export const LookBack = ({ isNew, onAskAgain, recap }: Properties) => {
   const { activeDays, answer, bestEntry, categories, change, days } = recap;
   const { name, start, week } = recap;
   const navigation = useAppNavigation();
@@ -62,6 +63,7 @@ export const LookBack = ({ onAskAgain, recap }: Properties) => {
           title="Share my week"
         />
       }
+      isNew={isNew}
       lead={lead}
       second={
         <ActionButton
@@ -72,7 +74,6 @@ export const LookBack = ({ onAskAgain, recap }: Properties) => {
       }
       title={title}
     >
-      <Announcement text={title} />
       <GradientCard hasRings>
         <View
           accessibilityLabel={`${describeDays(days)} ${kinds}`}

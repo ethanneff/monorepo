@@ -64,7 +64,7 @@ export const MemoryRow = ({
           <Glyph
             color={colors[color]}
             name={icon}
-            size={18}
+            size="small"
           />
           <Words
             size="detail"
