@@ -94,13 +94,14 @@ describe('whether usage may be counted', () => {
   it('keeps its room after an answer, so the memory stays as it is', async () => {
     await finishFirst();
 
-    const question =
-      // The nearest part that is told its own size is the question.
-      screen.getByText(/^Help make/u).parent;
-
-    await fireEvent(question ?? screen.root, 'layout', {
-      nativeEvent: { layout: { height: 140, width: 300, x: 0, y: 0 } },
-    });
+    // It reaches the part around the button that is told its size.
+    await fireEvent(
+      screen.getByRole('button', { name: 'No thanks' }),
+      'layout',
+      {
+        nativeEvent: { layout: { height: 140, width: 300, x: 0, y: 0 } },
+      },
+    );
     await press('No thanks');
 
     expect(screen.getByLabelText(/^Then we won’t/u)).toHaveStyle({
