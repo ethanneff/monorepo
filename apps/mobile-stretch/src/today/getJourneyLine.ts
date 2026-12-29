@@ -1,4 +1,5 @@
 import { getJourney } from '@/challenges/journeys';
+import { getDaysDone } from '@/store/journey';
 import { type StretchState } from '@/store/types';
 import { type Entry } from '@/types';
 
@@ -22,13 +23,8 @@ export const getJourneyLine = (
     return title;
   }
 
-  const others = Object.values(entries).filter(
-    (entry) =>
-      entry.id !== id &&
-      entry.source === 'journey' &&
-      entry.status === 'done' &&
-      (entry.journeyId ?? journeyId) === journeyId &&
-      entry.day >= journey.startedOn,
+  const others = getDaysDone(journeyId, { entries, journey }).filter(
+    (entry) => entry.id !== id,
   ).length;
 
   return `Day ${others + 1} of ${title}`;

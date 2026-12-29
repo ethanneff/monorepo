@@ -9,7 +9,8 @@ import { addDays } from '../../rules/days';
 import { makeEntry } from '../../rules/testing';
 import { challenges, getChallenge } from '../library';
 import { pickDaily } from '../pick';
-import { type Challenge, type Choices } from '../types';
+import { getPool, isPossible } from '../pickPool';
+import { type Ability, type Challenge, type Choices } from '../types';
 import { validate } from '../validate';
 
 const categories: Category[] = [
@@ -27,22 +28,24 @@ const tags: Exclusion[] = [
   'spending',
   'strangers',
 ];
-const combinations: Choices[] = levels.flatMap((comfort) =>
-  Array.from({ length: 2 ** tags.length }, (_, index) => ({
-    comfort,
-    exclusions: tags.filter(
-      (_tag, position) => Math.floor(index / 2 ** position) % 2 === 1,
+const abilities: Ability[] = ['hearing', 'moving', 'seeing', 'standing'];
+
+const getSets = <Item>(items: Item[]): Item[][] =>
+  Array.from({ length: 2 ** items.length }, (_, index) =>
+    items.filter(
+      (_item, position) => Math.floor(index / 2 ** position) % 2 === 1,
     ),
-    interests: [],
-  })),
+  );
+
+const combinations: Choices[] = levels.flatMap((comfort) =>
+  getSets(tags).map((exclusions) => ({ comfort, exclusions, interests: [] })),
 );
-const narrowPool = challenges.filter(
-  ({ comfort, exclusions, needs, seasons }) =>
-    comfort === 1 &&
-    exclusions.length === 0 &&
-    needs === undefined &&
-    seasons === undefined,
+/** Every set of choices, also with what is hard for someone. */
+const everyone: Choices[] = combinations.flatMap((choices) =>
+  getSets(abilities).map((hard) => ({ ...choices, hard })),
 );
+// Neither has a season of its own that adds to what is left.
+const plainDays = ['2027-04-15', '2027-10-15'];
 const start = '2026-12-27';
 const days = Array.from({ length: 365 }, (_, index) => addDays(start, index));
 
@@ -60,16 +63,15 @@ const live = (choices: Choices): Challenge[] => {
 
 const getProblems = (choices: Choices): string[] => {
   const lastSeen = new Map<string, number>();
+  const picks = live(choices);
+  const who = `comfort ${choices.comfort}, without ${choices.exclusions.join(' ')}, hard ${choices.hard?.join(' ')}`;
+  const gentler = picks.filter(({ comfort }) => comfort < choices.comfort);
 
-  return live(choices).flatMap((pick, index) => {
+  const problems = picks.flatMap((pick, index) => {
     const last = lastSeen.get(pick.id) ?? -Infinity;
     const isUnfit =
-      pick.comfort > choices.comfort ||
-      pick.exclusions.some((tag) => choices.exclusions.includes(tag)) ||
-      pick.needs?.some(
-        (need) => need !== 'company' || choices.exclusions.includes(need),
-      );
-    const label = `comfort ${choices.comfort}, without ${choices.exclusions.join(' ')}, ${days[index]}: ${pick.id}`;
+      pick.comfort > choices.comfort || !isPossible(pick, choices);
+    const label = `${who}, ${days[index]}: ${pick.id}`;
 
     lastSeen.set(pick.id, index);
 
@@ -78,6 +80,10 @@ const getProblems = (choices: Choices): string[] => {
       ...(index - last <= 90 ? [`${label} repeats`] : []),
     ];
   });
+
+  return gentler.length > days.length / 4
+    ? [...problems, `${who}: ${gentler.length} days are gentler`]
+    : problems;
 };
 
 describe('library', () => {
@@ -102,18 +108,28 @@ describe('library', () => {
     expect(getChallenge('gone')).toBeUndefined();
   });
 
-  it('leaves at least 90 all year for the narrowest choices', () => {
-    expect.assertions(1);
-
-    expect(narrowPool.length).toBeGreaterThanOrEqual(90);
-  });
-
-  it('gives a year of fitting, fresh days for all 96 choices', () => {
+  it('leaves at least 90 for every set of choices, whatever is hard', () => {
     expect.assertions(2);
 
-    expect(combinations).toHaveLength(96);
-    expect(
-      combinations.flatMap((choices) => getProblems(choices)),
-    ).toStrictEqual([]);
+    const least = everyone.map((choices) =>
+      Math.min(...plainDays.map((day) => getPool(choices, day).length)),
+    );
+
+    expect(least).toHaveLength(96 * 16);
+    expect(Math.min(...least)).toBeGreaterThanOrEqual(90);
   });
+
+  it.each<[string, Ability[]]>([
+    ['nothing', []],
+    ['everything', abilities],
+  ])(
+    'gives a year of fitting, fresh days, at most a quarter gentler, with %s hard',
+    (_name, hard) => {
+      expect.assertions(1);
+
+      expect(
+        combinations.flatMap((choices) => getProblems({ ...choices, hard })),
+      ).toStrictEqual([]);
+    },
+  );
 });

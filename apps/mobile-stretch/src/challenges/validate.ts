@@ -134,6 +134,36 @@ const getSimilarity = (a: Set<string>, b: Set<string>): number => {
   return all === 0 ? 0 : shared / all;
 };
 
+const count = (name: string, text: string, most: number): [boolean, string] => [
+  text.length > most,
+  `${name} has ${text.length} characters, over ${most}`,
+];
+
+const checkEasier = ({
+  asks = [],
+  easier,
+  minutes,
+}: Challenge): [boolean, string][] => {
+  if (!easier) {
+    return [];
+  }
+
+  const { helps, minutes: time = minutes, text, why = '' } = easier;
+
+  return [
+    count('easier text', text, MAX_TEXT),
+    count('easier why', why, MAX_WHY),
+    [
+      !Number.isSafeInteger(time) || time < 1 || time > minutes,
+      `the easier version takes ${time} minutes, not 1 to ${minutes}`,
+    ],
+    [
+      asks.every((ability) => !helps.includes(ability)),
+      'the easier version helps with nothing the first one asks for',
+    ],
+  ];
+};
+
 const getOwnProblems = (challenge: Challenge): string[] => {
   const {
     category,
@@ -154,11 +184,8 @@ const getOwnProblems = (challenge: Challenge): string[] => {
       !id.startsWith(`${category}-`) || !/-\d{3}$/u.test(id),
       `id does not match ${category}-000`,
     ],
-    [
-      text.length > MAX_TEXT,
-      `text has ${text.length} characters, over ${MAX_TEXT}`,
-    ],
-    [why.length > MAX_WHY, `why has ${why.length} characters, over ${MAX_WHY}`],
+    count('text', text, MAX_TEXT),
+    count('why', why, MAX_WHY),
     [
       !Number.isSafeInteger(minutes) || minutes < 1 || minutes > MAX_MINUTES,
       `minutes is ${minutes}, not 1 to ${MAX_MINUTES}`,
@@ -176,6 +203,17 @@ const getOwnProblems = (challenge: Challenge): string[] => {
       `unknown need in ${needs.join(', ')}`,
     ],
     [trip && !exclusions.includes('goingOut'), 'a trip has no goingOut tag'],
+    [
+      needs.includes('errand') && !exclusions.includes('goingOut'),
+      'an errand has no goingOut tag',
+    ],
+    [
+      ['goingOut', 'physical'].some((tag) =>
+        exclusions.some((own) => own === tag),
+      ) && !challenge.asks?.includes('moving'),
+      'going out or effort asks for moving',
+    ],
+    ...checkEasier(challenge),
     ...topics.map(({ pattern, topic }): [boolean, string] => [
       pattern.test(words),
       `mentions ${topic}`,

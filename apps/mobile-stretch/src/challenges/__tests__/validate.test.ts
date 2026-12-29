@@ -35,9 +35,10 @@ describe('validate', () => {
         make({ minutes: 1, text: 'a'.repeat(110), why: 'b'.repeat(90) }),
         {
           ...other,
+          asks: ['moving'],
           exclusions: ['goingOut'],
           minutes: 15,
-          needs: ['company', 'early', 'job'],
+          needs: ['company', 'daylight', 'early', 'errand', 'job'],
           trip: true,
         },
       ]),
@@ -64,6 +65,33 @@ describe('validate', () => {
     ],
     ['unknown need in job, luck', { needs: ['job', 'luck' as 'job'] }],
     ['a trip has no goingOut tag', { trip: true }],
+    ['an errand has no goingOut tag', { needs: ['errand'] }],
+    ['going out or effort asks for moving', { exclusions: ['goingOut'] }],
+    [
+      'easier text has 111 characters, over 110',
+      {
+        asks: ['seeing'],
+        easier: { helps: ['seeing'], text: 'a'.repeat(111) },
+      },
+    ],
+    [
+      'easier why has 91 characters, over 90',
+      {
+        asks: ['seeing'],
+        easier: { helps: ['seeing'], text: 'Hum.', why: 'a'.repeat(91) },
+      },
+    ],
+    [
+      'the easier version takes 6 minutes, not 1 to 5',
+      {
+        asks: ['seeing'],
+        easier: { helps: ['seeing'], minutes: 6, text: 'Hum.' },
+      },
+    ],
+    [
+      'the easier version helps with nothing the first one asks for',
+      { asks: ['seeing'], easier: { helps: ['hearing'], text: 'Hum.' } },
+    ],
   ])('reports: %s', (problem, overrides) => {
     expect.assertions(1);
 
@@ -142,6 +170,7 @@ describe('validate', () => {
         make({ why: 'Better than beer.' }),
         {
           ...other,
+          asks: ['moving'],
           easier: { helps: ['moving'], text: 'Do it with a rifle.' },
         },
       ]),

@@ -9,7 +9,7 @@ const categories: Category[] = [
   'social',
 ];
 const levels: Comfort[] = [1, 2, 3];
-const needs: Need[] = ['company', 'early', 'job'];
+const needs: Need[] = ['company', 'daylight', 'early', 'errand', 'job'];
 const tags: Exclusion[] = ['goingOut', 'physical', 'spending', 'strangers'];
 
 const make = (
@@ -41,6 +41,16 @@ export const challenges: Challenge[] = categories.flatMap((category) => [
   ...tags.map((tag) => make(category, tag, { exclusions: [tag] })),
   ...needs.map((need) => make(category, need, { needs: [need] })),
   make(category, 'trip', { exclusions: ['goingOut'], minutes: 1, trip: true }),
+  make(category, 'ending', { arrival: 'play', comfort: 1 }),
+  make(category, 'heard', {
+    asks: ['hearing'],
+    exclusions: ['physical'],
+  }),
+  make(category, 'heard-or-seen', {
+    asks: ['hearing'],
+    easier: { helps: ['hearing', 'moving'], text: 'look' },
+    exclusions: ['physical'],
+  }),
   make(category, 'summer', { seasons: ['summer'] }),
   make(category, 'winter', { seasons: ['winter'] }),
 ]);

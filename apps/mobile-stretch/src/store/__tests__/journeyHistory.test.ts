@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import { journeys } from '@/challenges/journeys';
 import { challenges, getChallenge } from '@/challenges/library';
 import { pickDaily } from '@/challenges/pick';
-import { pickExtras } from '@/challenges/pickExtras';
+import { offerExtras } from '@/challenges/pickExtras';
 import { type Choices } from '@/challenges/types';
 import { addDays } from '@/rules/days';
 import { makeEntry } from '@/rules/testing';
@@ -50,10 +50,10 @@ const live = (comfort: Comfort, person: number): string[] => {
 
     entries.push(finish(challengeId, now, 'journey'));
 
-    const extras = pickExtras({ choices: mine, entries, today: now });
+    const { fresh } = offerExtras({ choices: mine, entries, today: now });
 
     entries.push(
-      ...extras.slice(0, 1).map(({ id }) => finish(id, now, 'extra')),
+      ...fresh.slice(0, 1).map(({ id }) => finish(id, now, 'extra')),
     );
   }
 

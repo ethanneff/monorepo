@@ -1,11 +1,12 @@
 import { getChallenge } from '@/challenges/library';
-import { isPossible } from '@/challenges/pickPool';
-import { now } from '@/clock';
+import { isLight, isPossible } from '@/challenges/pickPool';
+import { getLocal, now } from '@/clock';
 import { getDay } from '@/rules/days';
 import { getSwapLimit } from '@/rules/limits';
 import { type Entry } from '@/types';
 import { attempt } from './attempt';
 import { findDraft, findEntry, getNextTime, hasDraft } from './entries';
+import { getOtherEnding } from './journey';
 import { removePhoto } from './photos';
 import { makeToday, pickToday } from './pickToday';
 import { selectLastSwap, selectToday } from './selectors';
@@ -34,7 +35,11 @@ const fits = (
   return (
     challenge !== undefined &&
     challenge.comfort <= choices.comfort &&
-    isPossible(challenge, choices)
+    isPossible(
+      challenge,
+      choices,
+      isLight(getLocal(now()).hour) ? ['daylight'] : [],
+    )
   );
 };
 
@@ -42,10 +47,12 @@ const fits = (
 const getOther = (state: StretchState, old: Entry): Entry => {
   const { day, journeyId, source } = old;
   const spare = findSpare(state, old);
+  const pick = (): string =>
+    getOtherEnding(state, old) ?? pickToday(state, day);
 
   if (!spare) {
     return makeToday(state, {
-      challengeId: pickToday(state, day),
+      challengeId: pick(),
       day,
       source,
       ...(journeyId && { journeyId }),
@@ -54,9 +61,7 @@ const getOther = (state: StretchState, old: Entry): Entry => {
 
   return {
     ...spare,
-    challengeId: fits(state, spare.challengeId)
-      ? spare.challengeId
-      : pickToday(state, day),
+    challengeId: fits(state, spare.challengeId) ? spare.challengeId : pick(),
     updatedAt: getNextTime(spare.updatedAt),
   };
 };

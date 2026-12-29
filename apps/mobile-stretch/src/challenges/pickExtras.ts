@@ -1,7 +1,7 @@
 import { type Category, type Comfort, type Entry } from '@/types';
 import { addDays } from '../rules/days';
 import { getOrder } from './pickOrder';
-import { getPool, getRestStart } from './pickPool';
+import { getPool, getRestStart, needsLight } from './pickPool';
 import { type Challenge, type Choices } from './types';
 
 /** How many to choose from. */
@@ -23,8 +23,8 @@ export type ExtrasInput = {
   category?: Category;
   choices: Choices;
   entries: Entry[];
-  /** Whether trips may come although the time is limited. */
-  hasTrips?: boolean;
+  /** Whether enough of the day is left for what needs daylight. */
+  isLight?: boolean;
   minutes?: number;
   today: string;
 };
@@ -36,11 +36,13 @@ export type ExtrasOffer = {
     /** Whether these felt long. Without any that did, it is what else was done. */
     isFavorite: boolean;
   };
-  /** New ones of the next level up. Only when little is left. */
+  /** New ones of a level up, the next one if it has any. Only when little is left. */
   bolder?: { challenges: Challenge[]; comfort: Comfort };
   /** New ones that fit, three at most. Fewer means little is left. */
   fresh: Challenge[];
 };
+
+const levels: Comfort[] = [1, 2, 3];
 
 const getNext = (comfort: Comfort): Comfort => (comfort === 1 ? 2 : 3);
 
@@ -48,14 +50,15 @@ const getFilter =
   ({
     category,
     entries,
-    hasTrips = false,
+    isLight = false,
     minutes,
     today,
   }: ExtrasInput): ((challenge: Challenge) => boolean) =>
   (challenge) =>
     (category === undefined || challenge.category === category) &&
     (minutes === undefined ||
-      (challenge.minutes <= minutes && (hasTrips || !challenge.trip))) &&
+      (challenge.minutes <= minutes && !challenge.trip)) &&
+    (isLight || !needsLight(challenge)) &&
     entries.every(
       ({ challengeId, day }) => day < today || challengeId !== challenge.id,
     );
@@ -127,30 +130,27 @@ const getFresh = (input: ExtrasInput): Challenge[] => {
   );
 };
 
-export const pickExtras = (input: ExtrasInput): Challenge[] =>
-  getFresh(input).slice(0, OFFERED);
-
+/** New ones of the first level above the chosen one that still has any. */
 const getBolder = (input: ExtrasInput): ExtrasOffer['bolder'] => {
   const { choices, entries, today } = input;
-  const comfort = getNext(choices.comfort);
-
-  if (comfort === choices.comfort) {
-    return undefined;
-  }
-
   const fits = getFilter(input);
-  const challenges = getOrder({
-    choices: { ...choices, comfort },
-    entries,
-    seed: 'extras',
-    today,
-  })
-    .fresh.filter(
-      (challenge) => challenge.comfort === comfort && fits(challenge),
-    )
-    .slice(0, OFFERED);
 
-  return challenges.length > 0 ? { challenges, comfort } : undefined;
+  return levels
+    .filter((comfort) => comfort > choices.comfort)
+    .map((comfort) => ({
+      challenges: getOrder({
+        choices: { ...choices, comfort },
+        entries,
+        seed: 'extras',
+        today,
+      })
+        .fresh.filter(
+          (challenge) => challenge.comfort === comfort && fits(challenge),
+        )
+        .slice(0, OFFERED),
+      comfort,
+    }))
+    .find(({ challenges }) => challenges.length > 0);
 };
 
 const getAgain = (input: ExtrasInput): ExtrasOffer['again'] => {

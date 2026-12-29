@@ -4,7 +4,7 @@ import { getChallenge } from './library';
 import { getRestStart } from './pickPool';
 import { type Choices } from './types';
 
-const INTEREST = 3;
+const INTEREST = 5;
 /** The chance of a level, by its distance from the chosen one. */
 const CLOSENESS = [1, 0.5, 0.15];
 const SWAP_DAYS = 14;

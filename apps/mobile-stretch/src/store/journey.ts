@@ -26,21 +26,49 @@ type Progress = {
 
 type Run = Pick<StretchState, 'choices' | 'entries' | 'journey' | 'seed'>;
 
-/** What was done on the days of the journey under way, in order. */
-const getDaysDone = ({ entries, journey }: Omit<Run, 'choices' | 'seed'>) =>
-  journey === undefined
-    ? []
-    : Object.values(entries)
-        .filter(
-          // Days from before entries said which journey they belong to count too.
-          ({ day, journeyId = journey.id, source, status }) =>
-            source === 'journey' &&
-            status === 'done' &&
-            journeyId === journey.id &&
-            day >= journey.startedOn,
-        )
-        .sort((a, b) => a.day.localeCompare(b.day))
-        .map(({ challengeId }) => challengeId);
+const isDayPick = ({ source }: Entry): boolean =>
+  source === 'daily' || source === 'journey';
+
+/**
+What was done on the days of a journey since it last ended, in order. Leaving it
+for another one keeps its place. A day whose memory was deleted counts, until
+something else is there for the same day.
+*/
+export const getDaysDone = (
+  id: string,
+  { entries, journey }: Pick<Run, 'entries' | 'journey'>,
+): Entry[] => {
+  const picks = Object.values(entries).filter((entry) => isDayPick(entry));
+  const kept = new Set(
+    picks
+      .filter(
+        ({ deletedAt, status }) =>
+          deletedAt === undefined && status !== 'swapped',
+      )
+      .map(({ day }) => day),
+  );
+  const start = journey?.id === id ? journey.startedOn : undefined;
+  const isNow = ({ day }: Entry): boolean =>
+    start !== undefined && day >= start;
+  // A deleted memory no longer says which journey it belonged to.
+  const belongs = (entry: Entry): boolean =>
+    entry.journeyId === undefined ? isNow(entry) : entry.journeyId === id;
+  const done = picks
+    .filter(
+      (entry) =>
+        entry.source === 'journey' &&
+        entry.status === 'done' &&
+        belongs(entry) &&
+        (entry.deletedAt === undefined || !kept.has(entry.day)),
+    )
+    .sort((a, b) => a.day.localeCompare(b.day));
+  const before = done.filter((entry) => !isNow(entry));
+  // Those of each time it was finished are over.
+  const ended =
+    before.length - (before.length % (getJourney(id)?.days.length ?? 1));
+
+  return [...before.slice(ended), ...done.filter((entry) => isNow(entry))];
+};
 
 /**
 What was finished within the rest of a challenge. It counts back from the last
@@ -61,18 +89,55 @@ const getResting = (entries: Entry[]): Set<string> => {
   );
 };
 
+/** The endings of one journey that someone can do, starting with this one. */
+const getEndings = (
+  first: Challenge,
+  choices: StretchState['choices'],
+): Challenge[] =>
+  [
+    first,
+    ...challenges.filter(
+      ({ arrival, id }) => arrival === first.arrival && id !== first.id,
+    ),
+  ].filter((challenge) => isPossible(challenge, choices));
+
 /**
-A journey's days for this person. The days behind them are what they did. A day
-ahead that they can't do, or did lately, becomes another of its category that is
-no bolder, and always the same one for them.
+What a journey's last day is swapped for: another of its endings. It is nothing
+for any other day, and once all of them were swapped away.
+*/
+export const getOtherEnding = (
+  { choices, entries }: Pick<Run, 'choices' | 'entries'>,
+  { challengeId, day, source }: Pick<Entry, 'challengeId' | 'day' | 'source'>,
+): string | undefined => {
+  const old = getChallenge(challengeId);
+
+  if (source !== 'journey' || old?.arrival === undefined) {
+    return undefined;
+  }
+
+  const seen = new Set(
+    Object.values(entries)
+      .filter((entry) => entry.day === day)
+      .map((entry) => entry.challengeId),
+  );
+
+  return getEndings(old, choices).find(({ id }) => !seen.has(id))?.id;
+};
+
+/**
+A journey's days for this person. The days behind them are what they did, also
+in a journey they left. A day ahead that they can't do, or did lately, becomes
+another of its category that is no bolder, and always the same one for them. The
+last day is always one of the journey's own endings.
 */
 export const getJourneyPlan = (
   journeyId: string,
   { choices, entries, journey, seed }: Run,
 ): Plan => {
   const original = getJourney(journeyId)?.days ?? [];
-  const behind =
-    journey?.id === journeyId ? getDaysDone({ entries, journey }) : [];
+  const behind = getDaysDone(journeyId, { entries, journey }).map(
+    ({ challengeId }) => challengeId,
+  );
   const resting = getResting(Object.values(entries));
   const taken = new Set([...behind, ...original]);
   const places = new Map<string, number>();
@@ -93,6 +158,7 @@ export const getJourneyPlan = (
     challenges.filter(
       (challenge) =>
         challenge.comfort <= comfort &&
+        challenge.arrival === undefined &&
         challenge.seasons === undefined &&
         !taken.has(challenge.id) &&
         isPossible(challenge, choices),
@@ -126,13 +192,32 @@ export const getJourneyPlan = (
     return pick.id;
   };
 
+  const arrive = (old: Challenge): string => {
+    const endings = getEndings(old, choices);
+    const pick = endings.find((ending) => !isResting(ending)) ?? endings.at(0);
+
+    if (!pick) {
+      return replace(old);
+    }
+
+    renewed += pick.id !== old.id && isPossible(old, choices) ? 1 : 0;
+
+    return pick.id;
+  };
+
   const ahead = original.slice(behind.length).map((id) => {
     const challenge = getChallenge(id);
 
-    return challenge &&
-      (isResting(challenge) || !isPossible(challenge, choices))
+    if (
+      !challenge ||
+      (isPossible(challenge, choices) && !isResting(challenge))
+    ) {
+      return id;
+    }
+
+    return challenge.arrival === undefined
       ? replace(challenge)
-      : id;
+      : arrive(challenge);
   });
 
   return {
@@ -155,7 +240,7 @@ export const getProgress = (state: Run, isPlus: boolean): Progress => {
   }
 
   const { days } = getJourneyPlan(journey.id, state);
-  const done = getDaysDone(state).length;
+  const done = getDaysDone(journey.id, state).length;
 
   return {
     challengeId: isPlus || done < FREE_DAYS ? days.at(done) : undefined,

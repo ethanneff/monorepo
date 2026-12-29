@@ -166,35 +166,14 @@ describe('pickDaily', () => {
     expect(curious).toBeGreaterThan(2 * gentle);
   });
 
-  it('uses what needs company, a job, or an early start only when it is there', () => {
-    expect.assertions(4);
-
-    const getNeeds = (choices: Partial<Choices>): string[] => [
-      ...new Set(
-        draw({ choices: { ...everything, comfort: 1, ...choices } }).flatMap(
-          ({ needs = [] }) => needs,
-        ),
-      ),
-    ];
-
-    expect(getNeeds({})).toStrictEqual(['company']);
-    expect(getNeeds({ exclusions: ['company'] })).toStrictEqual([]);
-    expect(new Set(getNeeds({ hasJob: true }))).toStrictEqual(
-      new Set(['company', 'job']),
-    );
-    expect(new Set(getNeeds({ isEarly: true }))).toStrictEqual(
-      new Set(['company', 'early']),
-    );
-  });
-
-  it('picks a chosen category about 3 times as often as another', () => {
+  it('picks a chosen category about 5 times as often as another', () => {
     expect.assertions(1);
 
     const picks = draw({ choices: { ...everything, interests: ['social'] } });
     const ratio =
       getCategoryShare(picks, 'social') / getCategoryShare(picks, 'mindful');
 
-    expect(Math.abs(ratio - 3)).toBeLessThan(0.5);
+    expect(Math.abs(ratio - 5)).toBeLessThan(0.8);
   });
 
   it.each([

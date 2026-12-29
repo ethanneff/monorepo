@@ -17,12 +17,17 @@ picked from these choices, such as a journey's.
 */
 export const getPickReason = ({
   challengeId,
-  ...input
-}: Input & { challengeId: string }): PickReason | undefined => {
-  const { choices, entries, today } = input;
+  ...now
+}: Omit<Input, 'isLight'> & { challengeId: string }):
+  PickReason | undefined => {
+  const { choices, entries, today } = now;
   const category = getChallenge(challengeId)?.category;
+  // It can be read in the evening, long after it was picked.
+  const input = [true, false]
+    .map((isLight): Input => ({ ...now, isLight }))
+    .find((each) => pickDaily(each).id === challengeId);
 
-  if (category === undefined || pickDaily(input).id !== challengeId) {
+  if (category === undefined || input === undefined) {
     return undefined;
   }
 

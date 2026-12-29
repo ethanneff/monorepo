@@ -1,4 +1,6 @@
 import { pickDaily } from '@/challenges/pick';
+import { isLight } from '@/challenges/pickPool';
+import { getLocal, now } from '@/clock';
 import { type Entry } from '@/types';
 import { type StretchState } from './types';
 
@@ -6,7 +8,8 @@ export type Start = Pick<Entry, 'challengeId' | 'day' | 'journeyId' | 'source'>;
 
 /**
 The day's challenge. Two phones of one person pick it apart from each other, so
-its id is the same on both, and it only counts as changed once they use it.
+its id is the same on both. Until one uses it, it counts as older than every
+change, and the pick that was made first wins: the other can be shown for hours.
 */
 export const makeToday = (
   { entries, seed }: StretchState,
@@ -21,7 +24,7 @@ export const makeToday = (
     ...entry,
     id: `${seed}-${entry.day}-${earlier + 1}`,
     status: 'active',
-    updatedAt: 0,
+    updatedAt: -now(),
   };
 };
 
@@ -35,5 +38,11 @@ export const pickToday = (
     entry.day === today ? { ...entry, status: 'swapped' } : entry,
   );
 
-  return pickDaily({ choices, entries: history, seed, today }).id;
+  return pickDaily({
+    choices,
+    entries: history,
+    isLight: isLight(getLocal(now()).hour),
+    seed,
+    today,
+  }).id;
 };

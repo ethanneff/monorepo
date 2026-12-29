@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { getJourney, journeys } from '../journeys';
-import { getChallenge } from '../library';
+import { challenges, getChallenge } from '../library';
+import { isPossible } from '../pickPool';
 import { type Challenge } from '../types';
 
 const getDays = (id: string): Challenge[] =>
@@ -73,6 +74,33 @@ describe('journeys', () => {
       expect(new Set(days.map(({ trip }) => trip))).toStrictEqual(
         new Set([undefined]),
       );
+    });
+
+    it('ends with one of four endings that anyone can do', () => {
+      expect.assertions(4);
+
+      const endings = challenges.filter(({ arrival }) => arrival === id);
+
+      expect(endings).toHaveLength(4);
+      expect(endings.map((ending) => ending.id)).toContain(days.at(-1)?.id);
+      expect(days.filter(({ arrival }) => arrival !== undefined)).toHaveLength(
+        1,
+      );
+      expect(
+        endings.filter(
+          (ending) =>
+            !isPossible(ending, {
+              exclusions: [
+                'company',
+                'goingOut',
+                'physical',
+                'spending',
+                'strangers',
+              ],
+              hard: ['hearing', 'moving', 'seeing', 'standing'],
+            }),
+        ),
+      ).toStrictEqual([]);
     });
 
     it('climbs from gentle to bold', () => {

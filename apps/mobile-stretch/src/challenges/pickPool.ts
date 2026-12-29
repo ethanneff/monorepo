@@ -37,6 +37,9 @@ export const isPossible = (
   );
 };
 
+export const needsLight = ({ needs }: Challenge): boolean =>
+  needs?.includes('daylight') === true;
+
 const seasons: Season[] = ['winter', 'spring', 'summer', 'fall'];
 
 /** Winter is December to March, and summer June to September. */

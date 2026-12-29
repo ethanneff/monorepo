@@ -2,9 +2,9 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { type Entry } from '@/types';
 import { addDays } from '../../rules/days';
 import { makeEntry } from '../../rules/testing';
-import { type ExtrasInput, offerExtras, pickExtras } from '../pickExtras';
+import { type ExtrasInput, offerExtras } from '../pickExtras';
 import { challenges, everything, narrowest } from '../testing';
-import { type Challenge, type Choices } from '../types';
+import { type Challenge, type Choices, type Need } from '../types';
 
 jest.mock('../library', () => jest.requireActual('../testing'));
 
@@ -22,33 +22,34 @@ const finish = (
     ...overrides,
   });
 
-/** Someone who did everything at Gentle, one a day, until lately. */
+/** Someone who did everything at Gentle, two a day, until lately. */
 const finishGentle = (overrides: Partial<Entry> = {}): Entry[] =>
   challenges
     .filter(({ comfort }) => comfort === 1)
-    .map((challenge, index) => finish(challenge, index + 1, overrides));
-
-/** How many trips someone who did all else today is offered. */
-const countTrips = (input: Partial<ExtrasInput>): number =>
-  challenges.filter(({ id, trip }) => {
-    const entries = challenges
-      .filter((other) => other.id !== id)
-      .map((other) => finish(other, 0));
-    const extras = pickExtras({
-      choices: everything,
-      entries,
-      today,
-      ...input,
-    });
-
-    return trip && extras.length > 0;
-  }).length;
-
-const rateInTurn = (entries: Entry[]): Entry[] =>
-  entries.map((entry, index) => ({ ...entry, longer: index % 2 ? 4 : 3 }));
+    .map((challenge, index) =>
+      finish(challenge, Math.floor(index / 2) + 1, overrides),
+    );
 
 const offer = (input: Partial<ExtrasInput>) =>
   offerExtras({ choices: gentle, entries: [], today, ...input });
+
+/** How many of these someone who did all else today is offered. */
+const countOffered = (
+  fits: (challenge: Challenge) => boolean,
+  input: Partial<ExtrasInput> = {},
+): number =>
+  challenges
+    .filter((challenge) => fits(challenge))
+    .filter(({ id }) => {
+      const entries = challenges
+        .filter((other) => other.id !== id)
+        .map((other) => finish(other, 0));
+
+      return offer({ choices: everything, entries, ...input }).fresh.length > 0;
+    }).length;
+
+const rateInTurn = (entries: Entry[]): Entry[] =>
+  entries.map((entry, index) => ({ ...entry, longer: index % 2 ? 4 : 3 }));
 
 const getChallenges = (
   ...others: (undefined | { challenges: Challenge[] })[]
@@ -59,12 +60,19 @@ const getDays = (picks: Challenge[] = [], entries: Entry[] = []) =>
     ({ id }) => entries.find(({ challengeId }) => challengeId === id)?.day,
   );
 
-describe('pickExtras', () => {
+const isTrip = ({ trip }: Challenge): boolean => trip === true;
+
+const asksFor =
+  (need: Need) =>
+  ({ needs }: Challenge): boolean =>
+    needs?.includes(need) === true;
+
+describe('new extras', () => {
   it('offers three different challenges that fit the choices', () => {
     expect.assertions(2);
 
     const choices: Choices = { ...everything, exclusions: ['strangers'] };
-    const extras = pickExtras({ choices, entries: [], today });
+    const extras = offer({ choices }).fresh;
 
     expect(new Set(extras).size).toBe(3);
     expect(
@@ -75,13 +83,11 @@ describe('pickExtras', () => {
   it('narrows to a category and to the minutes available', () => {
     expect.assertions(3);
 
-    const extras = pickExtras({
+    const extras = offer({
       category: 'creative',
       choices: everything,
-      entries: [],
       minutes: 2,
-      today,
-    });
+    }).fresh;
 
     expect(extras).toHaveLength(3);
     expect(new Set(extras.map(({ category }) => category))).toStrictEqual(
@@ -93,12 +99,11 @@ describe('pickExtras', () => {
   it('keeps the other offers in place when one is taken', () => {
     expect.assertions(2);
 
-    const input = { choices: everything, today };
-    const [first, second, third] = pickExtras({ ...input, entries: [] });
+    const [first, second, third] = offer({ choices: everything }).fresh;
     const taken = makeEntry(today, { challengeId: first.id, status: 'active' });
-    const next = pickExtras({ ...input, entries: [taken] });
+    const next = offer({ choices: everything, entries: [taken] }).fresh;
 
-    expect(next.slice(0, 2)).toStrictEqual([second, third]);
+    expect(next).toStrictEqual(expect.arrayContaining([second, third]));
     expect(next).not.toContain(first);
   });
 
@@ -107,26 +112,31 @@ describe('pickExtras', () => {
 
     const entries = challenges.map((challenge) => finish(challenge, 30));
 
-    expect(pickExtras({ choices: everything, entries, today })).toStrictEqual(
-      [],
-    );
+    expect(offer({ choices: everything, entries }).fresh).toStrictEqual([]);
   });
 
-  it('leaves trips out of a limited time unless asked', () => {
+  it('leaves trips out of a limited time', () => {
+    expect.assertions(2);
+
+    expect(countOffered(isTrip, { minutes: 3 })).toBe(0);
+    expect(countOffered(isTrip)).toBe(5);
+  });
+
+  it('offers what needs daylight only while there is some, and no errands', () => {
     expect.assertions(3);
 
-    expect(countTrips({ minutes: 3 })).toBe(0);
-    expect(countTrips({ hasTrips: true, minutes: 3 })).toBe(5);
-    expect(countTrips({})).toBe(5);
+    expect(countOffered(asksFor('daylight'))).toBe(0);
+    expect(countOffered(asksFor('daylight'), { isLight: true })).toBe(5);
+    expect(countOffered(asksFor('errand'), { isLight: true })).toBe(0);
   });
 
   it('leaves what the daily challenge needs', () => {
     expect.assertions(2);
 
-    expect(pickExtras({ choices: narrowest, entries: [], today })).toHaveLength(
-      0,
-    );
-    expect(offer({ choices: narrowest }).bolder?.challenges).toHaveLength(3);
+    const { bolder, fresh } = offer({ choices: narrowest });
+
+    expect(fresh).toHaveLength(0);
+    expect(bolder?.challenges).toHaveLength(3);
   });
 });
 
@@ -180,7 +190,8 @@ describe('offerExtras', () => {
     const oldest = entries
       .filter(({ longer }) => longer === 4)
       .filter(
-        ({ challengeId }) => !/early|job|summer|winter/u.test(challengeId),
+        ({ challengeId }) =>
+          !/daylight|early|ending|errand|job|summer|winter/u.test(challengeId),
       )
       .toReversed();
 

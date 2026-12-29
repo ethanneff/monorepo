@@ -3,7 +3,7 @@ import { addDays } from '../rules/days';
 import { challenges } from './library';
 import { getPool, getRestStart } from './pickPool';
 import { getWeights } from './pickWeights';
-import { type Challenge, type Choices } from './types';
+import { type Challenge, type Choices, type Need } from './types';
 
 const REST_SWAPPED = 14;
 const PRIME = 67_108_859;
@@ -11,6 +11,8 @@ const PRIME = 67_108_859;
 export type Input = {
   choices: Choices;
   entries: Entry[];
+  /** Whether enough of the day is left for what needs daylight. */
+  isLight?: boolean;
   seed: string;
   today: string;
 };
@@ -18,7 +20,7 @@ export type Input = {
 const mix = (state: number, value: number): number =>
   (state * state + value * 7919 + 1) % PRIME;
 
-const hash = (text: string): number => {
+export const hash = (text: string): number => {
   let state = 1;
 
   for (const character of text) {
@@ -60,7 +62,12 @@ const shuffle = (
   const sizes = new Map<string, number>();
   const totals = new Map<Comfort, number>();
 
-  for (const { category, comfort } of candidates) {
+  for (const { category, comfort, needs } of candidates) {
+    // A day that is dark by now has the same chances as a light one.
+    if (needs?.includes('daylight')) {
+      continue;
+    }
+
     const group = `${comfort} ${category}`;
     const size = sizes.get(group) ?? 0;
 
@@ -90,9 +97,13 @@ const shuffle = (
     .map(({ challenge }) => challenge);
 };
 
-/** What someone can do, split into what may come now and what still rests. */
+/**
+What someone can do, split into what may come now and what still rests. It has
+what needs daylight too, for the caller to leave out.
+*/
 export const getOrder = (
   input: Input,
+  extra: Need[] = [],
 ): { fresh: Challenge[]; getResting: () => Challenge[] } => {
   const { choices, entries, today } = input;
   const history = entries.filter(({ day }) => day < today);
@@ -107,7 +118,7 @@ export const getOrder = (
   const isFresh = (challenge: Challenge): boolean =>
     getDone(challenge) < doneLimit && !isSwapped(challenge);
 
-  const pool = getPool(choices, today);
+  const pool = getPool(choices, today, { extra: ['daylight', ...extra] });
 
   return {
     fresh: shuffle(
