@@ -143,7 +143,7 @@ export const createServices = <N extends Names = Names>({
       },
       verifyCode: async (address, code) => {
         const user = await auth.verifyCode(address, code);
-        // `onChange` reports this too, but only after the caller continues.
+        // `onChange` may report this only after the caller continues.
         identity.change(user);
         return user;
       },

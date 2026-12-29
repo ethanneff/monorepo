@@ -113,8 +113,9 @@ export const supabaseAuth = (
   /** Signs out a saved session whose access was revoked or deleted elsewhere. */
   const checkAccess = async () => {
     try {
-      const input = { app_id: app };
-      const hasAccess = await callDatabase(client, 'has_app_access', input);
+      const hasAccess = await callDatabase(client, 'has_app_access', {
+        app_id: app,
+      });
       if (hasAccess === false && !isJoining) await signOut();
     } catch {
       // Offline. The database still refuses anyone without access.
