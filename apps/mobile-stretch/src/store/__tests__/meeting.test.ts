@@ -8,8 +8,9 @@ import {
 } from '@jest/globals';
 import { makeEntry } from '@/rules/testing';
 import { selectToday } from '../selectors';
-import { getSettings, getUnsentSettings, type Settings } from '../settings';
+import { getSettings, getUnsentSettings } from '../settings';
 import { at, makePhone } from '../testing';
+import { type Settings } from '../types';
 
 const today = '2026-12-28';
 

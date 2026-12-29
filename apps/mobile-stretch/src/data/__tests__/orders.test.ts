@@ -2,7 +2,8 @@
 import { afterAll, describe, expect, it } from '@jest/globals';
 import { openDatabase } from '@shared/services/testing/database';
 import { makeEntry } from '@/rules/testing';
-import { joinSettings, type Settings } from '@/store/settings';
+import { joinSettings } from '@/store/settings';
+import { type Settings } from '@/store/types';
 import { type Entry } from '@/types';
 import { joinEntries, mergeEntries } from '../entries';
 import { type Row, toEntry, toRow } from '../rows';

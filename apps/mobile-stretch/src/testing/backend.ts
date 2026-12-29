@@ -3,7 +3,8 @@ import { createMMKV } from 'react-native-mmkv';
 import { now } from '@/clock';
 import { joinEntries } from '@/data/entries';
 import { isSameRow, type Row as SentRow, toEntry, toRow } from '@/data/rows';
-import { joinSettings, type Settings } from '@/store/settings';
+import { joinSettings } from '@/store/settings';
+import { type Settings } from '@/store/types';
 import { getSavedStore } from './memory';
 
 type Body = Record<string, unknown>;

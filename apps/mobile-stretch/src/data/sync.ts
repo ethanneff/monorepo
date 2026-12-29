@@ -3,8 +3,9 @@ import { getAccess } from '@/access';
 import { now } from '@/clock';
 import { services } from '@/services';
 import { selectUnsent } from '@/store/selectors';
-import { getUnsentSettings, type Settings } from '@/store/settings';
+import { getUnsentSettings } from '@/store/settings';
 import { useStretch } from '@/store/store';
+import { type Settings } from '@/store/types';
 import {
   AccountError,
   BATCH,

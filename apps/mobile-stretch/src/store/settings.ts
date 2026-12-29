@@ -1,13 +1,6 @@
 import { compareText } from './compareText';
 import { getNextTime } from './entries';
-import { type Pace, type StretchState } from './types';
-
-/**
-What an account keeps besides entries. Each setting has a value and the time it
-last changed, so changes made on two phones both survive. Every item of a list
-is a setting of its own, such as `exclusions.physical`. `null` is no value.
-*/
-export type Settings = Record<string, { at: number; value: unknown }>;
+import { type Pace, type Settings, type StretchState } from './types';
 
 type Source = Pick<
   StretchState,

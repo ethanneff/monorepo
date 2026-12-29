@@ -908,6 +908,9 @@ importers:
       expo-notifications:
         specifier: 58.1.12
         version: 58.1.12(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@7.1.2)
+      jest-environment-node:
+        specifier: 30.5.2
+        version: 30.5.2
       posthog-react-native:
         specifier: 5.5.1
         version: 5.5.1(5dc9a39dc26bf078d9e256de4f6648fa)

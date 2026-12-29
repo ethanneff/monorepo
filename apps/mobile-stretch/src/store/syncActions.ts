@@ -1,6 +1,5 @@
 import { mergeEntries } from '@/data/entries';
 import { isSameRow } from '@/data/rows';
-import { type Entry } from '@/types';
 import { attempt } from './attempt';
 import { findEntry, hasDraft } from './entries';
 import { meetDraft } from './meetDraft';
@@ -10,9 +9,9 @@ import {
   joinSettings,
   meetSettings,
   openSettings,
-  type Settings,
 } from './settings';
 import { type Shelf } from './shelf';
+import { type Entry, type Settings } from './types';
 import {
   type Creator,
   type Report,

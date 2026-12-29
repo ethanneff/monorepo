@@ -1,5 +1,4 @@
-import { type Settings } from '@/store/settings';
-import { type Synced } from '@/store/types';
+import { type Settings, type Synced } from '@/store/types';
 import { type Entry } from '@/types';
 import { supabase } from './client';
 import { type Row, toEntry, toRow } from './rows';

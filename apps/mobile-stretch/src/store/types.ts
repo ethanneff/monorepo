@@ -3,7 +3,6 @@ import { type Choices } from '@/challenges/types';
 import { type SavedAccess } from '@/rules/access';
 import { type Payment } from '@/rules/payment';
 import { type Entry, type Rating } from '@/types';
-import { type Settings } from './settings';
 
 export type Actions = DraftActions &
   EntryActions &
@@ -160,6 +159,13 @@ export type Report = (error: Error) => void;
 
 /** What is written to the phone. */
 export type SavedState = Omit<StretchState, 'hidden'>;
+
+/**
+What an account keeps besides entries. Each setting has a value and the time it
+last changed, so changes made on two phones both survive. Every item of a list
+is a setting of its own, such as `exclusions.physical`. `null` is no value.
+*/
+export type Settings = Record<string, { at: number; value: unknown }>;
 
 export type StartActions = {
   /** Returns today's challenge, and chooses it the first time. */
