@@ -25,9 +25,9 @@ An account backs up your progress and brings it to another phone. We then store:
 
 - your email address, which we use to send your sign-in code
 - your challenges and journey, with their dates, your notes, how long each day felt, and whether a day has a photo
-- your interests, comfort level, what you asked to leave out, and what else you chose, such as easier versions first
+- your interests, comfort level, and what you asked to leave out
+- what you asked to have made easier: hearing, moving, seeing, or standing, if you picked any
 - your answers about how fast your weeks went, and your reminder time
-- a code that lets us send notifications to your phone, if you allowed them
 
 This is encrypted on its way to our server. It is not end-to-end encrypted, so we could read it. We don’t, unless you ask us for help with it or the law requires it.
 
@@ -73,7 +73,13 @@ Stretch asks for these only when you choose something that needs them, and works
 
 - Camera: to take a photo for a memory.
 - Photos: to add one you pick. Stretch doesn’t look at the rest.
-- Notifications: for your daily reminder, and to tell you before a trial ends.
+- Notifications: for your daily reminder, and to tell you before a trial ends. Your phone makes these itself. We send none.
+
+## If the law where you live asks for your age
+
+In some places the law has app makers check with Apple or Google whether someone is an adult. If you live in one, Stretch asks them for your age range, about once a year. Apple, Google, or your phone may ask you first.
+
+We only look at whether you’re 18 or older. Your phone keeps the day you passed. Your age range is not kept, and never sent to us or anyone else.
 
 ## Who helps us
 
@@ -81,7 +87,7 @@ These companies handle data for us, only to do this work:
 
 - Supabase: accounts, saved progress, and app updates
 - Resend: sign-in emails
-- Google Firebase: crash reports, notifications, and usage statistics if you say yes
+- Google Firebase: crash reports, and usage statistics if you say yes
 - PostHog: usage statistics if you say yes
 - Sentry: error reports
 - RevenueCat: subscriptions
@@ -94,6 +100,7 @@ We share data with anyone else only if the law requires it, or if someone takes 
 
 - On your phone: until you delete it, or delete the app.
 - In your account: until you delete the account.
+- Sign-in emails, with your address, at Resend: 30 days.
 - Error reports: about 90 days.
 - Usage statistics: up to 14 months, or until you delete your account.
 - Subscription records at RevenueCat: until you delete your account. Without an account, until you ask us.
@@ -111,6 +118,8 @@ Some things carry only a random number, so we can’t tell which are yours. They
 
 - error reports, after about 90 days
 - usage statistics from before you signed in, or without an account, after 14 months at most
+
+Resend keeps the sign-in emails we sent you, with your address, for 30 days. Then they go away by themselves too.
 
 If you bought Stretch+ without an account, write to us with the order number on your receipt from Apple or Google. We’ll use it to find and delete RevenueCat’s record. Apple and Google keep their own records of what you buy.
 

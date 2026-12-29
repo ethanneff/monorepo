@@ -66,7 +66,8 @@ const DeleteAccountPage = () => (
         </p>
         <PointList points={getPolicyPoints('Delete your account and data')} />
         <p>
-          Google also keeps the random number it gave your copy of the app,
+          Resend keeps the sign-in emails we sent you, with your address, for 30
+          days. Google keeps the random number it gave your copy of the app,
           until nobody has opened that copy for about 9 months. Apple and Google
           keep their own records of what you buy.
         </p>

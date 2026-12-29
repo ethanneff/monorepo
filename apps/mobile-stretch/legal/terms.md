@@ -6,7 +6,7 @@ Last updated December 28, 2026
 
 These terms are an agreement between you and Ethan Neff, who makes Stretch. “We” and “us” mean Ethan Neff. By using Stretch, you agree to them.
 
-You must be 18 or older to use Stretch.
+You must be 18 or older to use Stretch. Where the law asks for it, Stretch checks that with Apple or Google.
 
 ## What Stretch is
 
@@ -46,6 +46,7 @@ Stretch is free to use. Stretch+ is an optional subscription, by the month or by
 - A free trial is for people who haven’t had one before. The store decides whether you can get it.
 - You can cancel at any time in Settings on an iPhone, or in Google Play on Android. In Stretch, open You, then Manage subscription.
 - After you cancel, Stretch+ stays on until the time you paid for ends.
+- If a payment doesn’t go through, Apple or Google may try it again for up to 60 days, unless you cancel.
 - Deleting the app or your account does not cancel the subscription.
 
 When Stretch+ ends, you go back to the free plan and keep everything you wrote.

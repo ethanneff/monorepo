@@ -6,6 +6,12 @@ const EMAIL = 'ethan.t.neff@gmail.com';
 const getMailLink = (subject: string, body: string) =>
   `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
+/**
+Where people get Stretch. Paste each address once the store shows the app. The
+page says "Coming to iPhone and Android" until then.
+*/
+const stores: { apple?: string; google?: string } = {};
+
 export const stretch = {
   deletionLink: getMailLink(
     'Delete my Stretch account',
@@ -23,6 +29,7 @@ export const stretch = {
     { path: '/stretch/delete-account', title: 'Delete account' },
   ],
   picture: { height: 630, width: 1200 },
+  stores,
 } as const;
 
 export type StretchPath = (typeof stretch.pages)[number]['path'];

@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import fs, { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { stretch } from '@/src/utils/stretch';
 import getConfig from '../../../../next.config';
 import sitemap from '../../sitemap';
 import DeleteAccountPage from '../delete-account/page.stretch';
@@ -55,6 +56,7 @@ describe('the delete account page', () => {
     'within 30 days',
     'about two months',
     'about 9 months',
+    'Resend keeps the sign-in emails',
     'Google, PostHog, and RevenueCat',
   ])('says "%s", as the policy does', (fact) => {
     expect.assertions(2);
@@ -128,6 +130,54 @@ describe('publishing', () => {
     expect(
       files.filter((name) => !name.endsWith('.stretch.tsx')),
     ).toStrictEqual([]);
+  });
+});
+
+const getStoreLinks = () =>
+  screen
+    .queryAllByRole<HTMLAnchorElement>('link', { name: /Get it/u })
+    .map(({ href, textContent }) => [textContent, href]);
+
+describe('getting Stretch', () => {
+  const { stores } = stretch;
+  const apple = 'https://apps.apple.com/us/app/stretch/id1';
+  const google = 'https://play.google.com/store/apps/details?id=a.b';
+
+  afterEach(() => {
+    delete stores.apple;
+    delete stores.google;
+  });
+
+  it('says that it is coming before the stores have it', () => {
+    expect.assertions(2);
+
+    render(<StretchPage />);
+
+    expect(screen.getByText('Coming to iPhone and Android.')).toBeTruthy();
+    expect(getStoreLinks()).toStrictEqual([]);
+  });
+
+  it('leads to both stores after launch', () => {
+    expect.assertions(2);
+
+    Object.assign(stores, { apple, google });
+    render(<StretchPage />);
+
+    expect(getStoreLinks()).toStrictEqual([
+      ['Get it for iPhone', apple],
+      ['Get it for Android', google],
+    ]);
+    expect(screen.queryByText(/Coming to/u)).toBeNull();
+  });
+
+  it('does not promise a store that does not have it yet', () => {
+    expect.assertions(2);
+
+    stores.apple = apple;
+    render(<StretchPage />);
+
+    expect(getStoreLinks()).toHaveLength(1);
+    expect(screen.getByText('Coming to Android too.')).toBeTruthy();
   });
 });
 

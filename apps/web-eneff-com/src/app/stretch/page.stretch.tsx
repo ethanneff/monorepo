@@ -1,3 +1,4 @@
+import { GetStretch } from '@/src/components/GetStretch';
 import { PointList } from '@/src/components/PointList';
 import { SocialLink } from '@/src/components/SocialLink';
 import { StretchIcon } from '@/src/components/StretchIcon';
@@ -61,7 +62,7 @@ const StretchPage = () => (
           so today has something new in it. Draw your front door from memory.
           Ask a stranger whether a hot dog is a sandwich.
         </p>
-        <p>Coming to iPhone and Android.</p>
+        <GetStretch />
       </header>
 
       <div className="grid gap-12 lg:gap-x-16 lg:grid-cols-2">
