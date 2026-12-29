@@ -151,6 +151,62 @@ describe('reminders', () => {
     ).toStrictEqual(Array.from({ length: 14 }, () => 20));
   });
 
+  it('never brings a second one on a day, when the time is moved later', async () => {
+    actions().setReminder({ hour: 9, minute: 0 });
+    await refreshReminders();
+    jest.setSystemTime(at('2026-12-28', 10));
+    actions().setReminder({ hour: 12, minute: 0 });
+    await settle();
+
+    expect(getDays()[0]).toBe('2026-12-29');
+
+    // It stays so after another change, and after turning it off and on.
+    actions().setReminder(undefined);
+    await settle();
+    actions().setReminder({ hour: 20, minute: 0 });
+    await settle();
+
+    expect(getDays()[0]).toBe('2026-12-29');
+
+    jest.setSystemTime(at('2026-12-29', 8));
+    await refreshReminders();
+
+    expect(getDays()[0]).toBe('2026-12-29');
+  });
+
+  it('still comes today when the time is moved before it came', async () => {
+    actions().setReminder({ hour: 9, minute: 0 });
+    await refreshReminders();
+    actions().setReminder({ hour: 19, minute: 0 });
+    await settle();
+
+    expect(getDays()[0]).toBe('2026-12-28');
+  });
+
+  it('counts nothing as come that this phone was not allowed to show', async () => {
+    jest.mocked(reminders.getPermission).mockResolvedValue('unasked');
+    actions().setReminder({ hour: 9, minute: 0 });
+    await refreshReminders();
+    jest.setSystemTime(at('2026-12-28', 10));
+    jest.mocked(reminders.getPermission).mockResolvedValue('granted');
+    actions().setReminder({ hour: 12, minute: 0 });
+    await settle();
+
+    expect(getDays()[0]).toBe('2026-12-28');
+  });
+
+  it('gives the phone the time on the clock, not only the moment', async () => {
+    actions().setReminder({ hour: 9, minute: 30 });
+    await refreshReminders();
+
+    expect(reminders.setOnce).toHaveBeenCalledWith(
+      expect.objectContaining({
+        clock: { day: '2026-12-28', hour: 9, minute: 30 },
+        id: 'day-2026-12-28',
+      }),
+    );
+  });
+
   it('reports a failing phone and goes on', async () => {
     const error = new Error('No room');
     const capture = jest.spyOn(services.errors, 'capture');

@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import {
   cancelScheduledNotificationAsync,
   getAllScheduledNotificationsAsync,
+  getNotificationChannelAsync,
   getPermissionsAsync,
   requestPermissionsAsync,
   SchedulableTriggerInputTypes,
@@ -12,12 +13,17 @@ import { Platform } from 'react-native';
 import { expoNotifications } from '../expoNotifications';
 
 jest.mock('expo-notifications', () => ({
-  AndroidImportance: { DEFAULT: 5 },
+  AndroidImportance: { DEFAULT: 5, NONE: 2 },
   cancelScheduledNotificationAsync: jest.fn(() => Promise.resolve()),
   getAllScheduledNotificationsAsync: jest.fn(),
+  getNotificationChannelAsync: jest.fn(() => Promise.resolve(null)),
   getPermissionsAsync: jest.fn(),
   requestPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
-  SchedulableTriggerInputTypes: { DAILY: 'daily', DATE: 'date' },
+  SchedulableTriggerInputTypes: {
+    CALENDAR: 'calendar',
+    DAILY: 'daily',
+    DATE: 'date',
+  },
   scheduleNotificationAsync: jest.fn(() => Promise.resolve('daily')),
   setNotificationChannelAsync: jest.fn(() => Promise.resolve(null)),
 }));
@@ -36,6 +42,14 @@ const once = (at: number) => ({
   id: 'trial:end',
   title: 'Stretch',
 });
+
+const allow = (ios?: object) => {
+  jest.mocked(getPermissionsAsync).mockResolvedValueOnce({
+    canAskAgain: true,
+    granted: true,
+    ios,
+  } as never);
+};
 
 describe('expoNotifications', () => {
   it('schedules a daily reminder under its own id', async () => {
@@ -209,5 +223,76 @@ describe('expoNotifications', () => {
 
     await expect(expoNotifications().getPermission()).resolves.toBe(permission);
     expect(requestPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  describe('a reminder that follows the clock', () => {
+    const at = Date.now() + 60_000;
+    const morning = {
+      ...once(at),
+      clock: { day: '2026-12-29', hour: 9, minute: 5 },
+    };
+
+    it('is given to an iPhone as a time on the clock, in no time zone', async () => {
+      jest.replaceProperty(Platform, 'OS', 'ios');
+      await expoNotifications().setOnce(morning);
+
+      expect(scheduleNotificationAsync).toHaveBeenCalledWith(
+        expect.objectContaining({
+          trigger: {
+            day: 29,
+            hour: 9,
+            minute: 5,
+            month: 12,
+            repeats: false,
+            type: SchedulableTriggerInputTypes.CALENDAR,
+            year: 2026,
+          },
+        }),
+      );
+    });
+
+    it('tells Android the time too, for the receiver that moves it', async () => {
+      jest.replaceProperty(Platform, 'OS', 'android');
+      await expoNotifications().setOnce(morning);
+
+      expect(scheduleNotificationAsync).toHaveBeenCalledWith(
+        expect.objectContaining({
+          content: expect.objectContaining({
+            data: { clock: '2026-12-29T09:05' },
+          }) as object,
+          trigger: expect.objectContaining({ date: at }) as object,
+        }),
+      );
+    });
+  });
+
+  describe('someone who allows notifications but hides them', () => {
+    it.each([
+      { answer: 'denied', isShown: false },
+      { answer: 'granted', isShown: true },
+    ])('has them $answer on an iPhone', async ({ answer, isShown }) => {
+      jest.replaceProperty(Platform, 'OS', 'ios');
+      allow({
+        allowsAlert: false,
+        allowsDisplayInNotificationCenter: isShown,
+        allowsDisplayOnLockScreen: false,
+      });
+
+      await expect(expoNotifications().getPermission()).resolves.toBe(answer);
+    });
+
+    it.each([
+      { answer: 'denied', importance: 2 },
+      { answer: 'granted', importance: 5 },
+    ])('has them $answer on Android', async ({ answer, importance }) => {
+      jest.replaceProperty(Platform, 'OS', 'android');
+      allow();
+      jest
+        .mocked(getNotificationChannelAsync)
+        .mockResolvedValueOnce({ importance } as never);
+
+      await expect(expoNotifications().getPermission()).resolves.toBe(answer);
+      expect(getNotificationChannelAsync).toHaveBeenCalledWith('reminders');
+    });
   });
 });

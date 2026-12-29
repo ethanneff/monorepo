@@ -9,8 +9,11 @@ export const pickerProblems: Record<Problem, string> = {
   library: 'Your photos didn’t open. Try once more.',
 };
 
-/** Lets someone take or choose a photo, and says when neither opened. */
-export const usePicker = (onPicked: (uri: string) => void) => {
+/** Lets someone take or choose a photo for a day, and says when neither opened. */
+export const usePicker = (
+  onPicked: (uri: string) => void,
+  entryId?: string,
+) => {
   const [problem, setProblem] = useState<Problem>();
   const isPickingRef = useRef(false);
 
@@ -28,7 +31,7 @@ export const usePicker = (onPicked: (uri: string) => void) => {
       isPickingRef.current = true;
       setProblem(undefined);
 
-      const picked = await pickPhoto(source);
+      const picked = await pickPhoto(source, entryId);
 
       finish();
 
@@ -38,7 +41,7 @@ export const usePicker = (onPicked: (uri: string) => void) => {
         setProblem(picked.status);
       }
     },
-    [finish, onPicked],
+    [entryId, finish, onPicked],
   );
 
   const take = useCallback(() => {

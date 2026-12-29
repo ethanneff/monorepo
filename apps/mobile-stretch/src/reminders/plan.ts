@@ -46,18 +46,39 @@ const getText = (entries: Entry[], day: string): ReminderText => {
     : afterMemory[(count / MEMORY_EVERY) % afterMemory.length](kind);
 };
 
+/**
+The last day a reminder came: today, once the time that was planned for it has
+passed. Moving the time later must not bring a second one.
+*/
+export const getRemindedOn = (
+  { plannedFor, remindedOn }: Pick<StretchState, 'plannedFor' | 'remindedOn'>,
+  now: number,
+): string | undefined => {
+  const today = getDay(now);
+
+  return plannedFor &&
+    plannedFor.day <= today &&
+    today < addDays(plannedFor.day, DAYS) &&
+    getTimeAt(today, plannedFor) <= now
+    ? today
+    : remindedOn;
+};
+
 /** One a day until 14 go unanswered. A day that has a memory needs none. */
 export const planReminders = ({
   entries,
   now,
+  remindedOn,
   reminder,
 }: {
   entries: Entry[];
   now: number;
+  remindedOn?: string;
   reminder: Time;
 }): OneTimeReminder[] => {
   const today = getDay(now);
   const isOver =
+    today === remindedOn ||
     getTimeAt(today, reminder) <= now ||
     entries.some((entry) => entry.day === today && isFinished(entry));
   const first = isOver ? addDays(today, 1) : today;
@@ -67,6 +88,7 @@ export const planReminders = ({
 
     return {
       at: getTimeAt(day, reminder),
+      clock: { day, ...reminder },
       id: `${DAILY}${day}`,
       ...(index === DAYS - 1 ? lastDay : getText(entries, day)),
     };

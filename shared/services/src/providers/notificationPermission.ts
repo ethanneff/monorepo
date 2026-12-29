@@ -1,6 +1,8 @@
 import {
   AndroidImportance,
+  getNotificationChannelAsync,
   getPermissionsAsync,
+  type NotificationPermissionsStatus,
   requestPermissionsAsync,
   setNotificationChannelAsync,
 } from 'expo-notifications';
@@ -11,9 +13,27 @@ export const hasNotificationPermission = async () => {
   return granted;
 };
 
-export const getNotificationPermission = async () => {
-  const { canAskAgain, granted } = await getPermissionsAsync();
-  if (granted) return 'granted';
+/** Someone can allow notifications and still turn off every place they show. */
+const isHidden = async (
+  { ios }: NotificationPermissionsStatus,
+  channelId: string,
+) => {
+  if (Platform.OS === 'android') {
+    const channel = await getNotificationChannelAsync(channelId);
+    return channel?.importance === AndroidImportance.NONE;
+  }
+  return (
+    ios?.allowsAlert === false &&
+    ios.allowsDisplayInNotificationCenter === false &&
+    ios.allowsDisplayOnLockScreen === false
+  );
+};
+
+export const getNotificationPermission = async (channelId: string) => {
+  const status = await getPermissionsAsync();
+  const { canAskAgain, granted } = status;
+  if (granted)
+    return (await isHidden(status, channelId)) ? 'denied' : 'granted';
   // Android 13 says "denied" before anyone is asked, so `status` can't tell.
   return canAskAgain ? 'unasked' : 'denied';
 };

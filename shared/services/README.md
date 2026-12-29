@@ -36,7 +36,10 @@ const hasPremium = await services.purchases.hasAccess('premium');
 - Call `analytics.forget()` when someone else may use the phone next. It turns counting off and removes this copy's IDs.
 - Purchases are linked to the person in PostHog, with or without an account, until they opt out. RevenueCat's PostHog connection uses the link. It sends the purchases of people who opted out too, so an app that promises them silence sets `isLinkedToAnalytics: false` and doesn't connect the two.
 - `reminders.setOnce()` rejects a time that has passed. Start related reminder IDs with the same prefix, such as `trial:`, so `cancelAll('trial:')` removes them together.
-- `reminders.getPermission()` never shows the phone's prompt. `unasked` means the prompt can still appear, which on Android includes people who said no once.
+- `reminders.getPermission()` never shows the phone's prompt. `unasked` means the prompt can still appear, which on Android includes people who said no once. `granted` means a reminder would show: someone who allows notifications but hides them all is `denied`.
+- Give `reminders.setOnce()` the `clock` too when a reminder belongs to a time of day. It then comes at that time after a flight. On Android that needs a receiver in the app, such as `modules/local-reminders` in Stretch.
+- Reminders on Android can come a little late. Exact alarms need a permission that Google Play allows only for alarm clocks and calendars, so don't promise a minute.
+- `wipe()` empties an MMKV file so nothing can be read in it. `clearAll()` leaves the old text in the file.
 - `reminders.onOpen()` reports each tapped reminder's ID once, including the tap that started the app. Listen as soon as the app can show the page. Tapped pushes are not reported.
 - Database queries are not here. Put them in the app's `src/data`, using the client from `src/data/client.ts`.
 - The apps share one Supabase project, so a person has one login for all of them. Access is per app: see [Access to each app](#access-to-each-app).
@@ -49,15 +52,15 @@ const hasPremium = await services.purchases.hasAccess('premium');
 
 Some vendors report each opening of the app by themselves, before the app can ask. An app that counts only people who said yes, like Stretch, turns these off:
 
-| Vendor             | By default                                         | Turn it off with                                                            |
-| ------------------ | -------------------------------------------------- | --------------------------------------------------------------------------- |
-| Firebase Analytics | Counts from the first launch                       | `analytics_auto_collection_enabled: false` in `firebase.json`               |
-| Firebase Messaging | Makes a token and an installation ID at launch     | `messaging_auto_init_enabled: false` in `firebase.json`                     |
-| Firebase Sessions  | Comes with Crashlytics. Reports each opening       | The plugin `@shared/services` in `app.json`                                 |
-| Crashlytics        | Reports carry the account ID                       | `crashlytics({ isAnonymous: true })`                                        |
-| Sentry             | Reports each opening. Reports carry the account ID | `sentry({ isAnonymous: true })`, which also shortens web addresses          |
-| PostHog            | Counts from `start()`                              | `analytics.setEnabled(false)` before it, and `posthog({ canForget: true })` |
-| RevenueCat         | Is told the person's PostHog ID                    | `revenuecat({ isLinkedToAnalytics: false })`                                |
+| Vendor             | By default                                                                                    | Turn it off with                                                                                                            |
+| ------------------ | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Firebase Analytics | Counts from the first launch                                                                  | `analytics_auto_collection_enabled: false` in `firebase.json`                                                               |
+| Firebase Messaging | Makes a token and an installation ID at launch. On Android it comes with `expo-notifications` | The plugin `@shared/services` in `app.json`. With `messaging`, also `messaging_auto_init_enabled: false` in `firebase.json` |
+| Firebase Sessions  | Comes with Crashlytics. Reports each opening                                                  | The plugin `@shared/services` in `app.json`                                                                                 |
+| Crashlytics        | Reports carry the account ID                                                                  | `crashlytics({ isAnonymous: true })`                                                                                        |
+| Sentry             | Reports each opening. Reports carry the account ID                                            | `sentry({ isAnonymous: true })`, which also shortens web addresses                                                          |
+| PostHog            | Counts from `start()`                                                                         | `analytics.setEnabled(false)` before it, and `posthog({ canForget: true })`                                                 |
+| RevenueCat         | Is told the person's PostHog ID                                                               | `revenuecat({ isLinkedToAnalytics: false })`                                                                                |
 
 Crashlytics still asks Google for its settings when the app opens, with an installation ID and the phone's model. That can't be turned off without losing reports.
 
@@ -91,6 +94,12 @@ Run these from the repo root:
 - **JWT signing keys:** use asymmetric keys, or the functions reject every user.
 
 In PostHog, filter by the `App namespace` property to see one app.
+
+### Test the rules
+
+`supabase/__tests__` runs every migration in a real Postgres inside Jest, with no Docker and no network, so `pnpm test` and CI check who can read and write what. A new table without row security fails there. Tests elsewhere can use the same database: start the file with `/** @jest-environment @shared/services/testing/database-environment */` and call `openDatabase()` from `@shared/services/testing/database`.
+
+To try the migrations on a whole local Supabase, start Docker, then run `pnpm dlx supabase start --workdir shared/services`, and `stop --no-backup` after it. It writes a config file and a `.temp` folder there. Don't commit those.
 
 ### Access to each app
 

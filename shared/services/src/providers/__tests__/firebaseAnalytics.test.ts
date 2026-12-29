@@ -72,11 +72,29 @@ describe('firebaseAnalytics', () => {
     expect(setUserId).toHaveBeenLastCalledWith(instance, null);
   });
 
-  it('turns collection off and on', async () => {
-    expect.assertions(1);
+  it('stays off without touching anything else', async () => {
+    expect.assertions(2);
 
     await firebaseAnalytics().setEnabled(false);
 
     expect(setAnalyticsCollectionEnabled).toHaveBeenCalledWith(instance, false);
+    expect(resetAnalyticsData).not.toHaveBeenCalled();
+  });
+
+  it('drops what still waits to be sent when someone opts out', async () => {
+    expect.assertions(2);
+
+    const provider = firebaseAnalytics();
+
+    await provider.setEnabled(true);
+    await provider.setEnabled(false);
+
+    expect(jest.mocked(setAnalyticsCollectionEnabled).mock.calls).toStrictEqual(
+      [
+        [instance, true],
+        [instance, false],
+      ],
+    );
+    expect(resetAnalyticsData).toHaveBeenCalledTimes(1);
   });
 });

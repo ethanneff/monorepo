@@ -3,7 +3,7 @@ import { isSameRow } from '@/data/rows';
 import { type Entry } from '@/types';
 import { attempt } from './attempt';
 import { findEntry, hasDraft } from './entries';
-import { addToMemory, isBlank } from './entryTools';
+import { meetDraft } from './meetDraft';
 import { getPhotoNames, removePhoto } from './photos';
 import {
   getSettings,
@@ -15,7 +15,6 @@ import {
 import { type Shelf } from './shelf';
 import {
   type Creator,
-  type Draft,
   type Report,
   type StretchState,
   type SyncActions,
@@ -78,49 +77,6 @@ const getSynced = (
   };
 };
 
-/**
-What becomes of words, a photo, or an answer that waits here when the account's
-copy of the day arrives.
-*/
-const meetDraft = (
-  draft: Draft,
-  old: Entry | undefined,
-  entry: Entry | undefined,
-): { draft?: Draft; entry?: Entry } => {
-  // About a day that was only let go elsewhere, it can still be saved here.
-  if (entry?.status !== 'done') {
-    return { draft, entry };
-  }
-
-  // What was about a memory that was deleted elsewhere goes with it.
-  if (entry.deletedAt !== undefined) {
-    return { entry };
-  }
-
-  const { longer, note, photo, ...rest } = draft;
-  const hasWords = !isBlank(note);
-  const words: Draft | undefined = hasWords
-    ? { ...rest, note, ...(entry.note !== old?.note && { joins: true }) }
-    : undefined;
-
-  if (old?.status === 'done') {
-    return { draft: { ...draft, ...words }, entry };
-  }
-
-  // Another phone finished a day that was begun here. A photo and an answer have
-  // a place in it at once. Words wait until the person sees both notes.
-  return {
-    draft: words,
-    entry:
-      longer === undefined && photo === undefined
-        ? entry
-        : addToMemory(entry, {
-            longer: entry.longer ?? longer,
-            photo: entry.photo ?? photo,
-          }),
-  };
-};
-
 export const createSyncActions =
   ({
     clearDisk,
@@ -131,10 +87,21 @@ export const createSyncActions =
   }: Input): Creator<SyncActions> =>
   (set, get) => {
     const show = (state: Partial<StretchState>): void => {
-      const { actions, payment } = get();
+      const { actions, payment, plannedFor, remindedOn } = get();
 
-      // It is made with the phone's own store account, whoever is signed in.
-      set({ ...makeState(), ...state, actions, payment }, true);
+      set(
+        {
+          ...makeState(),
+          ...state,
+          actions,
+          // It is made with the phone's own store account, whoever is signed in.
+          payment,
+          // What this phone showed today is not about who is signed in either.
+          plannedFor,
+          remindedOn,
+        },
+        true,
+      );
     };
 
     /** Puts the owner's data away, so the phone can show someone else's. */

@@ -226,6 +226,10 @@ const getPaces = (settings: Settings): Pace[] => {
       );
 };
 
+/** What is there stays itself while nothing in it changed, so nothing redraws. */
+const keep = <Value>(old: Value, next: Value): Value =>
+  toText(old) === toText(next) ? old : next;
+
 /** The parts of the state that settings stand for. */
 export const openSettings = (settings: Settings, state: Source): Source => {
   const get = (key: string): unknown => getValue(settings, key);
@@ -240,22 +244,22 @@ export const openSettings = (settings: Settings, state: Source): Source => {
         .filter(([, { at }]) => at > 0)
         .map(([key, { at }]) => [key, at]),
     ),
-    choices: {
+    choices: keep(choices, {
       comfort: get('comfort') ?? choices.comfort,
       exclusions: getList(settings, 'exclusions', choices.exclusions),
       ...((hard.length > 0 || choices.hard) && { hard }),
       ...(hasJob !== undefined && { hasJob }),
       interests: getList(settings, 'interests', choices.interests),
       ...(isEarly !== undefined && { isEarly }),
-    } as Source['choices'],
-    journey: get('journey') as Source['journey'],
-    onboarding: {
+    } as Source['choices']),
+    journey: keep(state.journey, get('journey') as Source['journey']),
+    onboarding: keep(state.onboarding, {
       ...state.onboarding,
       finishedAt: get('finishedAt') as number | undefined,
-    },
-    paces: getPaces(settings),
+    }),
+    paces: keep(state.paces, getPaces(settings)),
     prefersEasier: get('prefersEasier') === true,
-    reminder: get('reminder') as Source['reminder'],
+    reminder: keep(state.reminder, get('reminder') as Source['reminder']),
     seed: (get('seed') as string | undefined) ?? state.seed,
   };
 };

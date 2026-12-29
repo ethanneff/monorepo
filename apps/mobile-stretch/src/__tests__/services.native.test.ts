@@ -11,16 +11,29 @@ const read = (name: string): unknown =>
 describe('what starts before the app does', () => {
   it('leaves Firebase off', () => {
     expect(read('firebase.json')).toMatchObject({
-      'react-native': {
-        analytics_auto_collection_enabled: false,
-        messaging_auto_init_enabled: false,
-      },
+      'react-native': { analytics_auto_collection_enabled: false },
     });
   });
 
-  it('leaves out Firebase’s report of each opening', () => {
-    expect(read('app.json')).toMatchObject({
-      expo: { plugins: expect.arrayContaining(['@shared/services']) },
-    });
+  // On an iPhone nothing brings Firebase Messaging. On Android the reminders do,
+  // and the plugin keeps it quiet.
+  it('has no push, and leaves out Firebase’s report of each opening', () => {
+    const app = JSON.stringify(read('app.json'));
+
+    expect(app).toContain('"@shared/services"');
+    expect(app).not.toMatch(/aps-environment|firebase\/messaging/u);
+    expect(JSON.stringify(read('package.json'))).not.toContain(
+      'firebase/messaging',
+    );
+  });
+
+  it('writes both switches into the Android app', () => {
+    const plugin = readFileSync(
+      path.join(__dirname, '../../../../shared/services/app.plugin.js'),
+      'utf8',
+    );
+
+    expect(plugin).toContain('firebase_messaging_auto_init_enabled');
+    expect(plugin).toContain('firebase_sessions_enabled');
   });
 });

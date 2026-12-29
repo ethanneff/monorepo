@@ -30,11 +30,16 @@ export const usePermission = (): {
   const turnOn = useCallback(async () => {
     const result = await turnOnReminders();
 
-    // Nothing is planned after a failure, so the button has to stay.
-    setPermission(result === 'failed' ? 'unasked' : result);
+    if (result === 'failed') {
+      // Nothing is planned after a failure, so the button has to stay.
+      setPermission('unasked');
+    } else {
+      // After a first no, Android may still be asked once more.
+      await check();
+    }
 
     return result;
-  }, []);
+  }, [check]);
 
   useFocusEffect(
     useCallback(() => {

@@ -131,6 +131,14 @@ img { border-radius: 16px; display: block; margin-top: 1em; max-width: 100%; }
   .quiet { color: #c9b0c2; }
 }`;
 
+/** Formats that some phones keep and few browsers show. */
+const FOR_PHOTO_APPS = /\.(?:avif|dng|hei[cf]|tiff?)$/iu;
+
+const showPhoto = (photo: string, day: string): string =>
+  FOR_PHOTO_APPS.test(photo)
+    ? `<p><a href="${escape(photo)}">Your photo from ${formatDay(day)}</a>, which opens in a photo app</p>`
+    : `<img alt="Your photo from ${formatDay(day)}" src="${escape(photo)}">`;
+
 const makeArticle = ({
   category,
   challenge,
@@ -149,9 +157,7 @@ const makeArticle = ({
     feltLonger
       ? `<p class="quiet">How long the day felt: ${feltLonger} of 5</p>`
       : '',
-    photo
-      ? `<img alt="Your photo from ${formatDay(day)}" src="${escape(photo)}">`
-      : '',
+    photo ? showPhoto(photo, day) : '',
     '</article>',
   ]
     .filter((line) => line !== '')

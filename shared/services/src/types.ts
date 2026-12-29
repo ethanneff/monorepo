@@ -37,6 +37,12 @@ export type OneTimeReminder = {
   /** The moment to show it, in milliseconds. Rejects unless it is in the future. */
   at: number;
   body: string;
+  /**
+  The same moment on a clock here. With it, the reminder comes when clocks show
+  this, also after a flight to another time zone. Android needs an app's own
+  receiver for that: see `modules/local-reminders` in Stretch.
+  */
+  clock?: { day: string; hour: number; minute: number };
   id: string;
   title: string;
 };
@@ -96,7 +102,10 @@ export type RemindersProvider = {
   cancel: (id: string) => Promise<void>;
   /** Cancels every reminder whose ID starts with the prefix. */
   cancelAll: (prefix: string) => Promise<void>;
-  /** `unasked` means the phone will still show its prompt. Never prompts. */
+  /**
+  `granted` only when a reminder would really show. `unasked` means the phone will
+  still show its prompt. Never prompts.
+  */
   getPermission: () => Promise<'denied' | 'granted' | 'unasked'>;
   /**
   Calls back once with the ID of each reminder the person taps, including the

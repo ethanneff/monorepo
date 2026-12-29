@@ -99,6 +99,20 @@ describe('posthog', () => {
     expect(mockClient.optIn).toHaveBeenCalledTimes(1);
   });
 
+  it('drops what still waits to be sent when someone opts out', async () => {
+    const provider = started();
+
+    await provider.track('done');
+    await provider.setEnabled(false);
+
+    expect(mockClient.setPersistedProperty).toHaveBeenCalledWith('queue', null);
+
+    mockClient.setPersistedProperty.mockClear();
+    await provider.setEnabled(true);
+
+    expect(mockClient.setPersistedProperty).not.toHaveBeenCalled();
+  });
+
   it('keeps an opt-out and the installed version when the user signs out', async () => {
     expect.assertions(1);
 

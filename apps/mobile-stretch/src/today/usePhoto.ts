@@ -30,7 +30,7 @@ export const usePhoto = (entryId: string) => {
     [entryId],
   );
 
-  const { choose, problem, take } = usePicker(handlePicked);
+  const { choose, problem, take } = usePicker(handlePicked, entryId);
 
   const remove = useCallback(() => {
     useStretch.getState().actions.saveDraft(entryId, { photo: undefined });

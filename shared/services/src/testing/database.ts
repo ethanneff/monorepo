@@ -49,7 +49,6 @@ export const openDatabase = async () => {
       .join('\n'),
   );
 
-
   return {
     /** Runs one statement as a user, or as nobody, like the app's requests. */
     ask: async <Row = Record<string, unknown>>(

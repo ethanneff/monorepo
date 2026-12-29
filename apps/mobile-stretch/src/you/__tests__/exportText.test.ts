@@ -138,6 +138,18 @@ describe('the export', () => {
     expect(read(folder, 'stretch.html')).toContain('src="photos/a.png"');
   });
 
+  it('links to a photo that few browsers show, instead of a broken picture', () => {
+    useStretch.setState((state) => {
+      state.entries.a.photo = 'a.heic';
+    });
+    new File(getPhotoUri('a.heic')).writeSync('picture');
+
+    const page = read(writeExport(), 'stretch.html');
+
+    expect(page).toContain('<a href="photos/a.heic">Your photo from');
+    expect(page).not.toContain('<img');
+  });
+
   it('is gone from the phone afterwards', () => {
     const folder = writeExport();
 

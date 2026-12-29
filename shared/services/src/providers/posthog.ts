@@ -77,6 +77,11 @@ export const posthog = ({
     await applyUser();
   };
 
+  /** Without this, what was counted before a no would still go out after it. */
+  const dropWaiting = () => {
+    client?.setPersistedProperty(PostHogPersistedProperty.Queue, null);
+  };
+
   return {
     forget: async () => {
       state.isEnabled = false;
@@ -86,8 +91,8 @@ export const posthog = ({
       }
       await client.optOut();
       client.reset([PostHogPersistedProperty.OptedOut]);
-      // A reset keeps what waits to be sent, which would bring the person back.
-      client.setPersistedProperty(PostHogPersistedProperty.Queue, null);
+      // A reset keeps it, which would bring the person back.
+      dropWaiting();
     },
     getUserId: async () => {
       if (!client || state.isEnabled === false) return undefined;
@@ -107,8 +112,14 @@ export const posthog = ({
     },
     setEnabled: async (enabled) => {
       state.isEnabled = enabled;
-      if (client) await (enabled ? client.optIn() : client.optOut());
-      else await open();
+      if (!client) {
+        await open();
+      } else if (enabled) {
+        await client.optIn();
+      } else {
+        await client.optOut();
+        dropWaiting();
+      }
     },
     start: async () => {
       state.isStarted = true;

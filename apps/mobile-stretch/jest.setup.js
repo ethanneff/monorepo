@@ -73,6 +73,7 @@ jest.mock('expo-splash-screen', () => ({
 jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
 jest.mock('expo-device', () => ({ isDevice: true }));
 jest.mock('expo-image-picker', () => ({
+  getPendingResultAsync: jest.fn(() => Promise.resolve(null)),
   launchCameraAsync: jest.fn(() =>
     Promise.resolve({ assets: null, canceled: true }),
   ),
@@ -82,6 +83,7 @@ jest.mock('expo-image-picker', () => ({
   requestCameraPermissionsAsync: jest.fn(() =>
     Promise.resolve({ canAskAgain: true, granted: true, status: 'granted' }),
   ),
+  UIImagePickerPreferredAssetRepresentationMode: { Compatible: 'compatible' },
 }));
 jest.mock('expo-sharing', () => ({
   isAvailableAsync: jest.fn(() => Promise.resolve(true)),

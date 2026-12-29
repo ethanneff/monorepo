@@ -1,8 +1,9 @@
-import { type OneTimeReminder } from '@shared/services';
+import { create } from 'zustand';
 import { getAccess } from '@/access';
 import { now } from '@/clock';
 import {
   DAILY,
+  getRemindedOn,
   getTrialEnd,
   planReminders,
   planTrialReminder,
@@ -19,20 +20,22 @@ const work: { isWatching: boolean; last: Promise<unknown> } = {
   last: Promise.resolve(),
 };
 
-const makePlan = (): OneTimeReminder[] => {
-  const { entries, reminder } = useStretch.getState();
-  const trial = planTrialReminder({
-    entries: Object.values(entries),
-    now: now(),
-    subscription: getAccess().subscription,
-  });
+/** Whether the phone took the last plan. Until it refuses one, it did. */
+export const usePlanFailed = create<boolean>()(() => false);
 
-  return [
-    ...(reminder
-      ? planReminders({ entries: Object.values(entries), now: now(), reminder })
-      : []),
-    ...(trial ? [trial] : []),
-  ];
+/** Remembers what this phone will show, and that today's has come. */
+const remember = (
+  plannedFor: StretchState['plannedFor'],
+  remindedOn: string | undefined,
+): void => {
+  const old = useStretch.getState();
+
+  if (
+    old.remindedOn !== remindedOn ||
+    JSON.stringify(old.plannedFor) !== JSON.stringify(plannedFor)
+  ) {
+    useStretch.setState({ plannedFor, remindedOn });
+  }
 };
 
 const apply = async (mayAsk: boolean): Promise<Result> => {
@@ -43,7 +46,24 @@ const apply = async (mayAsk: boolean): Promise<Result> => {
     return 'denied';
   }
 
-  const plan = makePlan();
+  const state = useStretch.getState();
+  const entries = Object.values(state.entries);
+  const time = now();
+  const remindedOn = getRemindedOn(state, time);
+  const daily = state.reminder
+    ? planReminders({
+        entries,
+        now: time,
+        remindedOn,
+        reminder: state.reminder,
+      })
+    : [];
+  const trial = planTrialReminder({
+    entries,
+    now: time,
+    subscription: getAccess().subscription,
+  });
+  const plan = [...daily, ...(trial ? [trial] : [])];
   const first = plan.at(0);
 
   // The phone asks at the first one, so the others wait for the answer.
@@ -57,6 +77,7 @@ const apply = async (mayAsk: boolean): Promise<Result> => {
 
   await Promise.all([reminders.cancelAll(DAILY), reminders.cancel(TRIAL)]);
   await Promise.all(plan.map((reminder) => reminders.setOnce(reminder)));
+  remember(daily.at(0)?.clock, remindedOn);
 
   return 'granted';
 };
@@ -68,9 +89,14 @@ const run = async (mayAsk: boolean): Promise<Result> => {
     await earlier;
 
     try {
-      return await apply(mayAsk);
+      const result = await apply(mayAsk);
+
+      usePlanFailed.setState(false, true);
+
+      return result;
     } catch (error) {
       services.errors.capture(error);
+      usePlanFailed.setState(true, true);
 
       return 'failed';
     }

@@ -1,6 +1,7 @@
 import { AppState } from 'react-native';
 import { refreshAccess } from '@/access';
 import { syncNow } from '@/data/sync';
+import { recoverPhoto } from '@/memories/pickPhoto';
 import { refreshReminders } from '@/reminders';
 import { services } from '@/services';
 import { sendReportsTo } from '@/store/reporter';
@@ -24,6 +25,7 @@ export const start = (): (() => void) => {
   sendReportsTo((error) => {
     services.errors.capture(error);
   });
+  void recoverPhoto();
   refresh();
 
   const stopPurchases = services.purchases.onChange(() => {
