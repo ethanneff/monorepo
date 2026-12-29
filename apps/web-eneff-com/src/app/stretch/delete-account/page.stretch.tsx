@@ -44,7 +44,7 @@ const DeleteAccountPage = () => (
         </p>
         <p>
           Still have the app? Open You, then Delete account. That deletes your
-          account right away, and everything Stretch keeps on that phone.
+          account right away, and what Stretch keeps for you on that phone.
         </p>
       </StretchSection>
 

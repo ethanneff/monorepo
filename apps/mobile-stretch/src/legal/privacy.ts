@@ -124,7 +124,8 @@ export const privacy: LegalPage = {
     },
     {
       blocks: [
-        'You can delete your account in the app: open You, then Delete account. This removes your account’s saved progress from our server and everything Stretch keeps on this phone. If you use another app we make, your sign-in stays for that app.',
+        'You can delete your account in the app: open You, then Delete account. This removes your account’s saved progress from our server and what Stretch keeps for you on this phone. If you use another app we make, your sign-in stays for that app.',
+        'If someone signed out on a phone and kept their days there, those days stay on it when you delete your account. Without an account, Delete everything removes all that Stretch keeps on the phone, theirs too, and says so first.',
         'We then ask Google, PostHog, and RevenueCat to delete what they hold under your account’s number. PostHog and RevenueCat usually do it within days, and Google within about two months. If one of them doesn’t confirm it, we delete it there ourselves within 30 days. PostHog keeps one record for all our apps, so this also deletes what it counted in the others.',
         'If you no longer have the app, write to ethan.t.neff@gmail.com from the email address of your account. We’ll delete it within 30 days.',
         'Some things carry only a random number, so we can’t tell which are yours. They go away by themselves:',
