@@ -1,6 +1,7 @@
 import { type IconName, Touchable, useTheme, View } from '@shared/components';
 import { type ColorName } from '@shared/utils';
 import { Glyph } from './Glyph';
+import { PlusMark } from './PlusMark';
 import { useTextSize } from './useTextSize';
 import { Words } from './Words';
 
@@ -9,6 +10,8 @@ type Properties = {
   readonly detail?: string;
   readonly icon?: IconName;
   readonly iconColor?: ColorName;
+  /** Marks what is part of Stretch+, for someone without it. */
+  readonly isPaid?: boolean;
   readonly onPress: () => void;
   /** `radio` when only one can be chosen, `checkbox` when several can. */
   readonly role: 'checkbox' | 'radio';
@@ -26,6 +29,7 @@ export const OptionTile = ({
   detail,
   icon,
   iconColor = 'primary',
+  isPaid = false,
   onPress,
   role,
   title,
@@ -41,16 +45,33 @@ export const OptionTile = ({
       name={checked ? checkedMark : uncheckedMark}
     />
   );
+  const name = (
+    <Words
+      color={checked ? 'accentForeground' : 'cardForeground'}
+      size="strong"
+      title={title}
+    />
+  );
   const words = (
     <View
       flex={isTall ? undefined : 1}
       gap={spacing.$2}
     >
-      <Words
-        color={checked ? 'accentForeground' : 'cardForeground'}
-        size="strong"
-        title={title}
-      />
+      {isPaid ? (
+        <View
+          alignItems="center"
+          columnGap={spacing.$8}
+          flexDirection="row"
+          flexWrap="wrap"
+          justifyContent="space-between"
+          rowGap={spacing.$4}
+        >
+          {name}
+          <PlusMark isOnAccent={checked} />
+        </View>
+      ) : (
+        name
+      )}
       {detail === undefined ? null : (
         <Words
           size="detail"
@@ -62,7 +83,11 @@ export const OptionTile = ({
 
   return (
     <Touchable
-      accessibilityLabel={[title, detail]
+      accessibilityLabel={[
+        title,
+        isPaid ? 'part of Stretch+' : undefined,
+        detail,
+      ]
         .filter((part) => part !== undefined)
         .join(', ')}
       accessibilityRole={role}
