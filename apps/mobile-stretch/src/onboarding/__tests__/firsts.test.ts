@@ -97,7 +97,7 @@ describe('describeChoices', () => {
         interests: ['creative', 'social', 'mindful'],
       }),
     ).toBe(
-      'Next come bold challenges, often creative, social and mindful, and now and then a gentler one. We’ll leave out talking to strangers and spending money.',
+      'Next come bold challenges, often creative, social and mindful, sometimes gentler. We’ll leave out talking to strangers and spending money.',
     );
   });
 

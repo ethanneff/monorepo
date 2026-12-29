@@ -57,6 +57,7 @@ export const FirstFeeling = ({ entry: { challengeId, id } }: Properties) => {
         />
       }
       isNew
+      isQuestion
       lead="Compared with a minute of scrolling."
       title={TITLE}
     >

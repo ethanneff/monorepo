@@ -60,6 +60,10 @@ jest.mock('expo-age-range', () => ({
   requestAgeRangeAsync: jest.fn(),
   requestAgeSignalsAccessAsync: jest.fn(),
 }));
+jest.mock('expo-application', () => ({
+  nativeApplicationVersion: '1.0.0',
+  nativeBuildVersion: '1',
+}));
 jest.mock('expo-image', () => {
   const { createElement } = require('react');
   const Image = (properties) => createElement('Image', properties);

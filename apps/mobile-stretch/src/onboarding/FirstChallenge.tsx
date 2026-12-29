@@ -12,24 +12,28 @@ import { FirstTry } from './FirstTry';
 export const FirstChallengeScreen = () => {
   const navigation = useAppNavigation();
   const entry = useStretch(({ entries }) => findFirstEntry(entries));
-  // The question is open while its draft exists, also after the app closed.
-  const isAsking = useStretch(
+  const wasAsked = useStretch(
     (state) => entry !== undefined && findDraft(state, entry.id) !== undefined,
   );
-  const [cameBack, setCameBack] = useState(false);
+  const [isReading, setIsReading] = useState(false);
+  // The question is open while its draft exists, also after the app closed.
+  const isAsking = wasAsked && !isReading;
   const isDone = entry?.status === 'done';
 
   const handleDone = useCallback(() => {
-    if (entry) {
-      useStretch.getState().actions.saveDraft(entry.id, {});
+    if (!entry) {
+      return;
     }
+
+    // This keeps an answer from before someone went back.
+    useStretch.getState().actions.saveDraft(entry.id, {});
+    setIsReading(false);
   }, [entry]);
 
   // Back from the question leads to the challenge, not to the step before.
   usePreventRemove(isAsking && !isDone, ({ data: { action } }) => {
     if (entry && (action.type === 'GO_BACK' || action.type === 'POP')) {
-      useStretch.getState().actions.discardDraft(entry.id);
-      setCameBack(true);
+      setIsReading(true);
     } else {
       navigation.dispatch(action);
     }
@@ -44,7 +48,7 @@ export const FirstChallengeScreen = () => {
   ) : (
     <FirstTry
       entry={entry}
-      isNew={cameBack}
+      isNew={isReading}
       onDone={handleDone}
     />
   );

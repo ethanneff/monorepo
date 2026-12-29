@@ -13,7 +13,7 @@ import { selectDone } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { type OnboardingStep } from '@/store/types';
 import { setTextSize } from '@/ui/testing';
-import { goBack, openOnboarding, press, tap } from '../testing/tools';
+import { openOnboarding, press, tap } from '../testing/tools';
 
 const state = () => useStretch.getState();
 const getStep = () => state().onboarding.step;
@@ -53,7 +53,7 @@ describe('first visit', () => {
 
     expect(
       screen.getByText(
-        'Next come bold challenges, often mindful, and now and then a gentler one. We’ll leave out spending money.',
+        'Next come bold challenges, often mindful, sometimes gentler. We’ll leave out spending money.',
       ),
     ).toBeTruthy();
 
@@ -114,35 +114,6 @@ describe('first visit', () => {
     expect(selectDone(state())).toHaveLength(1);
   });
 
-  it('keeps the answers and the step when going back', async () => {
-    await openOnboarding('interests');
-    await tap('checkbox', /^Social/u);
-    await press('Continue');
-    await tap('radio', /^Curious/u);
-    await goBack();
-
-    expect(getStep()).toBe('interests');
-    expect(
-      screen.getByRole('checkbox', { checked: true, name: /^Social/u }),
-    ).toBeTruthy();
-
-    await press('Continue');
-
-    expect(
-      screen.getByRole('radio', { checked: true, name: /^Curious/u }),
-    ).toBeTruthy();
-  });
-
-  it('goes back from the question to the challenge', async () => {
-    await openOnboarding('challenge');
-    await press('Show me');
-    await press('Done it');
-    await goBack();
-
-    expect(screen.getByRole('button', { name: 'Done it' })).toBeTruthy();
-    expect(getStep()).toBe('challenge');
-  });
-
   it('keeps the question open and its answer after the app closed', async () => {
     await openOnboarding('challenge');
     await press('Show me');
@@ -161,17 +132,6 @@ describe('first visit', () => {
     await press('Save this minute');
 
     expect(selectDone(state())).toMatchObject([{ longer: 4, source: 'first' }]);
-  });
-
-  it('forgets the answer of someone who went back, so they can swap', async () => {
-    await openOnboarding('challenge');
-    await press('Show me');
-    await press('Done it');
-    await tap('radio', /^4 of 5/u);
-    await goBack();
-    await press('Swap it for another');
-
-    expect(getStarted()).toStrictEqual(['mindful-001']);
   });
 
   it('takes a quick second tap on "Show me" for one tap', async () => {

@@ -1,6 +1,5 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { Fragment } from 'react';
 import { getChallenge } from '@/challenges/library';
 import { getPoints } from '@/rules/points';
 import { useStretch } from '@/store/store';
@@ -20,10 +19,8 @@ type Properties = { readonly entry: Entry };
 
 /** What the first challenge gave: a memory, points, and what comes next. */
 export const FirstMemory = ({ entry }: Properties) => {
+  const { isShort } = useTextSize();
   const choices = useStretch((state) => state.choices);
-  const { isLarge, isShort } = useTextSize();
-  // In the footer it would hide the memory on a small phone.
-  const isAskedInside = isLarge || isShort;
   const moveOn = useStep('challenge');
   const challenge = getChallenge(entry.challengeId);
   const points = `+${getPoints(entry)} points`;
@@ -31,17 +28,10 @@ export const FirstMemory = ({ entry }: Properties) => {
   return (
     <Page
       footer={
-        <Fragment>
-          {isAskedInside ? null : (
-            <View paddingBottom={spacing.$8}>
-              <CountQuestion />
-            </View>
-          )}
-          <ActionButton
-            onPress={moveOn}
-            title="Continue"
-          />
-        </Fragment>
+        <ActionButton
+          onPress={moveOn}
+          title="Continue"
+        />
       }
       isNew
       title={
@@ -54,6 +44,8 @@ export const FirstMemory = ({ entry }: Properties) => {
         accessibilityLabel={`Your first memory, ${points}. ${challenge?.text} ${challenge?.why}`}
         fills
         hasRings
+        // What the answers changed comes after it, and has to show too.
+        isCompact={isShort}
         justifyContent="space-between"
       >
         <View
@@ -84,7 +76,7 @@ export const FirstMemory = ({ entry }: Properties) => {
         />
       </GradientCard>
       <Words title={describeChoices(choices)} />
-      {isAskedInside ? <CountQuestion /> : null}
+      <CountQuestion />
     </Page>
   );
 };

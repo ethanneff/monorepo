@@ -8,16 +8,13 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
-import { gradientForeground, gradients } from '@/theme';
+import { gradientForeground } from '@/theme';
 import { GradientCard } from '@/ui/GradientCard';
-import { useTextSize } from '@/ui/useTextSize';
 import { Words } from '@/ui/Words';
-import { DrawnDoor } from './DrawnDoor';
+import { NewDay } from './NewDay';
 
 const CAPTION = 'A week with one new thing in it';
 const MEMORY = 'Drew our front door from memory';
-/** Stands on the white day in both themes. */
-const [, INK] = gradients.creative;
 const NEW_DAY = 4;
 const OPEN_MS = 400;
 const PAUSE_MS = 500;
@@ -28,7 +25,6 @@ const days = Array.from({ length: 7 }, (_, index) => index);
 /** A week of days that look alike, until the one with something new opens up. */
 export const WideDay = () => {
   const isReduced = useReducedMotion();
-  const { isLarge } = useTextSize();
   const width = useSharedValue(isReduced ? WIDE : 1);
   const memory = useSharedValue(isReduced ? 1 : 0);
 
@@ -56,51 +52,58 @@ export const WideDay = () => {
       fills
     >
       <View
-        flexDirection="row"
         flexGrow={1}
-        gap={spacing.$8}
         minHeight={160}
       >
-        {days.map((day) => (
-          <Animated.View
-            key={day}
-            style={[
-              {
-                backgroundColor: `${gradientForeground}${day === NEW_DAY ? '' : '59'}`,
-                borderRadius: borderRadius.$12,
-                flexBasis: 0,
-                flexGrow: 1,
-                overflow: 'hidden',
-              },
-              day === NEW_DAY && newDayStyle,
-            ]}
-          >
-            {day === NEW_DAY ? (
-              <Animated.View
-                style={[
-                  {
-                    alignItems: isLarge ? 'center' : 'flex-start',
-                    flex: 1,
-                    gap: spacing.$8,
-                    justifyContent: 'space-between',
-                    padding: spacing.$12,
-                  },
-                  memoryStyle,
-                ]}
-              >
-                <DrawnDoor color={INK} />
-                {/* Large words would not fit in a day. */}
-                {isLarge ? null : (
-                  <Words
-                    size="strong"
-                    style={{ color: INK }}
-                    title={MEMORY}
-                  />
-                )}
-              </Animated.View>
-            ) : null}
-          </Animated.View>
-        ))}
+        {/* The week once it is open. It gives the card its height from the start,
+        so nothing moves when the day opens. */}
+        <View
+          flexDirection="row"
+          flexGrow={1}
+          gap={spacing.$8}
+          opacity={0}
+        >
+          {days.map((day) => (
+            <View
+              flexBasis={0}
+              flexGrow={day === NEW_DAY ? WIDE : 1}
+              key={day}
+            >
+              {day === NEW_DAY ? <NewDay memory={MEMORY} /> : null}
+            </View>
+          ))}
+        </View>
+        <View
+          bottom={0}
+          flexDirection="row"
+          gap={spacing.$8}
+          left={0}
+          position="absolute"
+          right={0}
+          top={0}
+        >
+          {days.map((day) => (
+            <Animated.View
+              key={day}
+              style={[
+                {
+                  backgroundColor: `${gradientForeground}${day === NEW_DAY ? '' : '59'}`,
+                  borderRadius: borderRadius.$12,
+                  flexBasis: 0,
+                  flexGrow: 1,
+                  overflow: 'hidden',
+                },
+                day === NEW_DAY && newDayStyle,
+              ]}
+            >
+              {day === NEW_DAY ? (
+                <Animated.View style={[{ flex: 1 }, memoryStyle]}>
+                  <NewDay memory={MEMORY} />
+                </Animated.View>
+              ) : null}
+            </Animated.View>
+          ))}
+        </View>
       </View>
       <Words
         isOnGradient

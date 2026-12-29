@@ -59,10 +59,13 @@ export const FirstTry = ({ entry, isNew, onDone }: Properties) => {
     const index = firsts.findIndex((first) => first.id === id);
 
     track('challenge_swapped', { category, challenge_id: id });
-    useStretch
-      .getState()
-      .actions.startFirst(firsts[(index + 1) % firsts.length].id);
-  }, [category, firsts, id, isRevealing]);
+
+    const { actions } = useStretch.getState();
+
+    // An answer about this one says nothing about the next.
+    if (entry) actions.discardDraft(entry.id);
+    actions.startFirst(firsts[(index + 1) % firsts.length].id);
+  }, [category, entry, firsts, id, isRevealing]);
 
   const swap = (
     <ActionButton

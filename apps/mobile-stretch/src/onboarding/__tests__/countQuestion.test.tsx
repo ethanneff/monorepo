@@ -6,7 +6,8 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { screen } from '@testing-library/react-native';
+import { screen, within } from '@testing-library/react-native';
+import { Dimensions } from 'react-native';
 import { forgetHeld, startAnalytics } from '@/analytics';
 import { services } from '@/services';
 import { useStretch } from '@/store/store';
@@ -71,6 +72,23 @@ describe('whether usage may be counted', () => {
       ['onboarding_step_finished', { step: 'challenge' }],
       ['onboarding_step_finished', { step: 'reminder' }],
     ]);
+  });
+
+  it('comes after what the answers changed, also on a tall phone', async () => {
+    const tall = { fontScale: 1, height: 874, scale: 3, width: 402 };
+
+    Dimensions.set({ screen: tall, window: tall });
+    await finishFirst();
+
+    // What scrolls, without the footer, where it would cover them.
+    const parts = screen.container
+      .queryAll(({ type }) => type === 'RCTScrollView')
+      .flatMap((page) =>
+        within(page).queryAllByText(/^(?:Help make|Next come)/u),
+      );
+
+    expect(parts).toHaveLength(2);
+    expect(parts[0]).toHaveTextContent(/^Next come/u);
   });
 
   it('counts nothing after a no, and says where to change it', async () => {

@@ -110,7 +110,7 @@ export const describeChoices = ({
 
   const often = kinds === '' ? '' : `, often ${kinds}`;
   // The picker does this, so nobody wonders whether it heard them.
-  const gentler = comfort === 1 ? '' : ', and now and then a gentler one';
+  const gentler = comfort === 1 ? '' : ', sometimes gentler';
 
   return [
     `Next come ${level} challenges${often}${gentler}.`,

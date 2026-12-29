@@ -67,7 +67,7 @@ describe('welcome, for someone who used Stretch before', () => {
     await openOnboarding();
     await press('Restore purchases');
 
-    expect(screen.getByText(/has no Stretch\+ for you/u)).toBeTruthy();
+    expect(screen.getByText(/has no Stretch\+ plan/u)).toBeTruthy();
   });
 
   it('says when the store can’t be reached', async () => {
