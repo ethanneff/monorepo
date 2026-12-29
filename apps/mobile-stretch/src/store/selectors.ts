@@ -193,8 +193,9 @@ export const getOpenDrafts = (
 ): Entry[] => findOpenDrafts(entries, drafts, today);
 
 /** Memories, newest first. */
-export const selectDone = (state: StretchState): Entry[] =>
-  getDone(state.entries);
+export const selectDone = ({
+  entries,
+}: Pick<StretchState, 'entries'>): Entry[] => getDone(entries);
 
 export const selectStreak = (state: StretchState, today: string): Streak =>
   getCurrentStreak(state.entries, today);

@@ -37,17 +37,6 @@ export type Choices = {
   isEarly?: boolean;
 };
 
-/** The same idea with less to do. It never needs a trip. */
-export type Easier = {
-  /** Every ability it does without, so someone who finds these hard can do it. */
-  helps: Ability[];
-  /** Left out when it takes as long. */
-  minutes?: number;
-  text: string;
-  /** Left out when the first reason is true of it too. */
-  why?: string;
-};
-
 /**
 What a day may not have. `company`, other people in the same place, is left
 out by the exclusion of that name; `early` and `job` until switched on. An
@@ -57,3 +46,14 @@ challenge. `daylight` comes only while enough of the day is left.
 export type Need = 'company' | 'daylight' | 'early' | 'errand' | 'job';
 
 export type Season = 'fall' | 'spring' | 'summer' | 'winter';
+
+/** The same idea with less to do. It never needs a trip. */
+type Easier = {
+  /** Every ability it does without, so someone who finds these hard can do it. */
+  helps: Ability[];
+  /** Left out when it takes as long. */
+  minutes?: number;
+  text: string;
+  /** Left out when the first reason is true of it too. */
+  why?: string;
+};
