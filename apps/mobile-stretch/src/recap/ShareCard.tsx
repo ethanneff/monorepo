@@ -3,7 +3,7 @@ import { type Challenge } from '@/challenges/types';
 import { storeLink } from '@/storeLink';
 import { gradients } from '@/theme';
 import { type Recap } from '@/types';
-import { describeKinds, getHeadline } from './describeWeek';
+import { describeKinds, explainBars, getHeadline } from './describeWeek';
 import { type WeekDay } from './getWeekDays';
 import { PictureHead } from './PictureHead';
 import { PictureText } from './PictureText';
@@ -70,7 +70,10 @@ export const ShareCard = ({
           />
           <PictureText
             size={13 * unit}
-            title={`The taller the day, the longer it felt. ${describeKinds(categories)}.`}
+            title={[explainBars(days), describeKinds(categories)]
+              .filter((part) => part !== undefined)
+              .map((part) => `${part}.`)
+              .join(' ')}
           />
         </View>
         {challenge === undefined ? null : (

@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { getChallenge } from '@/challenges/library';
 import { now } from '@/clock';
 import { BarRow } from '@/insights/BarRow';
-import { lengthWords } from '@/insights/words';
+import { getShare, lengthWords } from '@/insights/words';
 import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { type Entry, type Rating } from '@/types';
@@ -58,8 +58,8 @@ export const MemoryRating = ({ entry }: Properties) => {
           color={look?.color}
           icon={look?.icon}
           label={look?.title ?? 'This day'}
-          length={longer}
           ref={savedRef}
+          share={getShare(longer)}
           value={lengthWords[longer]}
         />
         <TextAction

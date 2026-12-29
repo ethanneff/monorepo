@@ -12,10 +12,12 @@ type Properties = {
   /** A few quiet words after the label. */
   readonly detail?: string;
   readonly icon?: IconName;
+  /** For all but the one the page is about. */
+  readonly isQuiet?: boolean;
   readonly label: string;
-  /** From 0 to 5, or missing when there is nothing to draw. */
-  readonly length?: number;
   readonly ref?: Ref<HostInstance>;
+  /** From 0 to 1, or missing when there is nothing to draw. */
+  readonly share?: number;
   /** What the bar shows, in words. */
   readonly value: string;
 };
@@ -25,9 +27,10 @@ export const BarRow = ({
   color = 'primary',
   detail,
   icon,
+  isQuiet = false,
   label,
-  length = 0,
   ref,
+  share,
   value,
 }: Properties) => {
   const { colors, spacing } = useTheme();
@@ -74,10 +77,12 @@ export const BarRow = ({
         </View>
         <Words title={value} />
       </View>
-      <StretchBar
-        color={colors[color]}
-        share={length / 5}
-      />
+      {share === undefined ? null : (
+        <StretchBar
+          color={isQuiet ? colors.mutedForeground : colors[color]}
+          share={share}
+        />
+      )}
     </View>
   );
 };

@@ -1,9 +1,107 @@
 import { count as formatCount } from '@/today/count';
 import { categories as looks } from '@/ui/categories';
-import { type CategoryInsight, type Insights } from './getInsights';
+import { type Comparison } from './getComparisons';
+import {
+  type CategoryInsight,
+  type Insights,
+  type Period,
+} from './getInsights';
 import { formatLength } from './words';
 
 type Finding = { detail: string; title: string };
+
+type Names = {
+  /** Both sides in one breath. */
+  both: string;
+  named: Finding;
+  other: Finding;
+};
+
+/** `title` says which side felt longer, and `detail` names it beside a bar. */
+const names: Record<Comparison['id'], Names> = {
+  bolder: {
+    both: 'gentle and bolder challenges',
+    named: { detail: 'Bolder ones', title: 'Bolder challenges felt longer' },
+    other: { detail: 'Gentle ones', title: 'Gentle challenges felt longer' },
+  },
+  note: {
+    both: 'days with and without a note',
+    named: { detail: 'With a note', title: 'Days you wrote about felt longer' },
+    other: {
+      detail: 'Without a note',
+      title: 'Days without a note felt longer',
+    },
+  },
+  time: {
+    both: 'short and longer challenges',
+    named: {
+      detail: 'Over 5 minutes',
+      title: 'Challenges over 5 minutes felt longer',
+    },
+    other: {
+      detail: 'Up to 5 minutes',
+      title: 'Challenges up to 5 minutes felt longer',
+    },
+  },
+  weekend: {
+    both: 'weekdays and weekends',
+    named: { detail: 'Weekends', title: 'Weekends felt longer' },
+    other: { detail: 'Weekdays', title: 'Weekdays felt longer' },
+  },
+};
+
+const getName = (id: Comparison['id'], isNamed: boolean): Finding =>
+  names[id][isNamed ? 'named' : 'other'];
+
+/** "Weekends", beside its bar. */
+export const getSideName = (id: Comparison['id'], isNamed: boolean): string =>
+  getName(id, isNamed).detail;
+
+/** "Weekends felt longer" */
+export const getComparisonTitle = ({ id, sides }: Comparison): string =>
+  getName(id, sides[0].isNamed).title;
+
+const beside = (longer: number, other: number): string =>
+  `${formatLength(longer)} on average, beside ${other.toFixed(1)}.`;
+
+/** What made no clear difference, in one sentence, or nothing. */
+export const describeEven = (comparisons: Comparison[]): string | undefined => {
+  const even = comparisons
+    .filter(({ isClear }) => !isClear)
+    .map(({ id }) => names[id].both);
+
+  return even.length === 0
+    ? undefined
+    : `About as long either way so far: ${even.join(', ')}.`;
+};
+
+/** How the last four weeks went beside the four before, or nothing yet. */
+export const describeTrend = ({
+  trend,
+}: Pick<Insights, 'trend'>): string | undefined => {
+  if (!trend) {
+    return undefined;
+  }
+
+  const { before, isClear, now } = trend;
+
+  if (!isClear) {
+    return 'Your last four weeks felt about as long as the four before.';
+  }
+
+  return `Your last four weeks felt ${now > before ? 'longer' : 'shorter'} than the four before: ${formatLength(now)}, after ${before.toFixed(1)}.`;
+};
+
+/** The months in one line, as there is no room for all their numbers. */
+export const describeMonths = (months: Period[]): string => {
+  const averages = months.flatMap(({ average }) => average ?? []);
+  const low = Math.min(...averages).toFixed(1);
+  const high = Math.max(...averages).toFixed(1);
+
+  return low === high
+    ? `Each month came to ${high} of 5.`
+    : `From ${low} to ${high} of 5 on average.`;
+};
 
 const getFeeling = (average: number): string => {
   if (average >= 4) return 'much longer';
@@ -12,11 +110,12 @@ const getFeeling = (average: number): string => {
   return average > 2 ? 'about as long as any other' : 'shorter';
 };
 
-/** What someone's answers say when every kind is compared. */
+/** The first thing to say about all of someone's answers. */
 export const describeAll = ({
   answers,
-  categories,
-  isComparable,
+  comparable,
+  comparisons,
+  isApart,
   longest,
 }: Insights): Finding => {
   if (longest) {
@@ -26,14 +125,35 @@ export const describeAll = ({
     };
   }
 
-  if (!isComparable) {
+  const first = comparable.at(0);
+  const last = comparable.at(-1);
+
+  if (isApart && first && last) {
+    return {
+      detail: beside(first.average, last.average),
+      title: `${looks[first.category].title} days felt longer than ${last.category} ones`,
+    };
+  }
+
+  const clear = comparisons.find(({ isClear }) => isClear);
+
+  if (clear) {
+    const [longer, other] = clear.sides;
+
+    return {
+      detail: beside(longer.average, other.average),
+      title: getComparisonTitle(clear),
+    };
+  }
+
+  if (comparable.length < 2) {
     return {
       detail: `${formatCount(answers, 'answer')} so far. With three of each kind, you’ll see which feels longest.`,
       title: 'Your picture is taking shape',
     };
   }
 
-  const averages = categories.map(({ average }) => average);
+  const averages = comparable.map(({ average }) => average);
   const low = formatLength(Math.min(...averages));
   const high = formatLength(Math.max(...averages));
   const range = low === high ? high : `${low.slice(0, 3)} to ${high}`;

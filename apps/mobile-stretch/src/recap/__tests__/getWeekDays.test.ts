@@ -1,30 +1,33 @@
 import { describe, expect, it } from '@jest/globals';
 import { makeEntry } from '@/rules/testing';
-import { getWeek } from '@/today/getWeek';
 import { getWeekDays } from '../getWeekDays';
 
 const monday = '2026-12-21';
 
-const getLengths = (days: { length?: number }[]) =>
-  days.slice(0, 3).map(({ length }) => length);
-
 describe('getWeekDays', () => {
-  it('gives a day without an answer the middle, as Today does', () => {
+  it('says only what the person said about a day', () => {
     const entries = [
       makeEntry(monday),
       makeEntry('2026-12-22', { longer: 1 }),
       makeEntry('2026-12-23', { deletedAt: 1, longer: 5 }),
     ];
 
-    expect(getLengths(getWeekDays(entries, monday))).toStrictEqual([
-      3,
-      1,
-      undefined,
+    expect(getWeekDays(entries, monday).slice(0, 3)).toStrictEqual([
+      { category: undefined, day: monday, isDone: true },
+      { category: undefined, day: '2026-12-22', felt: 1, isDone: true },
+      { day: '2026-12-23', isDone: false },
     ]);
-    expect(getLengths(getWeek(entries, '2026-12-27'))).toStrictEqual([
-      3,
-      1,
-      undefined,
-    ]);
+  });
+
+  it('takes the answer of a day that has one without', () => {
+    const entries = [
+      makeEntry(monday, { challengeId: 'social-002' }),
+      makeEntry(monday, { challengeId: 'creative-002', longer: 2 }),
+    ];
+
+    expect(getWeekDays(entries, monday)[0]).toMatchObject({
+      category: 'creative',
+      felt: 2,
+    });
   });
 });

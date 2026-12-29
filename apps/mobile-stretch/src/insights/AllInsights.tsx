@@ -5,17 +5,33 @@ import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { Words } from '@/ui/Words';
 import { CategoryRow } from './CategoryRow';
+import { ComparisonBars } from './ComparisonBars';
 import { Finding } from './Finding';
-import { describeAll } from './findings';
+import {
+  describeAll,
+  describeEven,
+  describeMonths,
+  describeTrend,
+} from './findings';
 import { type Insights } from './getInsights';
-import { PeriodRow } from './PeriodRow';
-import { formatMonth, SCALE } from './words';
+import { Periods } from './Periods';
+import {
+  formatMonth,
+  formatShortMonth,
+  formatShortWeek,
+  SCALE,
+  TALLER,
+} from './words';
 
 type Properties = { readonly insights: Insights; readonly today: string };
 
 export const AllInsights = ({ insights, today }: Properties) => {
-  const { categories, longest, months, weeks } = insights;
+  const { categories, comparisons, isApart, longest, months, weeks } = insights;
   const { detail, title } = describeAll(insights);
+  const clear = comparisons.filter((comparison) => comparison.isClear);
+  const even = describeEven(comparisons);
+  // Bars that all end in one place would only look like a result.
+  const hasBars = longest !== undefined || isApart;
 
   return (
     <Page>
@@ -34,32 +50,46 @@ export const AllInsights = ({ insights, today }: Properties) => {
         </View>
         {categories.map((insight) => (
           <CategoryRow
+            hasBar={hasBars}
             insight={insight}
+            isQuiet={
+              longest !== undefined && insight.category !== longest.category
+            }
             key={insight.category}
           />
         ))}
       </View>
-      <View gap={spacing.$20}>
-        <SectionTitle title="Week by week" />
-        {weeks.map((week) => (
-          <PeriodRow
-            key={week.start}
-            name={formatWeek(week.start, today)}
-            period={week}
-          />
-        ))}
-      </View>
-      {months.length > 1 ? (
+      {comparisons.length === 0 ? null : (
         <View gap={spacing.$20}>
-          <SectionTitle title="Month by month" />
-          {months.map((month) => (
-            <PeriodRow
-              key={month.start}
-              name={formatMonth(month.start, today)}
-              period={month}
+          <SectionTitle title="What else your answers say" />
+          {clear.map((comparison) => (
+            <ComparisonBars
+              comparison={comparison}
+              key={comparison.id}
             />
           ))}
+          {even === undefined ? null : <Words title={even} />}
         </View>
+      )}
+      {weeks.length > 1 ? (
+        <Periods
+          detail={describeTrend(insights) ?? TALLER}
+          getName={formatWeek}
+          getShort={formatShortWeek}
+          periods={weeks}
+          title="Week by week"
+          today={today}
+        />
+      ) : null}
+      {months.length > 1 ? (
+        <Periods
+          detail={describeMonths(months)}
+          getName={formatMonth}
+          getShort={formatShortMonth}
+          periods={months}
+          title="Month by month"
+          today={today}
+        />
       ) : null}
     </Page>
   );

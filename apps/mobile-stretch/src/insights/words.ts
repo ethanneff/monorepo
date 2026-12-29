@@ -1,3 +1,4 @@
+import { count as formatCount } from '@/today/count';
 import { type Rating } from '@/types';
 
 /** What the numbers on this page mean. */
@@ -7,6 +8,15 @@ export const SCALE = '1 is a day that flew by, 5 is one that felt much longer.';
 export const formatLength = (average: number): string =>
   `${average.toFixed(1)} of 5`;
 
+/** The same for columns. */
+export const TALLER = 'The taller it is, the longer its days felt.';
+
+const LONGEST = 5;
+
+/** How far a bar goes. The shortest answer is 1, so that is where it begins. */
+export const getShare = (length: number): number =>
+  (length - 1) / (LONGEST - 1);
+
 /** "December", or "December 2025" in another year. */
 export const formatMonth = (start: string, today: string): string =>
   new Date(`${start}T00:00:00Z`).toLocaleDateString('en-US', {
@@ -14,6 +24,23 @@ export const formatMonth = (start: string, today: string): string =>
     timeZone: 'UTC',
     year: start.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric',
   });
+
+/** "12/21", for the Monday of a week. */
+export const formatShortWeek = (start: string): string =>
+  `${Number(start.slice(5, 7))}/${Number(start.slice(8))}`;
+
+/** "D" for December. */
+export const formatShortMonth = (start: string): string =>
+  formatMonth(start, start).slice(0, 1);
+
+/** "Last week, 3.8 of 5, 6 times", for a screen reader. */
+export const describePeriod = (
+  name: string,
+  { average, count }: { average?: number; count: number },
+): string =>
+  average === undefined
+    ? `${name}, No answers`
+    : `${name}, ${formatLength(average)}, ${formatCount(count, 'time')}`;
 
 /** The steps of "Did today feel longer?" in words. */
 export const lengthWords: Record<Rating, string> = {

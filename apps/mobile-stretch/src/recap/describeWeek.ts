@@ -37,12 +37,27 @@ export const describeKinds = (counts: Recap['categories']): string => {
 /** The bars of a week in words, for a screen reader. */
 export const describeDays = (days: WeekDay[]): string =>
   days
-    .map(({ day, length }) =>
-      length === undefined
-        ? `${getName(day)}, nothing new.`
-        : `${getName(day)} ${lengthWords[length].toLowerCase()}.`,
-    )
+    .map(({ day, felt, isDone }) => {
+      if (felt === undefined) {
+        return `${getName(day)}, ${isDone ? 'done, with no answer' : 'nothing new'}.`;
+      }
+
+      return `${getName(day)} ${lengthWords[felt].toLowerCase()}.`;
+    })
     .join(' ');
+
+/** How to read the bars, or nothing when nobody said how any day felt. */
+export const explainBars = (days: WeekDay[]): string | undefined => {
+  if (days.every(({ felt }) => felt === undefined)) {
+    return undefined;
+  }
+
+  const taller = 'The taller the day, the longer it felt';
+
+  return days.some(({ felt, isDone }) => isDone && felt === undefined)
+    ? `${taller}. An open circle is a day without an answer`
+    : taller;
+};
 
 const getWhen = (name: string): string =>
   name === 'That week' ? 'in one week' : name.toLowerCase();

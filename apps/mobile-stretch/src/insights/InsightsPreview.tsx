@@ -75,12 +75,17 @@ export const InsightsPreview = ({ insights, today }: Properties) => {
           title="Which kind feels longest"
         />
         <ListRow
+          detail="Weekends, bolder challenges, longer ones, and days with a note, each beside the others"
+          icon={icons.insights}
+          title="What your longest days share"
+        />
+        <ListRow
           detail={
             older > 0
               ? `${formatCount(older, 'earlier week')} you already have, and every month from here`
               : 'Every week and month from here, side by side'
           }
-          icon={icons.insights}
+          icon={icons.past}
           title="How it changes over time"
         />
       </View>

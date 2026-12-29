@@ -37,7 +37,13 @@ export const StretchBar = ({ color, share }: Properties) => {
     >
       <Animated.View
         style={[
-          { backgroundColor: color, borderRadius: HEIGHT / 2, height: HEIGHT },
+          {
+            backgroundColor: color,
+            borderRadius: HEIGHT / 2,
+            height: HEIGHT,
+            // The shortest answer is a dot, not nothing.
+            minWidth: HEIGHT,
+          },
           style,
         ]}
       />

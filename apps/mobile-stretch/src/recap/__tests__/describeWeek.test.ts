@@ -4,8 +4,10 @@ import {
   describeCategories,
   describeDays,
   describeKinds,
+  explainBars,
   getHeadline,
 } from '../describeWeek';
+import { type WeekDay } from '../getWeekDays';
 
 const counts = (changes: Partial<Recap['categories']>) => ({
   adventurous: 0,
@@ -37,10 +39,25 @@ describe('a week in words', () => {
   it('reads the bars out', () => {
     expect(
       describeDays([
-        { day: '2026-12-21' },
-        { category: 'social', day: '2026-12-22', length: 4 },
+        { day: '2026-12-21', isDone: false },
+        { category: 'social', day: '2026-12-22', felt: 4, isDone: true },
+        { category: 'social', day: '2026-12-23', isDone: true },
       ]),
-    ).toBe('Monday, nothing new. Tuesday felt a bit longer.');
+    ).toBe(
+      'Monday, nothing new. Tuesday felt a bit longer. Wednesday, done, with no answer.',
+    );
+  });
+
+  it('explains only the bars there are', () => {
+    const answered: WeekDay = { day: '2026-12-21', felt: 4, isDone: true };
+    const silent: WeekDay = { day: '2026-12-22', isDone: true };
+    const empty: WeekDay = { day: '2026-12-23', isDone: false };
+
+    expect(explainBars([answered, empty])).toBe(
+      'The taller the day, the longer it felt',
+    );
+    expect(explainBars([answered, silent])).toMatch(/without an answer$/u);
+    expect(explainBars([silent, empty])).toBeUndefined();
   });
 
   it.each([

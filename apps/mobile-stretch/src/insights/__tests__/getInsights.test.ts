@@ -53,7 +53,7 @@ describe('getInsights', () => {
       ...rate('creative', [4, 4, 4]),
     ]);
 
-    expect(insights.isComparable).toBe(true);
+    expect(insights.comparable).toHaveLength(2);
     expect(insights.longest).toBeUndefined();
   });
 
@@ -108,10 +108,36 @@ describe('getInsights', () => {
     expect(read(rate('social', [undefined]))).toStrictEqual({
       answers: 0,
       categories: [],
-      isComparable: false,
+      comparable: [],
+      comparisons: [],
+      isApart: false,
       longest: undefined,
       months: [],
+      trend: undefined,
       weeks: [],
     });
+  });
+
+  it('says that two kinds are apart when none leads alone', () => {
+    const { isApart, longest } = read([
+      ...rate('social', [5, 5, 5, 4, 5]),
+      ...rate('creative', [5, 5, 4, 5, 5]),
+      ...rate('mindful', [2, 1, 2, 2, 1]),
+    ]);
+
+    expect(longest).toBeUndefined();
+    expect(isApart).toBe(true);
+  });
+
+  it('says that the last four weeks felt longer only when they did', () => {
+    const now = rate('social', [4, 5, 4, 5, 4, 5]);
+
+    expect(
+      read([...now, ...rate('social', [2, 1, 2, 2, 1, 2], 30)]).trend?.isClear,
+    ).toBe(true);
+    expect(
+      read([...now, ...rate('social', [4, 4, 5, 4, 5, 4], 30)]).trend?.isClear,
+    ).toBe(false);
+    expect(read([...now, ...rate('social', [1], 30)]).trend).toBeUndefined();
   });
 });

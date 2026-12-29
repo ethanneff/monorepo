@@ -5,6 +5,7 @@ import { getAccess } from '@/access';
 import { getChallenge } from '@/challenges/library';
 import { now } from '@/clock';
 import { BarRow } from '@/insights/BarRow';
+import { getShare } from '@/insights/words';
 import { MemoryItem } from '@/memories/MemoryItem';
 import { useAppNavigation } from '@/navigation/routes';
 import { canShowOffer } from '@/plus/canShowOffer';
@@ -17,7 +18,7 @@ import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { Words } from '@/ui/Words';
 import { describeRecap } from './describeRecap';
-import { describeCategories, describeDays } from './describeWeek';
+import { describeCategories, describeDays, explainBars } from './describeWeek';
 import { paceWords } from './paceWords';
 import { type RecapWeek } from './useRecap';
 import { WeekBars } from './WeekBars';
@@ -34,6 +35,7 @@ export const LookBack = ({ isNew, onAskAgain, recap }: Properties) => {
   const { name, start, week } = recap;
   const navigation = useAppNavigation();
   const kinds = describeCategories(categories);
+  const explanation = explainBars(days);
   const { lead, title } = describeRecap({ activeDays, change, name });
 
   const handleShare = useCallback(() => {
@@ -42,10 +44,12 @@ export const LookBack = ({ isNew, onAskAgain, recap }: Properties) => {
 
   const handleDone = useCallback(() => {
     const { offers } = useStretch.getState();
+    const { isPlus, subscription } = getAccess();
     const trigger = 'recap';
 
     if (
-      !getAccess().isPlus &&
+      !isPlus &&
+      !subscription.paymentFailed &&
       !getPayment() &&
       canShowOffer({ offers, today: getDay(now()), trigger })
     ) {
@@ -82,11 +86,13 @@ export const LookBack = ({ isNew, onAskAgain, recap }: Properties) => {
         >
           <WeekBars days={days} />
           <View gap={spacing.$4}>
-            <Words
-              isOnGradient
-              size="strong"
-              title="The taller the day, the longer it felt"
-            />
+            {explanation === undefined ? null : (
+              <Words
+                isOnGradient
+                size="strong"
+                title={explanation}
+              />
+            )}
             <Words
               isOnGradient
               title={kinds}
@@ -103,12 +109,12 @@ export const LookBack = ({ isNew, onAskAgain, recap }: Properties) => {
           <BarRow
             color="mutedForeground"
             label="When you started"
-            length={start.pace}
+            share={getShare(start.pace)}
             value={paceWords[start.pace]}
           />
           <BarRow
             label={name}
-            length={answer.pace}
+            share={getShare(answer.pace)}
             value={paceWords[answer.pace]}
           />
         </View>

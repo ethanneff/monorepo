@@ -17,7 +17,10 @@ const GAP = 8;
 const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const [, INK] = gradients.dusk;
 
-/** Seven days, each as tall as it felt long. A day without anything new is a dot. */
+/**
+Seven days, each as tall as it felt long. One that nobody rated is an open circle,
+and one without anything new is a dot.
+*/
 export const WeekBars = ({ days, unit: given }: Properties) => {
   const unit = given ?? 1;
 
@@ -28,7 +31,7 @@ export const WeekBars = ({ days, unit: given }: Properties) => {
       flexDirection="row"
       justifyContent="space-between"
     >
-      {days.map(({ category, day, length }, index) => (
+      {days.map(({ category, day, felt, isDone }, index) => (
         <View
           alignItems="center"
           flexBasis={BAR * unit}
@@ -36,7 +39,29 @@ export const WeekBars = ({ days, unit: given }: Properties) => {
           gap={8 * unit}
           key={day}
         >
-          {length === undefined ? (
+          {isDone ? (
+            <View
+              alignItems="center"
+              backgroundColor={
+                felt === undefined ? undefined : gradientForeground
+              }
+              borderColor={gradientForeground}
+              borderRadius={18 * unit}
+              borderWidth={2 * unit}
+              height={(36 + ((felt ?? 1) - 1) * 23) * unit}
+              justifyContent="flex-end"
+              paddingBottom={6 * unit}
+              width="100%"
+            >
+              {category ? (
+                <Icon
+                  color={felt === undefined ? gradientForeground : INK}
+                  name={categories[category].icon}
+                  size={20 * unit}
+                />
+              ) : null}
+            </View>
+          ) : (
             <View
               backgroundColor={gradientForeground}
               borderRadius={4 * unit}
@@ -44,24 +69,6 @@ export const WeekBars = ({ days, unit: given }: Properties) => {
               opacity={0.6}
               width={8 * unit}
             />
-          ) : (
-            <View
-              alignItems="center"
-              backgroundColor={gradientForeground}
-              borderRadius={18 * unit}
-              height={(36 + (length - 1) * 23) * unit}
-              justifyContent="flex-end"
-              paddingBottom={8 * unit}
-              width="100%"
-            >
-              {category ? (
-                <Icon
-                  color={INK}
-                  name={categories[category].icon}
-                  size={20 * unit}
-                />
-              ) : null}
-            </View>
           )}
           {given === undefined ? (
             <Words

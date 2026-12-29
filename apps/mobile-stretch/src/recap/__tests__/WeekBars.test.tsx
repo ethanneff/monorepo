@@ -7,7 +7,8 @@ import { WeekBars } from '../WeekBars';
 const days = Array.from<unknown, WeekDay>({ length: 7 }, (_, index) => ({
   category: 'social',
   day: `2026-12-${21 + index}`,
-  length: 3,
+  felt: 3,
+  isDone: true,
 }));
 
 /** What seven bars and the gaps between them take at least. */
@@ -32,5 +33,16 @@ describe('the bars of a week', () => {
         ({ flexShrink }) => flexShrink === 1,
       ),
     ).toBe(true);
+  });
+
+  it('draws a day without an answer as an open circle, and no bar', async () => {
+    const [{ day }] = days;
+
+    await render(<WeekBars days={[{ day, isDone: true }]} />);
+
+    const [mark] = getStyles(({ borderWidth }) => borderWidth !== undefined);
+
+    expect(mark.backgroundColor).toBeUndefined();
+    expect(mark.height).toBe(36);
   });
 });

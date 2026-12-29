@@ -1,7 +1,7 @@
 import { count as formatCount } from '@/today/count';
 import { BarRow } from './BarRow';
 import { type Period } from './getInsights';
-import { formatLength } from './words';
+import { formatLength, getShare } from './words';
 
 type Properties = {
   /** Such as "Last week" or "December". */
@@ -21,7 +21,7 @@ export const PeriodRow = ({ name, period }: Properties) => {
     <BarRow
       detail={formatCount(count, 'time')}
       label={name}
-      length={average}
+      share={getShare(average)}
       value={formatLength(average)}
     />
   );

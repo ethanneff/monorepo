@@ -11,7 +11,7 @@ import { AccessibilityInfo } from 'react-native';
 import { challenges, getChallenge } from '@/challenges/library';
 import * as offers from '@/challenges/pickExtras';
 import { isLight } from '@/challenges/pickPool';
-import { type Ability } from '@/challenges/types';
+import { type Ability, type Challenge } from '@/challenges/types';
 import { getLocal, now } from '@/clock';
 import { addDays, getDay } from '@/rules/days';
 import { makeEntry } from '@/rules/testing';
@@ -33,6 +33,9 @@ const START = 'Take this one';
 const EVERYTHING: Ability[] = ['hearing', 'moving', 'seeing', 'standing'];
 const withEasier = challenges.filter(({ easier }) => easier !== undefined);
 const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+
+const needsTrip = ({ asks, trip }: Challenge): boolean =>
+  Boolean(trip) && asks !== undefined;
 
 const openExtras = () => openScreens([{ name: 'Tabs' }, { name: 'Extras' }]);
 
@@ -189,9 +192,7 @@ describe('extra challenges', () => {
   });
 
   it('says when a challenge needs a trip, which its easier version never does', () => {
-    const trips = withEasier.filter(
-      ({ asks, trip }) => trip && asks !== undefined,
-    );
+    const trips = withEasier.filter((challenge) => needsTrip(challenge));
     const list = (hard?: Ability[]) =>
       trips.map((trip) => describeExtra(trip, hard)).join('\n');
 

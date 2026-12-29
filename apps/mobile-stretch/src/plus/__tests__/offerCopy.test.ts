@@ -23,7 +23,7 @@ const makeState = ({
 }: {
   entries?: Entry[];
   interests?: Category[];
-  journey?: StretchState['journey'];
+  journey?: { id: string; startedOn: string };
 } = {}): Pick<
   StretchState,
   'choices' | 'entries' | 'journey' | 'paces' | 'recapWeek' | 'seed'

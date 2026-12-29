@@ -2,6 +2,8 @@ import { getChallenge } from '@/challenges/library';
 import { getLongestCategory } from '@/challenges/pickLongest';
 import { addDays, getWeekStart } from '@/rules/days';
 import { type Category, type Entry } from '@/types';
+import { type Comparison, getComparisons } from './getComparisons';
+import { getAverage, isClear } from './isClear';
 
 export type CategoryInsight = {
   average: number;
@@ -14,12 +16,21 @@ export type Insights = {
   answers: number;
   /** Longest first. */
   categories: CategoryInsight[];
-  /** Whether at least two kinds have enough answers to compare. */
-  isComparable: boolean;
+  /** Those with enough answers to compare, longest first. */
+  comparable: CategoryInsight[];
+  /** What else the days have in common, the surest difference first. */
+  comparisons: Comparison[];
+  /**
+  Whether the kind that felt longest is clearly ahead of the one that felt
+  shortest. It is stricter, as they are picked from up to five.
+  */
+  isApart: boolean;
   /** Missing when no kind is clearly ahead. */
   longest: CategoryInsight | undefined;
   /** Newest first. */
   months: Period[];
+  /** The last four weeks beside the four before, or missing with too few answers. */
+  trend: Trend | undefined;
   /** Newest first. */
   weeks: Period[];
 };
@@ -31,12 +42,15 @@ export type Period = {
   start: string;
 };
 
+export type Trend = { before: number; isClear: boolean; now: number };
+
 const ENOUGH = 3;
+const ENOUGH_FOR_TREND = 6;
+const TREND_DAYS = 28;
+/** For the two furthest apart of several, which chance alone sets apart sooner. */
+const VERY_SURE = 3;
 const MOST_WEEKS = 8;
 const MOST_MONTHS = 12;
-
-const getAverage = (values: number[]): number =>
-  values.reduce((sum, value) => sum + value, 0) / values.length;
 
 const getMonthStart = (day: string): string => `${day.slice(0, 7)}-01`;
 
@@ -81,6 +95,25 @@ const getPeriods = ({
   return periods;
 };
 
+const getTrend = (answered: Entry[], today: string): Trend | undefined => {
+  const middle = addDays(today, 1 - TREND_DAYS);
+  const first = addDays(middle, -TREND_DAYS);
+  const collect = (from: string, to: string): number[] =>
+    answered.flatMap(({ day, longer }) =>
+      day >= from && day < to ? (longer ?? []) : [],
+    );
+  const now = collect(middle, addDays(today, 1));
+  const before = collect(first, middle);
+
+  return Math.min(now.length, before.length) < ENOUGH_FOR_TREND
+    ? undefined
+    : {
+        before: getAverage(before),
+        isClear: isClear(now, before),
+        now: getAverage(now),
+      };
+};
+
 const getComparable = (categories: CategoryInsight[]): CategoryInsight[] =>
   categories.filter(({ count }) => count >= ENOUGH);
 
@@ -116,10 +149,17 @@ export const getInsights = ({
   // Today names it by the same rule, so the two never disagree.
   const longest = getLongestCategory(answered);
 
+  const comparable = getComparable(categories);
+  const [top = [], bottom = []] = [comparable.at(0), comparable.at(-1)].map(
+    (insight) => insight && values.get(insight.category),
+  );
+
   return {
     answers: answered.length,
     categories,
-    isComparable: getComparable(categories).length > 1,
+    comparable,
+    comparisons: getComparisons(answered),
+    isApart: comparable.length > 1 && isClear(top, bottom, VERY_SURE),
     longest: categories.find(({ category }) => category === longest),
     months: getPeriods({
       answered,
@@ -127,6 +167,7 @@ export const getInsights = ({
       most: MOST_MONTHS,
       today,
     }),
+    trend: getTrend(answered, today),
     weeks: getPeriods({
       answered,
       getStart: getWeekStart,
