@@ -2,7 +2,7 @@ import { useTheme, View } from '@shared/components';
 import { Words } from '@/ui/Words';
 import { getShare, type ShortName } from './words';
 
-export type Column = ShortName & {
+type Column = ShortName & {
   /** From 1 to 5, or missing when nothing was answered. */
   average: number | undefined;
   key: string;

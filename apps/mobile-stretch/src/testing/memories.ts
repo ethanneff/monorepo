@@ -75,6 +75,15 @@ const anyNotes = [
 const ratings: (Rating | undefined)[] = [4, 3, 5, 4, undefined, 3, 4, 2, 5];
 const PHOTO_EVERY = 6;
 
+/** Every fifth memory is social, and those felt longer: something for the insights to find. */
+const getRating = (index: number): Rating | undefined => {
+  const rating = ratings[index % ratings.length];
+
+  return rating !== undefined && rating < 5 && index % older.length === 3
+    ? ((rating + 1) as Rating)
+    : rating;
+};
+
 const categories: Category[] = [
   'reflective',
   'creative',
@@ -144,7 +153,7 @@ export const makeMemories = (daysAgo: number[]): Entry[] =>
       day: getDay(time),
       finishedAt: time,
       id: `made-up-${index}`,
-      longer: ratings[index % ratings.length],
+      longer: getRating(index),
       note,
       photo: index % PHOTO_EVERY === 1 ? keepPicture(index) : undefined,
       source: index === daysAgo.length - 1 ? 'first' : 'daily',

@@ -2,7 +2,9 @@ import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { useCallback, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
+import { now } from '@/clock';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
+import { getDay } from '@/rules/days';
 import { isFinished } from '@/rules/entries';
 import { findEntry } from '@/store/entries';
 import { findDraftNote } from '@/store/findDraftNote';
@@ -43,11 +45,16 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
     setWasEditing(true);
   }, []);
 
+  const isToday =
+    entry?.day === getDay(now()) &&
+    (entry.source === 'daily' || entry.source === 'journey');
+
   const handleDelete = useCallback(async () => {
     const isSure = await confirm({
       action: 'Delete',
-      detail:
-        'Its note and photo are deleted for good, and the day no longer counts.',
+      detail: isToday
+        ? 'Its note and photo are deleted for good. Today’s challenge opens again, and the day counts once you finish it.'
+        : 'Its note and photo are deleted for good, and the day no longer counts.',
       isDestructive: true,
       keep: 'Keep memory',
       title: 'Delete this memory?',
@@ -65,7 +72,7 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
 
     AccessibilityInfo.announceForAccessibility('Memory deleted');
     navigation.goBack();
-  }, [entryId, navigation]);
+  }, [entryId, isToday, navigation]);
 
   const handleBack = useCallback(() => {
     navigation.goBack();

@@ -2,7 +2,7 @@
 const LEAST_VARIANCE = 0.5;
 const CLEAR_LEAD = 0.3;
 /** Chance alone gives this about once in a hundred comparisons. */
-export const SURE = 2.5;
+const SURE = 2.5;
 
 export const getAverage = (values: number[]): number =>
   values.reduce((sum, value) => sum + value, 0) / values.length;

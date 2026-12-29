@@ -42,7 +42,7 @@ export type Period = {
   start: string;
 };
 
-export type Trend = { before: number; isClear: boolean; now: number };
+type Trend = { before: number; isClear: boolean; now: number };
 
 const ENOUGH = 3;
 const ENOUGH_FOR_TREND = 6;

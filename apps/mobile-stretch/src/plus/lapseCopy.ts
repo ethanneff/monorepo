@@ -34,7 +34,7 @@ export const getKept = (memories: number): Fact[] => [
   },
   {
     icon: icons.today,
-    text: 'Your streak, your points, and a new challenge every day go on as before.',
+    text: 'Your days in a row, your points, and a new challenge every day go on as before.',
   },
 ];
 

@@ -254,6 +254,19 @@ describe('memory', () => {
     expect(fakeNavigation.goBack).toHaveBeenCalledTimes(1);
   });
 
+  it('says before deleting whether the day can be done again', async () => {
+    await open({ source: 'daily' });
+    await press('Delete this memory');
+
+    expect(screen.getByText(/the day no longer counts/u)).toBeTruthy();
+
+    await answer('Keep memory');
+    await open({ day: '2026-12-28', source: 'daily' });
+    await press('Delete this memory');
+
+    expect(screen.getByText(/today’s challenge opens again/iu)).toBeTruthy();
+  });
+
   it('says so when the memory is gone', async () => {
     await open({ deletedAt: 1 });
 

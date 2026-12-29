@@ -12,7 +12,7 @@ export type Comparison = {
   sides: [Side, Side];
 };
 
-export type Side = {
+type Side = {
   average: number;
   count: number;
   /** Whether it is the part its comparison is named after, such as the weekend. */
