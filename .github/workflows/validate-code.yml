@@ -28,6 +28,26 @@ jobs:
       - name: Run Turbo
         run: pnpm turbo lint test --parallel
 
+  # On its own, so nothing waits for it. Turbo skips it when neither the app nor
+  # a package it uses changed. It needs no secrets.
+  validateBundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Pre install dependencies
+        uses: ./.github/actions/pre-install
+        with:
+          PLATFORM: 'js'
+
+      - name: Cache for Turbo
+        uses: rharkor/caching-for-turbo@v2.2.1
+
+      - name: Check that release bundles hold no test code
+        run: pnpm turbo check:bundle
+
   validateFormat:
     runs-on: ubuntu-latest
     timeout-minutes: 10
