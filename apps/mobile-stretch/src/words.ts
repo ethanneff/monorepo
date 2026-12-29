@@ -1,13 +1,10 @@
 import { type Challenge } from '@/challenges/types';
 import { count } from '@/today/count';
 
-/** The one name of each thing. `count(2, words.restDay)` makes "2 rest days". */
+/** The one name of each thing. */
 export const words = {
-  challenge: 'challenge',
   manage: 'Manage subscription',
-  memory: 'memory',
   plus: 'Stretch+',
-  restDay: 'rest day',
   restore: 'Restore purchases',
 } as const;
 

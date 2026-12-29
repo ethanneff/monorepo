@@ -4,7 +4,7 @@ export type ReminderText = { body: string; title: string };
 /** For any day. Each is true whatever the challenge turns out to be. */
 export const everyday: ReminderText[] = [
   {
-    body: 'It takes fifteen minutes at most, and often much less.',
+    body: 'The doing takes fifteen minutes at most, and often much less.',
     title: 'Something new for today',
   },
   {
