@@ -109,11 +109,20 @@ describe('the age check', () => {
     await open('unverified', 'adult');
     await fireEvent.press(screen.getByText('Open Google Play'));
 
-    expect(link).toHaveBeenCalledWith('https://play.google.com/store/apps');
+    expect(link).toHaveBeenCalledWith(expect.stringMatching(/^market:/u));
 
     await comeBack();
 
     expect(screen.getByText('The app')).toBeTruthy();
+  });
+
+  it('says so when Google Play does not open', async () => {
+    jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('No app'));
+    jest.replaceProperty(Platform, 'OS', 'android');
+    await open('unverified');
+    await fireEvent.press(screen.getByText('Open Google Play'));
+
+    expect(screen.getByText(/Open it yourself, then come back/u)).toBeTruthy();
   });
 
   it('asks an adult again after a year, not at every start', async () => {
