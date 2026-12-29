@@ -1,0 +1,6 @@
+{
+  "extends": "@tooling/tsconfig/package",
+  "compilerOptions": { "allowImportingTsExtensions": true },
+  "exclude": ["supabase/functions/*/index.ts"],
+  "include": ["src", "supabase/functions"]
+}

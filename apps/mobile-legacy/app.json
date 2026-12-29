@@ -8,12 +8,17 @@
         "backgroundColor": "#ffffff",
         "foregroundImage": "src/assets/images/adaptive-icon.png"
       },
-      "package": "com.ethanneff.mobile.legacy"
+      "package": "com.ethanneff.mobile.legacy",
+      "googleServicesFile": "./google-services.json"
     },
     "icon": "src/assets/images/icon.png",
     "ios": {
       "bundleIdentifier": "com.ethanneff.mobile.legacy",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "entitlements": {
+        "aps-environment": "production"
+      }
     },
     "name": "mobile-legacy",
     "orientation": "portrait",
@@ -27,7 +32,35 @@
         }
       ],
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-localization",
+      "@react-native-firebase/app",
+      [
+        "@react-native-firebase/analytics",
+        {
+          "ios": {
+            "withoutAdIdSupport": true
+          }
+        }
+      ],
+      "@react-native-firebase/crashlytics",
+      "@react-native-firebase/messaging",
+      "@sentry/react-native",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "dynamic"
+          }
+        }
+      ],
+      "expo-notifications",
+      [
+        "@hot-updater/expo",
+        {
+          "channel": "legacy-production"
+        }
+      ]
     ],
     "scheme": "mobile-legacy",
     "slug": "mobile-legacy",

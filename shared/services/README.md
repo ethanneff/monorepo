@@ -1,0 +1,96 @@
+# Shared services
+
+Errors, analytics, login, purchases, updates, push, email and reminders for the mobile apps. App code uses `services.*` and never names a vendor. Each app picks its vendors and keys in `src/services.ts`.
+
+| Job         | Vendor adapters                             |
+| ----------- | ------------------------------------------- |
+| `errors`    | `crashlytics`, `sentry`                     |
+| `analytics` | `firebase-analytics`, `posthog`             |
+| `auth`      | `supabase`                                  |
+| `email`     | `supabase` (a server function calls Resend) |
+| `purchases` | `revenuecat`                                |
+| `updates`   | `hot-updater`                               |
+| `push`      | `messaging` (Firebase Cloud Messaging)      |
+| `reminders` | `expo-notifications`                        |
+
+## Call a service
+
+```ts
+import { services } from '@/services';
+
+services.analytics.track('challenge_done', { category: 'social' });
+services.errors.capture(error, { screen: 'Home' });
+const hasPremium = await services.purchases.hasAccess('premium');
+```
+
+- Add new event, entitlement and email names to the app's `src/services.types.ts`.
+- Analytics and errors never throw. Handle rejections from `auth`, `purchases`, `push`, `email`, `reminders` and `updates`.
+- Database queries are not here. Put them in the app's `src/data`, using the client from `src/data/client.ts`.
+- The apps share one Supabase project, so a person has one login for all of them. Access is per app: see [Access to each app](#access-to-each-app).
+- `auth.verifyCode()` rejects with `AccessDeniedError` when someone is blocked from this app.
+- `auth.deleteAccount()` deletes this app's data. The login goes too once no app uses it, so the app's screen should say that other apps are not affected.
+- Start an app's own table names with the app's name, such as `stretch_challenges`.
+- Never put private content, such as a journal entry, in event properties or error context.
+
+## Add services to an app
+
+Use `apps/mobile-stretch` as the example.
+
+1. **Install.** Add `@shared/services` and only the SDKs the app uses to its `dependencies`. Expo builds in every native SDK the app depends on, so never move SDKs out of `devDependencies` in this package.
+2. **Copy the setup files:**
+   - `app.config.ts`, `metro.config.js`, `tsconfig.json`, `.env.example`
+   - `src/config.ts`, `src/services.ts`, `src/services.types.ts`, `src/services.web.ts`, `src/data/client.ts`
+   - `src/navigation/screens/Services.tsx`
+   - `src/__tests__/appConfig.test.ts`
+3. **Name the app.** Set `APP` in `src/services.ts` and add it to `supabase/functions/_shared/apps.ts` in this package, and to the `apps` table with a new migration. In `app.json`, set the Hot Updater channel to `<app>-production`. The channel is what keeps one app's updates away from another.
+4. **Update `app.json`** with the service plugins, the two `googleServicesFile` paths and the push entitlement. Call `services.start()` in `index.tsx`. Show the Services screen only outside production. If the app hides its headers, copy the screen from Legacy, which clears the status bar.
+5. **Create the vendor projects.** Each app gets its own Firebase, Sentry and RevenueCat projects. Every app uses the same Supabase, PostHog, Hot Updater and Resend. Name a project `eneff-<app>` when one app owns it, and `eneff-apps` when they share it. Save `google-services.json` and `GoogleService-Info.plist` in the app folder. Native builds fail without them. Git ignores both, so download them again from Firebase on a new computer.
+6. **Fill in `.env.local`** from `.env.example`. Copy the PostHog, Supabase and Hot Updater values from another app. These values ship inside the app, so use public keys only.
+7. **Set up Hot Updater.** The server is already running, so don't run `init` again. Remove `expo-updates`, then copy `hot-updater.config.ts` and `.env.hotupdater` from Stretch. That second file holds a secret key with full database access, so never commit it. Run `pnpm exec hot-updater fingerprint create` whenever native code changes, and publish with `--channel <app>-production`.
+8. **Set up purchases.** Until the app is in a store, use RevenueCat's Test Store key for both platforms. It works only in debug builds and crashes release builds on purpose, so leave both keys empty to test a release build. Add the In-App Purchase capability in Xcode. On Android, RevenueCat recommends the `singleTop` launch mode, because the default can cancel a purchase while someone verifies a payment in another app.
+9. **Check it on a phone** or a simulator with a release build and the app's "Check services" button. Push needs a real iPhone, because Firebase skips it on the simulator. The button is hidden when `EXPO_PUBLIC_ENVIRONMENT` is `production`.
+
+## The shared backend
+
+This is already set up. All three apps use the same project, which fits Supabase's free plan. Free projects pause after a week without use.
+
+Run these from the repo root:
+
+- **Migrations:** `supabase link --workdir shared/services --project-ref <project>`, then `supabase db push --linked --workdir shared/services`. Hot Updater adds its own migrations to the same project. If the push says remote migrations are missing here, run `supabase migration fetch --workdir shared/services` first.
+- **Functions:** `supabase functions deploy --workdir shared/services --project-ref <project>`. Set the `RESEND_API_KEY` and `EMAIL_DOMAIN` secrets. Each app sends from `<app>@<EMAIL_DOMAIN>`.
+- **Sign-in email:** set Resend as the SMTP provider, and show `{{ .Token }}`. Every app sends this same email, so don't name one app in it.
+- **JWT signing keys:** use asymmetric keys, or the functions reject every user.
+
+In PostHog, filter by the `App namespace` property to see one app.
+
+### Access to each app
+
+The `app_access` table lists which apps each person can use. Signing in to an app adds its row. The database, not the app, enforces this.
+
+- **Block someone from one app:** set `revoked_at` on their row in the Supabase dashboard. Their other apps keep working. Clear it to let them back in.
+- **Protect every app table** like this, so it checks access and is emptied when someone deletes their account in that app:
+
+```sql
+create table public.stretch_challenges (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid(),
+  app text not null generated always as ('stretch') stored,
+  foreign key (user_id, app) references public.app_access (user_id, app) on delete cascade
+);
+alter table public.stretch_challenges enable row level security;
+grant select, insert, update, delete on public.stretch_challenges to authenticated;
+create policy "own rows" on public.stretch_challenges to authenticated
+  using (user_id = (select auth.uid()) and (select public.has_app_access('stretch')));
+```
+
+- **When sending pushes,** skip people whose `revoked_at` is set.
+- **Anyone who can sign in can join any app** they aren't blocked from. For an invite-only app, stop `join_app` from adding rows for it and add them yourself. For paid features, check `purchases.hasAccess()`.
+
+## Replace a vendor
+
+1. Add an adapter in `src/providers` that matches the job's type in `src/types.ts`, with tests, and list it under `exports` in `package.json`.
+2. Swap it in each app's `src/services.ts`.
+3. Swap the SDK in each app's `package.json`, and its plugin in `app.json`.
+4. Add the new SDK to the restricted imports in `tooling/eslint/src/eslint.base.mjs`.
+
+A swap that changes native code needs a store release. An over-the-air update can't deliver it.

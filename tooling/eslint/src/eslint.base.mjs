@@ -72,6 +72,8 @@ const rules = {
     'jest/prefer-expect-assertions': 'off', // annoying
     'jest/require-hook': 'off',
     'jest/no-hooks': 'off',
+    'testing-library/no-await-sync-events': 'off', // events are async in react native testing library 14
+    'jest/no-untyped-mock-factory': 'off', // its fix requires mocking every export
     'unicorn/no-array-sort': 'off', // not supported in react native
     'unicorn/name-replacements': [
       'error',
@@ -95,8 +97,25 @@ const rules = {
             message: 'Use the shared Icon component instead.',
           },
           {
-            group: ['@react-native-firebase/*'],
-            message: 'Please use @mobile/packages/Firebase instead.',
+            group: [
+              '@hot-updater/*',
+              '@react-native-firebase/*',
+              '@sentry/*',
+              '@supabase/*',
+              'expo-notifications',
+              'posthog-*',
+              'react-native-purchases*',
+              'resend',
+            ],
+            message: "Use the app's services instead.",
+          },
+          {
+            group: [
+              '@shared/services/*',
+              '!@shared/services/check',
+              '!@shared/services/testing',
+            ],
+            message: 'Set up vendors in src/services.ts only.',
           },
           {
             group: [
@@ -188,6 +207,17 @@ const rules = {
   },
 };
 
+// The only files that may import a vendor SDK or its adapter.
+const vendorFiles = {
+  files: ['**/src/data/client.ts', '**/src/providers/**', '**/src/services.ts'],
+  rules: { 'no-restricted-imports': 'off' },
+};
+
+const testFiles = {
+  files: ['**/__tests__/**'],
+  rules: { '@typescript-eslint/unbound-method': 'off' }, // mocked methods are safe
+};
+
 export default defineConfig(
   // eslint
   eslint.configs.all,
@@ -229,4 +259,6 @@ export default defineConfig(
   prettier, // https://github.com/prettier/eslint-plugin-prettier
   configs,
   rules,
+  vendorFiles,
+  testFiles,
 );

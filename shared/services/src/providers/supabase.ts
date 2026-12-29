@@ -1,0 +1,194 @@
+import {
+  createClient,
+  isAuthRetryableFetchError,
+  type SupabaseClient,
+  type User as SupabaseUser,
+} from '@supabase/supabase-js';
+import { AppState } from 'react-native';
+import { createMMKV } from 'react-native-mmkv';
+import { AccessDeniedError } from '../errors';
+import { type AuthProvider, type EmailProvider, type User } from '../types';
+
+type Options = { key: string; url: string };
+
+const SESSION_KEY = 'session';
+
+const createStorage = () => {
+  const storage = createMMKV({ id: 'supabase-auth' });
+  return {
+    getItem: (name: string) => storage.getString(name) ?? null,
+    removeItem: (name: string) => {
+      storage.remove(name);
+    },
+    setItem: (name: string, value: string) => {
+      storage.set(name, value);
+    },
+  };
+};
+
+/** Creates the client an app shares between `services.ts` and its queries. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Supabase's own default until an app passes its generated types
+export const createSupabase = <Database = any>({
+  key,
+  url,
+}: Options): SupabaseClient<Database> => {
+  const client = createClient<Database>(url, key, {
+    auth: {
+      autoRefreshToken: true,
+      detectSessionInUrl: false,
+      persistSession: true,
+      storage: createStorage(),
+      storageKey: SESSION_KEY,
+    },
+  });
+
+  AppState.addEventListener('change', (state) => {
+    void (state === 'active'
+      ? client.auth.startAutoRefresh()
+      : client.auth.stopAutoRefresh());
+  });
+
+  return client;
+};
+
+type InvokeOptions = Parameters<SupabaseClient['functions']['invoke']>[1];
+
+const invoke = async (
+  client: SupabaseClient,
+  name: string,
+  options?: InvokeOptions,
+) => {
+  const result = await client.functions.invoke(name, options);
+  const error = result.error as Error | null;
+  if (error) throw error;
+};
+
+const toUser = ({ email, id }: SupabaseUser): User => ({ email, id });
+
+/** Supabase reports no user when it starts offline, though the session remains. */
+const getStoredUser = () => {
+  const session = createStorage().getItem(SESSION_KEY);
+  if (session === null) return null;
+  const { user } = JSON.parse(session) as { user?: SupabaseUser };
+  return user ? toUser(user) : null;
+};
+
+const callDatabase = async (
+  client: SupabaseClient,
+  name: string,
+  input: Record<string, string>,
+) => {
+  const result = await client.rpc(name, input);
+  // Database errors are plain objects, which would be reported unreadably.
+  if (result.error) {
+    throw new Error(result.error.message, { cause: result.error });
+  }
+  return result.data as unknown;
+};
+
+/** One login works in every app, but each app grants its own access. */
+export const supabaseAuth = (
+  client: SupabaseClient,
+  app: string,
+): AuthProvider => {
+  const listeners = new Set<(user: null | User) => void>();
+  let isJoining = false;
+
+  const signOut = async () => {
+    const { error } = await client.auth.signOut({ scope: 'local' });
+    // Without a network the session on this phone is still removed.
+    if (error && !isAuthRetryableFetchError(error)) throw error;
+  };
+
+  const join = async () => {
+    try {
+      const isAllowed = await callDatabase(client, 'join_app', { app_id: app });
+      if (isAllowed !== true) throw new AccessDeniedError();
+    } catch (error) {
+      await signOut();
+      throw error;
+    }
+  };
+
+  /** Signs out a saved session whose access was revoked or deleted elsewhere. */
+  const checkAccess = async () => {
+    try {
+      const hasAccess = await callDatabase(client, 'has_app_access', {
+        app_id: app,
+      });
+      if (hasAccess === false && !isJoining) await signOut();
+    } catch {
+      // Offline. The database still refuses anyone without access.
+    }
+  };
+
+  return {
+    deleteAccount: async () => {
+      await invoke(client, 'delete-account', { body: { app } });
+      await signOut();
+    },
+    onChange: (listener) => {
+      listeners.add(listener);
+      const { data } = client.auth.onAuthStateChange((event, session) => {
+        // `verifyCode` reports the user once this app lets them in.
+        if (session && isJoining) return;
+        // Supabase can deadlock when a listener runs inside its own callback.
+        setTimeout(() => {
+          if (session) listener(toUser(session.user));
+          else listener(event === 'SIGNED_OUT' ? null : getStoredUser());
+          if (session && event === 'INITIAL_SESSION') void checkAccess();
+        }, 0);
+      });
+      return () => {
+        listeners.delete(listener);
+        data.subscription.unsubscribe();
+      };
+    },
+    sendCode: async (email) => {
+      const { error } = await client.auth.signInWithOtp({ email });
+      if (error) throw error;
+    },
+    signOut,
+    verifyCode: async (email, code) => {
+      isJoining = true;
+      try {
+        const { data, error } = await client.auth.verifyOtp({
+          email,
+          token: code,
+          type: 'email',
+        });
+        if (error) throw error;
+        if (!data.user) throw new Error('Supabase returned no user');
+        await join();
+        const user = toUser(data.user);
+        for (const listener of listeners) listener(user);
+        return user;
+      } finally {
+        isJoining = false;
+      }
+    },
+  };
+};
+
+/** Email goes through a server function, because its key must stay secret. */
+export const supabaseEmail = (
+  client: SupabaseClient,
+  app: string,
+): EmailProvider => ({
+  send: async (template) => {
+    await invoke(client, 'send-email', { body: { app, template } });
+  },
+});
+
+/** Links this phone to the signed-in user. See the push token migration. */
+export const supabasePushTokens = (client: SupabaseClient, app: string) => ({
+  removeToken: async (token: string) => {
+    await callDatabase(client, 'remove_push_token', { old_token: token });
+  },
+  saveToken: async (token: string) => {
+    await callDatabase(client, 'save_push_token', {
+      app_id: app,
+      new_token: token,
+    });
+  },
+});

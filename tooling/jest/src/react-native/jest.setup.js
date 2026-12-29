@@ -35,9 +35,11 @@ jest.mock('react-native-reanimated', () => {
   const View = require('react-native').View;
   return {
     __esModule: true,
-    default: View,
+    default: { View },
+    interpolate: jest.fn(),
     useAnimatedStyle: jest.fn(() => ({})),
     useSharedValue: jest.fn((v) => ({ value: v })),
+    withRepeat: jest.fn((v) => v),
     withSpring: jest.fn((v) => v),
     withTiming: jest.fn((v) => v),
     Easing: {},
@@ -84,8 +86,8 @@ jest.mock('react-native-gesture-handler', () => {
   };
 });
 
-// Set Jest timeout to prevent hanging
-jest.setTimeout(2000);
+// Stops a hung test. The first render can take seconds on a busy CI runner.
+jest.setTimeout(15_000);
 
 jest.mock('expo-store-review', () => ({
   isAvailableAsync: jest.fn(() => Promise.resolve(true)),
