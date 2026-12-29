@@ -36,25 +36,20 @@ describe('reminders', () => {
     actions().removeAll();
     standIn.set('free');
     jest.spyOn(reminders, 'getPermission').mockResolvedValue('granted');
-    jest.spyOn(reminders, 'cancel').mockImplementation((id) => {
-      phone.delete(id);
-
-      return Promise.resolve();
-    });
-    jest.spyOn(reminders, 'cancelAll').mockImplementation((prefix) => {
+    jest.spyOn(reminders, 'plan').mockImplementation((prefix, planned) => {
       for (const id of phone.keys()) {
         if (id.startsWith(prefix)) {
           phone.delete(id);
         }
       }
 
-      return Promise.resolve();
-    });
-    jest.spyOn(reminders, 'setOnce').mockImplementation(({ at: time, id }) => {
-      phone.set(id, time);
+      for (const { at: time, id } of planned) {
+        phone.set(id, time);
+      }
 
       return Promise.resolve('granted');
     });
+    jest.spyOn(reminders, 'setOnce').mockResolvedValue('granted');
   });
 
   afterEach(() => {
@@ -82,6 +77,7 @@ describe('reminders', () => {
     await refreshReminders();
 
     expect(reminders.setOnce).not.toHaveBeenCalled();
+    expect(phone.size).toBe(0);
   });
 
   it('asks once when the person turns reminders on, and stops at a no', async () => {
@@ -199,25 +195,43 @@ describe('reminders', () => {
     actions().setReminder({ hour: 9, minute: 30 });
     await refreshReminders();
 
-    expect(reminders.setOnce).toHaveBeenCalledWith(
-      expect.objectContaining({
-        clock: { day: '2026-12-28', hour: 9, minute: 30 },
-        id: 'day-2026-12-28',
-      }),
+    expect(reminders.plan).toHaveBeenCalledWith(
+      'day-',
+      expect.arrayContaining([
+        expect.objectContaining({
+          clock: { day: '2026-12-28', hour: 9, minute: 30 },
+          id: 'day-2026-12-28',
+        }),
+      ]),
     );
+  });
+
+  it('plans once for many changes at the same time', async () => {
+    await refreshReminders();
+    jest.mocked(reminders.plan).mockClear();
+
+    for (let hour = 8; hour < 20; hour += 1) {
+      actions().setReminder({ hour, minute: 0 });
+    }
+
+    await refreshReminders();
+
+    // One that runs already, and one for everything after it, each in two parts.
+    expect(jest.mocked(reminders.plan).mock.calls.length).toBeLessThan(5);
+    expect(new Date(Number(phone.get('day-2026-12-28'))).getHours()).toBe(19);
   });
 
   it('reports a failing phone and goes on', async () => {
     const error = new Error('No room');
     const capture = jest.spyOn(services.errors, 'capture');
 
-    jest.mocked(reminders.setOnce).mockRejectedValue(error);
+    jest.mocked(reminders.plan).mockRejectedValue(error);
     actions().setReminder({ hour: 9, minute: 0 });
 
     await expect(turnOnReminders()).resolves.toBe('failed');
     expect(capture).toHaveBeenCalledWith(error);
 
-    jest.mocked(reminders.setOnce).mockResolvedValue('granted');
+    jest.mocked(reminders.plan).mockResolvedValue('granted');
 
     await expect(turnOnReminders()).resolves.toBe('granted');
   });

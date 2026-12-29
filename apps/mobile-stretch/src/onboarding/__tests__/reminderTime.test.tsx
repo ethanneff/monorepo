@@ -22,6 +22,7 @@ describe('the reminder step', () => {
   beforeEach(async () => {
     jest.useFakeTimers();
     jest.spyOn(reminders, 'getPermission').mockResolvedValue('unasked');
+    jest.spyOn(reminders, 'plan');
     jest.spyOn(reminders, 'setOnce').mockResolvedValue('granted');
     setTextSize(1);
     useStretch.getState().actions.removeAll();
@@ -38,7 +39,8 @@ describe('the reminder step', () => {
 
     await press('Remind me at 9:00 AM');
 
-    expect(reminders.setOnce).toHaveBeenCalledTimes(15);
+    expect(reminders.setOnce).toHaveBeenCalledTimes(1);
+    expect(jest.mocked(reminders.plan).mock.calls.at(-2)?.[1]).toHaveLength(14);
     expect(getReminder()).toStrictEqual({ hour: 9, minute: 0 });
     expect(hasOffer()).toBe(true);
   });

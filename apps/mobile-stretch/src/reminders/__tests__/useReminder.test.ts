@@ -61,7 +61,7 @@ describe('useReminder', () => {
     const result = await open('granted');
 
     jest.spyOn(services.errors, 'capture').mockReturnValue();
-    jest.spyOn(reminders, 'setOnce').mockRejectedValue(new Error('No room'));
+    jest.spyOn(reminders, 'plan').mockRejectedValue(new Error('No room'));
     await act(() => result.current.toggle());
 
     expect(result.current.status).not.toBe('on');

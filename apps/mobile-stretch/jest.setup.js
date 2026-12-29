@@ -12,6 +12,7 @@ jest.mock('@/services', () => {
         cancelAll: answer(),
         getPermission: answer('granted'),
         onOpen: () => () => undefined,
+        plan: answer('granted'),
         setDaily: answer('granted'),
         setOnce: answer('granted'),
       },

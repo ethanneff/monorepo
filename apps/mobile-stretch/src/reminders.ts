@@ -15,7 +15,12 @@ import { type StretchState } from '@/store/types';
 
 type Result = 'denied' | 'failed' | 'granted';
 
-const work: { isWatching: boolean; last: Promise<unknown> } = {
+const work: {
+  isWatching: boolean;
+  last: Promise<unknown>;
+  /** One that waits for its turn, and will see all that changed until then. */
+  next?: Promise<Result>;
+} = {
   isWatching: false,
   last: Promise.resolve(),
 };
@@ -75,8 +80,15 @@ const apply = async (mayAsk: boolean): Promise<Result> => {
     return 'denied';
   }
 
-  await Promise.all([reminders.cancelAll(DAILY), reminders.cancel(TRIAL)]);
-  await Promise.all(plan.map((reminder) => reminders.setOnce(reminder)));
+  const answers = await Promise.all([
+    reminders.plan(DAILY, daily),
+    reminders.plan(TRIAL, trial ? [trial] : []),
+  ]);
+
+  if (answers.includes('denied')) {
+    return 'denied';
+  }
+
   remember(daily.at(0)?.clock, remindedOn);
 
   return 'granted';
@@ -84,9 +96,14 @@ const apply = async (mayAsk: boolean): Promise<Result> => {
 
 // One at a time, so an older plan never lands on top of a newer one.
 const run = async (mayAsk: boolean): Promise<Result> => {
+  if (!mayAsk && work.next) {
+    return work.next;
+  }
+
   const earlier = work.last;
   const turn = (async (): Promise<Result> => {
     await earlier;
+    work.next = undefined;
 
     try {
       const result = await apply(mayAsk);
@@ -103,6 +120,7 @@ const run = async (mayAsk: boolean): Promise<Result> => {
   })();
 
   work.last = turn;
+  work.next = turn;
 
   return turn;
 };

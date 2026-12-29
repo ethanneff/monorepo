@@ -59,7 +59,7 @@ describe('usePermission', () => {
     jest.spyOn(reminders, 'getPermission').mockResolvedValue('granted');
     const { result } = await renderHook(usePermission);
     jest
-      .spyOn(reminders, 'cancelAll')
+      .spyOn(reminders, 'plan')
       .mockRejectedValueOnce(new Error('The phone failed'));
 
     const answer = await act(() => result.current.turnOn());

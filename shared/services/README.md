@@ -11,7 +11,7 @@ Errors, analytics, login, purchases, updates, push, email and reminders for the 
 | `purchases` | `revenuecat`                                | `getPackages`, `purchase`, `restore`, `hasAccess`, `getSubscription`, `manage`, `onChange` |
 | `updates`   | `hot-updater`                               | `check`, `apply`                                                                           |
 | `push`      | `messaging` (Firebase Cloud Messaging)      | `register`, `unregister`                                                                   |
-| `reminders` | `expo-notifications`                        | `setDaily`, `setOnce`, `cancel`, `cancelAll`, `getPermission`, `onOpen`                    |
+| `reminders` | `expo-notifications`                        | `setDaily`, `setOnce`, `plan`, `cancel`, `cancelAll`, `getPermission`, `onOpen`            |
 
 ## Call a service
 

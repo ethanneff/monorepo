@@ -80,27 +80,8 @@ export const makeMMKV =
 export const makeReminders = (
   phone: Phone,
   listen: (listener: (id: string) => void) => void,
-): RemindersProvider => ({
-  cancel: (id) => {
-    phone.reminders.delete(id);
-
-    return Promise.resolve();
-  },
-  cancelAll: (prefix) => {
-    for (const id of phone.reminders.keys()) {
-      if (id.startsWith(prefix)) phone.reminders.delete(id);
-    }
-
-    return Promise.resolve();
-  },
-  getPermission: () => Promise.resolve(phone.permission),
-  onOpen: (listener) => {
-    listen(listener);
-
-    return noop;
-  },
-  setDaily: () => Promise.reject(new Error('Stretch plans each day apart')),
-  setOnce: (reminder) => {
+): RemindersProvider => {
+  const setOnce: RemindersProvider['setOnce'] = (reminder) => {
     if (reminder.at <= Date.now()) {
       return Promise.reject(new Error(`${reminder.id} is in the past`));
     }
@@ -109,8 +90,40 @@ export const makeReminders = (
     phone.reminders.set(reminder.id, reminder);
 
     return Promise.resolve('granted');
-  },
-});
+  };
+
+  return {
+    cancel: (id) => {
+      phone.reminders.delete(id);
+
+      return Promise.resolve();
+    },
+    cancelAll: (prefix) => {
+      for (const id of phone.reminders.keys()) {
+        if (id.startsWith(prefix)) phone.reminders.delete(id);
+      }
+
+      return Promise.resolve();
+    },
+    getPermission: () => Promise.resolve(phone.permission),
+    onOpen: (listener) => {
+      listen(listener);
+
+      return noop;
+    },
+    plan: async (prefix, reminders) => {
+      for (const id of phone.reminders.keys()) {
+        if (id.startsWith(prefix)) phone.reminders.delete(id);
+      }
+
+      await Promise.all(reminders.map((reminder) => setOnce(reminder)));
+
+      return 'granted';
+    },
+    setDaily: () => Promise.reject(new Error('Stretch plans each day apart')),
+    setOnce,
+  };
+};
 
 const getStore = (): Saved =>
   JSON.parse(

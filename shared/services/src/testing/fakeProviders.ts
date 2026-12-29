@@ -136,6 +136,7 @@ export const fakeProviders = () => {
       cancelAll: (prefix) => call('reminders.cancelAll', prefix),
       getPermission: () => answer('granted', 'reminders.getPermission'),
       onOpen: () => noop,
+      plan: (prefix) => answer('granted', 'reminders.plan', prefix),
       setDaily: ({ id }) => answer('granted', 'reminders.setDaily', id),
       setOnce: ({ id }) => answer('granted', 'reminders.setOnce', id),
     },

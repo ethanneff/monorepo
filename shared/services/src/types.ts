@@ -112,6 +112,15 @@ export type RemindersProvider = {
   tap that started the app. Returns a function that stops.
   */
   onOpen: (listener: (id: string) => void) => () => void;
+  /**
+  Makes the planned reminders whose ID starts with the prefix exactly these. What
+  is planned already stays untouched, and nothing is cancelled before the new ones
+  are in place, so closing the app halfway leaves no gap.
+  */
+  plan: (
+    prefix: string,
+    reminders: OneTimeReminder[],
+  ) => Promise<'denied' | 'granted'>;
   setDaily: (reminder: Reminder) => Promise<'denied' | 'granted'>;
   setOnce: (reminder: OneTimeReminder) => Promise<'denied' | 'granted'>;
 };

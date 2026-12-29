@@ -67,6 +67,7 @@ const noReminders: RemindersProvider = {
   cancelAll: missing('reminders'),
   getPermission: () => Promise.resolve('denied'),
   onOpen: () => noop,
+  plan: missing('reminders'),
   setDaily: missing('reminders'),
   setOnce: missing('reminders'),
 };
