@@ -1,6 +1,12 @@
 import { type ColorName } from '@shared/utils';
-// eslint-disable-next-line no-restricted-imports
-import { Text as RNText, type TextProps, type TextStyle } from 'react-native';
+import { type Ref } from 'react';
+import {
+  type HostInstance,
+  // eslint-disable-next-line no-restricted-imports
+  Text as RNText,
+  type TextProps,
+  type TextStyle,
+} from 'react-native';
 import { useTypography } from '../Text/useTypography';
 import { useTheme } from '../Theme/useTheme';
 import { type Variant } from './utilities';
@@ -10,6 +16,8 @@ type Properties = {
   readonly color?: ColorName;
   readonly ellipsizeMode?: TextProps['ellipsizeMode'];
   readonly numberOfLines?: TextProps['numberOfLines'];
+  readonly onLayout?: TextProps['onLayout'];
+  readonly ref?: Ref<HostInstance>;
   readonly selectable?: boolean;
   readonly style?: TextStyle;
   readonly textAlign?: TextStyle['textAlign'];
@@ -26,6 +34,8 @@ export const Text = ({
   color = 'foreground',
   ellipsizeMode,
   numberOfLines,
+  onLayout,
+  ref,
   selectable = false,
   style,
   textAlign = 'left',
@@ -44,6 +54,8 @@ export const Text = ({
       accessible={accessible}
       ellipsizeMode={ellipsizeMode}
       numberOfLines={numberOfLines}
+      onLayout={onLayout}
+      ref={ref}
       selectable={selectable}
       style={{
         ...typography,

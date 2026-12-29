@@ -1,5 +1,6 @@
-import { type ReactNode } from 'react';
+import { type ReactNode, type Ref } from 'react';
 import {
+  type HostInstance,
   // eslint-disable-next-line no-restricted-imports
   View as RNView,
   StyleSheet,
@@ -14,6 +15,7 @@ export type ViewProperties = ViewProps &
     readonly absoluteFillObject?: boolean;
     readonly children?: ReactNode;
     readonly hasDropShadow?: boolean;
+    readonly ref?: Ref<HostInstance>;
     readonly safeArea?: boolean;
     readonly safeAreaEdges?: SafeAreaEdges[];
   };
@@ -24,6 +26,7 @@ export const View = ({
   absoluteFillObject,
   children,
   hasDropShadow,
+  ref,
   safeArea,
   safeAreaEdges,
   style,
@@ -50,6 +53,7 @@ export const View = ({
 
   return (
     <RNView
+      ref={ref}
       style={[styles.view, style]}
       // eslint-disable-next-line react/jsx-props-no-spreading
       {...rest}
