@@ -54,14 +54,18 @@ describe('whole words', () => {
   });
 
   it('makes the text smaller until its longest word fits', async () => {
-    await expect(fit(200, 250)).resolves.toBeCloseTo(0.8);
+    await expect(fit(200, 250)).resolves.toBeCloseTo(0.796);
   });
 
   it.each([
     ['fits', 200],
-    ['looks a little wider from rounding', 200.6],
+    ['looks a little wider from adding up', 200.05],
   ])('leaves the size alone when the word %s', async (_how, word) => {
     await expect(fit(200, word)).resolves.toBe(1);
+  });
+
+  it('counts half a point, as Android then cuts the line', async () => {
+    await expect(fit(312, 312.5)).resolves.toBeLessThan(1);
   });
 
   it('stays large enough to read', async () => {

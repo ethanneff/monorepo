@@ -2,8 +2,10 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { type HostInstance } from 'react-native';
 import { useTextSize } from './useTextSize';
 
-/** Rounding makes a word that fits exactly look a little wider than its line. */
-const SLACK = 1;
+/** Less than any phone draws. */
+const SLACK = 0.1;
+/** Half a point too much, and Android cuts the line instead of breaking it. */
+const SPARE = 1;
 /** Below this a word would be too small to read, and breaking it is better. */
 const LEAST = 0.4;
 
@@ -39,7 +41,10 @@ export const useWholeWords = (title: string, fontSize: number) => {
     const word = getWidth(wordsRef.current);
 
     if (line > 0 && word > line + SLACK && share > LEAST) {
-      setFitted({ key, share: Math.max(LEAST, (share * line) / word) });
+      setFitted({
+        key,
+        share: Math.max(LEAST, (share * (line - SPARE)) / word),
+      });
     }
   }, [key, share]);
 
