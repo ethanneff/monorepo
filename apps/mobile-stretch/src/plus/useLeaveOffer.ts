@@ -70,8 +70,8 @@ export const useLeaveOffer = (trigger: Routes['Offer']['trigger']) => {
   }, [isOnboarding, leaveFor, navigation]);
 
   const openFeature = useCallback(
-    (feature: Feature) => {
-      leaveFor(destinations[feature]);
+    (feature?: Feature) => {
+      leaveFor(feature ? destinations[feature] : tabs);
     },
     [leaveFor],
   );

@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useAccess } from '@/access';
 import { now } from '@/clock';
 import { type Feature, type Routes } from '@/navigation/routes';
@@ -7,13 +7,16 @@ import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
 import { formatDay } from '@/ui/formatDay';
 import { Page } from '@/ui/Page';
+import { Words } from '@/ui/Words';
 import { BenefitList } from './BenefitList';
+import { getJourneyView } from './getJourneyView';
+import { getWaitingDay } from './getWaitingDay';
 import { Hero } from './Hero';
 import { getOfferCopy } from './offerCopy';
 import { TrialReminder } from './TrialReminder';
 
 type Properties = Routes['Offer'] & {
-  readonly onOpen: (feature: Feature) => void;
+  readonly onOpen: (feature?: Feature) => void;
 };
 
 const actions: Record<Feature, string> = {
@@ -34,7 +37,23 @@ const firsts: Record<Routes['Offer']['trigger'], Feature> = {
 /** What is open now, right after someone got Stretch+. */
 export const PlusWelcome = ({ feature, onOpen, trigger }: Properties) => {
   const { subscription } = useAccess();
-  const next = feature ?? firsts[trigger];
+  const today = getDay(now());
+  // Today's challenge changes once it is on, and this page stays as it opened.
+  const waiting = useMemo(() => {
+    const state = useStretch.getState();
+    const day = getWaitingDay(state);
+
+    return (
+      day && {
+        ...day,
+        when: getJourneyView(state, { id: day.id, isPlus: true, today }).when,
+      }
+    );
+  }, [today]);
+  const next = feature ?? (waiting ? 'journeys' : firsts[trigger]);
+  const isDayNext = next === 'journeys' && waiting?.when === 'today';
+  const action =
+    next === 'journeys' && waiting ? 'See your journey' : actions[next];
   const { endsAt } = subscription;
   const trialEnd =
     endsAt !== undefined && subscription.isTrial
@@ -43,20 +62,20 @@ export const PlusWelcome = ({ feature, onOpen, trigger }: Properties) => {
   const { benefits } = getOfferCopy({
     feature: next,
     state: useStretch.getState(),
-    today: getDay(now()),
+    today,
     trigger: 'feature',
   });
 
   const handleOpen = useCallback(() => {
-    onOpen(next);
-  }, [next, onOpen]);
+    onOpen(isDayNext ? undefined : next);
+  }, [isDayNext, next, onOpen]);
 
   return (
     <Page
       footer={
         <ActionButton
           onPress={handleOpen}
-          title={actions[next]}
+          title={isDayNext ? `Go on with day ${waiting.day}` : action}
         />
       }
     >
@@ -71,6 +90,11 @@ export const PlusWelcome = ({ feature, onOpen, trigger }: Properties) => {
       >
         <BenefitList benefits={benefits} />
       </Hero>
+      {waiting?.when === 'tomorrow' ? (
+        <Words
+          title={`Day ${waiting.day} of ${waiting.title} comes tomorrow, because you’ve already begun today’s challenge.`}
+        />
+      ) : null}
       {trialEnd === undefined ? null : <TrialReminder trialEnd={trialEnd} />}
     </Page>
   );

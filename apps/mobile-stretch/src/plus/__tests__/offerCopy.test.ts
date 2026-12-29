@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { type StretchState } from '@/store/types';
-import { type Category, type Entry } from '@/types';
+import { type Category, type Entry, type Rating } from '@/types';
 import { getOfferCopy } from '../offerCopy';
 
 const today = '2026-12-28';
@@ -16,23 +16,112 @@ const makeEntry = (day: string, change: Partial<Entry> = {}): Entry => ({
   ...change,
 });
 
-const makeState = (
-  entries: Entry[] = [],
-  interests: Category[] = [],
-): Pick<StretchState, 'choices' | 'entries' | 'paces' | 'recapWeek'> => ({
+const makeState = ({
+  entries = [],
+  interests = [],
+  journey,
+}: {
+  entries?: Entry[];
+  interests?: Category[];
+  journey?: StretchState['journey'];
+} = {}): Pick<
+  StretchState,
+  'choices' | 'entries' | 'journey' | 'paces' | 'recapWeek' | 'seed'
+> => ({
   choices: { comfort: 2, exclusions: [], interests },
   entries: Object.fromEntries(entries.map((entry) => [entry.id, entry])),
+  journey,
   paces: [],
   recapWeek: '2026-12-21',
+  seed: 'seed',
+});
+
+/** Days of one kind, newest first, that felt this long. */
+const rate = (challengeId: string, ratings: Rating[], start: number): Entry[] =>
+  ratings.map((longer, index) =>
+    makeEntry(`2026-12-${start - index}`, { challengeId, longer }),
+  );
+
+const freeDays = [1, 2, 3].map((day) =>
+  makeEntry(`2026-12-2${day}`, { journeyId: 'courage', source: 'journey' }),
+);
+
+const getPlain = (input: Parameters<typeof makeState>[0] = {}) =>
+  getOfferCopy({ state: makeState(input), today, trigger: 'feature' });
+
+describe('the offer from You', () => {
+  it('begins with the kind of day that felt longest', () => {
+    const { benefits, title } = getPlain({
+      entries: [
+        ...rate('social-001', [5, 5, 4], 20),
+        ...rate('creative-001', [2, 2, 3], 15),
+      ],
+    });
+
+    expect(title).toBe('Your social days feel longest');
+    expect(benefits[0].text).toContain('social ones too');
+  });
+
+  it('counts what someone kept when no kind is ahead', () => {
+    const { benefits, title } = getPlain({
+      entries: [makeEntry('2026-12-20'), makeEntry('2026-12-21')],
+    });
+
+    expect(title).toBe('You’ve kept 2 memories so far');
+    expect(benefits[0].feature).toBe('insights');
+  });
+
+  it('begins with the memories it opens again', () => {
+    const { benefits } = getPlain({
+      entries: [makeEntry('2026-06-20'), makeEntry('2026-12-21')],
+    });
+
+    expect(benefits[0].text).toBe('All 2 of your memories, with search');
+  });
+
+  it('names what someone picked before there is more', () => {
+    const { benefits, lead, title } = getPlain({
+      interests: ['creative', 'social'],
+    });
+
+    expect(title).toBe('More of what you like');
+    expect(lead).toMatch(/^You picked creative and social\./u);
+    expect(benefits[0].text).toBe(
+      'Up to three extra creative or social challenges a day',
+    );
+  });
+
+  it('claims nothing about someone it knows nothing about', () => {
+    expect(getPlain().title).toBe('There’s more to explore');
+  });
+
+  it.each([undefined, 'journeys'] as const)(
+    'names the day that waits, after the free ones, for %s',
+    (feature) => {
+      const { benefits, lead, title } = getOfferCopy({
+        feature,
+        state: makeState({
+          entries: freeDays,
+          journey: { id: 'courage', startedOn: '2026-12-21' },
+        }),
+        today,
+        trigger: 'feature',
+      });
+
+      expect(title).toBe('Day 4 is waiting for you');
+      expect(lead).toMatch(/^You’ve done 3 days of 30 Days of Courage\./u);
+      expect(benefits[0].feature).toBe('journeys');
+    },
+  );
 });
 
 describe('getOfferCopy', () => {
   it('uses the challenge after the first visit', () => {
     const copy = getOfferCopy({
-      state: makeState(
-        [makeEntry(today, { source: 'first' })],
-        ['creative', 'mindful', 'social'],
-      ),
+      state: makeState({
+        entries: [makeEntry(today, { source: 'first' })],
+        interests: ['creative', 'mindful', 'social'],
+      }),
       today,
       trigger: 'onboarding',
     });
@@ -81,12 +170,14 @@ describe('getOfferCopy', () => {
   it('counts the memories someone would see again', () => {
     const copy = getOfferCopy({
       feature: 'memories',
-      state: makeState([
-        makeEntry('2026-06-01'),
-        makeEntry('2026-06-02'),
-        makeEntry(today),
-        makeEntry('2026-06-03', { deletedAt: 5 }),
-      ]),
+      state: makeState({
+        entries: [
+          makeEntry('2026-06-01'),
+          makeEntry('2026-06-02'),
+          makeEntry(today),
+          makeEntry('2026-06-03', { deletedAt: 5 }),
+        ],
+      }),
       today,
       trigger: 'feature',
     });
@@ -106,7 +197,7 @@ describe('getOfferCopy', () => {
     ],
   ])('uses their own week after a recap', (days, title) => {
     const copy = getOfferCopy({
-      state: makeState(days.map((day) => makeEntry(day))),
+      state: makeState({ entries: days.map((day) => makeEntry(day)) }),
       today,
       trigger: 'recap',
     });
@@ -117,7 +208,7 @@ describe('getOfferCopy', () => {
 
   it('says this week on the Sunday of the recap', () => {
     const copy = getOfferCopy({
-      state: makeState([makeEntry('2026-12-21')]),
+      state: makeState({ entries: [makeEntry('2026-12-21')] }),
       today: '2026-12-27',
       trigger: 'recap',
     });

@@ -1,14 +1,15 @@
 import { addDays } from '@/rules/days';
-import { getJourneyPlan, getProgress } from '@/store/journey';
+import { findDraft } from '@/store/entries';
+import { getDaysDone, getJourneyPlan, getProgress } from '@/store/journey';
 import { selectToday } from '@/store/selectors';
 import { type StretchState } from '@/store/types';
 
 export type JourneyView = {
   /** How many days were changed for what this person left out. */
   adapted: number;
-  /** Days done in it earlier, when it isn't the one under way. */
-  before: number;
+  /** Days done, also in one that was left for another. */
   done: number;
+  isCurrent: boolean;
   length: number;
   /** How many days ahead were changed because they were done lately. */
   renewed: number;
@@ -17,11 +18,16 @@ export type JourneyView = {
   `locked` needs Stretch+ to start, and `open` can be started now.
   */
   status: 'active' | 'locked' | 'open' | 'paused';
+  /** Whether all of it was done before, so it starts from the first day again. */
+  wasFinished: boolean;
   /** When the next day of the one under way comes. */
   when: 'today' | 'tomorrow';
 };
 
-type State = Pick<StretchState, 'choices' | 'entries' | 'journey' | 'seed'>;
+type State = Pick<
+  StretchState,
+  'choices' | 'drafts' | 'entries' | 'journey' | 'seed'
+>;
 
 /** How one journey stands for this person. */
 export const getJourneyView = (
@@ -30,30 +36,40 @@ export const getJourneyView = (
 ): JourneyView => {
   const { entries, journey } = state;
   const { adapted, days, renewed } = getJourneyPlan(id, state);
+  const done = getDaysDone(id, state).length;
   const finished = Object.values(entries).filter(
     ({ source, status }) => source === 'journey' && status === 'done',
   );
-  const shared = { adapted, length: days.length, renewed };
+  const shared = {
+    adapted,
+    done,
+    length: days.length,
+    renewed,
+    wasFinished:
+      done === 0 && finished.some(({ journeyId }) => journeyId === id),
+  };
 
   if (journey?.id !== id) {
     return {
       ...shared,
-      before: finished.filter(({ journeyId }) => journeyId === id).length,
-      done: 0,
+      isCurrent: false,
       status: isPlus || finished.length === 0 ? 'open' : 'locked',
       when: 'today',
     };
   }
 
-  const { done } = getProgress(state, true);
   const entry = selectToday(state, today);
+  // One that someone began to save keeps its day, and the journey's comes after.
+  const isBegun =
+    entry?.source === 'daily' && findDraft(state, entry.id) !== undefined;
   const isLater =
-    journey.startedOn >= addDays(today, 1) || entry?.status === 'done';
+    journey.startedOn >= addDays(today, 1) ||
+    entry?.status === 'done' ||
+    isBegun;
 
   return {
     ...shared,
-    before: 0,
-    done,
+    isCurrent: true,
     status:
       getProgress(state, isPlus).challengeId === undefined
         ? 'paused'

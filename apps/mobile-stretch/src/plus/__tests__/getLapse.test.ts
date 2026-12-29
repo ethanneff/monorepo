@@ -1,4 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
+import { type Subscription } from '@shared/services';
 import { type StretchState } from '@/store/types';
 import { getLapse } from '../getLapse';
 
@@ -7,15 +8,17 @@ const day = 24 * 60 * 60 * 1000;
 
 const make = ({
   checkedAt = now,
-  endsAt,
-  isActive = false,
-}: {
+  ...subscription
+}: Partial<Subscription> & {
   checkedAt?: number;
-  endsAt?: number;
-  isActive?: boolean;
 } = {}): StretchState['access'] => ({
   checkedAt,
-  subscription: { endsAt, isActive, isTrial: false, willRenew: false },
+  subscription: {
+    isActive: false,
+    isTrial: false,
+    willRenew: false,
+    ...subscription,
+  },
 });
 
 describe('getLapse', () => {
@@ -33,11 +36,37 @@ describe('getLapse', () => {
   it('names the day a plan ended', () => {
     expect(getLapse(make({ endsAt: now - day }), now)).toStrictEqual({
       endedOn: '2026-12-27',
+      kind: 'plan',
     });
   });
 
-  it('names no day after a refund, whose end is still to come', () => {
-    expect(getLapse(make({ endsAt: now + day }), now)).toStrictEqual({});
+  it('names no day while the paid time would have gone on', () => {
+    expect(getLapse(make({ endsAt: now + day }), now)).toStrictEqual({
+      kind: 'plan',
+    });
+  });
+
+  it('tells a trial, a refund, and a failed payment apart', () => {
+    const endsAt = now - day;
+
+    expect(getLapse(make({ endsAt, isTrial: true }), now)).toStrictEqual({
+      kind: 'trial',
+    });
+    expect(
+      getLapse(make({ endsAt: now + day, isRefunded: true }), now),
+    ).toStrictEqual({ kind: 'refund' });
+    expect(
+      getLapse(make({ endsAt, isTrial: true, paymentFailed: true }), now),
+    ).toStrictEqual({ kind: 'payment', wasTrial: true });
+  });
+
+  it('is nothing while the store leaves Stretch+ on after a failed payment', () => {
+    expect(
+      getLapse(
+        make({ endsAt: now - day, isActive: true, paymentFailed: true }),
+        now,
+      ),
+    ).toBeUndefined();
   });
 
   it('is nothing until the store has answered after the end', () => {

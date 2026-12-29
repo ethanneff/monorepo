@@ -53,8 +53,8 @@ export const getNext = (
     {
       icon: icons.payment,
       text: item
-        ? `On ${date}, you pay ${item.price} for the ${item.period}.`
-        : `On ${date}, your paid plan starts.`,
+        ? `Stretch+ goes on by itself. On ${date}, you pay ${item.price} for the ${item.period}.`
+        : `Stretch+ goes on by itself. On ${date}, your paid plan starts.`,
     },
     {
       icon: icons.cancel,

@@ -1,9 +1,7 @@
 import { Row, View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { useCallback, useState } from 'react';
-import { refreshAccess } from '@/access';
+import { useCallback } from 'react';
 import { useAppNavigation } from '@/navigation/routes';
-import { services } from '@/services';
 import { ActionButton } from '@/ui/ActionButton';
 import { ChangeAnnouncement } from '@/ui/ChangeAnnouncement';
 import { formatDay } from '@/ui/formatDay';
@@ -14,9 +12,9 @@ import { Stat } from '@/ui/Stat';
 import { words } from '@/words';
 import { FactList } from './FactList';
 import { Hero } from './Hero';
-import { getCancelPlace } from './storeName';
 import { getNext, getStats } from './trialCopy';
 import { TrialFeatures } from './TrialFeatures';
+import { useManage } from './useManage';
 import { usePlans } from './usePlans';
 import { type Trial } from './useTrial';
 
@@ -26,7 +24,7 @@ type Properties = { readonly trial: Trial };
 export const TrialSummary = ({ trial }: Properties) => {
   const navigation = useAppNavigation();
   const { items } = usePlans();
-  const [canManage, setCanManage] = useState(true);
+  const { manage, problem } = useManage();
   const { endsOn, gains, packageId, willRenew } = trial;
   // Three fit a line of a small phone, and four make two lines of two.
   const stats = getStats(gains);
@@ -39,29 +37,18 @@ export const TrialSummary = ({ trial }: Properties) => {
     navigation.goBack();
   }, [navigation]);
 
-  const handleManage = useCallback(async () => {
-    try {
-      setCanManage(true);
-      await services.purchases.manage();
-      await refreshAccess();
-    } catch (error) {
-      services.errors.capture(error);
-      setCanManage(false);
-    }
-  }, []);
-
   return (
     <Page
       footer={
         <ActionButton
           onPress={handleBack}
-          title={willRenew ? `Keep ${words.plus}` : 'Go back'}
+          title="Go back"
         />
       }
       second={
         <ActionButton
           kind="quiet"
-          onPress={handleManage}
+          onPress={manage}
           title={words.manage}
         />
       }
@@ -91,9 +78,9 @@ export const TrialSummary = ({ trial }: Properties) => {
         <SectionTitle title="What happens next" />
         <FactList facts={next} />
       </View>
-      {canManage ? null : (
+      {problem === undefined ? null : (
         <Notice
-          text={`We couldn’t open your plan. You can change or cancel it in ${getCancelPlace()}.`}
+          text={problem}
           tone="error"
         />
       )}

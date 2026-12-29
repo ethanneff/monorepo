@@ -1,19 +1,28 @@
 import { type IconName } from '@shared/components';
 import { getChallenge } from '@/challenges/library';
+import { getLongestCategory } from '@/challenges/pickLongest';
 import { type Feature, type Routes } from '@/navigation/routes';
 import { addDays, getWeekStart } from '@/rules/days';
 import { isFinished } from '@/rules/entries';
+import { getFirstFreeDay } from '@/rules/limits';
 import { getRecap } from '@/rules/recap';
 import { getNearWeek } from '@/rules/weeks';
 import { type StretchState } from '@/store/types';
 import { type Entry } from '@/types';
 import { icons } from '@/ui/icons';
+import { getWaitingDay, type WaitingDay } from './getWaitingDay';
+import { joinWords } from './joinWords';
 
 export type Benefit = { feature: Listed; icon: IconName; text: string };
 
+type Copy = { benefits: Benefit[]; lead: string; title: string };
+
 type Input = {
   feature?: Feature;
-  state: Pick<StretchState, 'entries' | 'paces' | 'recapWeek'>;
+  state: Pick<
+    StretchState,
+    'choices' | 'entries' | 'journey' | 'paces' | 'recapWeek' | 'seed'
+  >;
   today: string;
   trigger: Routes['Offer']['trigger'];
 };
@@ -21,9 +30,10 @@ type Input = {
 /** Search comes with all memories, and more swaps with extra challenges. */
 type Listed = Exclude<Feature, 'search' | 'swaps'>;
 
-const DAYS_FREE = 30;
 const WEEK = 7;
 const NOTHING_YET = 'There’s more to explore';
+/** More would not fit a sentence, or a line. */
+const MOST_NAMED = 2;
 
 const benefits: Record<Listed, Benefit> = {
   extras: {
@@ -72,24 +82,84 @@ const list = (first: Listed, own: Partial<Benefit> = {}): Benefit[] => [
   ...Object.values(benefits).filter(({ feature }) => feature !== first),
 ];
 
-/** The benefit in words of its own, for what someone tapped. */
+/** The benefit in words of its own, for what someone tapped and what they made. */
 const getOwn = (
   feature: Feature,
-  done: Entry[],
-  today: string,
-): Partial<Benefit> | undefined => {
-  if (feature === 'swaps') {
+  { choices: { interests } }: Input['state'],
+  { done, today }: { done: Entry[]; today: string },
+): Partial<Benefit> => {
+  switch (feature) {
+    case 'extras': {
+      return interests.length === 0 || interests.length > MOST_NAMED
+        ? {}
+        : {
+            text: `Up to three extra ${joinWords(interests, 'or')} challenges a day`,
+          };
+    }
+    case 'memories':
+    case 'search': {
+      const first = getFirstFreeDay(today);
+
+      return done.some(({ day }) => day < first)
+        ? { text: `All ${done.length} of your memories, with search` }
+        : {};
+    }
+    case 'swaps': {
+      return { icon: icons.swaps, text: 'Three swaps a day instead of one' };
+    }
+    default: {
+      return {};
+    }
+  }
+};
+
+/** For someone who did the free days of a journey. */
+const getWaitingCopy = ({ day, title }: WaitingDay): Copy => ({
+  benefits: list('journeys', {
+    text: `The rest of ${title}, and both other journeys`,
+  }),
+  lead: `You’ve done ${day - 1} days of ${title}. ${PART}`,
+  title: `Day ${day} is waiting for you`,
+});
+
+/** For someone who only looks at their plan: what they made and like so far. */
+const getPlainCopy = (
+  state: Input['state'],
+  input: { done: Entry[]; today: string },
+): Copy => {
+  const { done } = input;
+  const { interests } = state.choices;
+  const longest = getLongestCategory(done);
+
+  if (longest) {
     return {
-      icon: icons.swaps,
-      text: 'Three swaps a day instead of one',
+      benefits: list('extras', {
+        text: `Up to three extra challenges a day, ${longest} ones too`,
+      }),
+      lead: `That’s what your own answers say. ${GET}`,
+      title: `Your ${longest} days feel longest`,
     };
   }
 
-  const hasOlder = done.some(({ day }) => day <= addDays(today, -DAYS_FREE));
+  if (done.length > 1) {
+    const own = getOwn('memories', state, input);
 
-  return hasOlder && (feature === 'memories' || feature === 'search')
-    ? { text: `All ${done.length} of your memories, with search` }
-    : undefined;
+    return {
+      benefits: own.text ? list('memories', own) : list('insights'),
+      lead: `See what they add up to. ${GET}`,
+      title: `You’ve kept ${done.length} memories so far`,
+    };
+  }
+
+  return {
+    benefits: list('extras', getOwn('extras', state, input)),
+    ...(interests.length === 0
+      ? { lead: GET, title: NOTHING_YET }
+      : {
+          lead: `You picked ${joinWords(interests, 'and')}. ${GET}`,
+          title: 'More of what you like',
+        }),
+  };
 };
 
 const getWeekTitle = (days: number, when: string): string => {
@@ -109,11 +179,12 @@ const getWeekTitle = (days: number, when: string): string => {
 /** What the offer says to this person, for the reason it opened. */
 export const getOfferCopy = ({
   feature,
-  state: { entries, paces, recapWeek },
+  state,
   today,
   trigger,
-}: Input): { benefits: Benefit[]; lead: string; title: string } => {
-  const done = Object.values(entries).filter(isFinished);
+}: Input): Copy => {
+  const { entries, paces, recapWeek } = state;
+  const done = Object.values(entries).filter((entry) => isFinished(entry));
 
   if (trigger === 'onboarding') {
     const latest = [...done].sort(
@@ -122,7 +193,7 @@ export const getOfferCopy = ({
     const category = latest && getChallenge(latest.challengeId)?.category;
 
     return {
-      benefits: list('extras'),
+      benefits: list('extras', getOwn('extras', state, { done, today })),
       ...(category === undefined
         ? { lead: GET, title: NOTHING_YET }
         : {
@@ -151,14 +222,23 @@ export const getOfferCopy = ({
     };
   }
 
+  const waiting =
+    feature === undefined || feature === 'journeys'
+      ? getWaitingDay(state)
+      : undefined;
+
+  if (waiting) {
+    return getWaitingCopy(waiting);
+  }
+
   if (feature === undefined) {
-    return { benefits: list('extras'), lead: GET, title: NOTHING_YET };
+    return getPlainCopy(state, { done, today });
   }
 
   const { first, ...words } = tapped[feature];
 
   return {
     ...words,
-    benefits: list(first, getOwn(feature, done, today)),
+    benefits: list(first, getOwn(feature, state, { done, today })),
   };
 };

@@ -12,13 +12,12 @@ export const useLapseQuestion = (): void => {
   const access = useStretch((state) => state.access);
   const wasShown = useStretch(selectLapseShown);
   const isDue = !wasShown && getLapse(access, now()) !== undefined;
-  const wasTrial = access?.subscription.isTrial === true;
 
   useFocusEffect(
     useCallback(() => {
       if (isDue) {
-        navigation.navigate('Lapse', { wasTrial });
+        navigation.navigate('Lapse');
       }
-    }, [isDue, navigation, wasTrial]),
+    }, [isDue, navigation]),
   );
 };

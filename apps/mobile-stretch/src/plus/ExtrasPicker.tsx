@@ -45,7 +45,7 @@ export const ExtrasPicker = () => {
   const [category, setCategory] = useState<Category>();
   const [minutes, setMinutes] = useState<number>();
   const [picked, setPicked] = useState<string>();
-  const prefersEasier = useStretch((state) => state.prefersEasier);
+  const hard = useStretch(({ choices }) => choices.hard);
   const offer = useExtras({ category, minutes }, true);
   const { extras, groups } = useMemo(() => {
     const found = getGroups(offer);
@@ -153,7 +153,7 @@ export const ExtrasPicker = () => {
       <ChangeAnnouncement
         text={
           chosen
-            ? `${extras.length} to pick from. First: ${getExtraText(extras[0], prefersEasier)}`
+            ? `${extras.length} to pick from. First: ${getExtraText(extras[0], hard)}`
             : 'Nothing fits that right now'
         }
       />

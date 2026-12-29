@@ -6,13 +6,17 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { screen } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
+import { refreshAccess } from '@/access';
+import { setClockOffset } from '@/clock';
 import { services } from '@/services';
 import { selectLapseShown } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { runScenario } from '@/testing/scenarios';
-import { getLapseCopy, reasons } from '../lapseCopy';
+import { CardNotice } from '../CardNotice';
+import { getKept, getLapseCopy, reasons } from '../lapseCopy';
 import {
+  openOffer,
   openScreens,
   press,
   pressRadio,
@@ -22,6 +26,7 @@ import {
 
 const track = jest.spyOn(services.analytics, 'track');
 
+const DAY = 24 * 60 * 60 * 1000;
 const STAY = 'Carry on with the free plan';
 
 const openLapse = () => openScreens([{ name: 'Tabs' }, { name: 'Lapse' }]);
@@ -33,6 +38,7 @@ describe('lapse', () => {
   });
 
   afterEach(() => {
+    setClockOffset(0);
     jest.useRealTimers();
   });
 
@@ -44,16 +50,22 @@ describe('lapse', () => {
     expect(screen.getAllByRole('radio')).toHaveLength(5);
   });
 
-  it('never opens with a button that does nothing', async () => {
+  it('thanks for an answer at once, and keeps the same way on', async () => {
     const { getPath } = await openLapse();
 
-    expect(screen.queryByRole('button', { name: 'Answer' })).toBeNull();
-
+    await pressRadio('I didn’t use it enough');
     await pressRadio('It costs too much');
 
-    expect(screen.getByRole('button', { name: 'Answer' })).toBeEnabled();
-    expect(screen.queryByRole('button', { name: STAY })).toBeNull();
-    expect(getPath()).toStrictEqual(['Tabs', 'Lapse']);
+    expect(screen.getByText('Thank you for telling us.')).toBeTruthy();
+    expect(useStretch.getState().lapse).toBe('price');
+    expect(track).not.toHaveBeenCalled();
+
+    await press(STAY);
+
+    expect(getPath()).toStrictEqual(['Tabs']);
+    expect(track.mock.calls).toStrictEqual([
+      ['lapse_answered', expect.objectContaining({ reason: 'price' })],
+    ]);
   });
 
   it('shows the way back without an answer', async () => {
@@ -64,24 +76,17 @@ describe('lapse', () => {
     expect(getRoute()).toMatchObject({ name: 'Offer' });
   });
 
-  it('keeps the answer, thanks, and shows the way back', async () => {
-    const { getRoute } = await openLapse();
+  it('counts an answer once, also when the offer opens after it', async () => {
+    const { goBack } = await openLapse();
 
     await pressRadio('It costs too much');
-    await press('Answer');
-
-    expect(useStretch.getState()).toMatchObject({
-      lapse: 'price',
-    });
-    expect(track).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('radio')).toBeNull();
-
     await press('See Stretch+ again');
+    await goBack();
+    await press(STAY);
 
-    expect(getRoute()).toMatchObject({
-      name: 'Offer',
-      params: { trigger: 'feature' },
-    });
+    expect(
+      track.mock.calls.filter(([name]) => name === 'lapse_answered'),
+    ).toHaveLength(1);
   });
 
   it.each([STAY, 'Close'])('asks only once after %s', async (name) => {
@@ -112,22 +117,101 @@ describe('lapse', () => {
   });
 
   it('reads differently after a trial', async () => {
-    await openScreens([
-      { name: 'Tabs' },
-      { name: 'Lapse', params: { wasTrial: true } },
-    ]);
+    await setStore('trial');
+    await services.purchases.manage();
+    setClockOffset(15 * DAY);
+    await refreshAccess();
+    await openLapse();
 
     expect(screen.getByText('Your free trial has ended')).toBeTruthy();
     expect(screen.getByText(/You haven’t paid anything/u)).toBeTruthy();
   });
 
+  it('says that a refund came through', async () => {
+    await setStore('refunded');
+    await openLapse();
+
+    expect(screen.getByText('Your Stretch+ plan was refunded')).toBeTruthy();
+    expect(
+      screen.getByText(/The App Store gave your money back/u),
+    ).toBeTruthy();
+  });
+
   it('never pushes', () => {
     const words = JSON.stringify([
-      getLapseCopy({ memories: 5, wasTrial: true }),
-      getLapseCopy({ memories: 0, wasTrial: false }),
+      getLapseCopy({ kind: 'plan' }),
+      getLapseCopy({ kind: 'refund' }),
+      getLapseCopy({ kind: 'trial' }),
+      getKept(5),
       reasons,
     ]);
 
     expect(words).not.toMatch(/hurry|last chance|lose|lost|miss|sorry/iu);
+  });
+});
+
+describe('a payment that failed', () => {
+  beforeEach(async () => {
+    await startOver();
+    await runScenario('day30', { store: 'hold' });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('is not taken for leaving, and promises nothing untrue', async () => {
+    await openLapse();
+
+    expect(screen.getByText('Your payment didn’t go through')).toBeTruthy();
+    expect(screen.getByText(/may try your card again/u)).toBeTruthy();
+    expect(screen.getByText(/Cancel in iPhone Settings/u)).toBeTruthy();
+    expect(screen.queryByText(/nothing will be charged/u)).toBeNull();
+    expect(screen.queryByRole('radio')).toBeNull();
+  });
+
+  it('opens the page for the card, and is over once it works', async () => {
+    const manage = jest.spyOn(services.purchases, 'manage');
+    const { getPath } = await openLapse();
+
+    await press('Update your card');
+
+    expect(manage).toHaveBeenCalledWith('payment');
+    expect(getPath()).toStrictEqual(['Tabs']);
+  });
+
+  it('says where the card is when that page does not open', async () => {
+    jest
+      .spyOn(services.purchases, 'manage')
+      .mockRejectedValueOnce(new Error('no'));
+    await openLapse();
+    await press('Update your card');
+
+    expect(
+      screen.getByText(/You can change it in iPhone Settings/u),
+    ).toBeTruthy();
+  });
+
+  it('comes instead of an offer that could cost twice', async () => {
+    await openOffer();
+
+    expect(screen.getByText('Your payment didn’t go through')).toBeTruthy();
+    expect(screen.queryByText('$39.99')).toBeNull();
+    expect(track).not.toHaveBeenCalledWith('offer_viewed', expect.anything());
+  });
+
+  it('says so while Stretch+ is still on, and only then', async () => {
+    const { rerender } = await render(<CardNotice />);
+
+    expect(screen.queryByText(/didn’t go through/u)).toBeNull();
+
+    await setStore('grace');
+    await rerender(<CardNotice />);
+
+    expect(screen.getByText(/It stays on for now/u)).toBeTruthy();
+
+    await press('Update your card');
+
+    expect(screen.queryByText(/didn’t go through/u)).toBeNull();
   });
 });

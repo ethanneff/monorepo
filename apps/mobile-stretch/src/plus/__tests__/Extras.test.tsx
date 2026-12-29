@@ -10,7 +10,9 @@ import { act, screen } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 import { challenges, getChallenge } from '@/challenges/library';
 import * as offers from '@/challenges/pickExtras';
-import { now } from '@/clock';
+import { isLight } from '@/challenges/pickPool';
+import { type Ability } from '@/challenges/types';
+import { getLocal, now } from '@/clock';
 import { addDays, getDay } from '@/rules/days';
 import { makeEntry } from '@/rules/testing';
 import { selectExtras, selectToday } from '@/store/selectors';
@@ -28,6 +30,7 @@ import {
 } from '../testing';
 
 const START = 'Take this one';
+const EVERYTHING: Ability[] = ['hearing', 'moving', 'seeing', 'standing'];
 const withEasier = challenges.filter(({ easier }) => easier !== undefined);
 const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
 
@@ -46,6 +49,7 @@ const getOffered = () => {
   return offers.offerExtras({
     choices,
     entries: Object.values(entries),
+    isLight: isLight(getLocal(now()).hour),
     today: getDay(now()),
   }).fresh;
 };
@@ -185,21 +189,25 @@ describe('extra challenges', () => {
   });
 
   it('says when a challenge needs a trip, which its easier version never does', () => {
-    const trips = withEasier.filter(({ trip }) => trip);
-    const list = (isEasier: boolean) =>
-      trips.map((trip) => describeExtra(trip, isEasier)).join('\n');
+    const trips = withEasier.filter(
+      ({ asks, trip }) => trip && asks !== undefined,
+    );
+    const list = (hard?: Ability[]) =>
+      trips.map((trip) => describeExtra(trip, hard)).join('\n');
 
-    expect(list(false)).toMatch(/, plus the trip$/u);
-    expect(list(true)).not.toContain('trip');
+    expect(list()).toMatch(/, plus the trip$/u);
+    expect(list(EVERYTHING)).not.toContain('trip');
   });
 
-  it('shows the easier version to someone who wants it first', async () => {
-    useStretch.getState().actions.setPrefersEasier(true);
+  it('shows versions that ask for nothing someone finds hard', async () => {
+    const { actions, choices } = useStretch.getState();
+
+    actions.setChoices({ ...choices, hard: EVERYTHING });
     await setStore('plus');
     await openExtras();
 
     const words = getOffered().map((challenge) =>
-      getExtraText(challenge, true),
+      getExtraText(challenge, EVERYTHING),
     );
 
     expect(

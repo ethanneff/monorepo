@@ -2,20 +2,20 @@ import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { Fragment, useCallback, useState } from 'react';
 import { useAccess } from '@/access';
-import { getJourney, journeys } from '@/challenges/journeys';
+import { journeys } from '@/challenges/journeys';
 import { now } from '@/clock';
 import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
-import { Notice } from '@/ui/Notice';
 import { OptionTile } from '@/ui/OptionTile';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { Words } from '@/ui/Words';
 import { FactList } from './FactList';
 import { getJourneyView } from './getJourneyView';
+import { getWaitingDay } from './getWaitingDay';
 import { Hero } from './Hero';
 import { JourneyAction } from './JourneyAction';
-import { getJourneyCopy } from './journeyCopy';
+import { getJourneyCopy, getJourneyDetail } from './journeyCopy';
 import { JourneyDays } from './JourneyDays';
 
 export const JourneysScreen = () => {
@@ -24,13 +24,24 @@ export const JourneysScreen = () => {
   const current = state.journey?.id;
   const [picked, setPicked] = useState(current ?? journeys[0].id);
   const today = getDay(now());
-  const chosen = getJourney(picked) ?? journeys[0];
-  const view = getJourneyView(state, { id: chosen.id, isPlus, today });
-  const { done, length, status } = view;
-  const isCurrent = status === 'active' || status === 'paused';
+  const views = journeys.map((journey) => ({
+    journey,
+    view: getJourneyView(state, { id: journey.id, isPlus, today }),
+  }));
+  const { journey: chosen, view } =
+    views.find(({ journey }) => journey.id === picked) ?? views[0];
+  const { done, isCurrent, length, status } = view;
+  const underWay = views.find((item) => item.view.isCurrent);
   const other =
-    current === undefined || isCurrent ? undefined : getJourney(current)?.title;
-  const { action, facts, warning } = getJourneyCopy(view, { isPlus, other });
+    underWay && !isCurrent
+      ? { done: underWay.view.done, title: underWay.journey.title }
+      : undefined;
+  const { action, facts } = getJourneyCopy(view, {
+    isPlus,
+    other,
+    waiting: status === 'paused' ? getWaitingDay(state) : undefined,
+  });
+  const hasDays = isCurrent || done > 0;
 
   const choose = useCallback(
     (id: string) => () => {
@@ -43,8 +54,9 @@ export const JourneysScreen = () => {
     <Page
       footer={
         <JourneyAction
-          id={chosen.id}
           isPlus={isPlus}
+          journey={chosen}
+          other={other}
           status={status}
           title={action}
         />
@@ -59,10 +71,11 @@ export const JourneysScreen = () => {
         accessibilityRole="radiogroup"
         gap={spacing.$12}
       >
-        {journeys.map(({ id, title }) => (
+        {views.map(({ journey: { id, title }, view: own }) => (
           <OptionTile
             checked={id === chosen.id}
-            detail={id === current ? 'Under way' : undefined}
+            detail={getJourneyDetail(own, isPlus)}
+            isPaid={own.status === 'locked' || own.status === 'paused'}
             key={id}
             onPress={choose(id)}
             role="radio"
@@ -70,15 +83,9 @@ export const JourneysScreen = () => {
           />
         ))}
       </View>
-      {warning === undefined ? null : (
-        <Notice
-          isNew
-          text={warning}
-        />
-      )}
       <View gap={spacing.$16}>
-        <SectionTitle title={isCurrent ? 'Your days' : 'How it goes'} />
-        {isCurrent ? (
+        <SectionTitle title={hasDays ? 'Your days' : 'How it goes'} />
+        {hasDays ? (
           <Fragment>
             <Words title={`${done} of ${length} days done`} />
             <JourneyDays

@@ -1,4 +1,5 @@
-import { addDays, getWeekStart } from '@/rules/days';
+import { getWeekStart } from '@/rules/days';
+import { getFirstFreeDay } from '@/rules/limits';
 import { type Entry } from '@/types';
 
 export type MemoryRows = {
@@ -10,8 +11,6 @@ export type MemoryRows = {
 export type Row =
   { entry: Entry; type: 'memory' } | { type: 'week'; week: string };
 
-const FREE_DAYS = 30;
-
 /** Memories under the week they belong to. Takes and gives newest first. */
 export const getMemoryRows = ({
   entries,
@@ -22,7 +21,7 @@ export const getMemoryRows = ({
   isPlus: boolean;
   today: string;
 }): MemoryRows => {
-  const first = addDays(today, 1 - FREE_DAYS);
+  const first = getFirstFreeDay(today);
   const shown = isPlus ? entries : entries.filter(({ day }) => day >= first);
   const rows: Row[] = [];
   let last = '';

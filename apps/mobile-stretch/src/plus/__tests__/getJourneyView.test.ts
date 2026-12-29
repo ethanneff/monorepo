@@ -1,4 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
+import { addDays } from '@/rules/days';
+import { type StretchState } from '@/store/types';
 import { type Entry, type Exclusion } from '@/types';
 import { getJourneyView } from '../getJourneyView';
 
@@ -18,6 +20,7 @@ const makeEntry = (index: number, day = `2026-12-${10 + index}`): Entry => ({
 const look = ({
   current,
   done = [],
+  drafts = {},
   exclusions = [],
   id = 'courage',
   isPlus = false,
@@ -25,6 +28,7 @@ const look = ({
 }: {
   current?: string;
   done?: Entry[];
+  drafts?: StretchState['drafts'];
   exclusions?: Exclusion[];
   id?: string;
   isPlus?: boolean;
@@ -33,6 +37,7 @@ const look = ({
   getJourneyView(
     {
       choices: { comfort: 2, exclusions, interests: [] },
+      drafts,
       entries: Object.fromEntries(done.map((entry) => [entry.id, entry])),
       journey: current ? { id: current, startedOn } : undefined,
       seed: 'seed',
@@ -103,11 +108,46 @@ describe('getJourneyView', () => {
     expect(length).toBe(30);
   });
 
-  it('remembers days done before, after the journey ended', () => {
-    expect(look({ done: days(5), isPlus: true })).toMatchObject({
-      before: 5,
-      done: 0,
+  it('keeps the place of one that was left for another', () => {
+    expect(
+      look({ current: 'play', done: days(5), isPlus: true }),
+    ).toMatchObject({
+      done: 5,
+      isCurrent: false,
       status: 'open',
+      wasFinished: false,
     });
+  });
+
+  it('begins again after all of it was done', () => {
+    const done = Array.from({ length: 30 }, (_, index) =>
+      makeEntry(index, addDays('2026-10-01', index)),
+    );
+
+    expect(look({ done, isPlus: true })).toMatchObject({
+      done: 0,
+      wasFinished: true,
+    });
+  });
+
+  it('waits for tomorrow once someone began to save another challenge', () => {
+    const other: Entry = {
+      challengeId: 'social-002',
+      day: today,
+      id: 'other',
+      source: 'daily',
+      status: 'active',
+      updatedAt: 1,
+    };
+    const input = {
+      current: 'courage',
+      done: [...days(3), other],
+      isPlus: true,
+    };
+
+    expect(look(input).when).toBe('today');
+    expect(look({ ...input, drafts: { other: { longer: 4 } } }).when).toBe(
+      'tomorrow',
+    );
   });
 });

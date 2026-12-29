@@ -6,7 +6,7 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { screen } from '@testing-library/react-native';
+import { act, screen } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 import { getAccess } from '@/access';
 import { journeys } from '@/challenges/journeys';
@@ -15,6 +15,8 @@ import { addDays, getDay } from '@/rules/days';
 import { makeEntry } from '@/rules/testing';
 import { selectToday } from '@/store/selectors';
 import { useStretch } from '@/store/store';
+import { useQuestions } from '@/ui/confirm';
+import { pressAndGo } from '@/ui/testing';
 import {
   openScreens,
   press,
@@ -23,6 +25,7 @@ import {
   startOver,
 } from '../testing';
 
+const SWITCH = 'Switch to this journey';
 const DAY = 24 * 60 * 60 * 1000;
 
 const actions = () => useStretch.getState().actions;
@@ -37,6 +40,11 @@ const doDays = (count: number): void => {
     setClockOffset(day * DAY);
   }
 };
+
+const getNames = () =>
+  screen
+    .getAllByRole('radio')
+    .map(({ props }) => String(props.accessibilityLabel));
 
 describe('journeys', () => {
   beforeEach(startOver);
@@ -69,7 +77,9 @@ describe('journeys', () => {
     const { getRoute } = await openJourneys();
 
     expect(screen.getByText('3 of 30 days done')).toBeTruthy();
-    expect(screen.getByText(/Day 4 waits here/u)).toBeTruthy();
+    expect(
+      screen.getByText(/^Day 4 waits here.* It’s something \w+, \d+ minutes?/u),
+    ).toBeTruthy();
 
     await press('See Stretch+');
 
@@ -88,21 +98,115 @@ describe('journeys', () => {
     expect(screen.getByText('Day 4 is today’s challenge.')).toBeTruthy();
   });
 
-  it('says what switching costs before someone does it', async () => {
+  it('asks before switching, and says that the other keeps its place', async () => {
     await setStore('plus');
     actions().startJourney('courage', true);
     doDays(1);
     await openJourneys();
     await pressRadio('30 Days of Play');
+    await pressAndGo(screen.getByRole('button', { name: SWITCH }));
+
+    const [question] = useQuestions.getState();
+
+    expect(question.detail).toBe(
+      '30 Days of Courage keeps its place. You can go back to it, and it goes on with day 2.',
+    );
+
+    await act(() => {
+      question.answer(false);
+    });
 
     expect(useStretch.getState().journey?.id).toBe('courage');
-    expect(
-      screen.getByText(/Switching starts 30 Days of Courage over/u),
-    ).toBeTruthy();
 
-    await press('Switch to this journey');
+    await pressAndGo(screen.getByRole('button', { name: SWITCH }));
+    await act(() => {
+      useQuestions.getState()[0].answer(true);
+    });
 
     expect(useStretch.getState().journey?.id).toBe('play');
+    expect(
+      screen.getByRole('radio', {
+        name: '30 Days of Courage, 1 of 30 days done',
+      }),
+    ).toBeTruthy();
+  });
+
+  it('goes back to one that was left where it stopped', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+
+    await setStore('plus');
+    actions().startJourney('courage', true);
+    doDays(2);
+    actions().startJourney('play', true);
+    await openJourneys();
+    await pressRadio('30 Days of Courage, 2 of 30 days done');
+
+    expect(screen.getByText('It goes on with day 3.')).toBeTruthy();
+
+    await pressAndGo(screen.getByRole('button', { name: SWITCH }));
+    await act(() => {
+      useQuestions.getState()[0].answer(true);
+    });
+
+    expect(announce).toHaveBeenCalledWith(
+      'The journey goes on. Day 3 is today’s challenge.',
+    );
+  });
+
+  it('marks what needs Stretch+ before it is tapped', async () => {
+    actions().startJourney('courage', false);
+    doDays(1);
+    await openJourneys();
+
+    expect(getNames()).toStrictEqual([
+      '30 Days of Courage, Under way',
+      '30 Days of Noticing, part of Stretch+',
+      '30 Days of Play, part of Stretch+',
+    ]);
+  });
+
+  it('leads from buying straight to the day that waited', async () => {
+    actions().startJourney('courage', false);
+    doDays(3);
+
+    // The day began with an ordinary challenge.
+    expect(actions().openToday(false).source).toBe('daily');
+
+    const { getPath, getRoute } = await openJourneys();
+
+    await press('See Stretch+');
+
+    expect(screen.getByText('Day 4 is waiting for you')).toBeTruthy();
+
+    await press('Try 14 days free');
+    await press('Go on with day 4');
+
+    expect(getPath()).toStrictEqual(['Tabs']);
+    expect(getRoute()).toMatchObject({ name: 'Tabs' });
+    expect(actions().openToday(true)).toMatchObject({
+      journeyId: 'courage',
+      source: 'journey',
+    });
+  });
+
+  it('says after buying that the day comes tomorrow when today is in use', async () => {
+    actions().startJourney('courage', false);
+    doDays(3);
+    actions().saveDraft(actions().openToday(false).id, { longer: 4 });
+
+    const { getPath } = await openJourneys();
+
+    await press('See Stretch+');
+    await press('Try 14 days free');
+
+    expect(
+      screen.getByText(/Day 4 of 30 Days of Courage comes tomorrow/u),
+    ).toBeTruthy();
+
+    await press('See your journey');
+
+    expect(getPath()).toStrictEqual(['Tabs', 'Journeys']);
+    expect(screen.getByText('Day 4 comes tomorrow.')).toBeTruthy();
   });
 
   it('counts the days changed for what someone left out', async () => {

@@ -18,7 +18,7 @@ type Properties = {
 
 /** The challenges to pick one from. */
 export const ExtrasGroups = ({ chosen, groups, onChoose }: Properties) => {
-  const prefersEasier = useStretch((state) => state.prefersEasier);
+  const hard = useStretch(({ choices }) => choices.hard);
 
   const choose = useCallback(
     (id: string) => () => {
@@ -50,13 +50,13 @@ export const ExtrasGroups = ({ chosen, groups, onChoose }: Properties) => {
           {challenges.map((challenge) => (
             <OptionTile
               checked={challenge === chosen}
-              detail={describeExtra(challenge, prefersEasier)}
+              detail={describeExtra(challenge, hard)}
               icon={categories[challenge.category].icon}
               iconColor={categories[challenge.category].color}
               key={challenge.id}
               onPress={choose(challenge.id)}
               role="radio"
-              title={getExtraText(challenge, prefersEasier)}
+              title={getExtraText(challenge, hard)}
             />
           ))}
         </View>

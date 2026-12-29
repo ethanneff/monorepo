@@ -1,4 +1,4 @@
-import { storeName } from './storeName';
+import { storeName, storeTitle } from './storeName';
 import { type CheckoutStatus } from './useCheckout';
 
 /** What to say about buying or restoring. With `canRestore` it can start from there. */
@@ -18,7 +18,7 @@ export const checkoutCopy: Partial<
     tone: 'error',
   },
   notFound: {
-    text: `${storeName === 'Google Play' ? storeName : 'The App Store'} has no Stretch+ plan for the account on this phone.`,
+    text: `${storeTitle} has no Stretch+ plan for the account on this phone.`,
     tone: 'info',
   },
   restoreFailed: {

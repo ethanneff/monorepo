@@ -16,7 +16,7 @@ type Properties = { readonly entries: Entry[] };
 /** The extras someone took today: to go on with, to put back, or done. */
 export const ExtrasToday = ({ entries }: Properties) => {
   const navigation = useAppNavigation();
-  const prefersEasier = useStretch((state) => state.prefersEasier);
+  const hard = useStretch(({ choices }) => choices.hard);
   const shown = entries.filter(({ deletedAt }) => deletedAt === undefined);
 
   const open = useCallback(
@@ -42,7 +42,7 @@ export const ExtrasToday = ({ entries }: Properties) => {
       {shown.map((entry) => {
         const isDone = entry.status === 'done';
         const text =
-          getEntryText(entry, prefersEasier) ??
+          getEntryText(entry, hard) ??
           'A challenge from another version of Stretch';
 
         return (

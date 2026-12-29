@@ -3,8 +3,9 @@ import { formatDay } from '@/ui/formatDay';
 import { icons } from '@/ui/icons';
 import { type Fact } from './FactList';
 import { type Lapse } from './getLapse';
+import { storeTitle } from './storeName';
 
-type Copy = { kept: Fact[]; lead: string; title: string };
+type Copy = { lead: string; title: string };
 
 /** Why someone left. Only the id is kept. */
 export const reasons: { id: LapseReason; title: string }[] = [
@@ -15,7 +16,10 @@ export const reasons: { id: LapseReason; title: string }[] = [
   { id: 'curious', title: 'I only wanted to try it' },
 ];
 
-const getKept = (memories: number): Fact[] => [
+const NOW = 'You’re on the free plan now.';
+
+/** What stays on the free plan, however Stretch+ ended. */
+export const getKept = (memories: number): Fact[] => [
   ...(memories > 1
     ? [
         {
@@ -34,27 +38,30 @@ const getKept = (memories: number): Fact[] => [
   },
 ];
 
-/** An ended trial and an ended plan read differently. */
-export const getLapseCopy = ({
-  endedOn,
-  memories,
-  wasTrial,
-}: Lapse & { memories: number; wasTrial: boolean }): Copy => {
-  const kept = getKept(memories);
-
-  if (wasTrial) {
-    return {
-      kept,
-      lead: 'You haven’t paid anything, and nothing will be charged. You’re on the free plan now.',
-      title: 'Your free trial has ended',
-    };
+/** An ended trial, an ended plan, and a refund read differently. A failed payment has a page of its own. */
+export const getLapseCopy = (
+  lapse: Exclude<Lapse, { kind: 'payment' }>,
+): Copy => {
+  switch (lapse.kind) {
+    case 'refund': {
+      return {
+        lead: `${storeTitle} gave your money back. ${NOW}`,
+        title: 'Your Stretch+ plan was refunded',
+      };
+    }
+    case 'trial': {
+      return {
+        lead: `You haven’t paid anything, and nothing will be charged. ${NOW}`,
+        title: 'Your free trial has ended',
+      };
+    }
+    default: {
+      return {
+        lead: lapse.endedOn
+          ? `It ended on ${formatDay(lapse.endedOn)}. ${NOW}`
+          : NOW,
+        title: 'Your Stretch+ plan has ended',
+      };
+    }
   }
-
-  return {
-    kept,
-    lead: endedOn
-      ? `It ended on ${formatDay(endedOn)}. You’re on the free plan now.`
-      : 'You’re on the free plan now.',
-    title: 'Your Stretch+ plan has ended',
-  };
 };

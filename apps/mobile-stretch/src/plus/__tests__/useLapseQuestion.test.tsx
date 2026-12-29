@@ -29,7 +29,7 @@ describe('useLapseQuestion', () => {
     jest.useRealTimers();
   });
 
-  it.each(['free', 'trial', 'plus', 'cancelled'] as const)(
+  it.each(['free', 'trial', 'plus', 'cancelled', 'grace'] as const)(
     'asks nothing of someone who is %s',
     async (state) => {
       await setStore(state);
@@ -39,15 +39,13 @@ describe('useLapseQuestion', () => {
     },
   );
 
-  it.each(['expired', 'refunded'] as const)(
+  it.each(['expired', 'refunded', 'hold'] as const)(
     'asks someone who is %s, once',
     async (state) => {
       await render(<Asker />);
       await act(() => setStore(state));
 
-      expect(fakeNavigation.navigate).toHaveBeenCalledWith('Lapse', {
-        wasTrial: false,
-      });
+      expect(fakeNavigation.navigate).toHaveBeenCalledWith('Lapse');
 
       await act(() => {
         useStretch.getState().actions.showLapse();
@@ -73,15 +71,13 @@ describe('useLapseQuestion', () => {
     expect(fakeNavigation.navigate).toHaveBeenCalledTimes(2);
   });
 
-  it('knows that a trial ended while another screen was open', async () => {
+  it('opens after a trial that ended while another screen was open', async () => {
     await setStore('trial');
     await services.purchases.manage();
     setClockOffset(15 * 24 * 60 * 60 * 1000);
     await refreshAccess();
     await render(<Asker />);
 
-    expect(fakeNavigation.navigate).toHaveBeenCalledWith('Lapse', {
-      wasTrial: true,
-    });
+    expect(fakeNavigation.navigate).toHaveBeenCalledWith('Lapse');
   });
 });

@@ -17,11 +17,11 @@ export const ExtrasPreview = () => {
   const { colors, spacing } = useTheme();
   const navigation = useAppNavigation();
   const { fresh } = useExtras({}, false);
-  const prefersEasier = useStretch((state) => state.prefersEasier);
+  const hard = useStretch(({ choices }) => choices.hard);
   const examples = fresh.map((challenge) => ({
     ...challenge,
-    detail: describeExtra(challenge, prefersEasier),
-    words: getExtraText(challenge, prefersEasier),
+    detail: describeExtra(challenge, hard),
+    words: getExtraText(challenge, hard),
   }));
 
   const handleOffer = useCallback(() => {

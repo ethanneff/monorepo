@@ -62,7 +62,9 @@ describe('the trial so far', () => {
     await openTrial();
 
     expect(
-      screen.getByText(`On ${getEnd()}, you pay $39.99 for the year.`),
+      screen.getByText(
+        `Stretch+ goes on by itself. On ${getEnd()}, you pay $39.99 for the year.`,
+      ),
     ).toBeTruthy();
     expect(screen.getByText(/cancel at least 24 hours before/iu)).toBeTruthy();
   });
@@ -74,12 +76,20 @@ describe('the trial so far', () => {
     expect(screen.getByText(/All of Stretch\+ is open until/u)).toBeTruthy();
   });
 
-  it('is as easy to cancel as to keep, and says what that changed', async () => {
+  it('has no button that looks like agreeing to pay', async () => {
+    const { getPath } = await openTrial();
+
+    expect(screen.queryByRole('button', { name: /^Keep/u })).toBeNull();
+
+    await press('Go back');
+
+    expect(getPath()).toStrictEqual(['Tabs']);
+  });
+
+  it('is easy to cancel, and says what that changed', async () => {
     const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
 
     await openTrial();
-
-    expect(screen.getByRole('button', { name: 'Keep Stretch+' })).toBeTruthy();
 
     // The stand-in store cancels at once.
     await press('Manage subscription');
@@ -89,7 +99,6 @@ describe('the trial so far', () => {
     expect(screen.getByText(result)).toBeTruthy();
     expect(announce).toHaveBeenCalledWith(result);
     expect(screen.queryByText(/you pay/u)).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Keep Stretch+' })).toBeNull();
   });
 
   it('says where to cancel when the store’s page does not open', async () => {

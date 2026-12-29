@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { type ExtrasOffer, offerExtras } from '@/challenges/pickExtras';
-import { now } from '@/clock';
+import { isLight } from '@/challenges/pickPool';
+import { getLocal, now } from '@/clock';
 import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { type Category } from '@/types';
@@ -15,6 +16,7 @@ export const useExtras = (
   const choices = useStretch((state) => state.choices);
   const entries = useStretch((state) => state.entries);
   const today = getDay(now());
+  const isDaytime = isLight(getLocal(now()).hour);
 
   // Today's challenge is chosen first, so no extra can be the same one.
   useEffect(() => {
@@ -27,9 +29,10 @@ export const useExtras = (
         category,
         choices,
         entries: Object.values(entries),
+        isLight: isDaytime,
         minutes,
         today,
       }),
-    [category, choices, entries, minutes, today],
+    [category, choices, entries, isDaytime, minutes, today],
   );
 };

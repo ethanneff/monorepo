@@ -22,11 +22,12 @@ export type Routes = {
   FirstChallenge: undefined;
   /** Missing from production builds, like `TestMenu`. */
   Gallery: undefined | { example?: 'challenge' | 'reward' | 'step' };
+  Help: undefined;
   Insights: undefined;
   Interests: undefined;
   Journeys: undefined;
-  /** `useLapseQuestion` opens it, and knows if a free trial ended. */
-  Lapse: undefined | { wasTrial?: boolean };
+  /** `useLapseQuestion` opens it once for each end of Stretch+. */
+  Lapse: undefined;
   Legal: { page: 'privacy' | 'terms' };
   Memory: { entryId: string };
   Offer: { feature?: Feature; trigger: 'feature' | 'onboarding' | 'recap' };
