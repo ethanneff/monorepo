@@ -49,7 +49,7 @@ export const getTotals = (state: StretchState, today: string): Totals => {
 };
 
 export const getExportDays = (
-  state: Pick<StretchState, 'drafts' | 'entries' | 'prefersEasier'>,
+  state: Pick<StretchState, 'choices' | 'drafts' | 'entries'>,
   hasPhoto: (name: string) => boolean,
 ): ExportDay[] =>
   Object.values(state.entries)
@@ -67,7 +67,7 @@ export const getExportDays = (
 
       return {
         category: getChallenge(challengeId)?.category,
-        challenge: getEntryText(entry, state.prefersEasier) ?? challengeId,
+        challenge: getEntryText(entry, state.choices.hard) ?? challengeId,
         day,
         draft: draft?.note,
         feltLonger: entry.longer ?? draft?.longer,
@@ -93,7 +93,6 @@ export const makeData = (
       days,
       howFastWeeksWent: state.paces.map(({ day, pace }) => ({ day, pace })),
       journey: state.journey,
-      prefersEasierVersions: state.prefersEasier,
       reminder: state.reminder,
       totals,
       whyYouLeftStretchPlus: state.lapse,

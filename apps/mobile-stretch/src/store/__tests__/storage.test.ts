@@ -77,7 +77,7 @@ describe('what is saved', () => {
       drafts: {},
       entries: { [entry.id]: entry },
       paces: [],
-      version: 3,
+      version: 4,
     });
     expect(state.seed).not.toBe('');
     expect(phone.reports).toStrictEqual([]);
@@ -174,12 +174,12 @@ describe('what is saved', () => {
   it('keeps what a newer version saved, and that it was newer', () => {
     expect.assertions(2);
 
-    const phone = makePhone(save({ later: 'new', version: 3 }, 3));
+    const phone = makePhone(save({ later: 'new', version: 5 }, 5));
 
     phone.open().getState().actions.goToStep('interests');
 
-    expect(phone.open().getState()).toMatchObject({ later: 'new', version: 3 });
-    expect(phone.files.get('stretch-1/state')).toMatch(/"version":3\}$/u);
+    expect(phone.open().getState()).toMatchObject({ later: 'new', version: 5 });
+    expect(phone.files.get('stretch-1/state')).toMatch(/"version":5\}$/u);
   });
 
   it.each([

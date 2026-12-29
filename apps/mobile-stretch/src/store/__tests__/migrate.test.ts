@@ -3,6 +3,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { makeEntry } from '@/rules/testing';
 import { getPhotoUri } from '../photos';
 import { selectLapseShown } from '../selectors';
+import { getUnsentSettings } from '../settings';
 import { clearPhotos, makePhone, secret } from '../testing';
 
 const ended = {
@@ -37,7 +38,7 @@ describe('what version 1 saved', () => {
       a: { note: 'Half a thought' },
       b: { note: '' },
     });
-    expect(state).toMatchObject({ prefersEasier: false, version: 3 });
+    expect(state).toMatchObject({ version: 4 });
     expect(phone.reports).toStrictEqual([]);
 
     state.actions.goToStep('interests');
@@ -138,6 +139,61 @@ describe('what version 2 saved', () => {
     const { state } = open({ ...old, synced: { entries: {} } }, 2);
 
     expect(state.synced.settings).toBeUndefined();
+  });
+});
+
+describe('the old switch for easier versions', () => {
+  const all = ['hearing', 'moving', 'seeing', 'standing'];
+  const choices = { comfort: 2, exclusions: [], interests: [] };
+  const synced = { entries: {}, settings: { comfort: 50, prefersEasier: 70 } };
+
+  it('stood for all four things to make easier', () => {
+    const { phone, state } = open(
+      {
+        changedAt: { comfort: 50, prefersEasier: 70 },
+        choices,
+        prefersEasier: true,
+        synced,
+      },
+      3,
+    );
+
+    expect(state.choices.hard).toStrictEqual(all);
+    expect(state.changedAt).toStrictEqual({
+      comfort: 50,
+      ...Object.fromEntries(all.map((ability) => [`hard.${ability}`, 70])),
+    });
+    expect(state).not.toHaveProperty('prefersEasier');
+    // The account hears of them, as it has not yet.
+    expect(Object.keys(getUnsentSettings(state))).toStrictEqual(
+      expect.arrayContaining(all.map((ability) => `hard.${ability}`)),
+    );
+    expect(phone.reports).toStrictEqual([]);
+  });
+
+  it('gives them the time all settings had before version 3', () => {
+    const { state } = open(
+      { choices, prefersEasier: true, profileUpdatedAt: 50 },
+      2,
+    );
+
+    expect(state.choices.hard).toStrictEqual(all);
+    expect(state.changedAt['hard.seeing']).toBe(50);
+  });
+
+  it('leaves nothing behind when it was off', () => {
+    const { state } = open(
+      {
+        changedAt: { comfort: 50, prefersEasier: 70 },
+        choices,
+        prefersEasier: false,
+        synced,
+      },
+      3,
+    );
+
+    expect(state.choices).toStrictEqual(choices);
+    expect(state.changedAt).toStrictEqual({ comfort: 50 });
   });
 });
 

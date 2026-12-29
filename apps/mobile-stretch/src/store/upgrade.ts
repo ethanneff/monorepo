@@ -1,3 +1,4 @@
+import { type Ability } from '@/challenges/types';
 import {
   type Check,
   type Fields,
@@ -10,7 +11,13 @@ import { omit } from './omit';
 import { getTimesAt } from './settings';
 import { type StretchState } from './types';
 
-const isKnownSource = isOneOf('daily', 'extra', 'first', 'journey');
+const isKnownSource = isOneOf(
+  'daily',
+  'errand',
+  'extra',
+  'first',
+  'journey',
+);
 const isKnownStatus = isOneOf('active', 'done', 'swapped');
 
 /** Whether a newer version of the app wrote an entry this one can't show. */
@@ -29,6 +36,8 @@ const mapFields = (
         Object.entries(value).map(([key, item]) => [key, change(item)]),
       )
     : value;
+
+const ABILITIES: Ability[] = ['hearing', 'moving', 'seeing', 'standing'];
 
 const said = new Set(['finishedAt', 'journeyId', 'longer']);
 
@@ -60,13 +69,34 @@ export const splitTimes = (
   } as StretchState;
 };
 
+/**
+Before version 4, one switch showed easier versions first. It stood for all four
+things that can be hard, and keeps the time at which someone turned it on.
+*/
+const splitEasier = ({ prefersEasier, ...state }: Fields): Fields => {
+  const { changedAt, choices } = state;
+  const { prefersEasier: time, ...times } = isFields(changedAt)
+    ? changedAt
+    : {};
+  const isOn = prefersEasier === true && isFields(choices);
+
+  return {
+    ...state,
+    ...(isFields(changedAt) && {
+      changedAt: {
+        ...times,
+        ...(isOn &&
+          time !== undefined &&
+          Object.fromEntries(ABILITIES.map((name) => [`hard.${name}`, time]))),
+      },
+    }),
+    ...(isOn && { choices: { ...choices, hard: ABILITIES } }),
+  };
+};
+
 // Before version 2, a draft was the text of a note, and the end of Stretch+ was
 // shown only once ever. One that was shown is the one the phone still knows.
-export const upgrade = (state: Fields, version: number): Fields => {
-  if (version >= 2) {
-    return state;
-  }
-
+const splitDrafts = (state: Fields): Fields => {
   const { access, drafts, entries, offers } = state;
   const { endsAt, isActive } =
     isFields(access) && isFields(access.subscription)
@@ -93,4 +123,11 @@ export const upgrade = (state: Fields, version: number): Fields => {
       },
     }),
   };
+};
+
+/** What an older version saved, in the format of this one, not yet checked. */
+export const upgrade = (state: Fields, version: number): Fields => {
+  const drafted = version < 2 ? splitDrafts(state) : state;
+
+  return version < 4 ? splitEasier(drafted) : drafted;
 };

@@ -17,7 +17,7 @@ import { type StretchState } from './types';
 import { isFromLater, splitTimes, upgrade } from './upgrade';
 
 /** The format this version of the app saves. */
-export const VERSION = 3;
+export const VERSION = 4;
 
 const isRating = isOneOf(1, 2, 3, 4, 5);
 const isTimes: Check = (value) =>
@@ -45,7 +45,6 @@ const values: Shape = {
   owner: isMaybe(isText),
   payment: isMaybe(isShaped({ isPaid: isMaybe(isFlag), startedAt: isTime })),
   picking: isMaybe(isText),
-  prefersEasier: isFlag,
   recapWeek: isMaybe(isDay),
   remindedOn: isMaybe(isDay),
   seed: isText,
@@ -243,6 +242,6 @@ export const openSaved = (
   return {
     isDamaged:
       isDamaged || Object.values(checked).some((part) => part.isDamaged),
-    state: version < VERSION ? splitTimes(opened, saved) : opened,
+    state: version < 3 ? splitTimes(opened, saved) : opened,
   };
 };

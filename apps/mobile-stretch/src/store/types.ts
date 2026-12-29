@@ -16,6 +16,8 @@ export type Actions = DraftActions &
     out of sight until that person signs in again.
     */
     countPutAway: () => number;
+    /** How many finished days they have together, or nothing when it can't be read. */
+    countPutAwayDays: () => number | undefined;
     /**
     Deletes everything this app holds about the person from the phone. What others
     put away stays, unless `withPutAway` asks for that too.
@@ -136,8 +138,6 @@ export type ProfileActions = {
   /** Keeps a payment for Stretch+ in mind until the store opens it. */
   rememberPayment: (payment: Payment) => void;
   setChoices: (choices: Choices) => void;
-  /** Shows the easier version of every challenge that has one, on all phones. */
-  setPrefersEasier: (prefersEasier: boolean) => void;
   /** Turns the daily reminder on or off, and forgets the time being picked. */
   setReminder: (reminder: Reminder | undefined) => void;
   /** Keeps a time someone picked before they said yes to a reminder. */
@@ -168,10 +168,14 @@ is a setting of its own, such as `exclusions.physical`. `null` is no value.
 export type Settings = Record<string, { at: number; value: unknown }>;
 
 export type StartActions = {
-  /** Returns today's challenge, and chooses it the first time. */
+  /**
+  Returns today's challenge, and chooses it the first time. A journey that waited
+  for Stretch+ goes on in place of a daily one that nobody began.
+  */
   openToday: (isPlus: boolean) => Entry;
   /**
-  Puts an extra back that nobody finished, so another can take its place today.
+  Puts an extra back that nobody finished, so another can take its place today,
+  or lets go of a challenge for the next errand.
   A draft is only lost with `discardDraft`.
   */
   putBack: (
@@ -189,6 +193,11 @@ export type StartActions = {
     id: string,
     isPlus: boolean,
   ) => 'done' | 'missing' | 'needsPlus';
+  /**
+  Keeps a challenge for the next errand open for `ERRAND_DAYS`, beside each day's
+  own one. It is one at a time, and `selectErrand` finds it.
+  */
+  takeErrand: (challengeId: string) => void;
 };
 
 export type StretchState = {
@@ -221,8 +230,6 @@ export type StretchState = {
   picking?: string;
   /** The first day this phone has a reminder planned for, and when. */
   plannedFor?: Reminder & { day: string };
-  /** Whether the easier version of a challenge shows first. */
-  prefersEasier: boolean;
   /** The Monday of the last week whose recap was shown. */
   recapWeek?: string;
   /** The last day this phone showed a reminder. Never two on one day. */

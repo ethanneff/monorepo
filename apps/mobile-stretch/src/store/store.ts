@@ -24,7 +24,6 @@ const makeState = (): StretchState => ({
   offers: { recapShown: false },
   onboarding: { step: 'welcome' },
   paces: [],
-  prefersEasier: false,
   seed: randomUUID(),
   settings: {},
   synced: { entries: {} },

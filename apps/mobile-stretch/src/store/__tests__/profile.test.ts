@@ -61,9 +61,12 @@ describe('what a person chose', () => {
         },
       ],
       [
-        ['prefersEasier'],
+        ['hard.hearing', 'hard.seeing'],
         () => {
-          actions.setPrefersEasier(true);
+          actions.setChoices({
+            ...store.getState().choices,
+            hard: ['seeing', 'hearing'],
+          });
         },
       ],
     ];
@@ -83,12 +86,11 @@ describe('what a person chose', () => {
     }
 
     expect(store.getState()).toMatchObject({
-      choices: { comfort: 2 },
+      choices: { comfort: 2, hard: ['seeing', 'hearing'] },
       paces: [
         { day: today, pace: 4 },
         { day: '2026-12-27', pace: 3 },
       ],
-      prefersEasier: true,
       reminder,
     });
   });

@@ -56,11 +56,6 @@ export const createProfileActions: Creator<ProfileActions> = (set) => ({
       changeSettings(state, { choices });
     });
   },
-  setPrefersEasier: (prefersEasier) => {
-    set((state) => {
-      changeSettings(state, { prefersEasier });
-    });
-  },
   setReminder: (reminder) => {
     set((state) => {
       changeSettings(state, { reminder });

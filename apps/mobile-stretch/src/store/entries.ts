@@ -1,5 +1,6 @@
 import { getChallenge } from '@/challenges/library';
-import { getVersion } from '@/challenges/version';
+import { type Ability } from '@/challenges/types';
+import { getVersion, needsEasier } from '@/challenges/version';
 import { now } from '@/clock';
 import { type Entry } from '@/types';
 import { type Draft, type StretchState } from './types';
@@ -48,23 +49,27 @@ export const getNextTime = (last: number): number => Math.max(now(), last + 1);
 
 /**
 Whether an entry is about its challenge's easier version. Until it is done, what
-the person chose for it counts, and then what they prefer.
+the person chose for it counts, and then whether the first version asks for
+something they find hard (`choices.hard`).
 */
 export const isEasier = (
   { challengeId, easier, status }: Entry,
-  prefersEasier = false,
-): boolean =>
-  getChallenge(challengeId)?.easier !== undefined &&
-  (easier ?? (status !== 'done' && prefersEasier));
+  hard?: Ability[],
+): boolean => {
+  const challenge = getChallenge(challengeId);
+
+  return (
+    challenge?.easier !== undefined &&
+    (easier ?? (status !== 'done' && needsEasier(challenge, hard)))
+  );
+};
 
 /** The words of the version someone does, or did. */
 export const getEntryText = (
   entry: Entry,
-  prefersEasier = false,
+  hard?: Ability[],
 ): string | undefined => {
   const challenge = getChallenge(entry.challengeId);
 
-  return (
-    challenge && getVersion(challenge, isEasier(entry, prefersEasier)).text
-  );
+  return challenge && getVersion(challenge, isEasier(entry, hard)).text;
 };

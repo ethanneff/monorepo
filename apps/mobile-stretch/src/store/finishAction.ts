@@ -1,4 +1,6 @@
+import { type Ability } from '@/challenges/types';
 import { now } from '@/clock';
+import { getDay } from '@/rules/days';
 import { type Entry } from '@/types';
 import { attempt } from './attempt';
 import {
@@ -33,14 +35,16 @@ type Answer = Parameters<FinishAction['finish']>[1];
 const finishOpen = (
   entry: Entry,
   { longer, note, photo }: Draft,
-  prefersEasier: boolean,
+  hard?: Ability[],
 ): Entry => {
-  const easier = isEasier(entry, prefersEasier);
+  const easier = isEasier(entry, hard);
 
   return {
     ...entry,
     ...(entry.deletedAt !== undefined && { deletedAt: undefined }),
     ...((easier || entry.easier) && { easier }),
+    // It was kept for the day that someone would be out.
+    ...(entry.source === 'errand' && { day: getDay(now()) }),
     finishedAt: now(),
     longer,
     note: isBlank(note) ? undefined : note,
@@ -108,7 +112,7 @@ export const createFinishAction =
           : finishOpen(
               { ...entry, ...(easier !== undefined && { easier }) },
               all,
-              get().prefersEasier,
+              get().choices.hard,
             );
         const isKept = change((state) => {
           state.entries[id] = next;

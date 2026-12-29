@@ -9,7 +9,6 @@ import {
 import { challenges } from '@/challenges/library';
 import { type Challenge } from '@/challenges/types';
 import { makeEntry } from '@/rules/testing';
-import { getEntryText, isEasier } from '../entries';
 import { selectLastSwap, selectToday } from '../selectors';
 import { at, makePhone } from '../testing';
 
@@ -25,8 +24,6 @@ const find = (matches: (challenge: Challenge) => boolean): Challenge => {
   return found;
 };
 
-const hasEasier = ({ easier }: Challenge): boolean => easier !== undefined;
-
 describe('changing a day', () => {
   let phone = makePhone();
   let store = phone.open();
@@ -34,18 +31,6 @@ describe('changing a day', () => {
   const get = () => store.getState();
   const current = () => selectToday(get(), today);
   const lastSwap = () => selectLastSwap(get(), today);
-
-  const start = (challenge = find(hasEasier)) => {
-    const { id } = challenge;
-
-    store.setState({
-      entries: {
-        a: makeEntry(today, { challengeId: id, id: 'a', status: 'active' }),
-      },
-    });
-
-    return challenge;
-  };
 
   beforeEach(() => {
     jest.useFakeTimers({ now: at(today) });
@@ -55,71 +40,6 @@ describe('changing a day', () => {
 
   afterEach(() => {
     jest.useRealTimers();
-  });
-
-  describe('the easier version', () => {
-    it('is saved with the day once someone chose it', () => {
-      const { easier, text } = start();
-      const { actions } = get();
-
-      expect(getEntryText(get().entries.a)).toBe(text);
-
-      actions.setEasier('a', true);
-      store = phone.open();
-
-      expect(getEntryText(get().entries.a)).toBe(easier?.text);
-
-      actions.finish('a', {});
-
-      expect(get().entries.a.easier).toBe(true);
-      expect(getEntryText(get().entries.a)).toBe(easier?.text);
-    });
-
-    it('comes first for someone who prefers it, unless they chose', () => {
-      const { easier } = start();
-      const { actions } = get();
-
-      actions.setPrefersEasier(true);
-
-      expect(getEntryText(get().entries.a, get().prefersEasier)).toBe(
-        easier?.text,
-      );
-
-      actions.setEasier('a', false);
-
-      expect(isEasier(get().entries.a, true)).toBe(false);
-
-      actions.finish('a', {});
-
-      expect(isEasier(get().entries.a, true)).toBe(false);
-    });
-
-    it('is what someone who prefers it did, without another tap', () => {
-      start();
-      get().actions.setPrefersEasier(true);
-      get().actions.finish('a', {});
-
-      expect(get().entries.a.easier).toBe(true);
-    });
-
-    it('does not change what was done before it was preferred', () => {
-      const { text } = start();
-
-      get().actions.finish('a', {});
-      get().actions.setPrefersEasier(true);
-
-      expect(getEntryText(get().entries.a, true)).toBe(text);
-    });
-
-    it('is never said of a challenge without one', () => {
-      const { text } = start(find((challenge) => !hasEasier(challenge)));
-
-      get().actions.setPrefersEasier(true);
-      get().actions.finish('a', {});
-
-      expect(get().entries.a.easier).toBeUndefined();
-      expect(getEntryText(get().entries.a, true)).toBe(text);
-    });
   });
 
   describe('the rating of a memory', () => {

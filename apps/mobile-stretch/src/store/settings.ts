@@ -9,7 +9,6 @@ type Source = Pick<
   | 'journey'
   | 'onboarding'
   | 'paces'
-  | 'prefersEasier'
   | 'reminder'
   | 'seed'
 >;
@@ -57,7 +56,6 @@ const getValues = (state: Source): Values => ({
   hasJob: state.choices.hasJob ?? null,
   isEarly: state.choices.isEarly ?? null,
   journey: state.journey ?? null,
-  prefersEasier: state.prefersEasier,
   reminder: state.reminder ?? null,
   seed: state.seed,
   ...listValues(state),
@@ -113,12 +111,7 @@ export const changeSettings = (
   change: Partial<
     Pick<
       StretchState,
-      | 'choices'
-      | 'journey'
-      | 'onboarding'
-      | 'paces'
-      | 'prefersEasier'
-      | 'reminder'
+      'choices' | 'journey' | 'onboarding' | 'paces' | 'reminder'
     >
   >,
 ): void => {
@@ -251,7 +244,6 @@ export const openSettings = (settings: Settings, state: Source): Source => {
       finishedAt: get('finishedAt') as number | undefined,
     }),
     paces: keep(state.paces, getPaces(settings)),
-    prefersEasier: get('prefersEasier') === true,
     reminder: keep(state.reminder, get('reminder') as Source['reminder']),
     seed: (get('seed') as string | undefined) ?? state.seed,
   };

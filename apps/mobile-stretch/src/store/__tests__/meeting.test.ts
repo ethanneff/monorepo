@@ -18,11 +18,11 @@ const journey = { id: 'courage', startedOn: '2026-12-20' };
 const theirs: Settings = {
   comfort: { at: 10, value: 3 },
   finishedAt: { at: 5, value: 5 },
+  'hard.seeing': { at: 10, value: true },
   'interests.social': { at: 10, value: true },
   journey: { at: 10, value: journey },
   'paces.2026-12-13': { at: 10, value: 3 },
   'paces.start': { at: 1, value: { day: '2026-12-01', pace: 5 } },
-  prefersEasier: { at: 10, value: true },
   reminder: { at: 0, value: null },
   seed: { at: 5, value: 'theirs' },
 };
@@ -208,10 +208,10 @@ describe('a phone that meets an account', () => {
 
       expect(getUnsentSettings(getState())).toStrictEqual({});
 
-      getState().actions.setPrefersEasier(false);
+      getState().actions.setChoices({ ...getState().choices, hard: [] });
 
       expect(getUnsentSettings(getState())).toStrictEqual({
-        prefersEasier: { at: at(today), value: false },
+        'hard.seeing': { at: at(today), value: false },
       });
     });
   });
