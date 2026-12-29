@@ -6,7 +6,7 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { screen, within } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
 import { forgetHeld, startAnalytics } from '@/analytics';
 import { services } from '@/services';
@@ -89,6 +89,23 @@ describe('whether usage may be counted', () => {
 
     expect(parts).toHaveLength(2);
     expect(parts[0]).toHaveTextContent(/^Next come/u);
+  });
+
+  it('keeps its room after an answer, so the memory stays as it is', async () => {
+    await finishFirst();
+
+    const question =
+      // The nearest part that is told its own size is the question.
+      screen.getByText(/^Help make/u).parent;
+
+    await fireEvent(question ?? screen.root, 'layout', {
+      nativeEvent: { layout: { height: 140, width: 300, x: 0, y: 0 } },
+    });
+    await press('No thanks');
+
+    expect(screen.getByLabelText(/^Then we won’t/u)).toHaveStyle({
+      minHeight: 140,
+    });
   });
 
   it('counts nothing after a no, and says where to change it', async () => {

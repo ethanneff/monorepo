@@ -1,6 +1,7 @@
 import { useTheme, View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { type LayoutChangeEvent } from 'react-native';
 import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
 import { useNewPart } from '@/ui/useNewPart';
@@ -24,6 +25,13 @@ export const CountQuestion = () => {
     [],
   );
 
+  // The thanks takes the same room, so the memory above it stays as it is.
+  const [height, setHeight] = useState(0);
+
+  const handleLayout = useCallback(({ nativeEvent }: LayoutChangeEvent) => {
+    setHeight(nativeEvent.layout.height);
+  }, []);
+
   const ref = useNewPart(!wasAnswered && statistics !== undefined);
 
   if (wasAnswered) {
@@ -39,6 +47,8 @@ export const CountQuestion = () => {
       <View
         accessibilityLabel={thanks}
         accessible
+        justifyContent="center"
+        minHeight={height}
         ref={ref}
       >
         <Words
@@ -55,6 +65,7 @@ export const CountQuestion = () => {
       backgroundColor={colors.muted}
       borderRadius={borderRadius.$16}
       gap={spacing.$12}
+      onLayout={handleLayout}
       padding={spacing.$16}
     >
       <Words title="Help make Stretch better? We count taps, never words." />
