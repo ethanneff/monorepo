@@ -1,0 +1,33 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.localreminders'
+version = '1.0.0'
+
+android {
+  namespace 'expo.modules.localreminders'
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+// Expo ships this package built, in a folder of its own. The app has it already,
+// so it is only needed to compile.
+def notifications = new File(
+  providers.exec {
+    workingDir(rootDir)
+    commandLine('node', '--print', "require.resolve('expo-notifications/package.json')")
+  }.standardOutput.asText.get().trim()
+)
+def notificationsVersion = new groovy.json.JsonSlurper().parse(notifications).version
+
+repositories {
+  maven { url = new File(notifications.parentFile, 'local-maven-repo') }
+}
+
+dependencies {
+  compileOnly "host.exp.exponent:expo.modules.notifications:$notificationsVersion"
+}

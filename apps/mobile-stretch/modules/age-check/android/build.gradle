@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.agecheck'
+version = '1.0.0'
+
+android {
+  namespace 'expo.modules.agecheck'
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  // Newer than what expo-age-range asks for, so both get this one.
+  implementation 'com.google.android.play:age-signals:0.0.6'
+}
