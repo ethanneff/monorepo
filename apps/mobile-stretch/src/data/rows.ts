@@ -21,6 +21,18 @@ export type Row = {
   updated_at: number;
 };
 
+/**
+A note as the database can keep it: without half an emoji, which some keyboards
+leave behind, and without letters that have no code. One note that it refuses
+would stop every backup.
+*/
+const clean = (note: string): string =>
+  Array.from(note, (letter) => {
+    const code = letter.codePointAt(0) ?? 0;
+
+    return code === 0 || (code >= 0xd8_00 && code <= 0xdf_ff) ? '' : letter;
+  }).join('');
+
 export const toRow = (entry: Entry): Row => ({
   challenge_id: entry.challengeId,
   cleared_at: entry.clearedAt ?? null,
@@ -33,7 +45,7 @@ export const toRow = (entry: Entry): Row => ({
   journey_id: entry.journeyId ?? null,
   longer: entry.longer ?? null,
   longer_at: entry.longer === undefined ? null : getSaidAt(entry, 'longer'),
-  note: entry.note ?? null,
+  note: entry.note === undefined ? null : clean(entry.note),
   note_at: entry.note === undefined ? null : getSaidAt(entry, 'note'),
   source: entry.source,
   status: entry.status,

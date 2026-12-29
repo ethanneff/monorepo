@@ -10,6 +10,8 @@ import { type Row, toEntry, toRow } from '../rows';
 const make = (changes: Partial<Entry>): Entry =>
   makeEntry('2026-12-28', { challengeId: 'c1', id: 'a', ...changes });
 
+const HALF = String.fromCodePoint(0xd8_3d, 0);
+
 /** Every way one day can look on a phone. */
 const kinds: Record<string, Partial<Entry>> = {
   answered: { finishedAt: 1, longer: 2 },
@@ -26,7 +28,13 @@ const kinds: Record<string, Partial<Entry>> = {
   open: { challengeId: 'c2', status: 'active' },
   putBack: { deletedAt: 1, status: 'active' },
   swapped: { status: 'swapped' },
-  written: { finishedAt: 1, longer: 4, longerAt: 1, note: 'ﬁrst words' },
+  // With half an emoji in it, which Postgres refuses.
+  written: {
+    finishedAt: 1,
+    longer: 4,
+    longerAt: 1,
+    note: `ﬁrst ${HALF}words`,
+  },
 };
 
 const copies = Object.values(kinds).flatMap((kind) =>

@@ -36,6 +36,11 @@ const UNREAD = 'Stretch could not read its saved data';
 const LOST = 'A save in Stretch was cut short or lost';
 const DAMAGED = 'Some of the saved data in Stretch was damaged';
 
+const encoder = new TextEncoder();
+
+/** How much of a file a text takes. Many letters take more than one byte. */
+const getSize = (text: string): number => encoder.encode(text).length;
+
 const compareBest = (a: Save, b: Save): number =>
   Number(b.isWhole) - Number(a.isWhole) || b.turn - a.turn;
 
@@ -138,8 +143,24 @@ export const createStorage = ({
     return { best: found.sort(compareBest).at(0), problems };
   };
 
+  /** How many bytes of text each file has held. Unknown until it is read. */
+  const sizes: [number?, number?] = [];
+
+  // A shorter save leaves the end of the longer one before it in the file, where
+  // words that someone deleted could still be read. Spaces take their place.
+  const fill = (side: Side, text: string): string => {
+    const old = sizes[side] ?? getSize(files[side].getString(KEY) ?? '');
+    const size = getSize(text);
+
+    sizes[side] = Math.max(old, size);
+
+    return text + ' '.repeat(sizes[side] - size);
+  };
+
   const write = (state: SavedState): void => {
-    files[status.next].set(KEY, pack(state, status.turn + 1));
+    const { next, turn } = status;
+
+    files[next].set(KEY, fill(next, pack(state, turn + 1)));
     status.turn += 1;
     status.next = status.next === 0 ? 1 : 0;
   };
@@ -196,6 +217,7 @@ export const createStorage = ({
         }),
       );
 
+      sizes.length = 0;
       // The turns go on, so a file that was not cleared can't win.
       status.isMoved = false;
       status.rescues = [];

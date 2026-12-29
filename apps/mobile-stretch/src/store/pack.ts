@@ -28,8 +28,9 @@ export const pack = (state: SavedState, turn: number): string => {
   return `${getSum(body)} ${body}`;
 };
 
-/** Reads saved text. The first format was the JSON alone. */
-export const unpack = (text: string): Save | undefined => {
+/** Reads saved text. The first format was the JSON alone, and spaces can follow. */
+export const unpack = (filled: string): Save | undefined => {
+  const text = filled.trimEnd();
   const start = text.indexOf('{');
   const body = text.slice(Math.max(start, 0));
   const parsed = attempt((): unknown => JSON.parse(body));
