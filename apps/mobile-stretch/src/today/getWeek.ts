@@ -2,7 +2,8 @@ import { addDays, getWeekStart } from '@/rules/days';
 import { getLength, isFinished } from '@/rules/entries';
 import { getRestDays } from '@/rules/streak';
 import { type Entry, type Rating } from '@/types';
-import { findOpenYesterday } from './findOpenYesterday';
+import { findOpenYesterday, isRepeated } from './findOpenYesterday';
+import { getRunAtStake } from './getRunAtStake';
 
 export type WeekDay = {
   day: string;
@@ -20,7 +21,13 @@ const MOST_WEEKS = 6;
 const getDays = (entries: Entry[], monday: string, today: string) => {
   const finished = entries.filter(isFinished);
   const rests = getRestDays(entries, today);
-  const openDay = findOpenYesterday(entries, today)?.day;
+  const open = findOpenYesterday(entries, today);
+  // Today's own takes its place, unless saving both keeps a run.
+  const isReplaced =
+    open !== undefined &&
+    isRepeated(entries, open, today) &&
+    getRunAtStake(entries, today) === 0;
+  const openDay = isReplaced ? undefined : open?.day;
 
   const getState = (day: string): WeekDay['state'] => {
     if (day >= today) return day === today ? 'today' : 'ahead';

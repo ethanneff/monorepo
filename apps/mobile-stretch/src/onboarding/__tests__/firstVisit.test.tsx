@@ -197,6 +197,21 @@ describe('first visit', () => {
     expect(getStarted()).toStrictEqual(['social-001']);
   });
 
+  it('changes a waiting challenge that needs what was left out', async () => {
+    state().actions.setChoices({ ...state().choices, interests: ['social'] });
+    await openOnboarding('challenge');
+    await press('Show me');
+
+    expect(getStarted()).toStrictEqual(['social-001']);
+
+    await cleanup();
+    await openOnboarding('comfort');
+    await tap('checkbox', /^Needing someone else/u);
+    await press('Continue');
+
+    expect(getStarted()).toStrictEqual(['creative-001']);
+  });
+
   it('needs an answer before it moves on', async () => {
     await openOnboarding('pace');
     await press('Continue');

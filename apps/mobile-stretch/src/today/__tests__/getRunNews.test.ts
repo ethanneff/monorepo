@@ -62,6 +62,12 @@ describe('getRunNews', () => {
     expect(getNews([...entries, { ...visit(4), deletedAt: 1 }], 5)).toBe(ENDED);
   });
 
+  it('says so too after an extra one was finished today', () => {
+    const entries = make([-3, -2, -1, 0, 1, 5]);
+
+    expect(getNews([...entries, visit(4)], 5)).toBe(KEEPS);
+  });
+
   it('says that the run ended once yesterday’s can’t be saved any more', () => {
     const entries = [...make([-3, -2, -1, 0, 1]), visit(4), visit(5)];
 

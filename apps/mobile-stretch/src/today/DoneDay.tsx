@@ -10,6 +10,7 @@ import { ErrandCard } from './ErrandCard';
 import { getJourneyLine } from './getJourneyLine';
 import { type Moment } from './getMoment';
 import { Invitation } from './Invitation';
+import { LeftOpenPart } from './LeftOpenPart';
 import { MomentPart } from './MomentPart';
 import { More } from './More';
 import { PaymentRow } from './PaymentRow';
@@ -17,6 +18,7 @@ import { ThisWeek } from './ThisWeek';
 import { TomorrowCard } from './TomorrowCard';
 import { TrialNote } from './TrialNote';
 import { useEndingTrial } from './useEndingTrial';
+import { useLeftOpen } from './useLeftOpen';
 
 type Properties = {
   readonly day: string;
@@ -31,6 +33,7 @@ export const DoneDay = ({ day, entry, isPlus, moment, time }: Properties) => {
   const entries = useStretch((state) => state.entries);
   const journey = useStretch((state) => state.journey);
   const trial = useEndingTrial(day);
+  const leftOpen = useLeftOpen(time);
 
   return (
     <Page
@@ -40,7 +43,14 @@ export const DoneDay = ({ day, entry, isPlus, moment, time }: Properties) => {
       <PaymentRow />
       <CardNotice />
       {trial ? <TrialNote trial={trial} /> : null}
-      <Invitation time={time} />
+      <LeftOpenPart
+        leftOpen={leftOpen}
+        showsRun
+      />
+      <Invitation
+        mayRecap={!leftOpen}
+        time={time}
+      />
       <TomorrowCard
         day={day}
         isPlus={isPlus}

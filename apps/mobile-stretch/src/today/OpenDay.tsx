@@ -15,6 +15,7 @@ import { ErrandCard } from './ErrandCard';
 import { type Moment } from './getMoment';
 import { Greeting } from './Greeting';
 import { Invitation } from './Invitation';
+import { LeftOpenPart } from './LeftOpenPart';
 import { MomentPart } from './MomentPart';
 import { More } from './More';
 import { PaymentRow } from './PaymentRow';
@@ -25,6 +26,7 @@ import { ThisWeek } from './ThisWeek';
 import { TodayPanel } from './TodayPanel';
 import { TrialNote } from './TrialNote';
 import { useDayLines } from './useDayLines';
+import { useEarlierDay } from './useEarlierDay';
 import { useEndingTrial } from './useEndingTrial';
 import { useJourneyLine } from './useJourneyLine';
 import { useSwap } from './useSwap';
@@ -64,10 +66,14 @@ export const OpenDay = ({
   const waiting = useWaiting(isPlus);
   const news = waiting?.isNews ? waiting : undefined;
 
+  const { card, doneTitle, finish, hasLeftOpen, runPlace } =
+    useEarlierDay(time);
+
   const lines = useDayLines({
     day,
     entry,
     hasMoment: moment !== undefined,
+    runPlace,
     waiting: news,
   });
   const { handleSwap, handleUndo, left, swappedId } = useSwap({
@@ -92,7 +98,7 @@ export const OpenDay = ({
       footer={
         <ActionButton
           onPress={handleDone}
-          title="Done it"
+          title={doneTitle}
         />
       }
       second={
@@ -105,6 +111,7 @@ export const OpenDay = ({
       }
     >
       <Greeting
+        action={finish}
         category={challenge?.category}
         day={day}
         journeyLine={journeyLine}
@@ -114,8 +121,9 @@ export const OpenDay = ({
       <PaymentRow />
       <CardNotice />
       {trial ? <TrialNote trial={trial} /> : null}
+      {/* At most one thing besides the challenge. */}
       <Invitation
-        mayRecap={!trial}
+        mayRecap={!trial && !hasLeftOpen}
         time={time}
       />
       {entry && !challenge ? (
@@ -146,6 +154,11 @@ export const OpenDay = ({
       <ChangeAnnouncement
         key={id}
         text={isOpen ? text : undefined}
+      />
+      {/* Under today's, so the button is not taken for this one's. */}
+      <LeftOpenPart
+        leftOpen={card}
+        showsRun={runPlace === 'below'}
       />
       {news ? <WaitingRow waiting={news} /> : null}
       <ErrandCard

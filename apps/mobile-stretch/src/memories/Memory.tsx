@@ -26,6 +26,15 @@ import { MemoryPhoto } from './MemoryPhoto';
 import { NoteEditor } from './NoteEditor';
 import { PhotoActions } from './PhotoActions';
 
+/** By now a screen reader has reached the page before, which cuts off its words. */
+const PAGE_CLOSED_MS = 1000;
+
+const sayDeleted = () => {
+  AccessibilityInfo.announceForAccessibilityWithOptions('Memory deleted', {
+    queue: true,
+  });
+};
+
 export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
   const { entryId } = route.params;
   const navigation = useAppNavigation();
@@ -70,8 +79,8 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
       return;
     }
 
-    AccessibilityInfo.announceForAccessibility('Memory deleted');
     navigation.goBack();
+    setTimeout(sayDeleted, PAGE_CLOSED_MS);
   }, [entryId, isToday, navigation]);
 
   const handleBack = useCallback(() => {

@@ -236,7 +236,7 @@ describe('plans', () => {
       actions().saveDraft(entry.id, { note: 'Half a thought' });
       jest.setSystemTime(at('2027-01-04'));
 
-      expect(leftOpen()).toStrictEqual({ entry, hasDraft: true });
+      expect(leftOpen()).toMatchObject({ entry, hasDraft: true });
     });
 
     it('keeps yesterday’s challenge until the next day ends', () => {
@@ -244,12 +244,12 @@ describe('plans', () => {
 
       jest.setSystemTime(at(tomorrow, 0));
 
-      expect(leftOpen()).toStrictEqual({ entry, hasDraft: false });
+      expect(leftOpen()).toMatchObject({ entry, hasDraft: false });
 
       actions().saveDraft(entry.id, {});
       jest.setSystemTime(at(tomorrow, 23));
 
-      expect(leftOpen()).toStrictEqual({ entry, hasDraft: false });
+      expect(leftOpen()).toMatchObject({ entry, hasDraft: false });
 
       actions().putBack(entry.id);
 

@@ -142,18 +142,24 @@ export const getOtherEnding = (
 A journey's days for this person. The days behind them are what they did, also
 in a journey they left. A day ahead that they can't do, or did lately, becomes
 another of its category that is no bolder, and always the same one for them. The
-last day is always one of the journey's own endings.
+last day is always one of the journey's own endings. Someone who leaves out
+needing others gets the days that were written for that, when there are any.
 */
 export const getJourneyPlan = (
   journeyId: string,
   { choices, entries, journey, seed }: Run,
 ): Plan => {
-  const original = getJourney(journeyId)?.days ?? [];
+  const found = getJourney(journeyId);
+  const original = found?.days ?? [];
+  const alone = choices.exclusions.includes('company')
+    ? found?.alone
+    : undefined;
+  const planned = alone?.days ?? original;
   const behind = getDaysDone(journeyId, { entries, journey }).map(
     ({ challengeId }) => challengeId,
   );
   const resting = getResting(Object.values(entries));
-  const taken = new Set([...behind, ...original]);
+  const taken = new Set([...behind, ...original, ...planned]);
   const places = new Map<string, number>();
   let renewed = 0;
 
@@ -180,6 +186,8 @@ export const getJourneyPlan = (
 
   const replace = (old: Challenge): string => {
     const isPlayable = isPossible(old, choices);
+    const isSpare = ({ id }: Challenge): boolean =>
+      alone?.spares.includes(id) === true;
     const isOther = ({ category }: Challenge): boolean =>
       category !== old.category;
     const pick = findOthers(old)
@@ -191,6 +199,7 @@ export const getJourneyPlan = (
         (a, b) =>
           Number(isResting(a)) - Number(isResting(b)) ||
           Number(isOther(a)) - Number(isOther(b)) ||
+          Number(isSpare(b)) - Number(isSpare(a)) ||
           b.comfort - a.comfort ||
           getPlace(a) - getPlace(b),
       )
@@ -219,7 +228,7 @@ export const getJourneyPlan = (
     return pick.id;
   };
 
-  const ahead = original.slice(behind.length).map((id) => {
+  const ahead = planned.slice(behind.length).map((id) => {
     const challenge = getChallenge(id);
 
     if (

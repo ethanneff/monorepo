@@ -1,5 +1,6 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
+import { useCallback } from 'react';
 import { type Ability } from '@/challenges/types';
 import { getVersion, needsEasier } from '@/challenges/version';
 import { useStretch } from '@/store/store';
@@ -10,7 +11,13 @@ import { OptionTile } from '@/ui/OptionTile';
 import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { Words } from '@/ui/Words';
-import { abilities, exclusions, getExample, levels } from './firsts';
+import {
+  abilities,
+  exclusions,
+  followExclusions,
+  getExample,
+  levels,
+} from './firsts';
 import { toggle } from './toggle';
 import { useStep } from './useStep';
 
@@ -45,11 +52,16 @@ export const ComfortScreen = () => {
     challenge && getVersion(challenge, needsEasier(challenge, choices.hard));
   const spoken = example && `One you could get: ${example.text}`;
 
+  const handleContinue = useCallback(() => {
+    followExclusions();
+    moveOn();
+  }, [moveOn]);
+
   return (
     <Page
       footer={
         <ActionButton
-          onPress={moveOn}
+          onPress={handleContinue}
           title="Continue"
         />
       }

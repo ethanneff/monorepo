@@ -98,6 +98,18 @@ export const followInterests = (): void => {
   }
 };
 
+/** After Comfort, a waiting challenge that needs what was left out is changed. */
+export const followExclusions = (): void => {
+  const { actions, choices, entries } = useStretch.getState();
+  const entry = findFirstEntry(entries);
+  const firsts = getFirsts(choices);
+  const fits = firsts.some(({ id }) => id === entry?.challengeId);
+
+  if (entry && !fits) {
+    actions.startFirst(firsts[0].id);
+  }
+};
+
 /** A challenge these choices could bring, the interests first. */
 export const getExample = (choices: Choices): Challenge | undefined => {
   const { comfort, interests } = choices;

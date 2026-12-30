@@ -42,6 +42,7 @@ export const JourneysScreen = () => {
     other,
     waiting: status === 'paused' ? getWaitingDay(state) : undefined,
   });
+  const isAlone = state.choices.exclusions.includes('company');
   const hasDays = isCurrent || done > 0;
 
   const choose = useCallback(
@@ -73,7 +74,7 @@ export const JourneysScreen = () => {
       }
     >
       <Hero
-        lead={chosen.text}
+        lead={(isAlone ? chosen.alone?.text : undefined) ?? chosen.text}
         title={chosen.title}
       />
       <View

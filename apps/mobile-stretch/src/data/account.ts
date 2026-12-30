@@ -1,4 +1,5 @@
 import { wipe } from '@shared/services';
+import { AppState } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
 import { refreshAccess } from '@/access';
 import { forgetAge } from '@/age/age';
@@ -35,13 +36,27 @@ export const forgetCode = (): void => {
   wipe(disk);
 };
 
-/** The code someone is still waiting for, if it can still be good. */
+/** The code someone is still waiting for. After its hour, it is wiped. */
 export const getSentCode = (): SentCode | undefined => {
   const text = disk.getString(KEY);
   const sent = text === undefined ? undefined : (JSON.parse(text) as SentCode);
 
-  return sent && now() - sent.sentAt < CODE_LASTS_MS ? sent : undefined;
+  if (sent && now() - sent.sentAt >= CODE_LASTS_MS) {
+    forgetCode();
+
+    return undefined;
+  }
+
+  return sent;
 };
+
+const wipeOldCode = (): void => {
+  attempt(getSentCode);
+};
+
+// Someone who never opens the sign-in page again leaves their address too.
+wipeOldCode();
+AppState.addEventListener('change', wipeOldCode);
 
 export const sendCode = async (email: string): Promise<SentCode> => {
   await services.auth.sendCode(email);

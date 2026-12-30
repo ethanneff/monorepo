@@ -58,6 +58,8 @@ describe('the delete account page', () => {
     'about 9 months',
     'Resend keeps the sign-in emails',
     'Google, PostHog, and RevenueCat',
+    'keeps its own copy of your days, with your notes and photos, until you delete them there too',
+    'those days join your new account',
   ])('says "%s", as the policy does', (fact) => {
     expect.assertions(2);
 
@@ -65,6 +67,14 @@ describe('the delete account page', () => {
 
     expect(readLines('privacy').join(' ')).toContain(fact);
     expect(screen.getByRole('main').textContent).toContain(fact);
+  });
+
+  it('does not say that nobody can bring the days back', () => {
+    expect.assertions(1);
+
+    render(<DeleteAccountPage />);
+
+    expect(screen.getByRole('main').textContent).not.toContain('Nobody can');
   });
 
   it('lists what is deleted and what stays, in the policy’s words', () => {

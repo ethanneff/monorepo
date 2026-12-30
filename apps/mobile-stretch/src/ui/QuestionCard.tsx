@@ -56,6 +56,8 @@ export const QuestionCard = ({ question }: { readonly question: Asked }) => {
         accessibilityViewIsModal
         alignSelf="center"
         backgroundColor={colors.popover}
+        borderColor={colors.input}
+        borderWidth={1}
         gap={spacing.$24}
         maxWidth={WIDEST}
         onAccessibilityEscape={handleKeep}

@@ -13,6 +13,8 @@ type Input = {
   entry?: Entry;
   /** A special day has words of its own. */
   hasMoment: boolean;
+  /** Where Today says that yesterday's keeps a run, when it does. */
+  runPlace?: 'above' | 'below';
   /** The day of a journey that began to wait for Stretch+. */
   waiting?: WaitingDay;
 };
@@ -25,6 +27,7 @@ export const useDayLines = ({
   day,
   entry,
   hasMoment,
+  runPlace,
   waiting,
 }: Input): (string | undefined)[] => {
   const choices = useStretch((state) => state.choices);
@@ -53,23 +56,26 @@ export const useDayLines = ({
     () => getRunNews(Object.values(entries), day),
     [day, entries],
   );
-  const journeyLine =
-    entry && !hasMoment
-      ? getJourneyLine({ entries, journey }, entry)
-      : undefined;
 
   const again =
     entry?.status === 'active' && selectUndone({ entries }, day)
       ? 'You deleted what you saved today, so today is open again.'
       : undefined;
 
+  // The challenge has to stay in view under them.
+  if (runPlace === 'above') {
+    return [again, news];
+  }
+
+  const journeyLine =
+    entry && !hasMoment
+      ? getJourneyLine({ entries, journey }, entry)
+      : undefined;
   const wait = waiting
     ? `Your free days of ${waiting.title} are done. Day ${waiting.day} is waiting below.`
     : undefined;
+  const change = again ?? (runPlace === 'below' ? undefined : news);
 
-  const change = again ?? news;
-
-  // The challenge has to stay in view under them.
   return hasMoment && change
     ? [change]
     : [wait ?? journeyLine ?? reason, change];

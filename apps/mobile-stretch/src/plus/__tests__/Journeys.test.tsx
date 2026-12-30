@@ -245,6 +245,16 @@ describe('journeys', () => {
     ).toBeTruthy();
   });
 
+  it('says what courage is for someone who leaves out needing others', async () => {
+    const { choices } = useStretch.getState();
+
+    actions().setChoices({ ...choices, exclusions: ['company'] });
+    await openJourneys();
+
+    expect(screen.getByText(/^Start with something made badly/u)).toBeTruthy();
+    expect(screen.queryByText(/a kind word to a friend/u)).toBeNull();
+  });
+
   it('says when a journey has started', async () => {
     const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
 

@@ -5,9 +5,7 @@ import { type Entry } from '@/types';
 import { count } from './count';
 import { findOpenYesterday } from './findOpenYesterday';
 import { getLastVisit, isAway } from './getMoment';
-
-/** The shortest run worth a word. One day is not one yet. */
-const RUN = 2;
+import { describeRunAtStake, getRunAtStake, RUN } from './getRunAtStake';
 
 /**
 What someone should know about their days in a row before today's challenge: that
@@ -18,6 +16,12 @@ export const getRunNews = (
   entries: Entry[],
   today: string,
 ): string | undefined => {
+  const atStake = getRunAtStake(entries, today);
+
+  if (atStake > 0) {
+    return describeRunAtStake(atStake);
+  }
+
   const done = entries.filter((entry) => isFinished(entry));
   const { current, restsLeft, total } = getStreak(done, today);
 
@@ -47,17 +51,7 @@ export const getRunNews = (
     wasKept ? addDays(lastVisit, -1) : lastVisit,
   );
 
-  if (before < RUN) {
-    return undefined;
-  }
-
-  const open = findOpenYesterday(entries, today);
-  const { current: saved } = getStreak(
-    open ? [...done, { ...open, status: 'done' }] : done,
-    today,
-  );
-
-  return saved > before
-    ? `You can still save yesterday’s, and your ${count(before, 'day')} in a row will go on.`
+  return before < RUN
+    ? undefined
     : `Your ${count(before, 'day')} in a row ended, and that’s all right. All ${count(total, 'day')} you saved are still here, and today can be the next one.`;
 };

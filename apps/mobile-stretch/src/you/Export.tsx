@@ -1,6 +1,7 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { useCallback, useState } from 'react';
+import { Platform } from 'react-native';
 import { services } from '@/services';
 import { ActionButton } from '@/ui/ActionButton';
 import { icons } from '@/ui/icons';
@@ -31,6 +32,11 @@ const answers = {
     tone: 'info',
   },
 } as const satisfies Record<string, { text: string; tone: Tone }>;
+
+const getLead = (): string =>
+  Platform.OS === 'android'
+    ? 'Everything you made in Stretch, in one folder. Next, pick a place for it or make a new folder. Android doesn’t allow the very top one.'
+    : 'Everything you made in Stretch, in one folder. Save it where you like.';
 
 export const ExportScreen = () => {
   const [state, setState] = useState<'idle' | 'working' | keyof typeof answers>(
@@ -63,7 +69,7 @@ export const ExportScreen = () => {
           title="Export my days"
         />
       }
-      lead="Everything you made in Stretch, in one folder. Save it where you like."
+      lead={getLead()}
       title="Take your days with you"
     >
       {answer ? (

@@ -14,6 +14,7 @@ import {
   waitFor,
 } from '@testing-library/react-native';
 import { shareAsync } from 'expo-sharing';
+import { Platform } from 'react-native';
 import { sendCode, signIn } from '@/data/account';
 import { useStatus } from '@/data/status';
 import { syncNow } from '@/data/sync';
@@ -252,6 +253,19 @@ describe('leaving', () => {
       screen.findByText(/^The export didn’t work/u),
     ).resolves.toBeTruthy();
     expect(screen.queryByText(/^If you picked a place/u)).toBeNull();
+  });
+
+  it('says on Android to pick or make a folder', async () => {
+    await show(<ExportScreen />);
+
+    expect(screen.queryByText(/make a new folder/u)).toBeNull();
+
+    await screen.unmount();
+    const phone = jest.replaceProperty(Platform, 'OS', 'android');
+    await show(<ExportScreen />);
+    phone.restore();
+
+    expect(screen.getByText(/make a new folder/u)).toBeTruthy();
   });
 
   it.each([

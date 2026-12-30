@@ -44,7 +44,7 @@ const benefits: Record<Listed, Benefit> = {
   insights: {
     feature: 'insights',
     icon: icons.insights,
-    text: 'See which days feel longest',
+    text: 'Insights by kind and by month',
   },
   journeys: {
     feature: 'journeys',

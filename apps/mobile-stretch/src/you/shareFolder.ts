@@ -2,6 +2,10 @@ import { Directory } from 'expo-file-system';
 import { shareAsync } from 'expo-sharing';
 import { Platform } from 'react-native';
 
+/** Android starts at the top of the phone, which it doesn't let an app use. */
+const DOCUMENTS =
+  'content://com.android.externalstorage.documents/document/primary%3ADocuments';
+
 const copyInto = (source: Directory, target: Directory): void => {
   for (const item of source.list()) {
     if (item instanceof Directory) {
@@ -14,7 +18,7 @@ const copyInto = (source: Directory, target: Directory): void => {
 
 const pickPlace = async (): Promise<Directory | undefined> => {
   try {
-    return await Directory.pickDirectoryAsync();
+    return await Directory.pickDirectoryAsync(DOCUMENTS);
   } catch {
     return undefined;
   }

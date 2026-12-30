@@ -1,4 +1,11 @@
 export type Journey = {
+  /** The same journey for someone who leaves out needing others. */
+  alone?: {
+    days: string[];
+    /** These come first when one of its days doesn’t suit someone either. */
+    spares: string[];
+    text: string;
+  };
   /** The last is one of its endings, which are the challenges with its `arrival`. */
   days: string[];
   id: string;
@@ -8,6 +15,68 @@ export type Journey = {
 
 export const journeys: Journey[] = [
   {
+    alone: {
+      days: [
+        'creative-071',
+        'reflective-080',
+        'creative-056',
+        'mindful-060',
+        'reflective-062',
+        'adventurous-049',
+        'mindful-096',
+        'reflective-073',
+        'adventurous-046',
+        'reflective-056',
+        'creative-055',
+        'adventurous-051',
+        'creative-080',
+        'reflective-053',
+        'adventurous-065',
+        'creative-092',
+        'mindful-066',
+        'adventurous-061',
+        'reflective-083',
+        'creative-060',
+        'mindful-098',
+        'adventurous-099',
+        'reflective-064',
+        'creative-078',
+        'adventurous-077',
+        'adventurous-093',
+        'reflective-091',
+        'adventurous-100',
+        'reflective-046',
+        'reflective-094',
+      ],
+      spares: [
+        'adventurous-072',
+        'adventurous-079',
+        'adventurous-080',
+        'adventurous-081',
+        'adventurous-082',
+        'adventurous-091',
+        'creative-046',
+        'creative-064',
+        'creative-067',
+        'creative-070',
+        'creative-088',
+        'creative-099',
+        'creative-100',
+        'mindful-053',
+        'mindful-059',
+        'mindful-094',
+        'reflective-043',
+        'reflective-057',
+        'reflective-071',
+        'reflective-076',
+        'reflective-084',
+        'reflective-086',
+        'reflective-087',
+        'reflective-089',
+        'reflective-100',
+      ],
+      text: 'Start with something made badly on purpose, and work up to telling yourself the truth.',
+    },
     days: [
       'social-027',
       'creative-058',

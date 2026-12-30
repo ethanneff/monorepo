@@ -107,7 +107,7 @@ const people =
 
 /** Asking, telling, or sending something to someone. */
 const needsSomeone = new RegExp(
-  String.raw`\b(?:ask|call|challenge|email|for|have|help|invite|let|message|send|show|teach|tell|text|thank|to|with) (?:an? |another |one |your )?(?:older )?${people}\b`,
+  String.raw`\b(?:ask|call|challenge|email|for|have|help|invite|let|message|send|show|teach|tell|text|thank|to|with) (?:an? |another |one |your )?(?:older )?${people}\b|\b(?:answer|send|sign) (?:a|one|your next) (?:email|message|text)\b`,
   'iu',
 );
 

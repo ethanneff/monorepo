@@ -1,8 +1,8 @@
 import { NavigationContext } from '@react-navigation/native';
 import { use, useCallback, useEffect, useRef } from 'react';
 
-/** The second tap of a double tap comes within this. */
-const FIRST_MS = 300;
+/** Also the second tap of a slow double tap comes within this. */
+const FIRST_MS = 450;
 
 /**
 Takes the touches of a page that has only just appeared, as they were meant for

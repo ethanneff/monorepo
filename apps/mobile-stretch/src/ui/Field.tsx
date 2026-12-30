@@ -56,6 +56,10 @@ const sizes: Record<
   search: { fontSize: 17, minHeight: 56, most: 1.8 },
 };
 
+/** An iPhone shrinks a hint that doesn't fit to less than the text around it. */
+const hidesHint = (kind: Kind, isLarge: boolean): boolean =>
+  kind === 'search' && isLarge;
+
 /** Everything people type in: a line, a longer note, a code, or a search. */
 export const Field = ({
   autoComplete,
@@ -74,7 +78,7 @@ export const Field = ({
   value,
 }: Properties) => {
   const { borderRadius, colors } = useTheme();
-  const { fit } = useTextSize();
+  const { fit, isLarge } = useTextSize();
   const { follow, show } = use(RevealContext);
   const partRef = useRef<HostInstance>(null);
   const inputRef = useRef<TextInputInstance>(null);
@@ -182,7 +186,7 @@ export const Field = ({
           onChangeText={handleChange}
           onFocus={handleFocus}
           onSubmitEditing={onSubmitEditing}
-          placeholder={placeholder}
+          placeholder={hidesHint(kind, isLarge) ? undefined : placeholder}
           placeholderTextColor={colors.mutedForeground}
           ref={inputRef}
           returnKeyType={returnKeyType}

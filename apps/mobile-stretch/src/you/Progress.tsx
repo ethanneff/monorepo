@@ -37,7 +37,7 @@ export const Progress = () => {
 
   return (
     <View gap={spacing.$32}>
-      <GradientCard>
+      <GradientCard isCompact>
         <View
           accessibilityLabel={`Level ${level}, ${toNext}`}
           accessible

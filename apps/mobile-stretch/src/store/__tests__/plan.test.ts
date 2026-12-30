@@ -6,7 +6,7 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { journeys } from '@/challenges/journeys';
+import { getJourney, type Journey, journeys } from '@/challenges/journeys';
 import { getChallenge } from '@/challenges/library';
 import { isPossible } from '@/challenges/pickPool';
 import { type Choices } from '@/challenges/types';
@@ -70,6 +70,21 @@ const mayReplace = (id: string, old: string, exclusions: Exclusion[]) => {
   );
 };
 
+/** Whether a day is the planned one, or a fair one in its place. */
+const isFair = (id: string, planned: string, exclusions: Exclusion[]) =>
+  id === planned || mayReplace(id, planned, exclusions);
+
+/** The days as written for someone with these choices. */
+const getPlanned = (journey: Journey, exclusions: Exclusion[]): string[] =>
+  (exclusions.includes('company') ? journey.alone?.days : undefined) ??
+  journey.days;
+
+const courageAlone = getJourney('courage')?.alone;
+
+const isCourageAlone = (id: string): boolean =>
+  courageAlone?.days.includes(id) === true ||
+  courageAlone?.spares.includes(id) === true;
+
 describe('getJourneyPlan', () => {
   it.each(
     journeys.flatMap((journey) =>
@@ -83,7 +98,11 @@ describe('getJourneyPlan', () => {
     );
     const days = plans.flatMap((each) => each.days);
     const swaps = days
-      .map((id, index) => ({ id, old: journey.days[index % 30] }))
+      .map((id, index) => ({
+        id,
+        old: journey.days[index % 30],
+        planned: getPlanned(journey, exclusions)[index % 30],
+      }))
       .filter(({ id, old }) => id !== old);
 
     // Every day differs from the others, and from the ones it may replace.
@@ -95,7 +114,7 @@ describe('getJourneyPlan', () => {
       plans.reduce((sum, { adapted }) => sum + adapted, 0),
     );
     expect(
-      swaps.filter(({ id, old }) => !mayReplace(id, old, exclusions)),
+      swaps.filter(({ id, planned }) => !isFair(id, planned, exclusions)),
     ).toStrictEqual([]);
   });
 
@@ -119,6 +138,25 @@ describe('getJourneyPlan', () => {
     expect(
       plans.map((days) => days.map(({ comfort }) => comfort)),
     ).toStrictEqual(plans.map(() => original.map(({ comfort }) => comfort)));
+  });
+
+  it('stays about courage for someone who leaves out needing others', () => {
+    expect.assertions(2);
+
+    expect(makePlan(['company'], 'one').days).toStrictEqual(courageAlone?.days);
+    expect(
+      [
+        makePlan(['company', 'goingOut', 'physical', 'spending'], 'one'),
+        getJourneyPlan('courage', {
+          choices: {
+            ...choose(tags),
+            hard: ['hearing', 'moving', 'seeing', 'standing'],
+          },
+          entries: {},
+          seed: 'one',
+        }),
+      ].flatMap(({ days }) => days.filter((id) => !isCourageAlone(id))),
+    ).toStrictEqual([]);
   });
 
   it('has no days for a journey that does not exist', () => {

@@ -51,6 +51,14 @@ describe('the room on the memories page', () => {
     expect(gap).toBe(getCardGap());
   });
 
+  it('keeps a title without "Look back" in the middle of its room', async () => {
+    await getWeekHeight(false);
+
+    expect(
+      getStyles(({ alignContent }) => alignContent === 'center'),
+    ).toHaveLength(1);
+  });
+
   // "Look back" is 48 high, and lifts the title of a week that has it.
   it.each([true, false])(
     'is the same above a week whose recap is %s',

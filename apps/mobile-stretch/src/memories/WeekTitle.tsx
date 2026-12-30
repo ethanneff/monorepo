@@ -21,6 +21,8 @@ const Title = ({ hasRecap, title, week }: Properties) => {
 
   return (
     <View
+      // Without it, a row that wraps keeps its spare room under the title.
+      alignContent="center"
       alignItems="center"
       columnGap={spacing.$16}
       flexDirection="row"

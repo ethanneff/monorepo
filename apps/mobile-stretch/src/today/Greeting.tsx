@@ -7,13 +7,15 @@ import { type Category } from '@/types';
 import { categories } from '@/ui/categories';
 import { formatDay } from '@/ui/formatDay';
 import { Heading } from '@/ui/Heading';
-import { TextAction } from '@/ui/TextAction';
+import { type Action, TextAction } from '@/ui/TextAction';
 import { useTextSize } from '@/ui/useTextSize';
 import { Words } from '@/ui/Words';
 import { count } from './count';
 import { type Moment } from './getMoment';
 
 type Properties = {
+  /** What the last of the lines asks for. */
+  readonly action?: Action;
   /** Today's kind, which the first day speaks of. */
   readonly category?: Category;
   readonly day: string;
@@ -99,6 +101,7 @@ const getWords = (
 
 /** The quiet lines above the challenge, and the screen's name when read out. */
 export const Greeting = ({
+  action,
   category,
   day,
   journeyLine,
@@ -113,6 +116,8 @@ export const Greeting = ({
   const navigation = useAppNavigation();
   const picked = isPicked ? category : undefined;
   const words = moment ? getWords(moment, isLarge, picked) : undefined;
+
+  const handleAction = action?.onPress;
 
   const handleJourney = useCallback(() => {
     navigation.navigate('Journeys');
@@ -141,6 +146,12 @@ export const Greeting = ({
           />
         );
       })}
+      {action && handleAction ? (
+        <TextAction
+          onPress={handleAction}
+          title={action.title}
+        />
+      ) : null}
     </View>
   );
 };

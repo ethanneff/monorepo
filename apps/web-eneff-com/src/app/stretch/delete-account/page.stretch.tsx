@@ -40,7 +40,7 @@ const DeleteAccountPage = () => (
         <p>
           We delete your account within 30 days of your email, and write back
           when it’s done. Google can take about two months to finish its part.
-          Nobody can bring it back after that, and that includes us.
+          After that, we can’t bring it back.
         </p>
         <p>
           Still have the app? Open You, then Delete account. That deletes your
@@ -60,6 +60,13 @@ const DeleteAccountPage = () => (
       </StretchSection>
 
       <StretchSection title="What is kept, and for how long">
+        <p>
+          We can’t delete anything on your phones. Each phone you used Stretch
+          on keeps its own copy of your days, with your notes and photos, until
+          you delete them there too. On that phone, open You, then Delete
+          account. If you sign in there again with the same email address, those
+          days join your new account.
+        </p>
         <p>
           Some things carry only a random number, so we can’t tell which are
           yours. They go away by themselves:

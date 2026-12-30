@@ -116,7 +116,7 @@ describe('page', () => {
 
     expect(takes()).toBe(true);
 
-    jest.advanceTimersByTime(299);
+    jest.advanceTimersByTime(449);
 
     expect(takes()).toBe(true);
 

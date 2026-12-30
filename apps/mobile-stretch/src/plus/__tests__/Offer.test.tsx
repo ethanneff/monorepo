@@ -58,7 +58,7 @@ describe('the offer', () => {
 
     for (const benefit of [
       'Up to three extra challenges a day',
-      'See which days feel longest',
+      'Insights by kind and by month',
       'All three 30-day journeys',
       'All your memories, with search',
     ]) {

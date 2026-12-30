@@ -19,6 +19,7 @@ import {
   requestCameraPermissionsAsync,
 } from 'expo-image-picker';
 import { Fragment } from 'react';
+import { AccessibilityInfo } from 'react-native';
 import { makeEntry } from '@/rules/testing';
 import { useStretch } from '@/store/store';
 import { at, clearPhotos } from '@/store/testing';
@@ -252,6 +253,21 @@ describe('memory', () => {
 
     expect(getEntry().deletedAt).toBeDefined();
     expect(fakeNavigation.goBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('says that it is deleted once the page has closed', async () => {
+    const say = jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
+      .mockReturnValue();
+    await open();
+    await press('Delete this memory');
+    await answer('Delete');
+
+    expect(say).not.toHaveBeenCalled();
+
+    jest.advanceTimersByTime(1000);
+
+    expect(say).toHaveBeenCalledWith('Memory deleted', { queue: true });
   });
 
   it('says before deleting whether the day can be done again', async () => {

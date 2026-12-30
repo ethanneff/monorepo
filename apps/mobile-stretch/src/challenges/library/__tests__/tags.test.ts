@@ -29,8 +29,8 @@ const isOpen = ({
   seasons === undefined &&
   trip === undefined;
 
-const getAlone = (category: Category, level: Comfort): Challenge[] =>
-  getLevel(category, level).filter(
+const getBoldAlone = (category: Category): Challenge[] =>
+  getLevel(category, 3).filter(
     ({ arrival, exclusions, needs }) =>
       arrival === undefined && needs === undefined && exclusions.length === 0,
   );
@@ -80,9 +80,22 @@ describe('library tags', () => {
     (category) => {
       expect.assertions(1);
 
-      expect(getAlone(category, 3).length).toBeGreaterThanOrEqual(9);
+      expect(getBoldAlone(category).length).toBeGreaterThanOrEqual(9);
     },
   );
+
+  it('has many kinds of bold to do alone, not only out loud', () => {
+    expect.assertions(1);
+
+    const alone = categories.flatMap((category) => getBoldAlone(category));
+    const loud = alone.filter(({ text }) =>
+      /\b(?:argue|howl|laugh|loud|rap|say|shout|sing|speak|speech|stand-up|tell yourself)\b/iu.test(
+        text,
+      ),
+    );
+
+    expect(loud.length / alone.length).toBeLessThan(0.4);
+  });
 
   it('gives every physical one an easier version', () => {
     expect.assertions(1);

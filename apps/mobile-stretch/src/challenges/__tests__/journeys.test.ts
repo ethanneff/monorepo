@@ -11,6 +11,19 @@ const getDays = (id: string): Challenge[] =>
 const getAverageComfort = (days: Challenge[]): number =>
   days.reduce((total, { comfort }) => total + comfort, 0) / days.length;
 
+const find = (ids: string[] = []): Challenge[] =>
+  ids.flatMap((id) => getChallenge(id) ?? []);
+
+const aloneDays = find(journeys[0].alone?.days);
+const aloneIds = [
+  ...aloneDays.map(({ id }) => id),
+  ...find(journeys[0].alone?.spares).map(({ id }) => id),
+];
+
+/** Neither gentle, nor in need of anything a day may not have. */
+const isBraveAlone = ({ comfort, needs, seasons, trip }: Challenge): boolean =>
+  comfort > 1 && [needs, seasons, trip].every((limit) => limit === undefined);
+
 describe('journeys', () => {
   it('has the three journeys', () => {
     expect.assertions(1);
@@ -46,6 +59,30 @@ describe('journeys', () => {
     expect(new Set(gentle.map(({ category }) => category))).toStrictEqual(
       new Set(['social']),
     );
+  });
+
+  it('has a courage of its own for someone alone, in days that suit any day', () => {
+    expect.assertions(4);
+
+    const others = new Set(
+      journeys.slice(1).flatMap((journey) => journey.days),
+    );
+
+    expect(aloneDays).toHaveLength(30);
+    expect(new Set(aloneIds).size).toBe(aloneIds.length);
+    expect(aloneIds.filter((id) => others.has(id))).toStrictEqual([]);
+    expect(
+      find(aloneIds).filter((challenge) => !isBraveAlone(challenge)),
+    ).toStrictEqual([]);
+  });
+
+  it('works up to the same ending alone', () => {
+    expect.assertions(2);
+
+    expect(getAverageComfort(aloneDays.slice(0, 10))).toBeLessThan(
+      getAverageComfort(aloneDays.slice(-10)),
+    );
+    expect(aloneDays.at(-1)?.id).toBe(journeys[0].days.at(-1));
   });
 
   describe.each(journeys.map(({ id }) => id))('%s', (id) => {

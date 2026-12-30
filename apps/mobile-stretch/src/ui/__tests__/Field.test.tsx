@@ -35,6 +35,26 @@ describe('field', () => {
     announce.mockClear();
   });
 
+  it.each([
+    [1, 1],
+    [2, 0],
+  ])(
+    'at %s times the text size, a search has %s hints',
+    async (size, hints) => {
+      setTextSize(size);
+      await render(
+        <Field
+          kind="search"
+          label="Search"
+          onChange={noop}
+          placeholder="A word"
+        />,
+      );
+
+      expect(screen.queryAllByPlaceholderText('A word')).toHaveLength(hints);
+    },
+  );
+
   it.each(['code', 'line', 'note', 'search'] as const)(
     'takes a %s, and lights up while someone types',
     async (kind) => {
