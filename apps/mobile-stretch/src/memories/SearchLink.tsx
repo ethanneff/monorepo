@@ -6,7 +6,7 @@ import { icons } from '@/ui/icons';
 import { PlusMark } from '@/ui/PlusMark';
 import { Words } from '@/ui/Words';
 
-const TITLE = 'Search your memories';
+const TITLE = 'Search memories';
 
 /** Looks like the field it opens. For a free person it opens the offer. */
 export const SearchLink = ({ isPlus }: { readonly isPlus: boolean }) => {

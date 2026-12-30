@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "63e1c56c4f332ea73fb5e7f9cd4006d5057a5c04a8158f0f39bd9bfedb209322",
+    "hash": "0b82f131604e98b22bb5ab71256a6e1c8cfb1b224021abf7a75a08f1b9b0f5d9",
     "sources": [
       {
         "type": "contents",
@@ -406,7 +406,7 @@
         "type": "file",
         "filePath": "modules/local-reminders/ios/LocalReminders.podspec",
         "reasons": ["local-dependency-native"],
-        "hash": "11157c5bc97990350b209ca162f1f020fb1506a86b473b427f285f103cbffbca"
+        "hash": "8238df773ce623c9c5d5bd0c28a67c3c020cf4b388842a42b889a500140b9639"
       },
       {
         "type": "file",

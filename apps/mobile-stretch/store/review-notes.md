@@ -41,7 +41,7 @@ Follow this order. Swaps show only before today's challenge is done. If Today al
 3. Extra challenges: Today tab, scroll down to "If you want more", "Extra challenges".
 4. All journeys: the same place, "Journeys". Free: the first three days of one.
 At any time:
-- Search: Memories tab, "Search your memories".
+- Search: Memories tab, "Search memories".
 - Insights: Memories tab, "Insights".
 - Memories older than 30 days: Memories tab, further down the list.
 

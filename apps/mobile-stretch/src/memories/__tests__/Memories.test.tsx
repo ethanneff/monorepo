@@ -106,7 +106,7 @@ describe('memories', () => {
   it('opens search with Oddquest+, and the offer without', async () => {
     await runScenario('day2', { store: 'free' });
     await open();
-    await press(/^Search your memories/u);
+    await press(/^Search memories/u);
 
     expect(fakeNavigation.navigate).toHaveBeenLastCalledWith('Offer', {
       feature: 'search',
@@ -116,7 +116,7 @@ describe('memories', () => {
     await act(async () => {
       await runScenario('plus');
     });
-    await press(/^Search your memories/u);
+    await press(/^Search memories/u);
 
     expect(fakeNavigation.navigate).toHaveBeenLastCalledWith('Search');
   });
