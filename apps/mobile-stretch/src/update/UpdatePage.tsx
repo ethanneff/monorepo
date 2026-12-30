@@ -43,7 +43,7 @@ export const UpdatePage = ({ update }: { readonly update: Update }) => {
     >
       <TextAction
         onPress={handleWrite}
-        title={`Write to ${contact.name}`}
+        title="Write to us"
       />
       {[problem, mailProblem].map((text) =>
         text === undefined ? null : (

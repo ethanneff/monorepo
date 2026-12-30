@@ -78,7 +78,7 @@ export const AgePage = ({ answer }: Properties) => {
       ) : null}
       <TextAction
         onPress={handleWrite}
-        title={`Write to ${contact.name}`}
+        title="Write to us"
       />
       {hasChecked && !isAsking ? (
         <Notice

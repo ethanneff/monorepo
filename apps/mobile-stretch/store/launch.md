@@ -32,6 +32,8 @@ What only Ethan can do before and after Oddquest goes to the stores, in order. E
 
 **3. Apple**
 
+- [ ] Decide whether a company makes Oddquest, before you join. Your name is out of the app's own words, but the terms and the privacy policy must say who makes it, and both stores show the seller's name. With a company, change it in `legal/*.md`, and join as an organization.
+- [ ] Pick an email address without your name, and put it in `src/legal/contact.ts`, `legal/*.md`, and `apps/web-eneff-com/src/utils/oddquest.ts`.
 - [ ] Join the [Developer Program](https://developer.apple.com/programs/enroll/). As an individual, your own name is shown as the seller.
 - [ ] [App Store Connect](https://appstoreconnect.apple.com) > Business: accept the **Paid Apps** agreement, and add the bank account and tax forms.
 - [ ] [Join the Small Business Program](https://developer.apple.com/app-store/small-business-program/enroll/). **Apple keeps 15% instead of 30% only after this.** List any other developer account you own or control.

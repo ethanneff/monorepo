@@ -62,7 +62,7 @@ export const LegalScreen = ({ route }: ScreenProperties<'Legal'>) => {
       <View>
         <TextAction
           onPress={handleWrite}
-          title={`Write to ${contact.name}`}
+          title="Write to us"
         />
         <TextAction
           onPress={handleOther}

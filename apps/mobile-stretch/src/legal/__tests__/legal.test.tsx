@@ -59,9 +59,7 @@ describe('legal screen', () => {
 
     const openLink = jest.spyOn(Linking, 'openURL').mockResolvedValue();
     await open('privacy');
-    await fireEvent.press(
-      screen.getByRole('button', { name: 'Write to Ethan Neff' }),
-    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Write to us' }));
 
     expect(openLink).toHaveBeenCalledWith(
       'mailto:ethan.t.neff@gmail.com?subject=Oddquest',
@@ -106,9 +104,7 @@ describe('legal screen', () => {
 
     jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('No app'));
     await open('privacy');
-    await fireEvent.press(
-      screen.getByRole('button', { name: 'Write to Ethan Neff' }),
-    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Write to us' }));
 
     await expect(
       screen.findByText(

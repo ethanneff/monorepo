@@ -25,7 +25,7 @@ describe('the terms and the privacy policy', () => {
     expect.assertions(1);
 
     expect(page.sections.at(-1)?.blocks[0]).toContain(
-      `${contact.name} at ${contact.email}.`,
+      `Ethan Neff at ${contact.email}.`,
     );
   });
 });
