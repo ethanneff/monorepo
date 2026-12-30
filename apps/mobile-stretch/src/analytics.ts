@@ -1,5 +1,6 @@
 import { getChallenge } from '@/challenges/library';
 import { now } from '@/clock';
+import { config } from '@/config';
 import { getDay } from '@/rules/days';
 import { services } from '@/services';
 import { type Events } from '@/services.types';
@@ -71,6 +72,13 @@ const clean = (value: unknown): number | string =>
     ? value
     : 'unknown';
 
+/** Only the app from the stores counts, so our own tests never look like people. */
+const canCount = (): boolean => config.environment === 'production';
+
+const setEnabled = (statistics?: boolean): void => {
+  services.analytics.setEnabled(statistics === true && canCount());
+};
+
 /** Days by the calendar since the first one with anything saved, from 0. */
 const getDayNumber = (): number => {
   const { entries, paces } = useStretch.getState();
@@ -96,7 +104,7 @@ export const track = <Name extends keyof Events>(
 ): void => {
   const { statistics } = useStretch.getState().settings;
 
-  if (statistics === false) {
+  if (statistics === false || !canCount()) {
     return;
   }
 
@@ -127,9 +135,8 @@ before the services start, so nothing is counted before a yes. An answer that is
 gone means someone else can be here now, who is not counted as the last one.
 */
 export const startAnalytics = (): (() => void) => {
-  services.analytics.setEnabled(
-    useStretch.getState().settings.statistics === true,
-  );
+  // Firebase keeps the last answer on the phone, so a test build has to say no.
+  setEnabled(useStretch.getState().settings.statistics);
 
   return useStretch.subscribe(({ settings }, previous) => {
     const { statistics } = settings;
@@ -146,7 +153,7 @@ export const startAnalytics = (): (() => void) => {
       return;
     }
 
-    services.analytics.setEnabled(statistics === true);
+    setEnabled(statistics);
 
     for (const { event, properties } of held.splice(0)) {
       if (statistics) {

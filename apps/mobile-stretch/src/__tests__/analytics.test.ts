@@ -1,7 +1,15 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from '@jest/globals';
 import { forgetHeld, startAnalytics, track } from '../analytics';
 import { challenges } from '../challenges/library';
 import { now, setClockOffset } from '../clock';
+import { config } from '../config';
 import { addDays, getDay } from '../rules/days';
 import { services } from '../services';
 import { type Events } from '../services.types';
@@ -106,6 +114,39 @@ describe('analytics', () => {
     track('recap_viewed', { active_days: 4 });
 
     expect(send).not.toHaveBeenCalled();
+  });
+
+  describe.each(['development', 'staging'])('in a %s build', (environment) => {
+    beforeEach(() => {
+      config.environment = environment;
+    });
+
+    afterEach(() => {
+      config.environment = 'production';
+    });
+
+    it('sends nothing, also after a yes', () => {
+      track('recap_viewed', { active_days: 4 });
+
+      expect(send).not.toHaveBeenCalled();
+    });
+
+    it('turns the services off, also when they were on before', () => {
+      startAnalytics()();
+
+      expect(enable.mock.calls).toStrictEqual([[false]]);
+    });
+
+    it('keeps the services off when someone says yes', () => {
+      const stop = waitForAnswer();
+
+      track('recap_viewed', { active_days: 4 });
+      setStatistics(true);
+      stop();
+
+      expect(enable.mock.calls).toStrictEqual([[false], [false]]);
+      expect(send).not.toHaveBeenCalled();
+    });
   });
 
   describe('before someone answers', () => {

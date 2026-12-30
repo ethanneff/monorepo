@@ -20,6 +20,9 @@ jest.mock('@/services', () => {
   };
 });
 
+// Tests count like the app from the stores. A development build never does.
+process.env.EXPO_PUBLIC_ENVIRONMENT = 'production';
+
 // Screens work inside the app's own navigation, and also on their own, where
 // `fakeNavigation` records what they do.
 jest.mock('@react-navigation/core', () => {

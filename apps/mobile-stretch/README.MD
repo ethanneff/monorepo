@@ -35,10 +35,10 @@ Build again only when a native package, `app.json`, `firebase.json`, `plugins`, 
 
 **Usage statistics are off until someone says yes,** which the app asks on the first challenge's reward. Until then `track` keeps events in memory. Error reports are always on and never hold what someone wrote.
 
-**Keep test data out of the live statistics.** All apps share one PostHog project. If your `.env.local` has its key, start Metro with it empty:
+**Only a `production` build counts anything.** In `development` and `staging`, statistics stay off even after a yes, and "Send event" under "Check services" sends nothing. On your own phone, answer no in the store version. Error reports still go out, marked with the environment. To stop those too, start Metro with an empty key:
 
 ```sh
-EXPO_PUBLIC_POSTHOG_KEY= EXPO_PUBLIC_SENTRY_DSN= pnpm dev
+EXPO_PUBLIC_SENTRY_DSN= pnpm dev
 ```
 
 ## Jump to any day or plan
