@@ -21,7 +21,7 @@ const NOTE =
 /** Where the newest photo is in the photo picker of the phones in ../listing.md. */
 const phones = {
   apple: { density: ['--pixel-density', '3'], newestPhoto: ['66', '368'] },
-  google: { density: [], newestPhoto: ['270', '2340'] },
+  google: { density: [], newestPhoto: ['270', '1717'] },
 };
 
 const phone = phones[store];

@@ -17,7 +17,7 @@ Use Node 24 (`nvm use 24`). Start every agent fresh, give it only its brief, and
 
 ## Quick round
 
-**The default. It takes at most 20 minutes, and Ethan starts each one.** Note the start time first, and at 20 minutes end with what is finished. Use [the full round](#the-round) only when Ethan asks for a full review, such as before launch.
+**The default. It takes at most 20 minutes, and Ethan starts each one.** Note the start time first, and at 20 minutes end with what is finished. Use the [fast full review](#fast-full-review) only when Ethan asks for a full review, such as before launch.
 
 | Minutes  | Do                                                                                                                                                                                                     |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -29,6 +29,18 @@ Use Node 24 (`nvm use 24`). Start every agent fresh, give it only its brief, and
 | 17 to 20 | `close`, lint, test, commit, push, and send Ethan the scores. Then wait for him                                                                                                                        |
 
 Quick scores are rough: most checks rest on code and tests, not on a walk. Say so with the scores. Only a full round can confirm that a category is over 9.
+
+## Fast full review
+
+**When Ethan asks for a full review. About 20 minutes for the review, then 15 per batch of fixes.** The briefs are in the record's `tools/`: `full-grade.md`, `recheck.md`, `last-check.md`, `builder-guide.md`, and `walk-guide.md`.
+
+1. **Everything at once, with deadlines.** Build once. Three walkers share the eight tasks on three small iPhones, `shoot.py` pictures half of the screens on each of two more, and one grader per category starts with the code at minute 0. Walks end at minute 13, grades at minute 20.
+2. **Record the scores before you fix anything.** Check each problem yourself, and mark what two graders both found as a duplicate.
+3. **Fix in groups that share no file,** with your decisions in each brief. The lead alone commits, and builds only once nobody edits.
+4. **Send the fixes to the graders who found the problems.** They keep what they know, so it takes them minutes. Look at Android, dark, and the largest text in this pass, with one walker on Android and one who tries to break the fixes.
+5. **Measure start time last,** when the Mac is quiet.
+
+A test link that opens Today hides pages that open by themselves, such as the end of a plan. Go to another tab first, then tap Today.
 
 ## The round
 
