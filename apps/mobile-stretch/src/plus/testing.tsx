@@ -56,7 +56,7 @@ export const startOver = async (): Promise<void> => {
   await setStore('free');
 };
 
-/** Opens the Stretch+ screens with real navigation and stand-ins for the rest. */
+/** Opens the Oddquest+ screens with real navigation and stand-ins for the rest. */
 export const openScreens = async (routes: Start[]) => {
   const Stack = createNativeStackNavigator({
     screens: {

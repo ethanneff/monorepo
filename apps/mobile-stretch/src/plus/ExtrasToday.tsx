@@ -44,7 +44,7 @@ export const ExtrasToday = ({ entries }: Properties) => {
           const isDone = entry.status === 'done';
           const text =
             getEntryText(entry, hard) ??
-            'A challenge from another version of Stretch';
+            'A challenge from another version of Oddquest';
 
           return (
             <View key={entry.id}>

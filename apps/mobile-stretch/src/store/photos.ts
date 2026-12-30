@@ -131,7 +131,7 @@ export const clearCopies = (withPicked = true): void => {
   }
 
   if (folders.some((folder) => folder.exists)) {
-    throw new Error('Stretch could not delete its copies');
+    throw new Error('Oddquest could not delete its copies');
   }
 };
 

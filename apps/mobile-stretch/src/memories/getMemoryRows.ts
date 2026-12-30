@@ -3,7 +3,7 @@ import { getFirstFreeDay } from '@/rules/limits';
 import { type Entry } from '@/types';
 
 export type MemoryRows = {
-  /** Kept on the phone, but only shown with Stretch+. */
+  /** Kept on the phone, but only shown with Oddquest+. */
   older: number;
   rows: Row[];
 };

@@ -16,7 +16,7 @@ import {
 describe('task 4: start a trial, cancel it, and lapse', () => {
   afterEach(endWalk);
 
-  it('keeps Stretch+ until the trial ends, takes no money, and asks why once', async () => {
+  it('keeps Oddquest+ until the trial ends, takes no money, and asks why once', async () => {
     const phone = startWalk('2026-12-28T09:00');
 
     await openApp(phone, 'day14');
@@ -83,7 +83,7 @@ describe('task 4: start a trial, cancel it, and lapse', () => {
 
     await comeBackAt('2027-01-15T09:00');
     await tap('Swap it for another');
-    see('Swap again with Stretch+');
+    see('Swap again with Oddquest+');
     seeNo('What made you stop?');
 
     await closeApp();
@@ -91,7 +91,7 @@ describe('task 4: start a trial, cancel it, and lapse', () => {
     await openApp(phone);
     see('Your free trial has ended', 'You haven’t paid anything');
     await tap('Carry on with the free plan');
-    see('Swap again with Stretch+');
+    see('Swap again with Oddquest+');
 
     expect(sent.errors).toStrictEqual([]);
   });
@@ -117,7 +117,7 @@ describe('a payment that has to be approved first', () => {
     return phone;
   };
 
-  it('is remembered after a restart, until Stretch+ opens', async () => {
+  it('is remembered after a restart, until Oddquest+ opens', async () => {
     const phone = await pay();
 
     await openApp(phone);

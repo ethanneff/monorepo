@@ -59,8 +59,8 @@ const benefits: Record<Listed, Benefit> = {
 };
 
 /** The list of what it opens follows. */
-const GET = 'With Stretch+ you get:';
-const PART = 'With Stretch+ you get this, and more:';
+const GET = 'With Oddquest+ you get:';
+const PART = 'With Oddquest+ you get this, and more:';
 
 const tapped: Record<Feature, { first: Listed; lead: string; title: string }> =
   {

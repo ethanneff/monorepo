@@ -16,11 +16,11 @@ type Tone = 'error' | 'info';
 /** What to say after each end, right above the button that started it. */
 const answers = {
   cancelled: {
-    text: 'Nothing was saved, because no folder was picked. Your days are still here in Stretch.',
+    text: 'Nothing was saved, because no folder was picked. Your days are still here in Oddquest.',
     tone: 'info',
   },
   done: {
-    text: 'Your copy is saved in the folder you picked. It’s named “Stretch” and today’s date.',
+    text: 'Your copy is saved in the folder you picked. It’s named “Oddquest” and today’s date.',
     tone: 'info',
   },
   failed: {
@@ -35,8 +35,8 @@ const answers = {
 
 const getLead = (): string =>
   Platform.OS === 'android'
-    ? 'Everything you made in Stretch, in one folder. Next, pick a place for it or make a new folder. Android doesn’t allow the very top one.'
-    : 'Everything you made in Stretch, in one folder. Save it where you like.';
+    ? 'Everything you made in Oddquest, in one folder. Next, pick a place for it or make a new folder. Android doesn’t allow the very top one.'
+    : 'Everything you made in Oddquest, in one folder. Save it where you like.';
 
 export const ExportScreen = () => {
   const [state, setState] = useState<'idle' | 'working' | keyof typeof answers>(
@@ -55,7 +55,7 @@ export const ExportScreen = () => {
       setState(end);
     } catch {
       // The error itself can name a photo.
-      services.errors.capture(new Error('Stretch could not export'));
+      services.errors.capture(new Error('Oddquest could not export'));
       setState('failed');
     }
   }, []);

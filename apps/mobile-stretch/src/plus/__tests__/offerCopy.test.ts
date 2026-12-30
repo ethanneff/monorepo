@@ -128,7 +128,7 @@ describe('getOfferCopy', () => {
 
     expect(copy.title).toMatch(/^Want more [a-z]+ days\?$/u);
     expect(copy.lead).toBe(
-      'You started with something social, and you like creative and mindful things too. With Stretch+ you get:',
+      'You started with something social, and you like creative and mindful things too. With Oddquest+ you get:',
     );
     expect(copy.benefits[0].feature).toBe('extras');
   });
@@ -141,7 +141,7 @@ describe('getOfferCopy', () => {
     });
 
     expect(copy.title).toBe('There’s more to explore');
-    expect(copy.lead).toBe('With Stretch+ you get:');
+    expect(copy.lead).toBe('With Oddquest+ you get:');
   });
 
   it.each([
@@ -160,7 +160,7 @@ describe('getOfferCopy', () => {
     });
 
     expect(copy.title).toBe(title);
-    expect(copy.lead).toContain('Stretch+');
+    expect(copy.lead).toContain('Oddquest+');
     expect(copy.benefits[0].feature).toBe(first);
     expect(new Set(copy.benefits.map((benefit) => benefit.feature)).size).toBe(
       4,

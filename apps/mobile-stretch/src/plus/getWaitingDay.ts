@@ -12,7 +12,7 @@ export type WaitingDay = {
   title: string;
 };
 
-/** The day of a journey that waits for Stretch+, for someone without it. */
+/** The day of a journey that waits for Oddquest+, for someone without it. */
 export const getWaitingDay = (
   state: Pick<StretchState, 'choices' | 'entries' | 'journey' | 'seed'>,
 ): undefined | WaitingDay => {

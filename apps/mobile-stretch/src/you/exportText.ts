@@ -190,12 +190,12 @@ export const makePage = (
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your days in Stretch</title>
+<title>Your days in Oddquest</title>
 <style>${STYLE}
 </style>
 </head>
 <body>
-<h1>Your days in Stretch</h1>
+<h1>Your days in Oddquest</h1>
 <p class="quiet">Exported on ${formatDay(today)}. ${days.length === 1 ? '1 entry' : `${days.length} entries`}, newest first.</p>
 ${makeTotals(totals)}
 ${days.map((day) => makeArticle(day)).join('\n')}

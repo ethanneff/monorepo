@@ -81,10 +81,10 @@ export const createStretch = ({
   return store;
 };
 
-export type Stretch = ReturnType<typeof createStretch>;
+export type Oddquest = ReturnType<typeof createStretch>;
 
 /** Everything the phone remembers about this person. */
-export const useStretch: Stretch = createStretch({
+export const useStretch: Oddquest = createStretch({
   openDisk: openRealDisk,
   report: reportLater,
 });

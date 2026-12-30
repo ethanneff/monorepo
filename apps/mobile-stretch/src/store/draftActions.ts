@@ -67,7 +67,7 @@ export const createDraftActions =
 
         if (copy.hasFailed) {
           setDraft(id, mergeDraft(old, answer));
-          report(new Error('Stretch could not keep a photo'));
+          report(new Error('Oddquest could not keep a photo'));
 
           return 'photoFailed';
         }

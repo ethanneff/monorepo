@@ -56,7 +56,7 @@ export const createActions =
       set({ ...makeState(), actions }, true);
 
       if (hasFailed) {
-        report(new Error('Stretch could not delete everything'));
+        report(new Error('Oddquest could not delete everything'));
       }
 
       return hasFailed ? 'failed' : 'done';

@@ -71,7 +71,7 @@ describe('what version 1 saved', () => {
     { isActive: false, isShown: false, lapseAsked: false },
     // A plan that came after the one whose end was shown.
     { isActive: true, isShown: false, lapseAsked: true },
-  ])('knows whether the end of Stretch+ was shown: %j', (row) => {
+  ])('knows whether the end of Oddquest+ was shown: %j', (row) => {
     const { isActive, isShown, lapseAsked } = row;
     const { phone, state } = open({
       access: { ...ended, subscription: { ...ended.subscription, isActive } },

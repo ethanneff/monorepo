@@ -66,7 +66,7 @@ describe('access', () => {
   });
 
   it.each([
-    ['opens Stretch+', { endsIn: 14, isActive: true }, false],
+    ['opens Oddquest+', { endsIn: 14, isActive: true }, false],
     ['says it came and was taken back', { endsIn: 1, isActive: false }, false],
     ['only knows an older plan', { endsIn: -1, isActive: false }, true],
   ])('has a payment waiting, and the store %s', async (_, plan, waits) => {
@@ -79,7 +79,7 @@ describe('access', () => {
     expect(useStretch.getState().payment !== undefined).toBe(waits);
   });
 
-  it('keeps Stretch+ offline until it ends, and 3 days more', async () => {
+  it('keeps Oddquest+ offline until it ends, and 3 days more', async () => {
     await answer(make());
 
     setClockOffset(9 * DAY);

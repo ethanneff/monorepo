@@ -2,5 +2,5 @@
 export const apps = new Map([
   ['legacy', 'Legacy'],
   ['mindloop', 'MindLoop'],
-  ['stretch', 'Stretch'],
+  ['stretch', 'Oddquest'],
 ]);

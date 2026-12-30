@@ -40,7 +40,7 @@ export const LegalScreen = ({ route }: ScreenProperties<'Legal'>) => {
 
   const handleWrite = useCallback(async () => {
     try {
-      await Linking.openURL(`mailto:${contact.email}?subject=Stretch`);
+      await Linking.openURL(`mailto:${contact.email}?subject=Oddquest`);
     } catch {
       setProblem(
         `This phone has no email app. The address is ${contact.email}.`,

@@ -18,15 +18,15 @@ type Picture = {
 type Size = { height: number; width: number };
 type Store = 'apple' | 'google';
 
-/** In the order people see them. The first two say what Stretch does, and why. */
+/** In the order people see them. The first two say what Oddquest does, and why. */
 const pictures: Picture[] = [
-  { name: 'challenge', words: ['One small new', 'thing a day'] },
+  { name: 'challenge', words: ['One small side', 'quest a day'] },
   { name: 'memory', words: ['So your weeks', 'stop blurring'] },
   { name: 'week', words: ['See which days', 'felt long'] },
   { name: 'choices', words: ['Gentle or bold,', 'you choose'] },
   {
     name: 'journeys',
-    small: 'The full journeys need Stretch+, a paid subscription',
+    small: 'The full journeys need Oddquest+, a paid subscription',
     theme: 'dark',
     words: ['30 days', 'of courage'],
   },
@@ -139,7 +139,7 @@ const getFeature = (): string => {
 
   return `
 <body style="background: linear-gradient(115deg, ${dusk}); padding: 60px 100px 0">
-  <h1 style="font-size: 57px; line-height: 1.1; white-space: nowrap">One small new thing a day</h1>
+  <h1 style="font-size: 57px; line-height: 1.1; white-space: nowrap">One small side quest a day</h1>
   <div style="display: flex; gap: 12px; height: 280px; margin-top: 40px">${day.repeat(4)}${newDay}${day.repeat(2)}</div>
 </body>`;
 };

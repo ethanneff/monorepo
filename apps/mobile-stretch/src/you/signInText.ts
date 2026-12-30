@@ -42,7 +42,7 @@ export const explain = (
       return NOT_AN_EMAIL;
     }
     case 'blocked': {
-      return `This account can’t use Stretch. Write to ${contact.email} if you think that’s a mistake.`;
+      return `This account can’t use Oddquest. Write to ${contact.email} if you think that’s a mistake.`;
     }
     case 'code': {
       // The server says the same about a wrong code and an old one.

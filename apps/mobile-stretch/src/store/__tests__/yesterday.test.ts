@@ -36,7 +36,7 @@ describe('yesterday’s challenge that was left open', () => {
   });
 
   it.each([true, false])(
-    'moves a journey on once it is saved, with Stretch+ %s',
+    'moves a journey on once it is saved, with Oddquest+ %s',
     (isPlus) => {
       actions().startJourney('courage', isPlus);
 

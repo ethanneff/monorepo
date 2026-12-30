@@ -10,7 +10,7 @@ type Properties = {
   readonly detail?: string;
   readonly icon?: IconName;
   readonly iconColor?: ColorName;
-  /** Marks what is part of Stretch+, for someone without it. */
+  /** Marks what is part of Oddquest+, for someone without it. */
   readonly isPaid?: boolean;
   readonly onPress: () => void;
   /** `radio` when only one can be chosen, `checkbox` when several can. */
@@ -85,7 +85,7 @@ export const OptionTile = ({
     <Touchable
       accessibilityLabel={[
         title,
-        isPaid ? 'part of Stretch+' : undefined,
+        isPaid ? 'part of Oddquest+' : undefined,
         detail,
       ]
         .filter((part) => part !== undefined)

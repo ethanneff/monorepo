@@ -7,7 +7,7 @@ import { icons } from '@/ui/icons';
 import { PlusRow } from '@/ui/PlusRow';
 import { describeMinutes } from '@/words';
 
-/** The next day of a journey after its free ones, which opens with Stretch+. */
+/** The next day of a journey after its free ones, which opens with Oddquest+. */
 export const WaitingRow = ({ waiting }: { readonly waiting: WaitingDay }) => {
   const navigation = useAppNavigation();
   const hard = useStretch(({ choices }) => choices.hard);

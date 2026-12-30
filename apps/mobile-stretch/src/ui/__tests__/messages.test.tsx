@@ -61,11 +61,11 @@ describe('notice', () => {
     await render(
       <Notice
         isNew
-        text="Stretch+ is on."
+        text="Oddquest+ is on."
       />,
     );
 
-    expect(announce).toHaveBeenCalledWith('Stretch+ is on.');
+    expect(announce).toHaveBeenCalledWith('Oddquest+ is on.');
   });
 
   it.each([

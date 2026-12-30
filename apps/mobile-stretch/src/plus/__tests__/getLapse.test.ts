@@ -22,12 +22,12 @@ const make = ({
 });
 
 describe('getLapse', () => {
-  it('is nothing for someone who never had Stretch+', () => {
+  it('is nothing for someone who never had Oddquest+', () => {
     expect(getLapse(undefined, now)).toBeUndefined();
     expect(getLapse(make(), now)).toBeUndefined();
   });
 
-  it('is nothing while Stretch+ is on', () => {
+  it('is nothing while Oddquest+ is on', () => {
     expect(
       getLapse(make({ endsAt: now + day, isActive: true }), now),
     ).toBeUndefined();
@@ -60,7 +60,7 @@ describe('getLapse', () => {
     ).toStrictEqual({ kind: 'payment', wasTrial: true });
   });
 
-  it('is nothing while the store leaves Stretch+ on after a failed payment', () => {
+  it('is nothing while the store leaves Oddquest+ on after a failed payment', () => {
     expect(
       getLapse(
         make({ endsAt: now - day, isActive: true, paymentFailed: true }),

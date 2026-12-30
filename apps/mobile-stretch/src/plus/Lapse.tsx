@@ -23,7 +23,7 @@ import { getKept, getLapseCopy, reasons } from './lapseCopy';
 const QUESTION = 'What made you stop?';
 const THANKS = 'Thank you for telling us.';
 
-/** After Stretch+ ended: what stays, one question, and the way back. */
+/** After Oddquest+ ended: what stays, one question, and the way back. */
 export const LapseScreen = () => {
   const navigation = useAppNavigation();
   const { isPlus } = useAccess();
@@ -133,7 +133,7 @@ export const LapseScreen = () => {
       )}
       <TextAction
         onPress={handleOffer}
-        title="See Stretch+ again"
+        title="See Oddquest+ again"
       />
     </Page>
   );

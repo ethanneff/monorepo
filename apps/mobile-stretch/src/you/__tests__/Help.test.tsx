@@ -40,7 +40,7 @@ describe('help', () => {
 
     expect(address).toMatch(/^mailto:ethan\.t\.neff@gmail\.com\?/u);
     expect(decodeURIComponent(address)).toMatch(
-      /subject=Help with Stretch&body=\s+Stretch \d+\.\d+\.\d.*on (?:Android|iOS) /u,
+      /subject=Help with Oddquest&body=\s+Oddquest \d+\.\d+\.\d.*on (?:Android|iOS) /u,
     );
   });
 
@@ -58,7 +58,7 @@ describe('help', () => {
   it('looks for a missing plan, and says what it found', async () => {
     await press('Restore purchases');
 
-    expect(screen.getByText(/has no Stretch\+ plan/u)).toBeTruthy();
+    expect(screen.getByText(/has no Oddquest\+ plan/u)).toBeTruthy();
   });
 
   it.each([

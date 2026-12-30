@@ -65,13 +65,13 @@ describe('search', () => {
     expect(screen.getByText('Nothing with “zeppelin”')).toBeTruthy();
   });
 
-  it('is part of Stretch+', async () => {
+  it('is part of Oddquest+', async () => {
     await runScenario('day2');
     await render(<SearchScreen />);
 
     expect(screen.queryByLabelText('Search')).toBeNull();
 
-    await user.press(screen.getByRole('button', { name: 'See Stretch+' }));
+    await user.press(screen.getByRole('button', { name: 'See Oddquest+' }));
 
     expect(fakeNavigation.navigate).toHaveBeenCalledWith('Offer', {
       feature: 'search',

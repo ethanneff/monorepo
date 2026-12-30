@@ -5,7 +5,7 @@ import {
 } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-/** What Stretch+ opens, for an offer that names the one someone tapped. */
+/** What Oddquest+ opens, for an offer that names the one someone tapped. */
 export type Feature =
   'extras' | 'insights' | 'journeys' | 'memories' | 'search' | 'swaps';
 
@@ -26,7 +26,7 @@ export type Routes = {
   Insights: undefined;
   Interests: undefined;
   Journeys: undefined;
-  /** `useLapseQuestion` opens it once for each end of Stretch+. */
+  /** `useLapseQuestion` opens it once for each end of Oddquest+. */
   Lapse: undefined;
   Legal: { page: 'privacy' | 'terms' };
   Memory: { entryId: string };
@@ -58,7 +58,7 @@ export type ScreenProperties<Name extends keyof Routes> = StaticScreenProps<
 export type TabRoutes = {
   Memories: undefined;
   Today: undefined;
-  /** With `plan` it opens at Stretch+. */
+  /** With `plan` it opens at Oddquest+. */
   You: undefined | { section?: 'plan' };
 };
 

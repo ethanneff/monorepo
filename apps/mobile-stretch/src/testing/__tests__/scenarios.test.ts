@@ -126,7 +126,7 @@ describe('scenarios', () => {
     expect(getAccess().isPlus).toBe(isPlus);
   });
 
-  it('keeps Stretch+ when the store then goes offline', async () => {
+  it('keeps Oddquest+ when the store then goes offline', async () => {
     await runScenario('plus');
     await runScenario('offline');
 

@@ -84,7 +84,7 @@ describe('listRow', () => {
 });
 
 describe('plusRow', () => {
-  it('says it is part of Stretch+ and opens', async () => {
+  it('says it is part of Oddquest+ and opens', async () => {
     const handlePress = jest.fn();
     await render(
       <PlusRow
@@ -96,12 +96,12 @@ describe('plusRow', () => {
     );
     await userEvent.press(
       screen.getByRole('button', {
-        name: 'Extra challenges, part of Stretch+, Up to three more a day',
+        name: 'Extra challenges, part of Oddquest+, Up to three more a day',
       }),
     );
 
     expect(handlePress).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Stretch+')).toBeTruthy();
+    expect(screen.getByText('Oddquest+')).toBeTruthy();
   });
 });
 

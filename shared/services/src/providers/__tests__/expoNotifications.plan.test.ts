@@ -81,7 +81,7 @@ describe('reminders on the phone', () => {
       body: 'One new thing',
       clock: { day: '2026-12-29', hour: 9, minute: 5 },
       id: 'day',
-      title: 'Stretch',
+      title: 'Oddquest',
     };
 
     it('is given to an iPhone as a time on the clock, in no time zone', async () => {
@@ -98,7 +98,7 @@ describe('reminders on the phone', () => {
         id: 'day',
         minute: 5,
         month: 12,
-        title: 'Stretch',
+        title: 'Oddquest',
         year: 2026,
       });
       expect(scheduleNotificationAsync).not.toHaveBeenCalled();

@@ -69,7 +69,7 @@ describe('extra challenges', () => {
 
     expect(screen.queryByRole('radio')).toBeNull();
 
-    await press('See Stretch+');
+    await press('See Oddquest+');
 
     expect(getRoute()).toMatchObject({
       name: 'Offer',

@@ -20,7 +20,7 @@ type Properties = { readonly insights: Insights; readonly today: string };
 
 const FREE_WEEKS = 2;
 
-/** Someone's own answers, cut short, and what Stretch+ shows beside them. */
+/** Someone's own answers, cut short, and what Oddquest+ shows beside them. */
 export const InsightsPreview = ({ insights, today }: Properties) => {
   const { answers, categories, longest, weeks } = insights;
   const navigation = useAppNavigation();
@@ -37,7 +37,7 @@ export const InsightsPreview = ({ insights, today }: Properties) => {
       footer={
         <ActionButton
           onPress={handleOffer}
-          title="See Stretch+"
+          title="See Oddquest+"
         />
       }
     >
@@ -63,7 +63,7 @@ export const InsightsPreview = ({ insights, today }: Properties) => {
         ))}
       </View>
       <View gap={spacing.$8}>
-        <SectionTitle title="With Stretch+" />
+        <SectionTitle title="With Oddquest+" />
         <ListRow
           detail={
             kinds > 1

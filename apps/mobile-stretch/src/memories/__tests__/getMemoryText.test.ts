@@ -20,7 +20,7 @@ describe('getMemoryText', () => {
 
   it('has words for a challenge this version does not know', () => {
     expect(getMemoryText(makeEntry('2026-12-22'))).toBe(
-      'A challenge from another version of Stretch',
+      'A challenge from another version of Oddquest',
     );
   });
 });

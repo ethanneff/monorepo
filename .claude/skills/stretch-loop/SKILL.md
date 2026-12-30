@@ -1,9 +1,11 @@
 ---
 name: stretch-loop
-description: Build, grade, and improve loop for the Stretch app. Use when starting, resuming, or closing a Stretch round, or when Ethan asks for its scores or what to fix next.
+description: Build, grade, and improve loop for Oddquest, which the code calls Stretch. Use when starting, resuming, or closing a Stretch round, or when Ethan asks for its scores or what to fix next.
 ---
 
 # Stretch loop
+
+Stretch is the code name of **Oddquest**, which is what people see.
 
 You are the **lead**. Agents build, walk, grade, and verify; you run the round and keep the record. Everything worth keeping goes in the record, so the loop survives losing your context.
 

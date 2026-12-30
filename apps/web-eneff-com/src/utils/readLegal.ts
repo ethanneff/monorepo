@@ -26,7 +26,7 @@ const readMarkdown = (name: Name): string =>
 
 /**
 The legal texts with a `[TO FILL IN]` blank, which must not be published. While
-there is one, the site goes out without the Stretch pages. A preview and
+there is one, the site goes out without the Oddquest pages. A preview and
 development show them, blank and all, so there this finds nothing.
 */
 export const findBlanks = (): string[] =>
@@ -36,7 +36,7 @@ export const findBlanks = (): string[] =>
         .map((name) => `apps/mobile-stretch/legal/${name}.md`)
     : [];
 
-/** The same file the Stretch app shows. */
+/** The same file the Oddquest app shows. */
 export const readLegal = (name: Name): LegalText => {
   const markdown = readMarkdown(name);
 

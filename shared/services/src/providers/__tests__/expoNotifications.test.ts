@@ -31,14 +31,14 @@ const reminder = {
   hour: 9,
   id: 'daily',
   minute: 0,
-  title: 'Stretch',
+  title: 'Oddquest',
 };
 
 const once = (at: number) => ({
   at,
   body: 'Your trial ends in two days',
   id: 'trial:end',
-  title: 'Stretch',
+  title: 'Oddquest',
 });
 
 describe('expoNotifications', () => {
@@ -49,7 +49,7 @@ describe('expoNotifications', () => {
       'granted',
     );
     expect(scheduleNotificationAsync).toHaveBeenCalledWith({
-      content: { body: 'One new thing', title: 'Stretch' },
+      content: { body: 'One new thing', title: 'Oddquest' },
       identifier: 'daily',
       trigger: {
         channelId: 'reminders',
@@ -148,7 +148,7 @@ describe('expoNotifications', () => {
       content: {
         body: 'Your trial ends in two days',
         data: { at },
-        title: 'Stretch',
+        title: 'Oddquest',
       },
       identifier: 'trial:end',
       trigger: {

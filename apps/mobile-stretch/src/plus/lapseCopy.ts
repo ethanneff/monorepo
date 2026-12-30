@@ -18,7 +18,7 @@ export const reasons: { id: LapseReason; title: string }[] = [
 
 const NOW = 'You’re on the free plan now.';
 
-/** What stays on the free plan, however Stretch+ ended. */
+/** What stays on the free plan, however Oddquest+ ended. */
 export const getKept = (memories: number): Fact[] => [
   ...(memories > 1
     ? [
@@ -46,7 +46,7 @@ export const getLapseCopy = (
     case 'refund': {
       return {
         lead: `${storeTitle} gave your money back. ${NOW}`,
-        title: 'Your Stretch+ plan was refunded',
+        title: 'Your Oddquest+ plan was refunded',
       };
     }
     case 'trial': {
@@ -60,7 +60,7 @@ export const getLapseCopy = (
         lead: lapse.endedOn
           ? `It ended on ${formatDay(lapse.endedOn)}. ${NOW}`
           : NOW,
-        title: 'Your Stretch+ plan has ended',
+        title: 'Your Oddquest+ plan has ended',
       };
     }
   }

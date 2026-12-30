@@ -35,7 +35,7 @@ export const useOpenChallenge = (
         return undefined;
       }
 
-      // A journey goes on in the place of this one: with Stretch+ after it waited,
+      // A journey goes on in the place of this one: with Oddquest+ after it waited,
       // and when the same day of it was just saved for yesterday.
       if (id === undefined || isJourney || isPlus) {
         useStretch.getState().actions.openToday(isPlus);

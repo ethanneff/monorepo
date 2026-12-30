@@ -48,7 +48,7 @@ describe('the offer', () => {
     expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();
   });
 
-  it('says what Stretch+ opens before what it costs', async () => {
+  it('says what Oddquest+ opens before what it costs', async () => {
     await openOffer();
 
     const words = screen

@@ -84,7 +84,7 @@ describe('the age check', () => {
     await open('minor', 'minor', 'adult');
 
     expect(screen.queryByText('The app')).toBeNull();
-    expect(screen.getByText('Stretch is for adults')).toBeTruthy();
+    expect(screen.getByText('Oddquest is for adults')).toBeTruthy();
 
     await fireEvent.press(screen.getByText('Check again'));
 
@@ -99,7 +99,7 @@ describe('the age check', () => {
     await open('minor', 'unknown');
     await fireEvent.press(screen.getByText('Check again'));
 
-    expect(screen.getByText('Stretch is for adults')).toBeTruthy();
+    expect(screen.getByText('Oddquest is for adults')).toBeTruthy();
   });
 
   it('sends someone Google does not know yet there, and asks when they return', async () => {

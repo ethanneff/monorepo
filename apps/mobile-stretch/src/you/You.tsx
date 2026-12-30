@@ -108,8 +108,8 @@ export const YouScreen = ({ route }: Properties) => {
           size="detail"
           title={
             statistics
-              ? `We count things like finished challenges and viewed offers, to make Stretch better. We never count what you write, your photos, or how your days felt. If you leave Stretch+, we count the reason you pick.`
-              : `We don’t count what you do in Stretch. ${REPORTS}`
+              ? `We count things like finished challenges and viewed offers, to make Oddquest better. We never count what you write, your photos, or how your days felt. If you leave Oddquest+, we count the reason you pick.`
+              : `We don’t count what you do in Oddquest. ${REPORTS}`
           }
         />
       </View>

@@ -13,7 +13,7 @@ type Properties = {
   readonly title: string;
 };
 
-/** The one bright surface of a Stretch+ screen, with its title. */
+/** The one bright surface of an Oddquest+ screen, with its title. */
 export const Hero = ({
   children,
   isCompact = false,

@@ -63,7 +63,7 @@ export const DeleteAccountScreen = () => {
         detail:
           result === 'done'
             ? describeDeleted(putAway, hasAccount)
-            : 'This phone held on to some files. Delete the Stretch app to remove them too.',
+            : 'This phone held on to some files. Delete the Oddquest app to remove them too.',
         title:
           result === 'done'
             ? 'Everything is deleted'
@@ -129,7 +129,7 @@ export const DeleteAccountScreen = () => {
           title="Export first"
         />
         <ListRow
-          detail={`Deleting doesn’t cancel Stretch+. If you pay for it, cancel in ${getCancelPlace()}.`}
+          detail={`Deleting doesn’t cancel Oddquest+. If you pay for it, cancel in ${getCancelPlace()}.`}
           icon={icons.payment}
           onPress={manage}
           title={words.manage}

@@ -32,9 +32,9 @@ type Storage = PersistStorage<SavedState, void> & {
 const KEY = 'state';
 const MOVED = 'moved';
 
-const UNREAD = 'Stretch could not read its saved data';
-const LOST = 'A save in Stretch was cut short or lost';
-const DAMAGED = 'Some of the saved data in Stretch was damaged';
+const UNREAD = 'Oddquest could not read its saved data';
+const LOST = 'A save in Oddquest was cut short or lost';
+const DAMAGED = 'Some of the saved data in Oddquest was damaged';
 
 const encoder = new TextEncoder();
 
@@ -223,7 +223,7 @@ export const createStorage = ({
       status.rescues = [];
 
       if (results.some(({ hasFailed }) => hasFailed)) {
-        throw new Error('Stretch could not clear its files');
+        throw new Error('Oddquest could not clear its files');
       }
     },
     setItem: (_, { state }) => {
@@ -237,7 +237,7 @@ export const createStorage = ({
       });
 
       if (hasFailed && status.isSaved) {
-        report(new Error('Stretch could not save its data'));
+        report(new Error('Oddquest could not save its data'));
       }
 
       status.isSaved = !hasFailed;

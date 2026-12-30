@@ -1,17 +1,17 @@
-import { GetStretch } from '@/src/components/GetStretch';
+import { GetOddquest } from '@/src/components/GetOddquest';
+import { OddquestIcon } from '@/src/components/OddquestIcon';
+import { OddquestSection } from '@/src/components/OddquestSection';
+import { OddquestShell } from '@/src/components/OddquestShell';
 import { PointList } from '@/src/components/PointList';
 import { SocialLink } from '@/src/components/SocialLink';
-import { StretchIcon } from '@/src/components/StretchIcon';
-import { StretchSection } from '@/src/components/StretchSection';
-import { StretchShell } from '@/src/components/StretchShell';
 import { TextLink } from '@/src/components/TextLink';
-import { getStretchMetadata, stretch } from '@/src/utils/stretch';
+import { getOddquestMetadata, oddquest } from '@/src/utils/oddquest';
 
 // eslint-disable-next-line react-refresh/only-export-components
-export const metadata = getStretchMetadata({
-  description: stretch.description,
-  path: '/stretch',
-  title: stretch.name,
+export const metadata = getOddquestMetadata({
+  description: oddquest.description,
+  path: '/oddquest',
+  title: oddquest.fullName,
 });
 
 const steps = [
@@ -25,7 +25,7 @@ const help = [
   {
     answer:
       'On an iPhone, open Settings, tap your name, then Subscriptions. On Android, open Google Play, tap your picture, then Payments & subscriptions. Deleting the app or your account does not cancel it.',
-    question: 'Cancel Stretch+',
+    question: 'Cancel Oddquest+',
   },
   {
     answer:
@@ -34,8 +34,8 @@ const help = [
   },
   {
     answer:
-      'On the new phone, use the same store account. In Stretch, open You, then tap Restore purchases.',
-    question: 'Stretch+ is missing on a new phone',
+      'On the new phone, use the same store account. In Oddquest, open You, then tap Restore purchases.',
+    question: 'Oddquest+ is missing on a new phone',
   },
   {
     answer:
@@ -44,43 +44,43 @@ const help = [
   },
   {
     answer:
-      'In Stretch, open You, then Daily reminder. Check that it is on, and that your phone’s settings let Stretch send notifications.',
+      'In Oddquest, open You, then Daily reminder. Check that it is on, and that your phone’s settings let Oddquest send notifications.',
     question: 'The reminder doesn’t come',
   },
 ];
 
-const StretchPage = () => (
-  <StretchShell path="/stretch">
+const OddquestPage = () => (
+  <OddquestShell path="/oddquest">
     <div className="space-y-16 sm:space-y-24">
       <header className="space-y-6 sm:space-y-8 max-w-2xl">
-        <StretchIcon size={88} />
+        <OddquestIcon size={88} />
         <h1 className="text-5xl sm:text-6xl lg:text-7xl font-light tracking-tight">
-          {stretch.name}
+          {oddquest.name}
         </h1>
         <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed">
-          Do weeks blur together? Stretch gives you one small challenge a day,
-          so today has something new in it. Draw your front door from memory.
+          Do weeks blur together? Oddquest gives you one small side quest a day:
+          a challenge to try something new. Draw your front door from memory.
           Give the plainest thing on your desk a museum title.
         </p>
-        <GetStretch />
+        <GetOddquest />
       </header>
 
       <div className="grid gap-12 lg:gap-x-16 lg:grid-cols-2">
-        <StretchSection title="How it works">
+        <OddquestSection title="How it works">
           <PointList points={steps} />
-        </StretchSection>
-        <StretchSection title="Good to know">
+        </OddquestSection>
+        <OddquestSection title="Good to know">
           <p>
-            Stretch is free, and you don’t need an account. Your photos are
-            never uploaded, and there are no ads. Stretch+ is an optional
+            Oddquest is free, and you don’t need an account. Your photos are
+            never uploaded, and there are no ads. Oddquest+ is an optional
             subscription with more challenges, 30-day journeys, and all your
             memories.
           </p>
           <p>
-            Stretch is for adults. It is not a medical device and does not
+            Oddquest is for adults. It is not a medical device and does not
             diagnose, treat, cure, or prevent any medical condition.
           </p>
-        </StretchSection>
+        </OddquestSection>
       </div>
 
       <section
@@ -102,7 +102,7 @@ const StretchPage = () => (
             <h3 className="text-lg font-medium">Delete your account</h3>
             <p className="text-muted-foreground leading-relaxed">
               You can do it in the app, or{' '}
-              <TextLink url="/stretch/delete-account">
+              <TextLink url="/oddquest/delete-account">
                 ask us without the app
               </TextLink>
               .
@@ -116,18 +116,18 @@ const StretchPage = () => (
           <h2 className="text-3xl sm:text-4xl font-light">Write to us</h2>
           <p className="text-muted-foreground leading-relaxed">
             Something else, or something broken? Say what phone you have and
-            what happened. Stretch is made by{' '}
+            what happened. Oddquest is made by{' '}
             <TextLink url="/">Ethan Neff</TextLink>.
           </p>
         </div>
         <SocialLink
-          handle={stretch.email}
+          handle={oddquest.email}
           name="Email"
-          url={stretch.mailLink}
+          url={oddquest.mailLink}
         />
       </section>
     </div>
-  </StretchShell>
+  </OddquestShell>
 );
 
-export default StretchPage;
+export default OddquestPage;

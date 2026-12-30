@@ -1,8 +1,8 @@
 import type { Subscription } from '@shared/services';
 
-/** A payment for Stretch+ that did not open it yet. */
+/** A payment for Oddquest+ that did not open it yet. */
 export type Payment = {
-  /** Whether the store took it, and only has to say that Stretch+ is on. */
+  /** Whether the store took it, and only has to say that Oddquest+ is on. */
   isPaid?: boolean;
   startedAt: number;
 };

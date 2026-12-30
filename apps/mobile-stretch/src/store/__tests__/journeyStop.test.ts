@@ -79,7 +79,7 @@ describe('a journey that was stopped', () => {
   });
 
   it.each([true, false])(
-    'goes on where it was left, with Stretch+ %s',
+    'goes on where it was left, with Oddquest+ %s',
     (isPlus) => {
       expect.assertions(3);
 

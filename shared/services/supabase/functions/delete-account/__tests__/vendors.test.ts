@@ -169,9 +169,9 @@ describe('forgetPerson', () => {
     const [mail] = getCalls('api.resend.com');
 
     expect(JSON.parse(getBody(mail))).toStrictEqual({
-      from: 'Stretch <stretch@example.com>',
+      from: 'Oddquest <stretch@example.com>',
       subject: 'Delete someone by hand in PostHog',
-      text: 'Someone deleted their Stretch account, but PostHog did not confirm it. Delete user 1 there within 30 days.',
+      text: 'Someone deleted their Oddquest account, but PostHog did not confirm it. Delete user 1 there within 30 days.',
       to: 'owner@example.com',
     });
     expect(report).toHaveBeenCalledTimes(1);

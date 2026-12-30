@@ -1,42 +1,42 @@
+import { OddquestSection } from '@/src/components/OddquestSection';
+import { OddquestShell } from '@/src/components/OddquestShell';
 import { PointList } from '@/src/components/PointList';
-import { StretchSection } from '@/src/components/StretchSection';
-import { StretchShell } from '@/src/components/StretchShell';
 import { TextLink } from '@/src/components/TextLink';
+import { getOddquestMetadata, oddquest } from '@/src/utils/oddquest';
 import { getPolicyPoints } from '@/src/utils/readLegal';
-import { getStretchMetadata, stretch } from '@/src/utils/stretch';
 
 // eslint-disable-next-line react-refresh/only-export-components
-export const metadata = getStretchMetadata({
+export const metadata = getOddquestMetadata({
   description:
-    'Ask us to delete your Stretch account, with or without the app. What is deleted, what is kept, and how long it takes.',
-  path: '/stretch/delete-account',
-  title: 'Stretch - Delete your account',
+    'Ask us to delete your Oddquest account, with or without the app. What is deleted, what is kept, and how long it takes.',
+  path: '/oddquest/delete-account',
+  title: 'Oddquest - Delete your account',
 });
 
 const DeleteAccountPage = () => (
-  <StretchShell path="/stretch/delete-account">
+  <OddquestShell path="/oddquest/delete-account">
     <div className="max-w-2xl space-y-10 sm:space-y-12">
       <header className="space-y-6">
         <h1 className="text-4xl sm:text-5xl font-light tracking-tight">
-          Delete your Stretch account
+          Delete your Oddquest account
         </h1>
         <p className="text-lg text-muted-foreground leading-relaxed">
           You don’t need the app for this. Send us an email from the address you
-          sign in to Stretch with, so we know the account is yours.
+          sign in to Oddquest with, so we know the account is yours.
         </p>
         <a
           className="inline-block rounded-lg bg-primary text-primary-foreground px-6 py-3 hover:opacity-90 transition-opacity duration-300"
-          href={stretch.deletionLink}
+          href={oddquest.deletionLink}
         >
           Ask us by email
         </a>
         <p className="text-muted-foreground leading-relaxed">
-          If the button does nothing, write “Delete my Stretch account” to{' '}
-          <span className="text-foreground break-words">{stretch.email}</span>.
+          If the button does nothing, write “Delete my Oddquest account” to{' '}
+          <span className="text-foreground break-words">{oddquest.email}</span>.
         </p>
       </header>
 
-      <StretchSection title="How long it takes">
+      <OddquestSection title="How long it takes">
         <p>
           We delete your account within 30 days of your email, and write back
           when it’s done. Google can take about two months to finish its part.
@@ -44,11 +44,11 @@ const DeleteAccountPage = () => (
         </p>
         <p>
           Still have the app? Open You, then Delete account. That deletes your
-          account right away, and what Stretch keeps for you on that phone.
+          account right away, and what Oddquest keeps for you on that phone.
         </p>
-      </StretchSection>
+      </OddquestSection>
 
-      <StretchSection title="What is deleted">
+      <OddquestSection title="What is deleted">
         <p>Everything your account stores with us:</p>
         <PointList points={getPolicyPoints('What we store if you sign in')} />
         <p>
@@ -57,11 +57,11 @@ const DeleteAccountPage = () => (
           number. PostHog keeps one record for all our apps, so this includes
           what it counted in the others.
         </p>
-      </StretchSection>
+      </OddquestSection>
 
-      <StretchSection title="What is kept, and for how long">
+      <OddquestSection title="What is kept, and for how long">
         <p>
-          We can’t delete anything on your phones. Each phone you used Stretch
+          We can’t delete anything on your phones. Each phone you used Oddquest
           on keeps its own copy of your days, with your notes and photos, until
           you delete them there too. On that phone, open You, then Delete
           account. If you sign in there again with the same email address, those
@@ -82,9 +82,9 @@ const DeleteAccountPage = () => (
           The same sign-in works in the other apps we make. If you use one of
           them, your email address and sign-in stay for that app.
         </p>
-      </StretchSection>
+      </OddquestSection>
 
-      <StretchSection title="Cancel Stretch+ yourself">
+      <OddquestSection title="Cancel Oddquest+ yourself">
         <p>
           Deleting your account does not cancel a subscription. If it goes on,
           RevenueCat starts a new record of it, without your account’s number.
@@ -98,25 +98,25 @@ const DeleteAccountPage = () => (
           </TextLink>
           .
         </p>
-      </StretchSection>
+      </OddquestSection>
 
-      <StretchSection title="If you never signed in">
+      <OddquestSection title="If you never signed in">
         <p>
           Then you have no account, and what you wrote is only on your phone.
           Delete the app to remove it. Your phone’s own backup may hold a copy.
         </p>
         <p>
-          If you bought Stretch+, send us the order number on your receipt from
+          If you bought Oddquest+, send us the order number on your receipt from
           Apple or Google. We use it to find and delete RevenueCat’s record.
         </p>
-      </StretchSection>
+      </OddquestSection>
 
       <p className="text-muted-foreground leading-relaxed">
-        Stretch is made by Ethan Neff. More is in the{' '}
-        <TextLink url="/stretch/privacy">privacy policy</TextLink>.
+        Oddquest is made by Ethan Neff. More is in the{' '}
+        <TextLink url="/oddquest/privacy">privacy policy</TextLink>.
       </p>
     </div>
-  </StretchShell>
+  </OddquestShell>
 );
 
 export default DeleteAccountPage;

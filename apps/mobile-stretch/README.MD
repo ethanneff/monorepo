@@ -1,4 +1,4 @@
-# Stretch
+# Oddquest
 
 One small new thing to do each day, and a place to remember it. An Expo app for iPhone and Android.
 
@@ -21,7 +21,7 @@ cp .env.example .env.local
 
 That is enough to run the app. Every service without a key is off, buying uses a made-up store, and Firebase gets made-up files from `plugins/firebase`, which reach nobody. To turn on accounts, statistics, or real purchases, fill in `.env.local`. Its comments say what each key is for. **Those values end up inside the app, so never put a secret there.**
 
-**Only for crash reports, statistics, and production builds:** ask Ethan for access to the Stretch project in the [Firebase console](https://console.firebase.google.com). Put its `GoogleService-Info.plist` and `google-services.json` in this folder. Git ignores both. Then run `pnpm build:mobile`.
+**Only for crash reports, statistics, and production builds:** ask Ethan for access to the project `eneff-stretch` in the [Firebase console](https://console.firebase.google.com). Put its `GoogleService-Info.plist` and `google-services.json` in this folder. Git ignores both. Then run `pnpm build:mobile`.
 
 ## Run it
 
@@ -92,10 +92,10 @@ export EXPO_PUBLIC_ENVIRONMENT=staging EXPO_PUBLIC_STAND_IN_STORE=true SENTRY_DI
 export EXPO_PUBLIC_POSTHOG_KEY= EXPO_PUBLIC_SENTRY_DSN= EXPO_PUBLIC_REVENUECAT_IOS_KEY= EXPO_PUBLIC_REVENUECAT_ANDROID_KEY=
 pnpm build:mobile
 
-cd ios && xcodebuild -workspace Stretch.xcworkspace -scheme Stretch -configuration Release \
+cd ios && xcodebuild -workspace Oddquest.xcworkspace -scheme Oddquest -configuration Release \
   -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath build ARCHS=arm64 -quiet build
-# ios/build/Build/Products/Release-iphonesimulator/Stretch.app
+# ios/build/Build/Products/Release-iphonesimulator/Oddquest.app
 
 cd ../android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a -x uploadCrashlyticsMappingFileRelease
 # android/app/build/outputs/apk/release/app-release.apk
@@ -107,7 +107,7 @@ RevenueCat's test key crashes release builds on purpose, so those two keys stay 
 
 Fill in every key in `.env.local`, with `EXPO_PUBLIC_ENVIRONMENT=production`, and run `pnpm build:mobile`.
 
-- **iPhone:** open `ios/Stretch.xcworkspace` in Xcode. Choose your team, then Product > Archive, then Distribute App.
+- **iPhone:** open `ios/Oddquest.xcworkspace` in Xcode. Choose your team, then Product > Archive, then Distribute App.
 - **Android:** make an upload key once, and keep the file and its password safe. Google asks for the same key for every update.
 
   ```sh
@@ -130,4 +130,4 @@ After a native change, run `pnpm exec hot-updater fingerprint create` and commit
 ## Change the icon or the legal texts
 
 - **Icon and launch screen:** edit the SVG files in `src/assets/images/source`, save each as a PNG of the same name one folder up, then run `pnpm build:mobile`. For example: `pnpm dlx sharp-cli@6.1.1 -i src/assets/images/source/icon.svg -o src/assets/images/icon.png`.
-- **Terms and privacy policy:** change `legal/terms.md` or `legal/privacy.md`, then run `node src/legal/generate.ts`, which makes the text the app shows. A test fails while they differ. [eneff.com/stretch](../web-eneff-com/src/app/stretch) publishes the same files. While one has a `[TO FILL IN]` blank, the site is still published, but without the Stretch pages, and its build log says so. Previews show them.
+- **Terms and privacy policy:** change `legal/terms.md` or `legal/privacy.md`, then run `node src/legal/generate.ts`, which makes the text the app shows. A test fails while they differ. [eneff.com/oddquest](../web-eneff-com/src/app/stretch) publishes the same files. While one has a `[TO FILL IN]` blank, the site is still published, but without the Oddquest pages, and its build log says so. Previews show them.

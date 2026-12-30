@@ -88,7 +88,7 @@ const splitEasier = ({ prefersEasier, ...state }: Fields): Fields => {
   };
 };
 
-// Before version 2, a draft was the text of a note, and the end of Stretch+ was
+// Before version 2, a draft was the text of a note, and the end of Oddquest+ was
 // shown only once ever. One that was shown is the one the phone still knows.
 const splitDrafts = (state: Fields): Fields => {
   const { access, drafts, entries, offers } = state;

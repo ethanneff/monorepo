@@ -5,13 +5,13 @@ type Problem = 'cameraDenied' | PhotoSource;
 
 export const pickerProblems: Record<Problem, string> = {
   camera: 'The camera didn’t open. You can choose a photo instead.',
-  cameraDenied: 'Stretch isn’t allowed to use the camera.',
+  cameraDenied: 'Oddquest isn’t allowed to use the camera.',
   library: 'Your photos didn’t open. Try once more.',
 };
 
 /** True for either kind, because the app doesn't keep which one it was. */
 export const REMOVAL =
-  'A photo you took in Stretch is gone for good. One you chose stays in your phone’s photos.';
+  'A photo you took in Oddquest is gone for good. One you chose stays in your phone’s photos.';
 
 /** Lets someone take or choose a photo for a day, and says when neither opened. */
 export const usePicker = (

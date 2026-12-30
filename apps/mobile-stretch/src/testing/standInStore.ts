@@ -27,7 +27,7 @@ type Plan = '$rc_annual' | '$rc_monthly';
 
 const TRIAL_DAYS = 14;
 const CANCELLED_DAYS = 5;
-/** How long the store leaves Stretch+ on, and how long it tries the card. */
+/** How long the store leaves Oddquest+ on, and how long it tries the card. */
 const GRACE_DAYS = 16;
 const RETRY_DAYS = 60;
 
@@ -37,7 +37,7 @@ const year: Package = {
   id: '$rc_annual',
   period: 'year',
   price: '$39.99',
-  title: 'Stretch+ yearly',
+  title: 'Oddquest+ yearly',
 };
 
 const month: Package = {
@@ -46,7 +46,7 @@ const month: Package = {
   id: '$rc_monthly',
   period: 'month',
   price: '$9.99',
-  title: 'Stretch+ monthly',
+  title: 'Oddquest+ monthly',
 };
 
 const none: Subscription = {
@@ -213,7 +213,7 @@ export const standInStore = ({
 
       const { endsAt, isTrial, willRenew } = describe(memory.saved);
 
-      if (!willRenew || !(await ask('Cancel Stretch+?', 'Cancel it'))) {
+      if (!willRenew || !(await ask('Cancel Oddquest+?', 'Cancel it'))) {
         return;
       }
 

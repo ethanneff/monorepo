@@ -81,7 +81,7 @@ export const getTrialSteps = ({
 
   return [
     {
-      detail: 'All of Stretch+ opens. You pay nothing.',
+      detail: 'All of Oddquest+ opens. You pay nothing.',
       icon: icons.opened,
       title: 'Today',
     },

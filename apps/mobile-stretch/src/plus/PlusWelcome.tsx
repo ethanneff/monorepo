@@ -34,7 +34,7 @@ const firsts: Record<Routes['Offer']['trigger'], Feature> = {
   recap: 'insights',
 };
 
-/** What is open now, right after someone got Stretch+. */
+/** What is open now, right after someone got Oddquest+. */
 export const PlusWelcome = ({ feature, onOpen, trigger }: Properties) => {
   const { subscription } = useAccess();
   const today = getDay(now());
@@ -86,7 +86,7 @@ export const PlusWelcome = ({ feature, onOpen, trigger }: Properties) => {
             ? 'Thank you. All of this is open now:'
             : `It’s free until ${trialEnd}. All of this is open now:`
         }
-        title="Welcome to Stretch+"
+        title="Welcome to Oddquest+"
       >
         <BenefitList benefits={benefits} />
       </Hero>

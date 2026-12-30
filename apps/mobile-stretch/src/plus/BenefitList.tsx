@@ -10,7 +10,7 @@ type Properties = {
   readonly isCompact?: boolean;
 };
 
-/** What Stretch+ opens, on the bright surface. */
+/** What Oddquest+ opens, on the bright surface. */
 export const BenefitList = ({ benefits, isCompact = false }: Properties) => (
   <View gap={isCompact ? spacing.$4 : spacing.$12}>
     {benefits.map(({ feature, icon, text }) => (

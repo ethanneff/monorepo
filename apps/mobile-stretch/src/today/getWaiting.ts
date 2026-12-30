@@ -7,7 +7,7 @@ type Waiting = WaitingDay & {
   isNews: boolean;
 };
 
-/** The day of a journey that waits for Stretch+, and whether that is new. */
+/** The day of a journey that waits for Oddquest+, and whether that is new. */
 export const getWaiting = (
   state: Pick<StretchState, 'choices' | 'entries' | 'journey' | 'seed'>,
   isPlus: boolean,

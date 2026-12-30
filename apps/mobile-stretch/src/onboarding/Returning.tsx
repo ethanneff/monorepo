@@ -11,7 +11,7 @@ type Properties = {
   readonly onRestore: () => void;
 };
 
-/** For someone who used Stretch before: their days, and the plan they paid for. */
+/** For someone who used Oddquest before: their days, and the plan they paid for. */
 export const Returning = ({
   isRestoring,
   isSignedIn,

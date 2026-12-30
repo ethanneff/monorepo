@@ -1,6 +1,6 @@
 import { Directory, Paths } from 'expo-file-system';
 import { type Disk, type OpenDisk } from './storage';
-import { createStretch, type Stretch } from './store';
+import { createStretch, type Oddquest } from './store';
 
 type Phone = {
   /** What the phone refuses to do for now. */
@@ -17,7 +17,7 @@ type Phone = {
     options?: { share?: number; skip?: number },
   ) => void;
   /** Opens the app again with whatever was saved. */
-  open: () => Stretch;
+  open: () => Oddquest;
   reports: Error[];
 };
 

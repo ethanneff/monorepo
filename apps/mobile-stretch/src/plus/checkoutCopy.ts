@@ -18,7 +18,7 @@ export const checkoutCopy: Partial<
     tone: 'error',
   },
   notFound: {
-    text: `${storeTitle} has no Stretch+ plan for the account on this phone.`,
+    text: `${storeTitle} has no Oddquest+ plan for the account on this phone.`,
     tone: 'info',
   },
   restoreFailed: {

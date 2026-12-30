@@ -220,7 +220,7 @@ describe('recap', () => {
       expect(fakeNavigation.goBack).toHaveBeenCalledTimes(1);
     });
 
-    it('never offers Stretch+ to someone who has it', async () => {
+    it('never offers Oddquest+ to someone who has it', async () => {
       standIn.set('plus');
       await runScenario('plus');
       await answer(4);

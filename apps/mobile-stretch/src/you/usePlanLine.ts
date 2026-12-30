@@ -37,7 +37,7 @@ const ask = async (): Promise<Answer> => {
   }
 };
 
-/** What the store says about Stretch+ now. Asks each time the screen shows. */
+/** What the store says about Oddquest+ now. Asks each time the screen shows. */
 export const usePlanLine = (): string => {
   const [answer, setAnswer] = useState<Answer>();
 

@@ -23,7 +23,7 @@ describe('standInStore', () => {
         id: '$rc_annual',
         period: 'year',
         price: '$39.99',
-        title: 'Stretch+ yearly',
+        title: 'Oddquest+ yearly',
         trialDays: 14,
       },
       {
@@ -32,7 +32,7 @@ describe('standInStore', () => {
         id: '$rc_monthly',
         period: 'month',
         price: '$9.99',
-        title: 'Stretch+ monthly',
+        title: 'Oddquest+ monthly',
       },
     ]);
   });

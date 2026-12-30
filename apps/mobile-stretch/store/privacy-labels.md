@@ -25,11 +25,11 @@ RevenueCat sends nothing to PostHog. [Don't connect the two](../docs/measuring.m
 
 **The age check** sends nothing to us. Where the law requires it, Apple or Google tells the app an age range. The phone keeps only the day it was passed. Google says that its part [collects nothing](https://developer.android.com/google/play/age-signals/overview), so neither store's form needs a line for it.
 
-Stretch uses no push. Reminders are made on the phone.
+Oddquest uses no push. Reminders are made on the phone.
 
 The app asks nobody whether the internet works. NetInfo's request to Google is off in `src/services.ts`.
 
-Notes, photos, searches, and how days or weeks felt never go to analytics or error reports. One answer does go to analytics, after a yes: the reason someone picks for leaving Stretch+.
+Notes, photos, searches, and how days or weeks felt never go to analytics or error reports. One answer does go to analytics, after a yes: the reason someone picks for leaving Oddquest+.
 
 ## App Store Connect
 
@@ -54,7 +54,7 @@ Leave these out, because nothing sends them: photos, search history, contacts, h
 
 - **Does your app collect or share any of the required user data types?** Yes
 - **Is all of it encrypted in transit?** Yes
-- **Can people ask for their data to be deleted?** Yes, in the app, and at `https://eneff.com/stretch/delete-account`
+- **Can people ask for their data to be deleted?** Yes, in the app, and at `https://eneff.com/oddquest/delete-account`
 - **Account creation:** the app offers it, by email code
 
 For every type: collected, **not shared**, and not processed only in passing. Google doesn't count companies that work on our behalf as sharing, which every vendor above does.

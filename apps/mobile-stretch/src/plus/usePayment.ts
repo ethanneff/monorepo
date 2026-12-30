@@ -9,7 +9,7 @@ const find = (
 ): Payment | undefined =>
   payment && !isPlus && isWaiting(payment, now()) ? payment : undefined;
 
-/** The payment that Stretch+ still waits for, so nobody pays twice. */
+/** The payment that Oddquest+ still waits for, so nobody pays twice. */
 export const getPayment = (): Payment | undefined =>
   find(useStretch.getState().payment, getAccess().isPlus);
 

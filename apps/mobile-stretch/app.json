@@ -125,7 +125,7 @@
         "NSPrivacyTracking": false
       }
     },
-    "name": "Stretch",
+    "name": "Oddquest",
     "orientation": "portrait",
     "plugins": [
       [
@@ -217,9 +217,9 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Stretch uses the camera when you take a photo to keep with a challenge.",
+          "cameraPermission": "Oddquest uses the camera when you take a photo to keep with a challenge.",
           "microphonePermission": false,
-          "photosPermission": "Stretch opens your photos when you pick one to keep with a challenge. It is never uploaded."
+          "photosPermission": "Oddquest opens your photos when you pick one to keep with a challenge. It is never uploaded."
         }
       ],
       "expo-sharing",

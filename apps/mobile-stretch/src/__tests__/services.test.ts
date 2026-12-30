@@ -37,7 +37,7 @@ const getConfig = (): ServicesConfig => {
   return config;
 };
 
-describe('what Stretch promises about its vendors', () => {
+describe('what Oddquest promises about its vendors', () => {
   const found: { config: ServicesConfig } = { config: {} };
 
   beforeAll(() => {

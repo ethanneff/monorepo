@@ -38,7 +38,7 @@ export const sent: { errors: unknown[]; events: unknown[][] } = {
 
 export const getApp = (): App => {
   if (!session.app) {
-    throw new Error('Stretch is closed');
+    throw new Error('Oddquest is closed');
   }
 
   return session.app;

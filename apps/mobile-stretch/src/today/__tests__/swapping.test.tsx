@@ -53,7 +53,7 @@ describe('today, swapping', () => {
       expect.objectContaining({ challenge_id: challengeId }),
     );
 
-    await press('Swap again with Stretch+');
+    await press('Swap again with Oddquest+');
 
     expect(getTodayEntry().status).toBe('active');
     expect(screen.queryByRole('button', { name: 'Done it' })).toBeNull();
@@ -69,7 +69,7 @@ describe('today, swapping', () => {
     ).toBeNull();
   });
 
-  it('allows three with Stretch+, then says so', async () => {
+  it('allows three with Oddquest+, then says so', async () => {
     await openApp('day14', { store: 'plus' });
     await press('Swap it for another');
     await press('Swap it for another');

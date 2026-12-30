@@ -75,7 +75,7 @@ export const createShelf = (
     );
 
     if (!save?.isWhole) {
-      throw new Error('Stretch could not read what it put away');
+      throw new Error('Oddquest could not read what it put away');
     }
 
     return openSaved(save, makeState()).state;
@@ -146,7 +146,7 @@ export const createShelf = (
         getOwners().includes(owner);
 
       if (!isKept) {
-        throw new Error('Stretch could not put its data away');
+        throw new Error('Oddquest could not put its data away');
       }
     },
     read,

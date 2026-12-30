@@ -19,8 +19,8 @@ export type JourneyView = {
   /** How many days ahead were changed because they were done lately. */
   renewed: number;
   /**
-  `active` is under way, `paused` waits for Stretch+ after the free days,
-  `locked` needs Stretch+ to start, and `open` can be started now.
+  `active` is under way, `paused` waits for Oddquest+ after the free days,
+  `locked` needs Oddquest+ to start, and `open` can be started now.
   */
   status: 'active' | 'locked' | 'open' | 'paused';
   /** Whether starting it takes the place of a challenge that is open today. */

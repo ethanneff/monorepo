@@ -33,12 +33,12 @@ export const ExtrasPreview = () => {
       footer={
         <ActionButton
           onPress={handleOffer}
-          title="See Stretch+"
+          title="See Oddquest+"
         />
       }
     >
       <Hero
-        lead="With Stretch+ you can take up to three extra challenges a day. Pick them by kind, or by how much time you have."
+        lead="With Oddquest+ you can take up to three extra challenges a day. Pick them by kind, or by how much time you have."
         title="Room for one more?"
       />
       <View gap={spacing.$16}>

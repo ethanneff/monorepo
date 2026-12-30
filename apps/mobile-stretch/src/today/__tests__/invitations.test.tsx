@@ -107,7 +107,7 @@ describe('what else today shows', () => {
     });
   });
 
-  it('asks once why Stretch+ ended', async () => {
+  it('asks once why Oddquest+ ended', async () => {
     await openApp('day14', { store: 'expired' });
 
     expect(screen.queryByRole('button', { name: 'Done it' })).toBeNull();
@@ -121,7 +121,7 @@ describe('what else today shows', () => {
   });
 
   describe('before today is done', () => {
-    it('leads to extras and journeys with Stretch+', async () => {
+    it('leads to extras and journeys with Oddquest+', async () => {
       await openApp('day14', { store: 'plus' });
 
       expect(queryWays()).toHaveLength(2);
@@ -166,11 +166,11 @@ describe('what else today shows', () => {
       );
     });
 
-    it('shows a free person one row about Stretch+, and the free journey', async () => {
+    it('shows a free person one row about Oddquest+, and the free journey', async () => {
       await finishToday('free');
 
       expect(
-        screen.getAllByRole('button', { name: /part of Stretch\+/u }),
+        screen.getAllByRole('button', { name: /part of Oddquest\+/u }),
       ).toHaveLength(1);
       expect(
         screen.getByRole('button', {
@@ -179,7 +179,7 @@ describe('what else today shows', () => {
       ).toBeTruthy();
     });
 
-    it('links to extras and journeys with Stretch+', async () => {
+    it('links to extras and journeys with Oddquest+', async () => {
       await finishToday('plus');
 
       expect(screen.getByRole('button', { name: /^Journeys/u })).toBeTruthy();
@@ -187,7 +187,7 @@ describe('what else today shows', () => {
         screen.getByRole('button', { name: /^Extra challenges/u }),
       ).toBeTruthy();
       expect(
-        screen.queryByRole('button', { name: /part of Stretch\+/u }),
+        screen.queryByRole('button', { name: /part of Oddquest\+/u }),
       ).toBeNull();
     });
   });

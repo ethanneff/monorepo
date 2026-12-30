@@ -41,7 +41,7 @@ export const CountQuestion = () => {
   if (statistics !== undefined) {
     const thanks = statistics
       ? 'Thank you. You can change this in You.'
-      : 'Then we won’t. If Stretch breaks, it still sends a report, without your name. You can change this in You.';
+      : 'Then we won’t. If Oddquest breaks, it still sends a report, without your name. You can change this in You.';
 
     return (
       <View
@@ -68,7 +68,7 @@ export const CountQuestion = () => {
       onLayout={handleLayout}
       padding={spacing.$16}
     >
-      <Words title="Help make Stretch better? We count taps, never words." />
+      <Words title="Help make Oddquest better? We count taps, never words." />
       <View
         flexDirection={isLarge ? 'column' : 'row'}
         gap={spacing.$8}

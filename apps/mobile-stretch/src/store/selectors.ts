@@ -216,7 +216,7 @@ export const selectNewDays = (state: StretchState, today: string): number =>
   getNewDays(Object.values(state.entries), today);
 
 /**
-Whether the end of Stretch+ that the store knows of was shown already. Each end
+Whether the end of Oddquest+ that the store knows of was shown already. Each end
 is shown once, so someone who comes back and leaves again hears of it again.
 */
 export const selectLapseShown = ({

@@ -17,7 +17,7 @@ const problems: Partial<
 > = {
   blocked: {
     action: 'Open settings',
-    text: 'Your phone is blocking notifications from Stretch. Allow them in its settings to be reminded.',
+    text: 'Your phone is blocking notifications from Oddquest. Allow them in its settings to be reminded.',
   },
   failed: {
     action: 'Try again',
@@ -25,7 +25,7 @@ const problems: Partial<
   },
   unasked: {
     action: 'Allow reminders',
-    text: 'This phone hasn’t allowed Stretch to remind you, so nothing comes yet.',
+    text: 'This phone hasn’t allowed Oddquest to remind you, so nothing comes yet.',
   },
 };
 

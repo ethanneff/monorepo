@@ -130,13 +130,13 @@ export type Pace = {
 };
 
 export type ProfileActions = {
-  /** Remembers why someone left Stretch+. */
+  /** Remembers why someone left Oddquest+. */
   answerLapse: (reason: string) => void;
   /** Answers how fast a recap's week went. The week is its Monday. */
   answerRecap: (week: string, pace: Rating) => void;
   finishOnboarding: () => void;
   goToStep: (step: OnboardingStep) => void;
-  /** Keeps a payment for Stretch+ in mind until the store opens it. */
+  /** Keeps a payment for Oddquest+ in mind until the store opens it. */
   rememberPayment: (payment: Payment) => void;
   setChoices: (choices: Choices) => void;
   /** Turns the daily reminder on or off, and forgets the time being picked. */
@@ -145,7 +145,7 @@ export type ProfileActions = {
   setReminderDraft: (reminder: Reminder) => void;
   setStartingPace: (pace: Rating) => void;
   setStatistics: (statistics: boolean) => void;
-  /** Remembers that this end of Stretch+ was shown, with its question. */
+  /** Remembers that this end of Oddquest+ was shown, with its question. */
   showLapse: () => void;
   /** Remembers that the offer was shown, and why. */
   showOffer: (trigger: 'feature' | 'onboarding' | 'recap') => void;
@@ -171,7 +171,7 @@ export type Settings = Record<string, { at: number; value: unknown }>;
 export type StartActions = JourneyActions & {
   /**
   Returns today's challenge, and chooses it the first time. A journey that waited
-  for Stretch+ goes on in place of a daily one that nobody began.
+  for Oddquest+ goes on in place of a daily one that nobody began.
   */
   openToday: (isPlus: boolean) => Entry;
   /**
@@ -193,7 +193,7 @@ export type StartActions = JourneyActions & {
 };
 
 export type StretchState = {
-  /** What the store last said about Stretch+, and when. */
+  /** What the store last said about Oddquest+, and when. */
   access?: SavedAccess;
   /** When each setting that an account keeps last changed. See `settings.ts`. */
   changedAt: Record<string, number>;
@@ -203,7 +203,7 @@ export type StretchState = {
   /** Entries only a newer version of the app can show. */
   hidden: Record<string, unknown>;
   journey?: { id: string; startedOn: string };
-  /** Why someone left Stretch+. */
+  /** Why someone left Oddquest+. */
   lapse?: string;
   offers: {
     /** When the plan ended whose end was shown last. */
@@ -218,7 +218,7 @@ export type StretchState = {
   ownerEmail?: string;
   /** The first is the starting point. The rest answer a weekly recap. */
   paces: Pace[];
-  /** A payment for Stretch+ that the store did not confirm yet. */
+  /** A payment for Oddquest+ that the store did not confirm yet. */
   payment?: Payment;
   /** The day a photo is being picked for. Android can close the app meanwhile. */
   picking?: string;

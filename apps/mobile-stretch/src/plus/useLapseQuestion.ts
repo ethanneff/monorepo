@@ -6,7 +6,7 @@ import { selectLapseShown } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { getLapse } from './getLapse';
 
-/** Opens the lapse screen once for each end of Stretch+, over the first screen someone sees after it. */
+/** Opens the lapse screen once for each end of Oddquest+, over the first screen someone sees after it. */
 export const useLapseQuestion = (): void => {
   const navigation = useAppNavigation();
   const access = useStretch((state) => state.access);

@@ -1,11 +1,11 @@
-import { stretch } from '@/src/utils/stretch';
+import { oddquest } from '@/src/utils/oddquest';
 
 const buttonClass =
   'inline-block rounded-lg bg-primary text-primary-foreground px-6 py-3 hover:opacity-90 transition-opacity duration-300';
 
-/** A link to each store that has Stretch. */
-export const GetStretch = () => {
-  const { apple, google } = stretch.stores;
+/** A link to each store that has Oddquest. */
+export const GetOddquest = () => {
+  const { apple, google } = oddquest.stores;
 
   if (!apple && !google) {
     return <p>Coming to iPhone and Android.</p>;

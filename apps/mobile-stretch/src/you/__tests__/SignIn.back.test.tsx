@@ -30,7 +30,7 @@ jest.mock('../../data/client', () =>
 
 const Blank = () => null;
 
-/** Signs in on a phone where Stretch was just installed. */
+/** Signs in on a phone where Oddquest was just installed. */
 const signInFromWelcome = async () => {
   const Navigation = createStaticNavigation(
     createNativeStackNavigator({

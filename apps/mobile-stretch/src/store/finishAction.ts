@@ -103,7 +103,7 @@ export const createFinishAction =
 
         if (copy.hasFailed) {
           setDraft(id, unsaved);
-          input.report(new Error('Stretch could not keep a photo'));
+          input.report(new Error('Oddquest could not keep a photo'));
 
           return 'photoFailed';
         }

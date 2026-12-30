@@ -83,7 +83,7 @@ describe('journeys', () => {
       screen.getByText(/^Day 4 waits here.* It’s something \w+, \d+ minutes?/u),
     ).toBeTruthy();
 
-    await press('See Stretch+');
+    await press('See Oddquest+');
 
     expect(getRoute()).toMatchObject({
       name: 'Offer',
@@ -91,7 +91,7 @@ describe('journeys', () => {
     });
   });
 
-  it('goes on where it stopped with Stretch+', async () => {
+  it('goes on where it stopped with Oddquest+', async () => {
     actions().startJourney('courage', false);
     doDays(3);
     await setStore('plus');
@@ -155,15 +155,15 @@ describe('journeys', () => {
     );
   });
 
-  it('marks what needs Stretch+ before it is tapped', async () => {
+  it('marks what needs Oddquest+ before it is tapped', async () => {
     actions().startJourney('courage', false);
     doDays(1);
     await openJourneys();
 
     expect(getNames()).toStrictEqual([
       '30 Days of Courage, Under way',
-      '30 Days of Noticing, part of Stretch+',
-      '30 Days of Play, part of Stretch+',
+      '30 Days of Noticing, part of Oddquest+',
+      '30 Days of Play, part of Oddquest+',
     ]);
   });
 
@@ -176,7 +176,7 @@ describe('journeys', () => {
 
     const { getPath, getRoute } = await openJourneys();
 
-    await press('See Stretch+');
+    await press('See Oddquest+');
 
     expect(screen.getByText('Day 4 is waiting for you')).toBeTruthy();
 
@@ -198,7 +198,7 @@ describe('journeys', () => {
 
     const { getPath } = await openJourneys();
 
-    await press('See Stretch+');
+    await press('See Oddquest+');
     await press('Try 14 days free');
 
     expect(

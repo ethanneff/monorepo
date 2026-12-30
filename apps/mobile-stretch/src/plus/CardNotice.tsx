@@ -5,7 +5,7 @@ import { Notice } from '@/ui/Notice';
 import { CARD_ACTION, CARD_NOTE } from './cardCopy';
 import { useManage } from './useManage';
 
-/** Says that a payment failed while Stretch+ is still on, and how to keep it. */
+/** Says that a payment failed while Oddquest+ is still on, and how to keep it. */
 export const CardNotice = () => {
   const { isPlus, subscription } = useAccess();
   const { manage, problem } = useManage('payment');

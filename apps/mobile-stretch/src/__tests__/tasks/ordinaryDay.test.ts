@@ -20,7 +20,7 @@ const OFFER = 'Stay on the free plan';
 describe('task 2: an ordinary day', () => {
   afterEach(endWalk);
 
-  it('turns a challenge into a memory, and offers Stretch+ once a day at most', async () => {
+  it('turns a challenge into a memory, and offers Oddquest+ once a day at most', async () => {
     const phone = startWalk('2026-12-28T08:00');
 
     await openApp(phone, 'day7');
@@ -35,7 +35,7 @@ describe('task 2: an ordinary day', () => {
 
     const second = readCard();
 
-    await tap('Swap again with Stretch+');
+    await tap('Swap again with Oddquest+');
     see(OFFER);
     await tap('Close');
     see(second);

@@ -37,7 +37,7 @@ const times: { title: string; value: number | undefined }[] = [
   { title: 'Up to 10 min', value: 10 },
 ];
 
-/** Extra challenges for someone with Stretch+. */
+/** Extra challenges for someone with Oddquest+. */
 export const ExtrasPicker = () => {
   const navigation = useAppNavigation();
   const today = getDay(now());

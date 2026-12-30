@@ -68,7 +68,7 @@ describe('legal texts', () => {
     });
   });
 
-  it('finds the texts that keep Stretch from being published', () => {
+  it('finds the texts that keep Oddquest from being published', () => {
     expect.assertions(1);
 
     process.env = { ...env, NODE_ENV: 'production', VERCEL_ENV: 'production' };

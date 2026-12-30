@@ -1,11 +1,11 @@
 import { type MetadataRoute } from 'next';
+import { oddquest } from '@/src/utils/oddquest';
 import { findBlanks } from '@/src/utils/readLegal';
 import { site } from '@/src/utils/site';
-import { stretch } from '@/src/utils/stretch';
 
 const sitemap = (): MetadataRoute.Sitemap => [
   { url: site.url },
-  ...(findBlanks().length === 0 ? stretch.pages : []).map(({ path }) => ({
+  ...(findBlanks().length === 0 ? oddquest.pages : []).map(({ path }) => ({
     url: `${site.url}${path}`,
   })),
 ];

@@ -6,7 +6,7 @@ type Properties = {
   readonly isOnAccent?: boolean;
 };
 
-/** Marks what is part of Stretch+. */
+/** Marks what is part of Oddquest+. */
 export const PlusMark = ({ isOnAccent = false }: Properties) => {
   const { borderRadius, colors, spacing } = useTheme();
 
@@ -20,7 +20,7 @@ export const PlusMark = ({ isOnAccent = false }: Properties) => {
       <Words
         color={isOnAccent ? 'cardForeground' : 'accentForeground'}
         size="detail"
-        title="Stretch+"
+        title="Oddquest+"
       />
     </View>
   );

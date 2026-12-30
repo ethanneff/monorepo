@@ -2,7 +2,7 @@ import { type Theme } from '@react-navigation/native';
 import { useNavigationTheme } from '@shared/features';
 import { fonts } from '@/theme';
 
-/** Navigation titles and tabs in Stretch's colors and type. */
+/** Navigation titles and tabs in Oddquest's colors and type. */
 export const useStretchTheme = (): Theme => ({
   ...useNavigationTheme(),
   fonts: {

@@ -8,7 +8,7 @@ import { services } from '@/services';
 type Permission = Awaited<ReturnType<RemindersProvider['getPermission']>>;
 
 /**
-Whether the phone lets Stretch notify, also after a visit to its settings.
+Whether the phone lets Oddquest notify, also after a visit to its settings.
 `permission` is left out until the phone answers. `check` asks it again, and
 never shows its prompt. `turnOn` may show it, and plans the reminders.
 */

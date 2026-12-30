@@ -81,7 +81,7 @@ describe('first visit', () => {
   it.each<[OnboardingStep, string]>([
     [
       'welcome',
-      'One small new thing a day, so your weeks stop blurring together',
+      'One small side quest a day, so your weeks stop blurring together',
     ],
     ['interests', 'What are you in the mood for?'],
     ['comfort', 'How far should we stretch?'],

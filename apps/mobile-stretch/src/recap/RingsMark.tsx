@@ -8,7 +8,7 @@ const RINGS = [
   { down: 0.115, share: 0.21, width: 0.105 },
 ];
 
-/** Stretch's mark, beside its name. */
+/** Oddquest's mark, beside its name. */
 export const RingsMark = ({ size }: { readonly size: number }) => (
   <View
     height={size}

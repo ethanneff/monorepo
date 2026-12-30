@@ -10,7 +10,7 @@ describe('saving the export on Android', () => {
     pick.mockRejectedValue(new Error('cancelled'));
     Object.assign(Directory, { pickDirectoryAsync: pick });
 
-    await expect(shareFolder('file:///phone/Stretch')).resolves.toBe(
+    await expect(shareFolder('file:///phone/Oddquest')).resolves.toBe(
       'cancelled',
     );
     expect(pick).toHaveBeenCalledWith(expect.stringMatching(/Documents$/u));

@@ -6,7 +6,7 @@ import path from 'node:path';
 import appConfig, { keys } from '../../app.config';
 
 const context = {
-  config: { name: 'Stretch', slug: 'mobile-stretch' },
+  config: { name: 'Oddquest', slug: 'mobile-stretch' },
   packageJsonPath: null,
   projectRoot: '',
   staticConfigPath: null,

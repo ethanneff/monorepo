@@ -3,13 +3,13 @@ import { render, screen, within } from '@testing-library/react';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import fs, { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { stretch } from '@/src/utils/stretch';
+import { oddquest } from '@/src/utils/oddquest';
 import getConfig from '../../../../next.config';
 import sitemap from '../../sitemap';
-import DeleteAccountPage from '../delete-account/page.stretch';
-import StretchPage from '../page.stretch';
-import PrivacyPage from '../privacy/page.stretch';
-import TermsPage from '../terms/page.stretch';
+import DeleteAccountPage from '../delete-account/page.oddquest';
+import OddquestPage from '../page.oddquest';
+import PrivacyPage from '../privacy/page.oddquest';
+import TermsPage from '../terms/page.oddquest';
 
 const readLines = (name: string) =>
   readFileSync(
@@ -48,7 +48,7 @@ describe('the delete account page', () => {
     render(<DeleteAccountPage />);
     const { subject, to } = getMail('Ask us by email');
 
-    expect(subject).toBe('Delete my Stretch account');
+    expect(subject).toBe('Delete my Oddquest account');
     expect(readLines('privacy').join(' ')).toContain(`write to ${to}`);
   });
 
@@ -106,7 +106,7 @@ describe('publishing', () => {
     return getConfig(PHASE_PRODUCTION_BUILD).pageExtensions;
   };
 
-  it('leaves the Stretch pages out while a legal text has a blank', () => {
+  it('leaves the Oddquest pages out while a legal text has a blank', () => {
     expect.assertions(3);
 
     const warn = jest.spyOn(console, 'warn').mockReturnValue();
@@ -116,7 +116,7 @@ describe('publishing', () => {
       'ts',
     ]);
     expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('leaves out eneff.com/stretch'),
+      expect.stringContaining('leaves out eneff.com/oddquest'),
     );
     expect(sitemap().map(({ url }) => url)).toStrictEqual([
       'https://eneff.com',
@@ -126,19 +126,19 @@ describe('publishing', () => {
   it('brings them back once it is filled in', () => {
     expect.assertions(2);
 
-    expect(publish('# Terms\n\n1 Main Street')).toContain('stretch.tsx');
+    expect(publish('# Terms\n\n1 Main Street')).toContain('oddquest.tsx');
     expect(sitemap()).toHaveLength(5);
   });
 
-  it('gives every file of the Stretch pages the ending that does this', () => {
+  it('gives every file of the Oddquest pages the ending that does this', () => {
     expect.assertions(1);
 
-    const files = fs.globSync('src/app/stretch/**/*.*', {
+    const files = fs.globSync('src/app/oddquest/**/*.*', {
       exclude: ['**/__tests__/**'],
     });
 
     expect(
-      files.filter((name) => !name.endsWith('.stretch.tsx')),
+      files.filter((name) => !name.endsWith('.oddquest.tsx')),
     ).toStrictEqual([]);
   });
 });
@@ -148,9 +148,9 @@ const getStoreLinks = () =>
     .queryAllByRole<HTMLAnchorElement>('link', { name: /Get it/u })
     .map(({ href, textContent }) => [textContent, href]);
 
-describe('getting Stretch', () => {
-  const { stores } = stretch;
-  const apple = 'https://apps.apple.com/us/app/stretch/id1';
+describe('getting Oddquest', () => {
+  const { stores } = oddquest;
+  const apple = 'https://apps.apple.com/us/app/oddquest/id1';
   const google = 'https://play.google.com/store/apps/details?id=a.b';
 
   afterEach(() => {
@@ -161,7 +161,7 @@ describe('getting Stretch', () => {
   it('says that it is coming before the stores have it', () => {
     expect.assertions(2);
 
-    render(<StretchPage />);
+    render(<OddquestPage />);
 
     expect(screen.getByText('Coming to iPhone and Android.')).toBeTruthy();
     expect(getStoreLinks()).toStrictEqual([]);
@@ -171,7 +171,7 @@ describe('getting Stretch', () => {
     expect.assertions(2);
 
     Object.assign(stores, { apple, google });
-    render(<StretchPage />);
+    render(<OddquestPage />);
 
     expect(getStoreLinks()).toStrictEqual([
       ['Get it for iPhone', apple],
@@ -184,21 +184,21 @@ describe('getting Stretch', () => {
     expect.assertions(2);
 
     stores.apple = apple;
-    render(<StretchPage />);
+    render(<OddquestPage />);
 
     expect(getStoreLinks()).toHaveLength(1);
     expect(screen.getByText('Coming to Android too.')).toBeTruthy();
   });
 });
 
-describe('the Stretch page', () => {
+describe('the Oddquest page', () => {
   it('says how to reach us', () => {
     expect.assertions(1);
 
-    render(<StretchPage />);
+    render(<OddquestPage />);
 
     expect(getMail('Email ethan.t.neff@gmail.com')).toStrictEqual({
-      subject: 'Stretch',
+      subject: 'Oddquest',
       to: 'ethan.t.neff@gmail.com',
     });
   });
@@ -206,16 +206,16 @@ describe('the Stretch page', () => {
   it('leads to the other pages, which the sitemap lists too', () => {
     expect.assertions(2);
 
-    render(<StretchPage />);
+    render(<OddquestPage />);
     const links = within(screen.getByRole('navigation'))
       .getAllByRole<HTMLAnchorElement>('link')
       .map(({ pathname }) => pathname);
 
     expect(links).toStrictEqual([
-      '/stretch',
-      '/stretch/privacy',
-      '/stretch/terms',
-      '/stretch/delete-account',
+      '/oddquest',
+      '/oddquest/privacy',
+      '/oddquest/terms',
+      '/oddquest/delete-account',
     ]);
     expect(sitemap().map(({ url }) => new URL(url).pathname)).toStrictEqual([
       '/',

@@ -37,7 +37,7 @@ describe('task 7: a full day offline', () => {
     await tap('Swap it for another');
     seeNo(first);
     see('Done it');
-    await tap('Swap again with Stretch+');
+    await tap('Swap again with Oddquest+');
     see('We can’t reach the App Store right now', 'Try again');
     await tap('Stay on the free plan', 'Done it');
     await type('Add a note, if you like', NOTE);

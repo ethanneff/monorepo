@@ -162,7 +162,7 @@ describe('settings', () => {
       screen.getByRole('switch', { name: 'Remind me every day' }),
     ).not.toBeChecked();
     expect(
-      screen.getByText(/hasn’t allowed Stretch to remind you/u),
+      screen.getByText(/hasn’t allowed Oddquest to remind you/u),
     ).toBeTruthy();
 
     ask.mockResolvedValue('granted');

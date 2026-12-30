@@ -35,7 +35,7 @@ const start = (id: string, isPlus: boolean): void => {
   );
 };
 
-/** The next step for a journey: start it, go on with it, or see Stretch+. */
+/** The next step for a journey: start it, go on with it, or see Oddquest+. */
 export const JourneyAction = ({
   isPlus,
   journey,

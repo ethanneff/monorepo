@@ -66,7 +66,7 @@ describe('getJourneyView', () => {
     });
   });
 
-  it('waits after three free days, and goes on with Stretch+', () => {
+  it('waits after three free days, and goes on with Oddquest+', () => {
     const done = days(3);
 
     expect(look({ current: 'courage', done }).status).toBe('paused');

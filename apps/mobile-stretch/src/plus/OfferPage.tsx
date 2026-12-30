@@ -31,7 +31,7 @@ type Properties = Routes['Offer'] & { readonly onClose: () => void };
 /** From this text size on, the footer would cover the prices. */
 const FULL_FOOTER = 1.3;
 
-/** The offer, for someone without Stretch+. */
+/** The offer, for someone without Oddquest+. */
 export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
   const navigation = useAppNavigation();
   const { fontScale } = useTextSize();

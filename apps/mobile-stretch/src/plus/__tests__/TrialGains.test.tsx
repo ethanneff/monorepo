@@ -63,7 +63,7 @@ describe('the trial so far', () => {
 
     expect(
       screen.getByText(
-        `Stretch+ goes on by itself. On ${getEnd()}, you pay $39.99 for the year.`,
+        `Oddquest+ goes on by itself. On ${getEnd()}, you pay $39.99 for the year.`,
       ),
     ).toBeTruthy();
     expect(screen.getByText(/cancel at least 24 hours before/iu)).toBeTruthy();
@@ -73,7 +73,7 @@ describe('the trial so far', () => {
     await openTrial();
 
     expect(screen.queryByText(/so far/u)).toBeNull();
-    expect(screen.getByText(/All of Stretch\+ is open until/u)).toBeTruthy();
+    expect(screen.getByText(/All of Oddquest\+ is open until/u)).toBeTruthy();
   });
 
   it('has no button that looks like agreeing to pay', async () => {

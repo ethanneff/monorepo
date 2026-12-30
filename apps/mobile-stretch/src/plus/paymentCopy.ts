@@ -19,12 +19,12 @@ export const getPaymentCopy = (payment: Payment): Copy =>
     ? {
         lead: `Thank you. Your purchase went through, and ${storeName} still has to confirm it. There’s no need to buy again.`,
         plan: `Free until ${storeName} confirms your payment`,
-        short: `Stretch+ opens by itself once ${storeName} confirms it`,
+        short: `Oddquest+ opens by itself once ${storeName} confirms it`,
       }
     : {
-        lead: `It’s waiting to be approved, by your bank or a parent for example. Once ${storeName} has it, Stretch+ opens by itself. There’s no need to pay again.`,
+        lead: `It’s waiting to be approved, by your bank or a parent for example. Once ${storeName} has it, Oddquest+ opens by itself. There’s no need to pay again.`,
         otherwise:
           'Choose a plan again only if it was turned down, or you could pay twice.',
         plan: 'Free until your payment is approved',
-        short: 'Stretch+ opens by itself once it’s approved',
+        short: 'Oddquest+ opens by itself once it’s approved',
       };

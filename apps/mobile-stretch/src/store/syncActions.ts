@@ -116,7 +116,7 @@ export const createSyncActions =
       });
 
       if (hasFailed) {
-        report(new Error('Stretch could not put its data away'));
+        report(new Error('Oddquest could not put its data away'));
 
         return false;
       }
@@ -224,7 +224,7 @@ export const createSyncActions =
         });
 
         if (kept.hasFailed) {
-          report(new Error('Stretch could not read what it put away'));
+          report(new Error('Oddquest could not read what it put away'));
         }
 
         const { name = owner, state: theirs } =

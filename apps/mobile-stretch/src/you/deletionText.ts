@@ -38,7 +38,7 @@ export const VENDORS = `We also ask ${WHO} to delete what they hold under your a
 
 /** Deleting reaches the account and this phone, and no other phone. */
 export const OTHER_PHONES =
-  'Another phone you used Stretch on keeps its own copy of your days until you delete them there too. On that phone, open You, then Delete account.';
+  'Another phone you used Oddquest on keeps its own copy of your days until you delete them there too. On that phone, open You, then Delete account.';
 
 /** What carries no name, so nobody can delete it by hand, and when it goes. */
 export const NAMELESS: readonly string[] = [
@@ -50,7 +50,7 @@ export const NAMELESS: readonly string[] = [
 export const describeRecords = (hasAccount: boolean): string =>
   hasAccount
     ? 'Apple and Google keep their own records of what you buy.'
-    : 'If you bought Stretch+, RevenueCat keeps a record of it until you write to us with the order number on your receipt. Apple and Google keep their own records of what you buy.';
+    : 'If you bought Oddquest+, RevenueCat keeps a record of it until you write to us with the order number on your receipt. Apple and Google keep their own records of what you buy.';
 
 /** What people who signed out here kept on this phone. */
 export type PutAway = {

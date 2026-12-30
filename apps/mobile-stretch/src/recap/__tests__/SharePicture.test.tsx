@@ -37,15 +37,15 @@ describe('the picture of a week', () => {
     jest.useRealTimers();
   });
 
-  it('says that Stretch is an app, and where to get it', async () => {
+  it('says that Oddquest is an app, and where to get it', async () => {
     await open();
 
     expect(
       screen.getAllByText(/^An app for one small new thing a day/u),
     ).not.toHaveLength(0);
-    expect(screen.getAllByText('Get it at eneff.com/stretch')).not.toHaveLength(
-      0,
-    );
+    expect(
+      screen.getAllByText('Get it at eneff.com/oddquest'),
+    ).not.toHaveLength(0);
   });
 
   it('shows the version that was done', async () => {

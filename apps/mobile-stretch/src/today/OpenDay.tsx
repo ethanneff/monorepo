@@ -127,7 +127,7 @@ export const OpenDay = ({
         time={time}
       />
       {entry && !challenge ? (
-        <Notice text="This challenge needs a newer version of Stretch. Update the app to see it." />
+        <Notice text="This challenge needs a newer version of Oddquest. Update the app to see it." />
       ) : (
         <View flexGrow={1}>
           <TodayPanel

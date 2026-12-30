@@ -53,7 +53,7 @@ describe('the export', () => {
 
   it('holds everything the person made, in data another app can read', () => {
     const folder = writeExport();
-    const data = JSON.parse(read(folder, 'stretch.json')) as {
+    const data = JSON.parse(read(folder, 'oddquest.json')) as {
       days: { note?: string }[];
     };
 
@@ -86,11 +86,11 @@ describe('the export', () => {
     });
     expect(data.days).toHaveLength(2);
     // Whose account it is, and what was deleted, are not theirs to carry.
-    expect(read(folder, 'stretch.json')).not.toContain('ann');
+    expect(read(folder, 'oddquest.json')).not.toContain('ann');
   });
 
   it('makes a page to read, with what they wrote kept as text', () => {
-    const page = read(writeExport(), 'stretch.html');
+    const page = read(writeExport(), 'oddquest.html');
 
     expect(page).toContain('Sunday, December 27, 2026');
     expect(page).toContain(
@@ -101,7 +101,7 @@ describe('the export', () => {
   });
 
   it('says on the page how far someone has come', () => {
-    const page = read(writeExport(), 'stretch.html');
+    const page = read(writeExport(), 'oddquest.html');
 
     expect(page).toContain('Level 1, with 20 points. 1 day in all');
     expect(page).toContain('Mindful: 20 points');
@@ -120,7 +120,7 @@ describe('the export', () => {
       },
     });
 
-    const data = JSON.parse(read(writeExport(), 'stretch.json')) as {
+    const data = JSON.parse(read(writeExport(), 'oddquest.json')) as {
       days: { challenge: string }[];
     };
 
@@ -128,14 +128,14 @@ describe('the export', () => {
   });
 
   it('adds the photos, and leaves out one that is gone', () => {
-    expect(read(writeExport(), 'stretch.html')).not.toContain('<img');
+    expect(read(writeExport(), 'oddquest.html')).not.toContain('<img');
 
     new File(getPhotoUri('a.png')).writeSync('picture');
 
     const folder = writeExport();
 
     expect(read(folder, 'photos/a.png')).toBe('picture');
-    expect(read(folder, 'stretch.html')).toContain('src="photos/a.png"');
+    expect(read(folder, 'oddquest.html')).toContain('src="photos/a.png"');
   });
 
   it('links to a photo that few browsers show, instead of a broken picture', () => {
@@ -144,7 +144,7 @@ describe('the export', () => {
     });
     new File(getPhotoUri('a.heic')).writeSync('picture');
 
-    const page = read(writeExport(), 'stretch.html');
+    const page = read(writeExport(), 'oddquest.html');
 
     expect(page).toContain('<a href="photos/a.heic">Your photo from');
     expect(page).not.toContain('<img');
@@ -155,6 +155,6 @@ describe('the export', () => {
 
     clearExport();
 
-    expect(new File(`${folder}/stretch.json`).exists).toBe(false);
+    expect(new File(`${folder}/oddquest.json`).exists).toBe(false);
   });
 });

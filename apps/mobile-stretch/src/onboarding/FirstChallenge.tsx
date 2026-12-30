@@ -8,7 +8,7 @@ import { FirstMemory } from './FirstMemory';
 import { findFirstEntry } from './firsts';
 import { FirstTry } from './FirstTry';
 
-/** One minute of Stretch: a challenge, how it felt, and the first memory. */
+/** One minute of Oddquest: a challenge, how it felt, and the first memory. */
 export const FirstChallengeScreen = () => {
   const navigation = useAppNavigation();
   const entry = useStretch(({ entries }) => findFirstEntry(entries));

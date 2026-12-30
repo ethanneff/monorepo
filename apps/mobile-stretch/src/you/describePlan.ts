@@ -25,7 +25,7 @@ const FAILED = 'Your last payment didn’t go through';
 
 const UNKNOWN = 'We can’t check right now';
 
-/** Stretch+ in a few words. A plan that is not active is free, whatever its dates. */
+/** Oddquest+ in a few words. A plan that is not active is free, whatever its dates. */
 export const describePlan = ({ now, price, subscription }: Input): string => {
   if (!subscription) {
     return UNKNOWN;

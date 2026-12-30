@@ -11,7 +11,7 @@ export type Lapse =
   /** Without a day when the paid time would have gone on. */
   | { kind: 'trial' };
 
-/** How Stretch+ ended for someone who had it, or nothing. */
+/** How Oddquest+ ended for someone who had it, or nothing. */
 export const getLapse = (
   access: StretchState['access'],
   now: number,

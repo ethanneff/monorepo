@@ -47,7 +47,7 @@ describe('insights', () => {
     jest.useRealTimers();
   });
 
-  it('shows every category, week, and month with Stretch+', async () => {
+  it('shows every category, week, and month with Oddquest+', async () => {
     await runScenario('year');
     await render(<InsightsScreen />);
 
@@ -57,7 +57,7 @@ describe('insights', () => {
     expect(screen.getAllByLabelText(/, \d\.\d of 5/u).length).toBeGreaterThan(
       20,
     );
-    expect(screen.queryByText('Stretch+')).toBeNull();
+    expect(screen.queryByText('Oddquest+')).toBeNull();
   });
 
   it.each([
@@ -68,7 +68,7 @@ describe('insights', () => {
     ['day30', InsightsPreview],
     ['day30', AllInsights],
   ] as const)(
-    'says the same first with and without Stretch+, at %s',
+    'says the same first with and without Oddquest+, at %s',
     async (id, Shown) => {
       await runScenario(id);
 
@@ -116,7 +116,7 @@ describe('insights', () => {
     expect(screen.getByLabelText(/^Last week, \d\.\d of 5/u)).toBeTruthy();
     expect(screen.getAllByLabelText(/ of 5, /u)).toHaveLength(1);
 
-    await user.press(screen.getByRole('button', { name: 'See Stretch+' }));
+    await user.press(screen.getByRole('button', { name: 'See Oddquest+' }));
 
     expect(fakeNavigation.navigate).toHaveBeenCalledWith('Offer', {
       feature: 'insights',

@@ -135,7 +135,7 @@ describe('leaving', () => {
   it('deletes only after a second yes, from the phone and the server', async () => {
     await show(<DeleteAccountScreen />);
 
-    expect(screen.getByLabelText(/doesn’t cancel Stretch\+/u)).toBeTruthy();
+    expect(screen.getByLabelText(/doesn’t cancel Oddquest\+/u)).toBeTruthy();
 
     await press('Delete my account');
 
@@ -158,7 +158,7 @@ describe('leaving', () => {
   });
 
   it('says that another phone keeps its copy, as the policy does', async () => {
-    const words = /^Another phone you used Stretch on keeps its own copy/u;
+    const words = /^Another phone you used Oddquest on keeps its own copy/u;
 
     await show(<DeleteAccountScreen />);
 
@@ -241,7 +241,7 @@ describe('leaving', () => {
     await press('Export my days');
 
     expect(shareAsync).toHaveBeenCalledWith(
-      expect.stringMatching(/Stretch \d{4}-\d{2}-\d{2}$/u),
+      expect.stringMatching(/Oddquest \d{4}-\d{2}-\d{2}$/u),
     );
     // An iPhone doesn't tell whether a place was picked.
     expect(screen.getByText(/^If you picked a place/u)).toBeTruthy();

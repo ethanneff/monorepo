@@ -64,7 +64,7 @@ describe('legal screen', () => {
     );
 
     expect(openLink).toHaveBeenCalledWith(
-      'mailto:ethan.t.neff@gmail.com?subject=Stretch',
+      'mailto:ethan.t.neff@gmail.com?subject=Oddquest',
     );
   });
 
@@ -80,7 +80,7 @@ describe('legal screen', () => {
       );
 
       expect(openLink).toHaveBeenCalledWith(
-        `https://eneff.com/stretch/${page}`,
+        `https://eneff.com/oddquest/${page}`,
       );
     },
   );
@@ -96,7 +96,7 @@ describe('legal screen', () => {
 
     await expect(
       screen.findByText(
-        'This phone can’t open it. The address is https://eneff.com/stretch/terms.',
+        'This phone can’t open it. The address is https://eneff.com/oddquest/terms.',
       ),
     ).resolves.toBeTruthy();
   });

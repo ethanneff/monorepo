@@ -35,10 +35,10 @@ describe('a journey after its free days', () => {
     await comeBackAt('2027-01-01T09:00');
     see(
       `Your free days of ${TITLE} are done. Day 4 is waiting below.`,
-      `Day 4 of ${TITLE}, part of Stretch+`,
+      `Day 4 of ${TITLE}, part of Oddquest+`,
     );
     await finishToday();
-    see(`Day 4 of ${TITLE}, part of Stretch+`);
+    see(`Day 4 of ${TITLE}, part of Oddquest+`);
 
     await comeBackAt('2027-01-02T09:00');
     seeNo(TITLE);
@@ -46,7 +46,7 @@ describe('a journey after its free days', () => {
     expect(sent.errors).toStrictEqual([]);
   });
 
-  it('goes on the same day for someone who gets Stretch+', async () => {
+  it('goes on the same day for someone who gets Oddquest+', async () => {
     await doFreeDays();
     await comeBackAt('2027-01-01T09:00');
 

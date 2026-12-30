@@ -227,7 +227,7 @@ export const GalleryParts = () => {
           title="Ask me something"
         />
       </GallerySection>
-      <GallerySection title="Stretch+">
+      <GallerySection title="Oddquest+">
         <PlusRow
           detail="Up to three more a day, when you have the time"
           icon={icons.extras}

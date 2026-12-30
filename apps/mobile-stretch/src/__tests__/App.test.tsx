@@ -104,7 +104,7 @@ describe('app', () => {
   it('sends the errors of the phone to the error reports', async () => {
     await openApp();
 
-    const error = new Error('Stretch could not save its data');
+    const error = new Error('Oddquest could not save its data');
 
     report(error);
 

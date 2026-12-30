@@ -100,7 +100,7 @@ export const ReminderTimeScreen = () => {
       {isBlocked ? (
         <Notice
           action={{ onPress: openSettings, title: 'Open settings' }}
-          text="Your phone is blocking notifications from Stretch. You can allow them in its settings, now or later."
+          text="Your phone is blocking notifications from Oddquest. You can allow them in its settings, now or later."
           tone="error"
         />
       ) : (

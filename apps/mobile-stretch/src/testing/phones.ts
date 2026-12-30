@@ -43,7 +43,7 @@ export const unloadCode = (): void => {
   jest.setSystemTime(time);
 };
 
-/** A phone where Stretch was just installed. */
+/** A phone where Oddquest was just installed. */
 export const getPhone = (): Phone => {
   // Each phone has its own photos.
   unloadCode();
@@ -139,7 +139,7 @@ export const makeReminders = (
 
       return 'granted';
     },
-    setDaily: () => Promise.reject(new Error('Stretch plans each day apart')),
+    setDaily: () => Promise.reject(new Error('Oddquest plans each day apart')),
     setOnce,
   };
 };

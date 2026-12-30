@@ -150,7 +150,7 @@ export const planTrialReminder = ({
     ? {
         at,
         // The sum comes last, because a phone cuts what is long.
-        body: `Then your paid plan starts. To keep it, do nothing. To cancel, open You in Stretch ${getCancelTime()}.${sum}`,
+        body: `Then your paid plan starts. To keep it, do nothing. To cancel, open You in Oddquest ${getCancelTime()}.${sum}`,
         id: TRIAL,
         title: `Your free trial ends ${day}`,
       }

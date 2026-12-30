@@ -29,7 +29,7 @@ describe('the demo account', () => {
     });
   });
 
-  it('has memories that only Stretch+ shows', () => {
+  it('has memories that only Oddquest+ shows', () => {
     const limit = addDays(getDay(now), -30);
 
     expect(entries.filter(({ day }) => day < limit).length).toBeGreaterThan(25);

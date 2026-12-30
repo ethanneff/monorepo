@@ -104,7 +104,7 @@ export const signIn = async (
     'failed'
   ) {
     await services.auth.signOut();
-    throw new Error('Stretch could not switch accounts');
+    throw new Error('Oddquest could not switch accounts');
   }
 
   forgetCode();

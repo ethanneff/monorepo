@@ -18,7 +18,7 @@ export const TrialReminder = ({ trialEnd }: Properties) => {
       return (
         <Notice
           action={{ onPress: openSettings, title: 'Open settings' }}
-          text={`Your phone is blocking notifications from Stretch, so we can’t remind you. Your trial ends ${trialEnd}.`}
+          text={`Your phone is blocking notifications from Oddquest, so we can’t remind you. Your trial ends ${trialEnd}.`}
         />
       );
     }
@@ -33,7 +33,7 @@ export const TrialReminder = ({ trialEnd }: Properties) => {
       return (
         <Notice
           action={{ onPress: turnOn, title: 'Remind me' }}
-          text="Want a reminder two days before your trial ends? Your phone will ask if Stretch may notify you."
+          text="Want a reminder two days before your trial ends? Your phone will ask if Oddquest may notify you."
         />
       );
     }

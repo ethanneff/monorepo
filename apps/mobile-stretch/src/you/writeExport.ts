@@ -20,7 +20,7 @@ export const writeExport = (): string => {
 
   const state = useStretch.getState();
   const today = getDay(now());
-  const folder = new Directory(getExportFolder(), `Stretch ${today}`);
+  const folder = new Directory(getExportFolder(), `Oddquest ${today}`);
   const photos = new Directory(folder, 'photos');
   const totals = getTotals(state, today);
   const days = getExportDays(
@@ -40,8 +40,8 @@ export const writeExport = (): string => {
     }
   }
 
-  new File(folder, 'stretch.json').writeSync(makeData(state, days, totals));
-  new File(folder, 'stretch.html').writeSync(makePage(days, today, totals));
+  new File(folder, 'oddquest.json').writeSync(makeData(state, days, totals));
+  new File(folder, 'oddquest.html').writeSync(makePage(days, today, totals));
 
   return folder.uri;
 };

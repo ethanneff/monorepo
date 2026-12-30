@@ -16,9 +16,9 @@ const system = Platform.OS === 'android' ? 'Android' : 'iOS';
 
 /** They see it before they send it, and can take the last line out. */
 const getAddress = (): string => {
-  const subject = encodeURIComponent('Help with Stretch');
+  const subject = encodeURIComponent('Help with Oddquest');
   const body = encodeURIComponent(
-    `\n\n\nStretch ${nativeApplicationVersion} (${nativeBuildVersion}) on ${system} ${Platform.Version}`,
+    `\n\n\nOddquest ${nativeApplicationVersion} (${nativeBuildVersion}) on ${system} ${Platform.Version}`,
   );
 
   return `mailto:${contact.email}?subject=${subject}&body=${body}`;
@@ -74,7 +74,7 @@ export const HelpScreen = () => {
             ? 'Looking for a plan you bought before…'
             : `${storeTitle} knows what you bought. Use the same store account as then, and restore it.`
         }
-        title="I paid, but Stretch+ isn’t on"
+        title="I paid, but Oddquest+ isn’t on"
       >
         {answer ? (
           <Notice
@@ -98,7 +98,7 @@ export const HelpScreen = () => {
         title="The reminder doesn’t come"
       />
       <Question
-        answer={`You cancel in ${getCancelPlace()}, and keep Stretch+ until the time you paid for ends. ${storeTitle} took the payment, so ask there first for your money back.`}
+        answer={`You cancel in ${getCancelPlace()}, and keep Oddquest+ until the time you paid for ends. ${storeTitle} took the payment, so ask there first for your money back.`}
         title="I want to cancel, or my money back"
       />
     </Page>

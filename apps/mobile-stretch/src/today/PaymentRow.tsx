@@ -5,7 +5,7 @@ import { usePayment } from '@/plus/usePayment';
 import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 
-/** Says that a payment for Stretch+ still waits, for as long as it does. */
+/** Says that a payment for Oddquest+ still waits, for as long as it does. */
 export const PaymentRow = () => {
   const navigation = useAppNavigation();
   const payment = usePayment();

@@ -25,7 +25,7 @@ export const OfferScreen = ({ route }: ScreenProperties<'Offer'>) => {
   const wasWaiting = useMemo(() => getPayment() !== undefined, []);
   const { close, openFeature } = useLeaveOffer(trigger);
 
-  // Someone who already has Stretch+ gets what they tapped, and no offer.
+  // Someone who already has Oddquest+ gets what they tapped, and no offer.
   useEffect(() => {
     if (!hadPlus) {
       return;

@@ -83,7 +83,7 @@ export const fetchSettings = async (): Promise<Settings | undefined> => {
 };
 
 /**
-Whether the account still holds a backup. Leaving Stretch deletes all of it at
+Whether the account still holds a backup. Leaving Oddquest deletes all of it at
 once, together with the access that this asks about.
 */
 export const hasBackup = async (): Promise<boolean> =>

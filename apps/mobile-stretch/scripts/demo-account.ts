@@ -1,6 +1,6 @@
 /// <reference types="node" />
 // Makes the account that app stores review with, or fills it again: 60 days of
-// made-up memories up to yesterday, and Stretch+ for a year. Run it right before
+// made-up memories up to yesterday, and Oddquest+ for a year. Run it right before
 // each submission. How: "The demo account" in store/launch.md.
 import { createClient } from '@supabase/supabase-js';
 // @ts-expect-error -- Node runs this file as it is, and needs the ending
@@ -65,7 +65,7 @@ check(
   'Emptying the account',
   await person.rpc('leave_app', { app_id: 'stretch' }),
 );
-check('Joining Stretch', await person.rpc('join_app', { app_id: 'stretch' }));
+check('Joining Oddquest', await person.rpc('join_app', { app_id: 'stretch' }));
 
 const demo = makeDemo(Date.now());
 check('Saving the days', await person.rpc('stretch_push', demo));
@@ -96,5 +96,5 @@ for (const [address, init] of requests) {
 
 await person.auth.signOut();
 console.log(
-  `${email} has ${demo.entries.length} memories, from ${demo.entries.at(-1)?.day} to ${demo.entries[0].day}, and Stretch+ for a year.`,
+  `${email} has ${demo.entries.length} memories, from ${demo.entries.at(-1)?.day} to ${demo.entries[0].day}, and Oddquest+ for a year.`,
 );

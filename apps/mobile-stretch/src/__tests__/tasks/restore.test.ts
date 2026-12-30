@@ -26,7 +26,7 @@ describe('task 5: buy, delete the app, and restore', () => {
     );
     see('Renews monthly until you cancel');
     await tapTwice('Subscribe');
-    see('Welcome to Stretch+');
+    see('Welcome to Oddquest+');
 
     expect(countEvents('purchase_finished')).toBe(1);
 
@@ -43,7 +43,7 @@ describe('task 5: buy, delete the app, and restore', () => {
     // The one trial is used up.
     seeNo('days free');
     await tap('Restore purchases');
-    see('Welcome to Stretch+');
+    see('Welcome to Oddquest+');
 
     await openApp(phone);
     see('Swap it for another');

@@ -5,7 +5,7 @@ import { OptionTile } from '@/ui/OptionTile';
 import { Page } from '@/ui/Page';
 import { type Preference, themes } from './themes';
 
-const TITLE = 'How should Stretch look?';
+const TITLE = 'How should Oddquest look?';
 
 const handlePick = (id: Preference) => () => {
   useStore.getState().application.actions.setThemePreference(id);

@@ -4,60 +4,57 @@ What people read before they install. Limits are from [App Store Connect](https:
 
 ## Name
 
-"Stretch" is a working title, and probably not free. A search of the US App Store finds many apps with "stretch" in the name, almost all about flexibility exercises, including one called "Stretch: Stretching & Mobility". Three problems follow: Apple may refuse the name, people who search it want something else, and nobody has checked trademarks.
+**Oddquest: Daily Side Quests.** The app was called Stretch until December 29, 2026. Many apps have that name, and people who search it want flexibility exercises.
 
-Three alternatives. No app in the US App Store search had any of these names on December 28, 2026. Google Play, other countries, and trademarks are not checked.
+- **Why "side quests":** it is what people search for, and it says what the app does. In [Google Trends](https://trends.google.com/trends/explore?date=today%205-y&geo=US&q=side%20quest,daily%20challenge,30%20day%20challenge) for the US, "side quest" gets about four times as many searches as "daily challenge", and is growing, while "30 day challenge" shrinks. Many of those are about video games. The App Store and Google Search suggest it as you type.
+- **Why it can work:** the other side quest apps are small. In the US App Store, most have fewer than 20 ratings, and the largest two have about 240.
+- **Why "Oddquest" in front:** "Side Quest" by itself is used by many apps and is a registered trademark for software, so it can only describe the app. On December 29, 2026, no app in the App Store (US, UK, Canada, Australia) or in Google Play (US) was called Oddquest, and a web search found no company or trademark with that name. That is not a legal check.
+- **Why "try something new" in the subtitle:** searches for it in the US are about three times what they were three years ago.
 
-| Name         | Why                                                                        |
-| ------------ | -------------------------------------------------------------------------- |
-| Wide Day     | Says the idea, and matches the rings. The strongest of the three           |
-| Small Firsts | Says what you do: something small, for the first time                      |
-| Long Light   | The dusk look, and the feeling of a long evening. Says least about the app |
-
-A new name changes the app's name, icon label, legal texts, emails, shared picture, and the name "Stretch+". The bundle ID can stay.
+In the code, the app is still `stretch`: the folder, the bundle ID, the database, and the product IDs. Nobody sees those, except the bundle ID in the address of the Google Play page.
 
 ## Apple
 
 ### Name
 
 ```text
-Stretch: Daily Challenges
+Oddquest: Daily Side Quests
 ```
 
 ### Subtitle
 
 ```text
-One small new thing a day
+Try something new every day
 ```
 
 ### Promotional text
 
 ```text
-When every day is the same, weeks blur together. Get one small new thing to do today, and a place to remember it.
+When every day is the same, weeks blur together. Get one small side quest to do today, and a place to remember it.
 ```
 
 ### Keywords
 
 ```text
-novelty,habit,journal,memory,mindful,adventure,creative,ideas,reflection,routine,bored,curious
+challenge,habit,bored,things,comfort,zone,adventure,random,fun,ideas,journal,self,improvement,goal
 ```
 
 ### Category
 
-Lifestyle. No second category: Health & Fitness would promise something Stretch doesn't do.
+Lifestyle. No second category: Health & Fitness would promise something Oddquest doesn't do.
 
 ## Google Play
 
 ### App name
 
 ```text
-Stretch: Daily Challenges
+Oddquest: Daily Side Quests
 ```
 
 ### Short description
 
 ```text
-One small new thing to do each day, and a place to remember it.
+Try something new every day: one small side quest, and a place to remember it.
 ```
 
 ### Category
@@ -69,7 +66,7 @@ Lifestyle.
 The same for both stores. Apple advises against prices in the text, because they differ by country.
 
 ```text
-Do weeks blur together? Stretch gives you one small challenge a day, so today has something new in it.
+Do weeks blur together? Oddquest gives you one small side quest a day: a challenge to try something new.
 
 Draw your front door from memory. Let a coin make your next five small choices. Give the plainest thing on your desk a museum title. Doing one takes 15 minutes at most, and you choose how bold they are. A few send you somewhere first. You can leave those out.
 
@@ -95,43 +92,43 @@ Yours
 Free
 One challenge a day with one swap, your weekly recap, your last 30 days of memories, and the first three days of one journey.
 
-Stretch+ (optional subscription)
+Oddquest+ (optional subscription)
 - Three swaps a day, and up to three extra challenges
 - Every 30-day journey, such as 30 Days of Courage
 - All your memories, with search
 - Insights by category and over time
 
-Stretch+ is billed by the year or by the month, through your store account. The yearly plan starts with a free trial if you haven't had one. It renews by itself every year or month until you cancel in your store account. The price is shown before you subscribe. If Stretch+ ends, you keep everything you wrote.
+Oddquest+ is billed by the year or by the month, through your store account. The yearly plan starts with a free trial if you haven't had one. It renews by itself every year or month until you cancel in your store account. The price is shown before you subscribe. If Oddquest+ ends, you keep everything you wrote.
 
-Stretch is for adults. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Ask a health professional for medical advice.
+Oddquest is for adults. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Ask a health professional for medical advice.
 
-Terms of use: https://eneff.com/stretch/terms
-Privacy policy: https://eneff.com/stretch/privacy
+Terms of use: https://eneff.com/oddquest/terms
+Privacy policy: https://eneff.com/oddquest/privacy
 ```
 
 ## Web addresses
 
 The pages are in `apps/web-eneff-com`.
 
-| Asked for as                                            | Address                                    |
-| ------------------------------------------------------- | ------------------------------------------ |
-| Support URL and marketing URL (Apple), website (Google) | `https://eneff.com/stretch`                |
-| Privacy policy (both)                                   | `https://eneff.com/stretch/privacy`        |
-| Terms of use (Apple, in the description)                | `https://eneff.com/stretch/terms`          |
-| Delete account URL (Google, in the Data safety form)    | `https://eneff.com/stretch/delete-account` |
+| Asked for as                                            | Address                                     |
+| ------------------------------------------------------- | ------------------------------------------- |
+| Support URL and marketing URL (Apple), website (Google) | `https://eneff.com/oddquest`                |
+| Privacy policy (both)                                   | `https://eneff.com/oddquest/privacy`        |
+| Terms of use (Apple, in the description)                | `https://eneff.com/oddquest/terms`          |
+| Delete account URL (Google, in the Data safety form)    | `https://eneff.com/oddquest/delete-account` |
 
 ## The pictures
 
-Five for each store, in this order, and Google's wide picture. The first two say what Stretch does, and why someone would want it. All of them are screens of the app itself, with made-up content.
+Five for each store, in this order, and Google's wide picture. The first two say what Oddquest does, and why someone would want it. All of them are screens of the app itself, with made-up content.
 
-| #   | Words above it                                                                     | What it shows                                          | Description for people who can't see it (Google, 140 at most)                                          |
-| --- | ---------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| 1   | One small new thing a day                                                          | A challenge, its kind, and how long it takes           | Today's challenge: draw your front door from memory, then circle what you got wrong. 6 minutes         |
-| 2   | So your weeks stop blurring                                                        | The memory of that day, with a photo and a note        | A saved memory: a drawing of a front door, the forgotten mail slot circled in red, and a note          |
-| 3   | See which days felt long                                                           | The weekly recap                                       | A week as seven bars. The taller the day, the longer it felt                                           |
-| 4   | Gentle or bold, you choose                                                         | The comfort scale, and things to leave out             | Three levels: gentle, curious, and bold. Below them, things to leave out, such as talking to strangers |
-| 5   | 30 days of courage. The full journeys need Stretch+, a paid subscription           | The three journeys, in dark                            | Three journeys: 30 Days of Courage, Noticing, and Play                                                 |
-|     | Google's wide picture: One small new thing a day. Draw your front door from memory | Days that look alike, and the one with something in it | Seven days side by side. One is wide, and holds a drawing of a front door                              |
+| #   | Words above it                                                                      | What it shows                                          | Description for people who can't see it (Google, 140 at most)                                          |
+| --- | ----------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| 1   | One small side quest a day                                                          | A challenge, its kind, and how long it takes           | Today's challenge: draw your front door from memory, then circle what you got wrong. 6 minutes         |
+| 2   | So your weeks stop blurring                                                         | The memory of that day, with a photo and a note        | A saved memory: a drawing of a front door, the forgotten mail slot circled in red, and a note          |
+| 3   | See which days felt long                                                            | The weekly recap                                       | A week as seven bars. The taller the day, the longer it felt                                           |
+| 4   | Gentle or bold, you choose                                                          | The comfort scale, and things to leave out             | Three levels: gentle, curious, and bold. Below them, things to leave out, such as talking to strangers |
+| 5   | 30 days of courage. The full journeys need Oddquest+, a paid subscription           | The three journeys, in dark                            | Three journeys: 30 Days of Courage, Noticing, and Play                                                 |
+|     | Google's wide picture: One small side quest a day. Draw your front door from memory | Days that look alike, and the one with something in it | Seven days side by side. One is wide, and holds a drawing of a front door                              |
 
 | Where                                      | Files                                                    | Size         |
 | ------------------------------------------ | -------------------------------------------------------- | ------------ |
@@ -178,20 +175,20 @@ One group, so nobody can pay twice. Prices are from the design and are set in th
 | ------------------------------- | -------------------------------------------- | -------------------------------------------- |
 | Apple product ID                | `stretch_plus_yearly`                        | `stretch_plus_monthly`                       |
 | Google product ID and base plan | `stretch_plus`, `yearly`                     | `stretch_plus`, `monthly`                    |
-| Display name                    | Stretch+ Yearly                              | Stretch+ Monthly                             |
+| Display name                    | Oddquest+ Yearly                             | Oddquest+ Monthly                            |
 | Description (Apple, 45 at most) | All journeys, extras, memories, and insights | All journeys, extras, memories, and insights |
 | Price in the US                 | $39.99                                       | $9.99                                        |
 | Trial                           | 14 days free, once per person                | None                                         |
 | Level (Apple)                   | 1                                            | 1                                            |
 
-- **Group display name:** Stretch+
+- **Group display name:** Oddquest+
 - **Google benefits (four, 40 characters each):** "Three swaps and three extras a day", "Every 30-day journey", "All your memories, with search", "Insights by category and over time"
 - **RevenueCat:** entitlement `premium`, one current offering with the packages `$rc_annual` and `$rc_monthly`.
-- **Billing grace period:** 16 days for all renewals at Apple. Leave Google's grace period and account hold as they are. The app keeps Stretch+ on during it, and says that the payment failed.
+- **Billing grace period:** 16 days for all renewals at Apple. Leave Google's grace period and account hold as they are. The app keeps Oddquest+ on during it, and says that the payment failed.
 - **Family Sharing:** off. It can't be turned off again, and it lowers what a family pays.
 - **Age rating of each subscription (Google):** 18 and over. Texas wants one for everything an app sells, not only for the app.
 - **App Review screenshot (Apple):** [yearly.jpg](./pictures/subscriptions/yearly.jpg) and [monthly.jpg](./pictures/subscriptions/monthly.jpg). Apple takes any size it takes for the listing, and nobody else sees it.
-- **Review notes (Apple), for both:** "Opens the paid features of Stretch. To see the offer: You tab, scroll down to Stretch+, Your plan."
+- **Review notes (Apple), for both:** "Opens the paid features of Oddquest. To see the offer: You tab, scroll down to Oddquest+, Your plan."
 
 ## Age rating
 

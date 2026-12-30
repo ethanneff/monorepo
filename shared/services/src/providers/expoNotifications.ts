@@ -25,7 +25,7 @@ const toText = ({ day, hour, minute }: NonNullable<OneTimeReminder['clock']>) =>
 type Options = {
   /**
   Sets a reminder on an iPhone for a day and time on its clock. Without it, one
-  comes at the same moment after a flight. See `modules/local-reminders` in Stretch.
+  comes at the same moment after a flight. See `modules/local-reminders` in Oddquest.
   */
   setOnClock?: (
     reminder: ReturnType<typeof getParts> & {

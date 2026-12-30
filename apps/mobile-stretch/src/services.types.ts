@@ -3,7 +3,7 @@ import { type OnboardingStep } from '@/store/types';
 import { type Category, type Entry } from '@/types';
 
 /**
-Everything Stretch counts. Only ids, categories, counts, and plan names belong
+Everything Oddquest counts. Only ids, categories, counts, and plan names belong
 here: never a note, a photo, or an answer someone wrote. `track` adds the day.
 */
 export type Events = {
@@ -27,7 +27,7 @@ export type Events = {
   trial_started: Sale;
 };
 
-/** The fixed answers to why someone left Stretch+. */
+/** The fixed answers to why someone left Oddquest+. */
 export type LapseReason =
   'broken' | 'challenges' | 'curious' | 'price' | 'unused';
 

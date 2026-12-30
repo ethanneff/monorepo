@@ -35,8 +35,8 @@ describe('handleSendEmail', () => {
     expect(response.status).toBe(200);
     expect(url).toBe('https://api.resend.com/emails');
     expect(JSON.parse(request?.body as string)).toMatchObject({
-      from: 'Stretch <stretch@apps.example.com>',
-      subject: 'Welcome to Stretch',
+      from: 'Oddquest <oddquest@apps.example.com>',
+      subject: 'Welcome to Oddquest',
       to: 'a@b.c',
     });
   });

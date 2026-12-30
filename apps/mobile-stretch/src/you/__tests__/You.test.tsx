@@ -65,7 +65,7 @@ describe('the You tab', () => {
     ['offline', /We can’t check right now/u],
     ['grace', /^Manage subscription, On for now/u],
     ['hold', /^Your plan, Free. Your last payment didn’t go through/u],
-  ] as const)('says how Stretch+ is when it is %s', async (state, words) => {
+  ] as const)('says how Oddquest+ is when it is %s', async (state, words) => {
     await runScenario(state);
     await show(<YouScreen />);
 
@@ -119,7 +119,7 @@ describe('the You tab', () => {
     ).not.toBeChecked();
     expect(
       screen.getByText(
-        'We don’t count what you do in Stretch. If it breaks, it sends a report that doesn’t say who you are.',
+        'We don’t count what you do in Oddquest. If it breaks, it sends a report that doesn’t say who you are.',
       ),
     ).toBeTruthy();
   });
@@ -130,7 +130,7 @@ describe('the You tab', () => {
     await settle();
 
     expect(
-      screen.getByText(/has no Stretch\+ plan for the account/u),
+      screen.getByText(/has no Oddquest\+ plan for the account/u),
     ).toBeTruthy();
   });
 

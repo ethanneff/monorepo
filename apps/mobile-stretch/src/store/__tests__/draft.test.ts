@@ -107,7 +107,7 @@ describe('an answer that is not saved yet', () => {
     );
     expect(draft()).toStrictEqual(before);
     expect(phone.reports.map(({ message }) => message)).toStrictEqual([
-      'Stretch could not keep a photo',
+      'Oddquest could not keep a photo',
     ]);
   });
 

@@ -103,7 +103,7 @@ describe('memories', () => {
     });
   });
 
-  it('opens search with Stretch+, and the offer without', async () => {
+  it('opens search with Oddquest+, and the offer without', async () => {
     await runScenario('day2', { store: 'free' });
     await open();
     await press(/^Search your memories/u);

@@ -1,6 +1,6 @@
 # Launch checklist
 
-What only Ethan can do before and after Stretch goes to the stores, in order. Each step says where, and what to paste. Rules and laws were read on December 28, 2026.
+What only Ethan can do before and after Oddquest goes to the stores, in order. Each step says where, and what to paste. Rules and laws were read on December 28, 2026.
 
 **Start steps 1 to 5 now.** They wait for other people, and nothing else has to be ready.
 
@@ -14,15 +14,17 @@ What only Ethan can do before and after Stretch goes to the stores, in order. Ea
 
 **1. The name and the price**
 
-- [ ] Pick a name: "Stretch", or one from the [listing](./listing.md#name). Have a trademark search done for it. A new name has to come before all later steps.
+- [x] The name is Oddquest, picked for [how people search](./listing.md#name).
+- [ ] Have a trademark search done for it. A new name would have to come before all later steps.
+- [ ] Register `oddquest.app`, so nobody else takes it. It was free on December 29, 2026. `oddquest.com` is not.
 - [x] The price is $39.99 a year and $9.99 a month, from [the research](../../../tooling/stretch-loop/BENCHMARKS.md#what-the-closest-apps-charge). They are set in step 9 only. The app and the pictures name no price, apart from the two review screenshots.
 
 **2. The lawyer**
 
-- [ ] Fill in the last line of `legal/terms.md`: your postal address and phone number, which Apple asks for. Run `node src/legal/generate.ts` in `apps/mobile-stretch`, and commit both files. A store build stops until then, and eneff.com leaves out all Stretch pages.
+- [ ] Fill in the last line of `legal/terms.md`: your postal address and phone number, which Apple asks for. Run `node src/legal/generate.ts` in `apps/mobile-stretch`, and commit both files. A store build stops until then, and eneff.com leaves out all Oddquest pages.
 - [ ] Send `legal/terms.md` and `legal/privacy.md`, and ask:
   - Which law applies, and where are disputes settled? Does the limit on responsibility hold?
-  - Is the way we handle [state age laws](./review-notes.md#state-age-laws) enough? Above all: someone who refuses to share an age range can use Stretch, as before. In California, is asking a duty for an app like this one from January 1, 2027?
+  - Is the way we handle [state age laws](./review-notes.md#state-age-laws) enough? Above all: someone who refuses to share an age range can use Oddquest, as before. In California, is asking a duty for an app like this one from January 1, 2027?
   - "Is any of this hard for you?" stores whether seeing, hearing, moving, or standing is hard for someone, if they sign in. Does a health data law, such as Washington's, ask for more than the privacy policy says?
   - Does California's privacy law apply to an app this small?
 
@@ -49,18 +51,11 @@ The project is `ptmlwnvdwsdwnxlxjhil`, which Legacy and MindLoop use too. Run th
 
 **6. Database and functions**
 
-- [ ] See what would change. It should list only `20261228000000_stretch.sql` and `20261228000001_demo_sign_in.sql`. If it says that remote migrations are missing here, run `npx supabase@latest migration fetch --workdir shared/services` first. If it lists anything else, stop.
+- [x] The database has both migrations, `20261228000000_stretch.sql` and `20261228000001_demo_sign_in.sql`, since December 29, 2026. To add one later, see [Migrations](../../../shared/services/README.md#the-shared-backend).
+- [ ] Put the functions online:
 
   ```sh
   npx supabase@latest login
-  npx supabase@latest link --workdir shared/services --project-ref ptmlwnvdwsdwnxlxjhil
-  npx supabase@latest db push --linked --workdir shared/services --dry-run
-  ```
-
-- [ ] Do it. Both only add tables and functions, and change nothing that the other apps use.
-
-  ```sh
-  npx supabase@latest db push --linked --workdir shared/services
   npx supabase@latest functions deploy --workdir shared/services --project-ref ptmlwnvdwsdwnxlxjhil
   ```
 
@@ -75,9 +70,9 @@ The project is `ptmlwnvdwsdwnxlxjhil`, which Legacy and MindLoop use too. Run th
   POSTHOG_DELETION_KEY=
   # PostHog > Settings > Project: the number.
   POSTHOG_PROJECT_ID=
-  # RevenueCat > the Stretch project > API keys: a new secret key, V1.
+  # RevenueCat > the Oddquest project > API keys: a new secret key, V1.
   STRETCH_REVENUECAT_SECRET=
-  # Google Cloud > Stretch's Firebase project. Turn on "Google Analytics Admin API". Then IAM > Service accounts > Create,
+  # Google Cloud > Oddquest's Firebase project. Turn on "Google Analytics Admin API". Then IAM > Service accounts > Create,
   # Keys > Add key > JSON. Paste the whole file as one line between single quotes. In Google Analytics > Admin >
   # Property access management, add the account's email as Editor.
   GOOGLE_DELETION_ACCOUNT=
@@ -133,20 +128,20 @@ The values are in the listing, under [Subscriptions](./listing.md#subscriptions)
 
 **10. RevenueCat**
 
-- [ ] [RevenueCat](https://app.revenuecat.com) > the Stretch project > Apps: add the App Store app and the Play Store app. Each page asks for that store's key and links to a guide for it. Turn on the server notifications it offers for both.
+- [ ] [RevenueCat](https://app.revenuecat.com) > the Oddquest project > Apps: add the App Store app and the Play Store app. Each page asks for that store's key and links to a guide for it. Turn on the server notifications it offers for both.
 - [ ] Product catalog: import the products. Make the entitlement `premium`, and attach all of them. Make one offering, set it as default, with the packages `$rc_annual` and `$rc_monthly`.
 - [ ] Integrations: leave **PostHog** and all others off. The privacy policy promises it.
 
 ## Web pages
 
-**11. Put eneff.com/stretch online**
+**11. Put eneff.com/oddquest online**
 
-- [ ] Merge the pull request once step 2 is done. Vercel's build log must not say "this build leaves out eneff.com/stretch".
+- [ ] Merge the pull request once step 2 is done. Vercel's build log must not say "this build leaves out eneff.com/oddquest".
 - [ ] Let the stores read the four pages. [Vercel](https://vercel.com/dashboard) > the eneff.com project > Firewall > **⋯** > Configure > Add New > Rule:
 
   | Field | Value                                 |
   | ----- | ------------------------------------- |
-  | Name  | Stretch pages for the app stores      |
+  | Name  | Oddquest pages for the app stores     |
   | If    | Request Path, Starts with, `/stretch` |
   | Then  | Bypass                                |
 
@@ -155,7 +150,7 @@ The values are in the listing, under [Subscriptions](./listing.md#subscriptions)
 - [ ] Check it. Each line must say 200:
 
   ```sh
-  for page in "" /privacy /terms /delete-account; do curl -s -o /dev/null -w "%{http_code} $page\n" "https://eneff.com/stretch$page"; done
+  for page in "" /privacy /terms /delete-account; do curl -s -o /dev/null -w "%{http_code} $page\n" "https://eneff.com/oddquest$page"; done
   ```
 
 ## Vendors
@@ -177,7 +172,7 @@ The values are in the listing, under [Subscriptions](./listing.md#subscriptions)
 
 - [ ] Buy, cancel, and restore, with a sandbox account on iPhone and a [license tester](https://support.google.com/googleplay/android-developer/answer/6062777) on Android. On Android, switch to another app while Google's sheet is open, come back, and finish.
 - [ ] Sign in with a new address, and with one that signed in before. Both get a code.
-- [ ] iPhone: Settings > Developer > Sandbox Apple Account > Manage > Age Assurance, pick **16 to 17**. Stretch must say "Stretch is for adults". Pick **18+**, tap **Check again**, and it opens.
+- [ ] iPhone: Settings > Developer > Sandbox Apple Account > Manage > Age Assurance, pick **16 to 17**. Oddquest must say "Oddquest is for adults". Pick **18+**, tap **Check again**, and it opens.
 - [ ] Delete an account that said yes to statistics. No email about it may arrive at `DELETION_EMAIL`.
 - [ ] Open it once on an iPad.
 
@@ -199,7 +194,7 @@ The values are in the listing, under [Subscriptions](./listing.md#subscriptions)
   node --no-warnings --env-file=.env.local --env-file="$HOME/stretch-secrets.env" scripts/demo-account.ts
   ```
 
-  It makes the account, or empties it and fills it again: 60 made-up memories, and Stretch+ for a year.
+  It makes the account, or empties it and fills it again: 60 made-up memories, and Oddquest+ for a year.
 
 - [ ] Sign in with it on a phone, with the address and code of step 7. If it says to wait, wait a minute.
 - [ ] Paste the [notes for reviewers](./review-notes.md#notes-to-paste), with the address and code filled in. At Apple: App Review Information, with **Sign-in required** on. At Google: Monitor and improve > Policy and programs > App content > Sign-in details > Add new instructions. Say under "Any other instructions" that the code never changes.
@@ -213,7 +208,7 @@ The values are in the listing, under [Subscriptions](./listing.md#subscriptions)
 
 **18. On the day**
 
-- [ ] In `apps/web-eneff-com/src/utils/stretch.ts`, fill in `stores` and merge. eneff.com/stretch then says "Get it" instead of "Coming to". Every shared week leads there.
+- [ ] In `apps/web-eneff-com/src/utils/stretch.ts`, fill in `stores` and merge. eneff.com/oddquest then says "Get it" instead of "Coming to". Every shared week leads there.
 
   ```ts
   const stores: { apple?: string; google?: string } = {
@@ -229,6 +224,6 @@ The values are in the listing, under [Subscriptions](./listing.md#subscriptions)
 **19. From then on**
 
 - [ ] Answer [deletion requests by email](../../../shared/services/README.md#deleting-someone-at-the-vendors) within 30 days. The page and the policy promise it.
-- [ ] Leave the demo account on while Stretch is in the stores, because Google can review at any time. If its code gets around, change `STRETCH_DEMO_CODE` as in step 7, and in both stores' forms.
-- [ ] Before a change to what Stretch collects, sells, or does: tell Apple and Google first. [Texas asks for it](./review-notes.md#state-age-laws).
+- [ ] Leave the demo account on while Oddquest is in the stores, because Google can review at any time. If its code gets around, change `STRETCH_DEMO_CODE` as in step 7, and in both stores' forms.
+- [ ] Before a change to what Oddquest collects, sells, or does: tell Apple and Google first. [Texas asks for it](./review-notes.md#state-age-laws).
 - [ ] Look at the age laws again before **May 6, 2027** (Utah) and **July 1, 2027** (Louisiana, and California for older installs).

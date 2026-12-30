@@ -3,7 +3,7 @@ import { type StretchState } from '@/store/types';
 
 /**
 Whether the offer may open: once a day, after only the first recap, and always
-for a tapped feature. It doesn't know who has Stretch+, so check `isPlus` too.
+for a tapped feature. It doesn't know who has Oddquest+, so check `isPlus` too.
 */
 export const canShowOffer = ({
   offers,

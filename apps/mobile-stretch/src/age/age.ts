@@ -47,7 +47,7 @@ const isOrdinary = (error: unknown): boolean =>
 
 export const useAge = create<State>()(() => ({ isAsking: false }));
 
-/** Whether Stretch stays closed until the store says otherwise. */
+/** Whether Oddquest stays closed until the store says otherwise. */
 export const isKeptOut = (
   answer: AgeAnswer | undefined,
 ): answer is 'minor' | 'unverified' =>

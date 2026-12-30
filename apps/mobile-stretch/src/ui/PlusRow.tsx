@@ -18,7 +18,7 @@ export const PlusRow = ({ detail, icon, onPress, title }: Properties) => {
 
   return (
     <Touchable
-      accessibilityLabel={`${title}, part of Stretch+, ${detail}`}
+      accessibilityLabel={`${title}, part of Oddquest+, ${detail}`}
       accessibilityRole="button"
       activeOpacity={0.6}
       onPress={onPress}

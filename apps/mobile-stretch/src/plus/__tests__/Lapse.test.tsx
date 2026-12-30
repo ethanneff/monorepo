@@ -45,7 +45,7 @@ describe('lapse', () => {
   it('says what stays, and asks why with five answers', async () => {
     await openLapse();
 
-    expect(screen.getByText('Your Stretch+ plan has ended')).toBeTruthy();
+    expect(screen.getByText('Your Oddquest+ plan has ended')).toBeTruthy();
     expect(screen.getByText(/All 25 of your memories/u)).toBeTruthy();
     expect(screen.getAllByRole('radio')).toHaveLength(5);
   });
@@ -71,7 +71,7 @@ describe('lapse', () => {
   it('shows the way back without an answer', async () => {
     const { getRoute } = await openLapse();
 
-    await press('See Stretch+ again');
+    await press('See Oddquest+ again');
 
     expect(getRoute()).toMatchObject({ name: 'Offer' });
   });
@@ -80,7 +80,7 @@ describe('lapse', () => {
     const { goBack } = await openLapse();
 
     await pressRadio('It costs too much');
-    await press('See Stretch+ again');
+    await press('See Oddquest+ again');
     await goBack();
     await press(STAY);
 
@@ -131,7 +131,7 @@ describe('lapse', () => {
     await setStore('refunded');
     await openLapse();
 
-    expect(screen.getByText('Your Stretch+ plan was refunded')).toBeTruthy();
+    expect(screen.getByText('Your Oddquest+ plan was refunded')).toBeTruthy();
     expect(
       screen.getByText(/The App Store gave your money back/u),
     ).toBeTruthy();
@@ -200,7 +200,7 @@ describe('a payment that failed', () => {
     expect(track).not.toHaveBeenCalledWith('offer_viewed', expect.anything());
   });
 
-  it('says so while Stretch+ is still on, and only then', async () => {
+  it('says so while Oddquest+ is still on, and only then', async () => {
     const { rerender } = await render(<CardNotice />);
 
     expect(screen.queryByText(/didn’t go through/u)).toBeNull();

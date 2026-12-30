@@ -119,7 +119,7 @@ describe('whether usage may be counted', () => {
     expect(state().settings.statistics).toBe(false);
     expect(
       screen.getByText(
-        'Then we won’t. If Stretch breaks, it still sends a report, without your name. You can change this in You.',
+        'Then we won’t. If Oddquest breaks, it still sends a report, without your name. You can change this in You.',
       ),
     ).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'No thanks' })).toBeNull();

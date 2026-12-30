@@ -30,7 +30,7 @@ describe('getMemoryRows', () => {
     expect(getDays(rows)).not.toContain(addDays(today, -30));
   });
 
-  it('shows everything with Stretch+', () => {
+  it('shows everything with Oddquest+', () => {
     const { older, rows } = getMemoryRows({
       entries: makeDays(31),
       isPlus: true,

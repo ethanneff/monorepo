@@ -8,7 +8,7 @@ type Context = {
   isPlus: boolean;
   /** The journey under way, when it is another one. */
   other?: { done: number; title: string };
-  /** The day that waits for Stretch+, of the one under way. */
+  /** The day that waits for Oddquest+, of the one under way. */
   waiting?: WaitingDay;
 };
 
@@ -92,8 +92,8 @@ const getStatusFacts = (view: JourneyView, context: Context): Fact[] => {
           icon: icons.locked,
           text:
             done > 0
-              ? `The free plan has the first three days of one journey. Day ${done + 1} of this one opens with Stretch+.`
-              : 'The free plan has the first three days of one journey, and you’ve started another one. With Stretch+ you can take all three.',
+              ? `The free plan has the first three days of one journey. Day ${done + 1} of this one opens with Oddquest+.`
+              : 'The free plan has the first three days of one journey, and you’ve started another one. With Oddquest+ you can take all three.',
         },
       ];
     }
@@ -101,7 +101,7 @@ const getStatusFacts = (view: JourneyView, context: Context): Fact[] => {
       return [
         {
           icon: icons.locked,
-          text: `Day ${done + 1} waits here, and opens with Stretch+.${
+          text: `Day ${done + 1} waits here, and opens with Oddquest+.${
             waiting
               ? ` It’s something ${waiting.challenge.category}, ${describeMinutes(waiting.challenge)}.`
               : ''
@@ -161,9 +161,9 @@ export const getJourneyCopy = (view: JourneyView, context: Context): Copy => {
   const { status, when } = view;
   const actions: Record<JourneyView['status'], string> = {
     active: when === 'today' ? 'Go to today’s challenge' : 'Go to today',
-    locked: 'See Stretch+',
+    locked: 'See Oddquest+',
     open: getOpenAction(view, context),
-    paused: 'See Stretch+',
+    paused: 'See Oddquest+',
   };
 
   return {
@@ -242,7 +242,7 @@ export const getStopQuestion = ({
             'What you’ve done stays in your memories.',
             'Today’s challenge stays too, and tomorrow is an ordinary day again.',
           ]),
-      canReturn ? again : 'Going on with it later is part of Stretch+.',
+      canReturn ? again : 'Going on with it later is part of Oddquest+.',
     ].join(' '),
     keep: 'Keep going',
     title: `Stop ${title}?`,

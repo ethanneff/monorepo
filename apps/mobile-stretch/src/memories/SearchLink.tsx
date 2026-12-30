@@ -23,7 +23,7 @@ export const SearchLink = ({ isPlus }: { readonly isPlus: boolean }) => {
 
   return (
     <Touchable
-      accessibilityLabel={isPlus ? TITLE : `${TITLE}, part of Stretch+`}
+      accessibilityLabel={isPlus ? TITLE : `${TITLE}, part of Oddquest+`}
       accessibilityRole="button"
       activeOpacity={0.6}
       onPress={handlePress}

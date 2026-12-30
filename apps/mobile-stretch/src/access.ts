@@ -46,7 +46,7 @@ const ask = async (): Promise<Subscription> => {
 };
 
 /**
-Asks the store about Stretch+ again. Never rejects: without an answer, the last
+Asks the store about Oddquest+ again. Never rejects: without an answer, the last
 one stands. Call it after a purchase or a restore.
 */
 export const refreshAccess = async (): Promise<void> => {
@@ -100,7 +100,7 @@ export const refreshAccess = async (): Promise<void> => {
 export const getAccess = (): Access =>
   getAccessAt(useStretch.getState().access, now());
 
-/** Whether this person has Stretch+, from the store's last answer. */
+/** Whether this person has Oddquest+, from the store's last answer. */
 export const useAccess = (): Access =>
   getAccessAt(
     useStretch(({ access }) => access),

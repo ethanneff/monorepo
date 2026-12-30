@@ -113,7 +113,7 @@ const describeOne = ({
   title: `Your ${category} days ${describeAverage(average).toLowerCase()}`,
 });
 
-/** The first thing to say about someone's answers, the same with and without Stretch+. */
+/** The first thing to say about someone's answers, the same with and without Oddquest+. */
 export const describeAll = ({
   answers,
   comparable,

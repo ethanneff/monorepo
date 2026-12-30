@@ -39,7 +39,7 @@ export const WelcomeScreen = () => {
           onRestore={restore}
         />
       }
-      title="One small new thing a day, so your weeks stop blurring together"
+      title="One small side quest a day, so your weeks stop blurring together"
     >
       {answer ? (
         <Notice

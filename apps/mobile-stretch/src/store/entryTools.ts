@@ -109,7 +109,7 @@ export const createEntryTools = (
     });
 
     if (hasFailed) {
-      report(new Error('Stretch could not delete a photo'));
+      report(new Error('Oddquest could not delete a photo'));
     }
 
     void clearShown();

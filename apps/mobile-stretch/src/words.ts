@@ -4,7 +4,7 @@ import { count } from '@/today/count';
 /** The one name of each thing. */
 export const words = {
   manage: 'Manage subscription',
-  plus: 'Stretch+',
+  plus: 'Oddquest+',
   restore: 'Restore purchases',
 } as const;
 

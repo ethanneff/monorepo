@@ -1,6 +1,6 @@
 import { type LegalText } from '@/src/utils/readLegal';
+import { OddquestSection } from './OddquestSection';
 import { PointList } from './PointList';
-import { StretchSection } from './StretchSection';
 
 type LegalArticleProperties = { readonly text: LegalText };
 
@@ -15,7 +15,7 @@ export const LegalArticle = ({
       <p className="text-sm text-muted-foreground">{updated}</p>
     </header>
     {sections.map((section) => (
-      <StretchSection
+      <OddquestSection
         key={section.title}
         title={section.title}
       >
@@ -29,7 +29,7 @@ export const LegalArticle = ({
             />
           ),
         )}
-      </StretchSection>
+      </OddquestSection>
     ))}
   </article>
 );

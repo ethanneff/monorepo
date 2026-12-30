@@ -65,7 +65,7 @@ const buyItem = async (
   }
 
   track(item.trialDays ? 'trial_started' : 'purchase_finished', sale);
-  // The store can't always say at once that Stretch+ is on.
+  // The store can't always say at once that Oddquest+ is on.
   remember({ isPaid: true });
   await refreshAccess();
 

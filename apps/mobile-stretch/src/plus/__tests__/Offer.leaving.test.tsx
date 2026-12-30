@@ -119,7 +119,7 @@ describe('leaving the offer', () => {
     expect(getPath()).toStrictEqual(['Tabs', 'Journeys']);
   });
 
-  it('ends onboarding for someone who has Stretch+ already', async () => {
+  it('ends onboarding for someone who has Oddquest+ already', async () => {
     await setStore('plus');
 
     const { getPath } = await openLastStep();

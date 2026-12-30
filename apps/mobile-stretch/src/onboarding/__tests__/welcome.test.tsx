@@ -14,7 +14,7 @@ import { standIn } from '@/testing/purchases';
 import { setTextSize } from '@/ui/testing';
 import { openOnboarding, press } from '../testing/tools';
 
-describe('welcome, for someone who used Stretch before', () => {
+describe('welcome, for someone who used Oddquest before', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     setTextSize(1);
@@ -58,7 +58,7 @@ describe('welcome, for someone who used Stretch before', () => {
     await openOnboarding();
     await press('Restore purchases');
 
-    expect(screen.getByText(/^Stretch\+ is on/u)).toBeTruthy();
+    expect(screen.getByText(/^Oddquest\+ is on/u)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Get started' })).toBeTruthy();
   });
 
@@ -67,7 +67,7 @@ describe('welcome, for someone who used Stretch before', () => {
     await openOnboarding();
     await press('Restore purchases');
 
-    expect(screen.getByText(/has no Stretch\+ plan/u)).toBeTruthy();
+    expect(screen.getByText(/has no Oddquest\+ plan/u)).toBeTruthy();
   });
 
   it('says when the store can’t be reached', async () => {

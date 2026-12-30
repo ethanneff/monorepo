@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useStretch } from '@/store/store';
 import { getWaiting } from './getWaiting';
 
-/** The day of this person's journey that waits for Stretch+, if one does. */
+/** The day of this person's journey that waits for Oddquest+, if one does. */
 export const useWaiting = (isPlus: boolean) => {
   const choices = useStretch((state) => state.choices);
   const entries = useStretch((state) => state.entries);

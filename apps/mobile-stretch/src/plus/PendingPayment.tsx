@@ -8,7 +8,7 @@ import { Words } from '@/ui/Words';
 import { Hero } from './Hero';
 import { getPaymentCopy, PAYMENT_TITLE } from './paymentCopy';
 
-/** The store never says that it was refused. A late yes still opens Stretch+. */
+/** The store never says that it was refused. A late yes still opens Oddquest+. */
 const giveUp = () => {
   useStretch.setState({ payment: undefined });
 };
@@ -18,7 +18,7 @@ type Properties = {
   readonly payment: Payment;
 };
 
-/** After paying, until the store says that Stretch+ is on. */
+/** After paying, until the store says that Oddquest+ is on. */
 export const PendingPayment = ({ onClose, payment }: Properties) => {
   const [isChecking, setIsChecking] = useState(false);
   const { isPaid = false } = payment;

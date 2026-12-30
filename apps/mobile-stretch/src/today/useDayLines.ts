@@ -15,7 +15,7 @@ type Input = {
   hasMoment: boolean;
   /** Where Today says that yesterday's keeps a run, when it does. */
   runPlace?: 'above' | 'below';
-  /** The day of a journey that began to wait for Stretch+. */
+  /** The day of a journey that began to wait for Oddquest+. */
   waiting?: WaitingDay;
 };
 

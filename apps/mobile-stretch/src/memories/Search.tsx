@@ -49,10 +49,10 @@ export const SearchScreen = () => {
     return (
       <Page>
         <EmptyState
-          action={{ onPress: handleOffer, title: 'See Stretch+' }}
+          action={{ onPress: handleOffer, title: 'See Oddquest+' }}
           detail="Find any day again by a word you wrote, a kind of challenge, or a month."
           icon={icons.search}
-          title="Search is part of Stretch+"
+          title="Search is part of Oddquest+"
         />
       </Page>
     );

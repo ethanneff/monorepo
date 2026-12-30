@@ -40,7 +40,7 @@ export const AgePage = ({ answer }: Properties) => {
 
   const handleWrite = useCallback(async () => {
     try {
-      await Linking.openURL(`mailto:${contact.email}?subject=Stretch`);
+      await Linking.openURL(`mailto:${contact.email}?subject=Oddquest`);
     } catch {
       setProblem(
         `This phone has no email app. The address is ${contact.email}.`,
@@ -74,7 +74,7 @@ export const AgePage = ({ answer }: Properties) => {
     >
       <Words title={text.body} />
       {hasDays ? (
-        <Words title="What you saved in Stretch is still here. Write to us if you want it, or want it deleted." />
+        <Words title="What you saved in Oddquest is still here. Write to us if you want it, or want it deleted." />
       ) : null}
       <TextAction
         onPress={handleWrite}

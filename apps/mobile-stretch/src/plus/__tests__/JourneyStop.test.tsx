@@ -99,10 +99,10 @@ describe('starting and stopping a journey', () => {
 describe('getStopQuestion', () => {
   const title = '30 Days of Play';
 
-  it('says when going on later takes Stretch+', () => {
+  it('says when going on later takes Oddquest+', () => {
     expect(
       getStopQuestion({ canReturn: false, done: 2, title }).detail,
-    ).toMatch(/Going on with it later is part of Stretch\+\.$/u);
+    ).toMatch(/Going on with it later is part of Oddquest\+\.$/u);
   });
 
   it('speaks of no days done before there are any', () => {

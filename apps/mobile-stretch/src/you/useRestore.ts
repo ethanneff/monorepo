@@ -6,7 +6,7 @@ import { usePlans } from '@/plus/usePlans';
 
 type Answer = { text: string; tone: 'error' | 'info' };
 
-const on: Answer = { text: 'Stretch+ is on.', tone: 'info' };
+const on: Answer = { text: 'Oddquest+ is on.', tone: 'info' };
 
 /** Looks for a plan someone bought before, and what to tell them after it. */
 export const useRestore = () => {

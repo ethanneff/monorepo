@@ -18,7 +18,7 @@ const purchase = jest.spyOn(services.purchases, 'purchase');
 const restore = jest.spyOn(services.purchases, 'restore');
 
 const TRY = 'Try 14 days free';
-const WELCOME = 'Welcome to Stretch+';
+const WELCOME = 'Welcome to Oddquest+';
 
 describe('buying from the offer', () => {
   beforeEach(startOver);
@@ -156,7 +156,7 @@ describe('buying from the offer', () => {
     expect(screen.getByText(WELCOME)).toBeTruthy();
   });
 
-  it('opens Stretch+ by itself once the payment is approved', async () => {
+  it('opens Oddquest+ by itself once the payment is approved', async () => {
     await setStore('pending');
     await openOffer();
     await press(TRY);
@@ -205,7 +205,7 @@ describe('buying from the offer', () => {
     await openOffer();
     await press('Restore purchases');
 
-    expect(screen.getByText(/has no Stretch\+ plan/u)).toBeTruthy();
+    expect(screen.getByText(/has no Oddquest\+ plan/u)).toBeTruthy();
     expect(track).toHaveBeenCalledWith(
       'restore_finished',
       expect.objectContaining({ plan: 'none' }),

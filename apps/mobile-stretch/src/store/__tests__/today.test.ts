@@ -144,7 +144,7 @@ describe('today', () => {
       expect(actions.swap(actions.openToday(false).id, false)).toBe('done');
     });
 
-    it('allows three a day with Stretch+', () => {
+    it('allows three a day with Oddquest+', () => {
       expect.assertions(2);
 
       const { actions } = store.getState();
@@ -233,7 +233,7 @@ describe('today', () => {
   });
 
   describe('startExtra', () => {
-    it('allows three a day with Stretch+', () => {
+    it('allows three a day with Oddquest+', () => {
       expect.assertions(2);
 
       const { actions } = store.getState();
@@ -251,7 +251,7 @@ describe('today', () => {
       expect(start('mindful-004')).toBe('done');
     });
 
-    it('needs Stretch+', () => {
+    it('needs Oddquest+', () => {
       expect.assertions(2);
 
       expect(store.getState().actions.startExtra('mindful-001', false)).toBe(

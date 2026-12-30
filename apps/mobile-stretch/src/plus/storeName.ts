@@ -8,7 +8,7 @@ export const storeName =
 export const storeTitle =
   Platform.OS === 'android' ? 'Google Play' : 'The App Store';
 
-/** Where the phone lets people cancel. Stretch has no page called Settings. */
+/** Where the phone lets people cancel. Oddquest has no page called Settings. */
 export const getCancelPlace = (): string =>
   Platform.OS === 'android' ? 'Google Play' : 'iPhone Settings';
 

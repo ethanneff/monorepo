@@ -40,7 +40,7 @@ export const More = ({ isOpen = false, isPlus, journeyLine }: Properties) => {
   // Someone on the free plan is not asked for more before they are done.
   if (isOpen && !isPlus) return null;
 
-  // One row at most is about Stretch+: their own journey, if it waits.
+  // One row at most is about Oddquest+: their own journey, if it waits.
   const paid = waiting ? (
     <WaitingRow waiting={waiting} />
   ) : (

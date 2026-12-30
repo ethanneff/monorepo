@@ -1,5 +1,5 @@
 /** The app's icon. */
-export const StretchIcon = ({ size }: { readonly size: number }) => (
+export const OddquestIcon = ({ size }: { readonly size: number }) => (
   <svg
     aria-hidden="true"
     height={size}

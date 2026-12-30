@@ -98,7 +98,7 @@ describe('journeys', () => {
     expect(openOn(4, true).challengeId).toBe('social-004');
   });
 
-  describe('one that waited for Stretch+', () => {
+  describe('one that waited for Oddquest+', () => {
     it('goes on at once with its next day', () => {
       expect.assertions(2);
 

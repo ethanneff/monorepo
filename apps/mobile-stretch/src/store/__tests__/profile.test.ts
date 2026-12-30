@@ -219,7 +219,7 @@ describe('what a person chose', () => {
     });
   });
 
-  it('shows the end of Stretch+ once for each plan that ended', () => {
+  it('shows the end of Oddquest+ once for each plan that ended', () => {
     const endAt = (endsAt: number) => {
       store.setState({
         access: {
