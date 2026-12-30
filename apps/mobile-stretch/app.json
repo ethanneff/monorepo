@@ -16,12 +16,12 @@
         "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
-      "package": "com.ethanneff.mobile.stretch",
+      "package": "com.eneff.oddquest",
       "googleServicesFile": "./google-services.json"
     },
     "icon": "src/assets/images/icon.png",
     "ios": {
-      "bundleIdentifier": "com.ethanneff.mobile.stretch",
+      "bundleIdentifier": "com.eneff.oddquest",
       "supportsTablet": false,
       "googleServicesFile": "./GoogleService-Info.plist",
       "entitlements": {

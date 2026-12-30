@@ -197,9 +197,9 @@ describe('the Oddquest page', () => {
 
     render(<OddquestPage />);
 
-    expect(getMail('Email oddquest@eneff.com')).toStrictEqual({
+    expect(getMail('Email mail@eneff.com')).toStrictEqual({
       subject: 'Oddquest',
-      to: 'oddquest@eneff.com',
+      to: 'mail@eneff.com',
     });
   });
 

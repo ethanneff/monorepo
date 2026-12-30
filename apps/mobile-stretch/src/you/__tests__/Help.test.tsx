@@ -38,7 +38,7 @@ describe('help', () => {
 
     const [[address]] = open.mock.calls;
 
-    expect(address).toMatch(/^mailto:oddquest@eneff\.com\?/u);
+    expect(address).toMatch(/^mailto:mail@eneff\.com\?/u);
     expect(decodeURIComponent(address)).toMatch(
       /subject=Help with Oddquest&body=\s+Oddquest \d+\.\d+\.\d.*on (?:Android|iOS) /u,
     );
@@ -50,7 +50,7 @@ describe('help', () => {
 
     expect(
       screen.getByText(
-        'This phone has no email app. Write to oddquest@eneff.com from anywhere else.',
+        'This phone has no email app. Write to mail@eneff.com from anywhere else.',
       ),
     ).toBeTruthy();
   });

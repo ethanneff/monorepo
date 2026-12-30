@@ -1,6 +1,6 @@
 import { type Metadata } from 'next';
 
-const EMAIL = 'oddquest@eneff.com';
+const EMAIL = 'mail@eneff.com';
 
 const getMailLink = (subject: string, body: string) =>
   `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;

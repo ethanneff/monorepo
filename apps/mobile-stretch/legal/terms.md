@@ -88,6 +88,6 @@ If we change these terms in a way that matters to you, we’ll tell you in the a
 
 ## Contact
 
-Questions or complaints go to oddquest@eneff.com.
+Questions or complaints go to mail@eneff.com.
 
 [TO FILL IN: postal address and phone number]

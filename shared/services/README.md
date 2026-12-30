@@ -116,7 +116,7 @@ Add the rows once the stores show the app:
 ```sql
 insert into public.app_versions (app, platform, minimum, latest, store_url) values
   ('stretch', 'ios', '1.0.0', '1.0.0', 'https://apps.apple.com/us/app/id<number>'),
-  ('stretch', 'android', '1.0.0', '1.0.0', 'market://details?id=com.ethanneff.mobile.stretch');
+  ('stretch', 'android', '1.0.0', '1.0.0', 'market://details?id=com.eneff.oddquest');
 ```
 
 - **Raise a number only once everyone can get that version in the store.** Both stores can take days to offer it to all phones. Someone who has to update and can't is locked out.

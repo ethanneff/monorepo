@@ -143,7 +143,7 @@ describe('appConfig', () => {
           path.join(__dirname, '../../plugins/firebase', name),
           'utf8',
         ),
-      ).toContain('com.ethanneff.mobile.stretch');
+      ).toContain('com.eneff.oddquest');
     });
   });
 

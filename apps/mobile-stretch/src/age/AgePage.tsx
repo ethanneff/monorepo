@@ -13,7 +13,7 @@ import { getAgeText } from './ageText';
 type Properties = { readonly answer: 'minor' | 'unverified' };
 
 /** Opens Google Play itself. A web address can open in the browser. */
-const GOOGLE_PLAY = 'market://details?id=com.ethanneff.mobile.stretch';
+const GOOGLE_PLAY = 'market://details?id=com.eneff.oddquest';
 
 /** In place of the whole app, for someone the law or our terms keep out. */
 export const AgePage = ({ answer }: Properties) => {

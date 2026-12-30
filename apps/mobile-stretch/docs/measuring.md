@@ -36,7 +36,7 @@ Every event from the app also has `day_number`: calendar days since the first th
 
 ## Read the funnel
 
-Every app shares one PostHog project, so add the filter **App namespace = `com.ethanneff.mobile.stretch`**.
+Every app shares one PostHog project, so add the filter **App namespace = `com.eneff.oddquest`**.
 
 In PostHog, choose **Product analytics > New insight > Funnel** ([guide](https://posthog.com/docs/product-analytics/funnels)), and use the **Sequential** order. The date range covers every step, so end it late enough for the last one.
 

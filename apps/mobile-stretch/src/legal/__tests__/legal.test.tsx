@@ -62,7 +62,7 @@ describe('legal screen', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Write to us' }));
 
     expect(openLink).toHaveBeenCalledWith(
-      'mailto:oddquest@eneff.com?subject=Oddquest',
+      'mailto:mail@eneff.com?subject=Oddquest',
     );
   });
 
@@ -108,7 +108,7 @@ describe('legal screen', () => {
 
     await expect(
       screen.findByText(
-        'This phone has no email app. The address is oddquest@eneff.com.',
+        'This phone has no email app. The address is mail@eneff.com.',
       ),
     ).resolves.toBeTruthy();
   });

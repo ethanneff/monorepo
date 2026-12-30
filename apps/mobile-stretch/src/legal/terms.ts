@@ -101,7 +101,7 @@ export const terms: LegalPage = {
     },
     {
       blocks: [
-        'Questions or complaints go to oddquest@eneff.com.',
+        'Questions or complaints go to mail@eneff.com.',
         '[TO FILL IN: postal address and phone number]',
       ],
       title: 'Contact',

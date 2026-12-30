@@ -14,7 +14,7 @@ if (!control || (store !== 'apple' && store !== 'google')) {
   );
 }
 
-const APP = 'com.ethanneff.mobile.stretch';
+const APP = 'com.eneff.oddquest';
 const NOTE =
   'I forgot the mail slot. Nine years of using that door, and I forgot the mail slot.';
 

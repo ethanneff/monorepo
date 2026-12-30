@@ -36,9 +36,10 @@ What only Ethan can do before and after Oddquest goes to the stores, in order. E
 - [x] A company makes Oddquest, so no person's name is in the app or shown as the seller.
 - [ ] Register it, such as an LLC. A trade name (DBA) is not enough, and Apple counts a sole proprietor as an individual. Its name, address, and phone number are public on Google Play, so don't use your home address or your own number.
 - [ ] Get its free [D-U-N-S number](https://developer.apple.com/help/account/membership/D-U-N-S/), which both stores ask for. It takes up to 5 business days, and up to 2 more until Apple knows it.
-- [ ] Decide on the app's ID before a store has it, because it can never change after. `com.ethanneff.mobile.stretch` has your name in it, and it is in the address of the Google Play page.
-- [ ] Make the address `oddquest@eneff.com`, which the app, the legal texts, and the web pages already show. In [Google Admin](https://admin.google.com) > Directory > Users > you > Alternate email addresses, add it. Send it a message from another account to check.
-- [ ] Join the [Developer Program](https://developer.apple.com/programs/enroll/) as an organization. Apple asks for a work email address at the domain of the company's website.
+- [x] The app's ID is `com.eneff.oddquest`, since December 30, 2026. It can never change once a store has it.
+- [ ] Register that ID in the [Firebase console](https://console.firebase.google.com) > `eneff-stretch` > Project settings > General > Add app, once for Apple and once for Android. Put the new `GoogleService-Info.plist` and `google-services.json` in `apps/mobile-stretch`. Under Cloud Messaging, upload the push key for the new Apple app. Then remove the two apps with the old ID.
+- [ ] Check that `mail@eneff.com` takes mail: send it a message from another account. The app, the legal texts, and the web pages show it. If it bounces, add it in [Google Admin](https://admin.google.com) > Directory > Users > you > Alternate email addresses.
+- [ ] Turn your own [Developer Program](https://developer.apple.com/support/account/) membership into the company's: "Updating an individual membership to an organization membership" has the request. Apple asks for the D-U-N-S number, a website, and a work email address at its domain, and maybe for business documents. Do this before the app is in the store, or it shows your name until then.
 - [ ] [App Store Connect](https://appstoreconnect.apple.com) > Business: accept the **Paid Apps** agreement, and add the bank account and tax forms.
 - [ ] [Join the Small Business Program](https://developer.apple.com/app-store/small-business-program/enroll/). **Apple keeps 15% instead of 30% only after this.** List any other developer account you own or control.
 
@@ -84,7 +85,7 @@ The project is `ptmlwnvdwsdwnxlxjhil`, which Legacy and MindLoop use too. Run th
   GOOGLE_DELETION_ACCOUNT=
   # Google Analytics > Admin > Property details: the number.
   STRETCH_ANALYTICS_PROPERTY=
-  # An address that never signed in to one of our apps, and that takes mail. oddquest+review@eneff.com works.
+  # An address that never signed in to one of our apps, and that takes mail. mail+review@eneff.com works.
   STRETCH_DEMO_EMAIL=
   # Six digits you make up. Not 123456.
   STRETCH_DEMO_CODE=
@@ -128,7 +129,7 @@ The values are in the listing, under [Subscriptions](./listing.md#subscriptions)
 
 **9. In the stores**
 
-- [ ] App Store Connect > Apps > **+**: bundle ID `com.ethanneff.mobile.stretch`. Then Monetization > Subscriptions: one group with both plans, each with its price, its review screenshot, and its review notes. Add the 14-day trial to the yearly one as an introductory offer.
+- [ ] App Store Connect > Apps > **+**: bundle ID `com.eneff.oddquest`. Then Monetization > Subscriptions: one group with both plans, each with its price, its review screenshot, and its review notes. Add the 14-day trial to the yearly one as an introductory offer.
 - [ ] The same page: turn on **Billing Grace Period**.
 - [ ] Play Console > Create app, then Monetize with Play > Products > Subscriptions: one subscription, two base plans. Add the trial as an offer on the yearly one, for new customers. Set the age rating of the subscription.
 
@@ -220,8 +221,7 @@ The values are in the listing, under [Subscriptions](./listing.md#subscriptions)
   const stores: { apple?: string; google?: string } = {
     apple:
       'https://apps.apple.com/us/app/id<the number in App Store Connect, App Information>',
-    google:
-      'https://play.google.com/store/apps/details?id=com.ethanneff.mobile.stretch',
+    google: 'https://play.google.com/store/apps/details?id=com.eneff.oddquest',
   };
   ```
 
