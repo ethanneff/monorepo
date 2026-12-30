@@ -38,7 +38,7 @@ export const OddquestShell = ({ children, path }: OddquestShellProperties) => {
         {children}
       </main>
       <div className="w-full max-w-4xl mx-auto px-6 sm:px-8 lg:px-16">
-        <Footer />
+        <Footer owner={oddquest.name} />
       </div>
     </div>
   );

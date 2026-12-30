@@ -116,8 +116,7 @@ const OddquestPage = () => (
           <h2 className="text-3xl sm:text-4xl font-light">Write to us</h2>
           <p className="text-muted-foreground leading-relaxed">
             Something else, or something broken? Say what phone you have and
-            what happened. Oddquest is made by{' '}
-            <TextLink url="/">Ethan Neff</TextLink>.
+            what happened.
           </p>
         </div>
         <SocialLink

@@ -21,11 +21,11 @@ describe('the terms and the privacy policy', () => {
   it.each([
     ['terms', terms],
     ['privacy policy', privacy],
-  ])('name the person and address of the button in the %s', (_name, page) => {
+  ])('name the address of the button in the %s', (_name, page) => {
     expect.assertions(1);
 
     expect(page.sections.at(-1)?.blocks[0]).toContain(
-      `Ethan Neff at ${contact.email}.`,
+      `go to ${contact.email}.`,
     );
   });
 });

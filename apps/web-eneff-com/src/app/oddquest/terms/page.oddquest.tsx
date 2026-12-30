@@ -5,7 +5,7 @@ import { readLegal } from '@/src/utils/readLegal';
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const metadata = getOddquestMetadata({
-  description: 'The agreement between you and Ethan Neff, who makes Oddquest.',
+  description: 'The agreement between you and the maker of Oddquest.',
   path: '/oddquest/terms',
   title: 'Oddquest - Terms of use',
 });

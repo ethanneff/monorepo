@@ -5,7 +5,7 @@ export const terms: LegalPage = {
   sections: [
     {
       blocks: [
-        'These terms are an agreement between you and Ethan Neff, who makes Oddquest. “We” and “us” mean Ethan Neff. By using Oddquest, you agree to them.',
+        'These terms are an agreement between you and [TO FILL IN: company name], which makes Oddquest. “We” and “us” mean that company. By using Oddquest, you agree to them.',
         'You must be 18 or older to use Oddquest. Where the law asks for it, Oddquest checks that with Apple or Google.',
       ],
       title: 'Who this is between',
@@ -101,12 +101,12 @@ export const terms: LegalPage = {
     },
     {
       blocks: [
-        'Questions or complaints go to Ethan Neff at ethan.t.neff@gmail.com.',
+        'Questions or complaints go to oddquest@eneff.com.',
         '[TO FILL IN: postal address and phone number]',
       ],
       title: 'Contact',
     },
   ],
   title: 'Terms of use',
-  updated: 'December 28, 2026',
+  updated: 'December 30, 2026',
 };

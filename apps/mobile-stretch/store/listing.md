@@ -218,4 +218,4 @@ The terms require 18, so both stores must say so.
 - **Health apps (Google):** "My app doesn't provide any health features". Every app must answer. Challenges ask people to notice and try things. None guide stress, sleep, or meditation, and the app reads no health data. "Mindful" is one of five kinds of challenge, and Google lists mindfulness apps under stress management, so this is a judgment. The description carries Google's medical wording either way.
 - **Ads (Google):** no ads. **Advertising ID:** not used. The app blocks the permission.
 - **Data safety and privacy labels:** see [privacy-labels.md](./privacy-labels.md).
-- **Copyright:** 2026 Ethan Neff.
+- **Copyright:** 2026 and the company's name.

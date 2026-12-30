@@ -7,6 +7,7 @@ What only Ethan can do before and after Oddquest goes to the stores, in order. E
 | Step                              | Why it takes long                                                            |
 | --------------------------------- | ---------------------------------------------------------------------------- |
 | 2. The lawyer                     | Reads two texts and answers the questions below                              |
+| 3. The company                    | The state has to register it, and then its D-U-N-S number takes up to a week |
 | 3. Apple's Small Business Program | The lower fee starts 15 days after the end of Apple's month that you join in |
 | 5. Google's closed test           | 12 people for 14 days in a row, after a build is up                          |
 
@@ -21,7 +22,7 @@ What only Ethan can do before and after Oddquest goes to the stores, in order. E
 
 **2. The lawyer**
 
-- [ ] Fill in the last line of `legal/terms.md`: your postal address and phone number, which Apple asks for. Run `node src/legal/generate.ts` in `apps/mobile-stretch`, and commit both files. A store build stops until then, and eneff.com leaves out all Oddquest pages.
+- [ ] Fill in the blanks: the company's name in `legal/terms.md` and `legal/privacy.md`, and its postal address and phone number in the last line of `legal/terms.md`, which Apple asks for. Run `node src/legal/generate.ts` in `apps/mobile-stretch`, and commit all four files. A store build stops until then, and eneff.com leaves out all Oddquest pages.
 - [ ] Send `legal/terms.md` and `legal/privacy.md`, and ask:
   - Which law applies, and where are disputes settled? Does the limit on responsibility hold?
   - Is the way we handle [state age laws](./review-notes.md#state-age-laws) enough? Above all: someone who refuses to share an age range can use Oddquest, as before. In California, is asking a duty for an app like this one from January 1, 2027?
@@ -32,17 +33,20 @@ What only Ethan can do before and after Oddquest goes to the stores, in order. E
 
 **3. Apple**
 
-- [ ] Decide whether a company makes Oddquest, before you join. Your name is out of the app's own words, but the terms and the privacy policy must say who makes it, and both stores show the seller's name. With a company, change it in `legal/*.md`, and join as an organization.
-- [ ] Pick an email address without your name, and put it in `src/legal/contact.ts`, `legal/*.md`, and `apps/web-eneff-com/src/utils/oddquest.ts`.
-- [ ] Join the [Developer Program](https://developer.apple.com/programs/enroll/). As an individual, your own name is shown as the seller.
+- [x] A company makes Oddquest, so no person's name is in the app or shown as the seller.
+- [ ] Register it, such as an LLC. A trade name (DBA) is not enough, and Apple counts a sole proprietor as an individual. Its name, address, and phone number are public on Google Play, so don't use your home address or your own number.
+- [ ] Get its free [D-U-N-S number](https://developer.apple.com/help/account/membership/D-U-N-S/), which both stores ask for. It takes up to 5 business days, and up to 2 more until Apple knows it.
+- [ ] Decide on the app's ID before a store has it, because it can never change after. `com.ethanneff.mobile.stretch` has your name in it, and it is in the address of the Google Play page.
+- [ ] Make the address `oddquest@eneff.com`, which the app, the legal texts, and the web pages already show. In [Google Admin](https://admin.google.com) > Directory > Users > you > Alternate email addresses, add it. Send it a message from another account to check.
+- [ ] Join the [Developer Program](https://developer.apple.com/programs/enroll/) as an organization. Apple asks for a work email address at the domain of the company's website.
 - [ ] [App Store Connect](https://appstoreconnect.apple.com) > Business: accept the **Paid Apps** agreement, and add the bank account and tax forms.
 - [ ] [Join the Small Business Program](https://developer.apple.com/app-store/small-business-program/enroll/). **Apple keeps 15% instead of 30% only after this.** List any other developer account you own or control.
 
 **4. Google**
 
-- [ ] Open a [Play Console](https://play.google.com/console/signup) account, and set up a payments profile. Subscriptions cost 15% from the first dollar, with nothing to join.
+- [ ] Open a [Play Console](https://play.google.com/console/signup) account for an organization, and set up a payments profile. Subscriptions cost 15% from the first dollar, with nothing to join.
 
-**5. Google's closed test.** Only for a personal account made after November 13, 2023.
+**5. Google's closed test.** Only for a personal account made after November 13, 2023, so skip it with the company's account.
 
 - [ ] Find 12 people with Android phones. In Play Console > Test and release > Testing > Closed testing, add their Google addresses, once step 13 has made a build.
 - [ ] After 14 days in a row with all 12, choose **Apply for production** on the Dashboard.
@@ -53,7 +57,7 @@ The project is `ptmlwnvdwsdwnxlxjhil`, which Legacy and MindLoop use too. Run th
 
 **6. Database and functions**
 
-- [x] The database has both migrations, `20261228000000_stretch.sql` and `20261228000001_demo_sign_in.sql`, since December 29, 2026. To add one later, see [Migrations](../../../shared/services/README.md#the-shared-backend).
+- [x] The database has every migration, the last one (`20261230000000_app_versions.sql`) since December 30, 2026. To add one later, see [Migrations](../../../shared/services/README.md#the-shared-backend).
 - [x] The functions `delete-account`, `send-email`, and `demo-sign-in` are online since December 30, 2026. Put them online again after each change to them:
 
   ```sh
@@ -80,7 +84,7 @@ The project is `ptmlwnvdwsdwnxlxjhil`, which Legacy and MindLoop use too. Run th
   GOOGLE_DELETION_ACCOUNT=
   # Google Analytics > Admin > Property details: the number.
   STRETCH_ANALYTICS_PROPERTY=
-  # An address that never signed in to one of our apps, and that takes mail. ethan.t.neff+stretch-review@gmail.com works.
+  # An address that never signed in to one of our apps, and that takes mail. oddquest+review@eneff.com works.
   STRETCH_DEMO_EMAIL=
   # Six digits you make up. Not 123456.
   STRETCH_DEMO_CODE=
@@ -141,11 +145,11 @@ The values are in the listing, under [Subscriptions](./listing.md#subscriptions)
 - [ ] Merge the pull request once step 2 is done. Vercel's build log must not say "this build leaves out eneff.com/oddquest".
 - [ ] Let the stores read the four pages. [Vercel](https://vercel.com/dashboard) > the eneff.com project > Firewall > **⋯** > Configure > Add New > Rule:
 
-  | Field | Value                                 |
-  | ----- | ------------------------------------- |
-  | Name  | Oddquest pages for the app stores     |
-  | If    | Request Path, Starts with, `/stretch` |
-  | Then  | Bypass                                |
+  | Field | Value                                  |
+  | ----- | -------------------------------------- |
+  | Name  | Oddquest pages for the app stores      |
+  | If    | Request Path, Starts with, `/oddquest` |
+  | Then  | Bypass                                 |
 
   Save Rule, Review Changes, Publish. The bot check stays on for the rest of the site.
 
@@ -210,7 +214,7 @@ The values are in the listing, under [Subscriptions](./listing.md#subscriptions)
 
 **18. On the day**
 
-- [ ] In `apps/web-eneff-com/src/utils/stretch.ts`, fill in `stores` and merge. eneff.com/oddquest then says "Get it" instead of "Coming to". Every shared week leads there.
+- [ ] In `apps/web-eneff-com/src/utils/oddquest.ts`, fill in `stores` and merge. eneff.com/oddquest then says "Get it" instead of "Coming to". Every shared week leads there.
 
   ```ts
   const stores: { apple?: string; google?: string } = {

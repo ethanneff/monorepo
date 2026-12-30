@@ -1,7 +1,6 @@
 import { type Metadata } from 'next';
-import { site } from '@/src/utils/site';
 
-const EMAIL = 'ethan.t.neff@gmail.com';
+const EMAIL = 'oddquest@eneff.com';
 
 const getMailLink = (subject: string, body: string) =>
   `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -52,7 +51,7 @@ export const getOddquestMetadata = ({
       url: '/oddquest/opengraph-image',
     },
     locale: 'en_US',
-    siteName: site.name,
+    siteName: oddquest.name,
     title,
     type: 'website',
     url: path,

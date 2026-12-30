@@ -1,10 +1,10 @@
 # Terms of use
 
-Last updated December 28, 2026
+Last updated December 30, 2026
 
 ## Who this is between
 
-These terms are an agreement between you and Ethan Neff, who makes Oddquest. “We” and “us” mean Ethan Neff. By using Oddquest, you agree to them.
+These terms are an agreement between you and [TO FILL IN: company name], which makes Oddquest. “We” and “us” mean that company. By using Oddquest, you agree to them.
 
 You must be 18 or older to use Oddquest. Where the law asks for it, Oddquest checks that with Apple or Google.
 
@@ -88,6 +88,6 @@ If we change these terms in a way that matters to you, we’ll tell you in the a
 
 ## Contact
 
-Questions or complaints go to Ethan Neff at ethan.t.neff@gmail.com.
+Questions or complaints go to oddquest@eneff.com.
 
 [TO FILL IN: postal address and phone number]

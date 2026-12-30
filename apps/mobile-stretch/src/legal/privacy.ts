@@ -11,7 +11,7 @@ export const privacy: LegalPage = {
           'There are no ads. We don’t sell your data or follow you across other apps.',
           'We count how Oddquest is used only if you say yes, and you can change your mind at any time.',
         ],
-        'Oddquest is made by Ethan Neff. “We” and “us” in this policy mean Ethan Neff.',
+        'Oddquest is made by [TO FILL IN: company name]. “We” and “us” in this policy mean that company.',
       ],
       title: 'The short version',
     },
@@ -130,7 +130,7 @@ export const privacy: LegalPage = {
         'Another phone you used Oddquest on keeps its own copy of your days, with your notes and photos, until you delete them there too. On that phone, open You, then Delete account. If you sign in there again with the same email address, those days join your new account.',
         'If someone else signed out on a phone and kept their days there, those days stay on it when you delete your account. Without an account, Delete everything removes all that Oddquest keeps on the phone, theirs too, and says so first.',
         'We then ask Google, PostHog, and RevenueCat to delete what they hold under your account’s number. PostHog and RevenueCat usually do it within days, and Google within about two months. If one of them doesn’t confirm it, we delete it there ourselves within 30 days. PostHog keeps one record for all our apps, so this also deletes what it counted in the others.',
-        'If you no longer have the app, write to ethan.t.neff@gmail.com from the email address of your account. We’ll delete it within 30 days.',
+        'If you no longer have the app, write to oddquest@eneff.com from the email address of your account. We’ll delete it within 30 days.',
         'Some things carry only a random number, so we can’t tell which are yours. They go away by themselves:',
         [
           'error reports, after about 90 days',
@@ -163,9 +163,7 @@ export const privacy: LegalPage = {
       title: 'Changes',
     },
     {
-      blocks: [
-        'Questions about privacy go to Ethan Neff at ethan.t.neff@gmail.com.',
-      ],
+      blocks: ['Questions about privacy go to oddquest@eneff.com.'],
       title: 'Contact',
     },
   ],

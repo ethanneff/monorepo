@@ -112,7 +112,7 @@ const DeleteAccountPage = () => (
       </OddquestSection>
 
       <p className="text-muted-foreground leading-relaxed">
-        Oddquest is made by Ethan Neff. More is in the{' '}
+        Who makes Oddquest, and what it stores, is in the{' '}
         <TextLink url="/oddquest/privacy">privacy policy</TextLink>.
       </p>
     </div>
