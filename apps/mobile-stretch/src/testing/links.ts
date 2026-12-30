@@ -47,6 +47,8 @@ const names: Record<ScenarioName, true> = {
   new: true,
   realStore: true,
   unverified: true,
+  updateOptional: true,
+  updateRequired: true,
   year: true,
 };
 

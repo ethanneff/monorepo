@@ -48,7 +48,7 @@ export const DoneDay = ({ day, entry, isPlus, moment, time }: Properties) => {
         showsRun
       />
       <Invitation
-        mayRecap={!leftOpen}
+        isFree={!leftOpen}
         time={time}
       />
       <TomorrowCard

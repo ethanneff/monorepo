@@ -65,19 +65,20 @@ pnpm check:bundle               # no test tools in a production build, and Herme
 
 ## Find your way around
 
-| Folder                                                                             | What is in it                                                                             |
-| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `src/challenges`                                                                   | The 500 challenges, the journeys, and how one is picked                                   |
-| `src/rules`                                                                        | Days, streaks, points, and recaps, as plain functions                                     |
-| `src/store`                                                                        | What the phone remembers                                                                  |
-| `src/onboarding`, `today`, `memories`, `recap`, `insights`, `plus`, `you`, `legal` | The screens                                                                               |
-| `src/ui`                                                                           | The parts screens are built from                                                          |
-| `src/navigation`                                                                   | Which screen opens which                                                                  |
-| `src/services.ts`                                                                  | The only file that names a vendor. See [shared services](../../shared/services/README.md) |
-| `src/data`                                                                         | Saving to an account                                                                      |
-| `src/age`, `modules/age-check`                                                     | The [age check](./store/review-notes.md#state-age-laws), where the law asks for one       |
-| `scripts/demo-account.ts`                                                          | Fills the account that app reviewers sign in with                                         |
-| `src/testing`                                                                      | Test links and the made-up store                                                          |
+| Folder                                                                             | What is in it                                                                                            |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `src/challenges`                                                                   | The 500 challenges, the journeys, and how one is picked                                                  |
+| `src/rules`                                                                        | Days, streaks, points, and recaps, as plain functions                                                    |
+| `src/store`                                                                        | What the phone remembers                                                                                 |
+| `src/onboarding`, `today`, `memories`, `recap`, `insights`, `plus`, `you`, `legal` | The screens                                                                                              |
+| `src/ui`                                                                           | The parts screens are built from                                                                         |
+| `src/navigation`                                                                   | Which screen opens which                                                                                 |
+| `src/services.ts`                                                                  | The only file that names a vendor. See [shared services](../../shared/services/README.md)                |
+| `src/data`                                                                         | Saving to an account                                                                                     |
+| `src/update`                                                                       | Asks people to update, or makes them. See [how to](../../shared/services/README.md#ask-people-to-update) |
+| `src/age`, `modules/age-check`                                                     | The [age check](./store/review-notes.md#state-age-laws), where the law asks for one                      |
+| `scripts/demo-account.ts`                                                          | Fills the account that app reviewers sign in with                                                        |
+| `src/testing`                                                                      | Test links and the made-up store                                                                         |
 
 Only `src/clock.ts` reads the real time, so tests and the test menu can move it.
 

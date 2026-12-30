@@ -101,6 +101,41 @@ In PostHog, filter by the `App namespace` property to see one app.
 
 To try the migrations on a whole local Supabase, start Docker, then run `pnpm dlx supabase start --workdir shared/services`, and `stop --no-backup` after it. It writes a config file and a `.temp` folder there. Don't commit those.
 
+### Ask people to update
+
+Each app asks the server about its version when it opens, and again when someone comes back after an hour. The table `app_versions` holds the answer, with a row for each app and platform. Change it in the Supabase dashboard, under Table editor. It works within an hour, and without a release.
+
+| Column      | What it does                                                                          |
+| ----------- | ------------------------------------------------------------------------------------- |
+| `latest`    | Older versions suggest the update. People can put it off until the next one           |
+| `minimum`   | Older versions only show how to update. Nothing else opens, also without a connection |
+| `store_url` | `https://apps.apple.com/us/app/id<number>`, or `market://details?id=<package>`        |
+
+Add the rows once the stores show the app:
+
+```sql
+insert into public.app_versions (app, platform, minimum, latest, store_url) values
+  ('stretch', 'ios', '1.0.0', '1.0.0', 'https://apps.apple.com/us/app/id<number>'),
+  ('stretch', 'android', '1.0.0', '1.0.0', 'market://details?id=com.ethanneff.mobile.stretch');
+```
+
+- **Raise a number only once everyone can get that version in the store.** Both stores can take days to offer it to all phones. Someone who has to update and can't is locked out.
+- Raise `minimum` only when old versions would break, such as before you delete a database function they use.
+- To undo it, lower the number. People who were locked out get in when they come back to the app.
+- To see which versions are still in use, and when an old one is gone:
+
+  ```sql
+  select app, platform, version, sum(checks) as checks
+  from public.app_version_checks where day > current_date - 30
+  group by 1, 2, 3 order by 1, 2, 3;
+  ```
+
+  It counts checks, not people, and holds nothing about who asked. A phone that wasn't opened in that time is missing.
+
+- Every request to Supabase also carries `x-app-version` and `x-app-platform`. A database function reads them with `current_setting('request.headers', true)::json ->> 'x-app-version'`, to answer an old version in its own way.
+- Hot Updater changes the code but not the version, so it doesn't count here.
+- Only Oddquest asks so far. Another app needs its own `src/update`.
+
 ### Access to each app
 
 The `app_access` table lists which apps each person can use. Signing in to an app adds its row. The database, not the app, enforces this.

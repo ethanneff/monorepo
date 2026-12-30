@@ -5,6 +5,7 @@ import { recoverPhoto } from '@/memories/pickPhoto';
 import { refreshReminders } from '@/reminders';
 import { services } from '@/services';
 import { sendReportsTo } from '@/store/reporter';
+import { refreshUpdate } from '@/update/update';
 
 const run = async (task: () => Promise<void>): Promise<void> => {
   try {
@@ -15,7 +16,12 @@ const run = async (task: () => Promise<void>): Promise<void> => {
 };
 
 const refresh = (): void => {
-  for (const task of [refreshAccess, refreshReminders, syncNow]) {
+  for (const task of [
+    refreshUpdate,
+    refreshAccess,
+    refreshReminders,
+    syncNow,
+  ]) {
     void run(task);
   }
 };

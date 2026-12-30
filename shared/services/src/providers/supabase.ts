@@ -10,7 +10,12 @@ import { AccessDeniedError } from '../errors';
 import { type AuthProvider, type EmailProvider, type User } from '../types';
 import { wipe } from '../wipe';
 
-type Options = { key: string; url: string };
+type Options = {
+  /** Sent with every request, such as the app's version. */
+  headers?: Record<string, string>;
+  key: string;
+  url: string;
+};
 
 const SESSION_KEY = 'session';
 
@@ -69,6 +74,7 @@ const createStorage = () => {
 /** Creates the client an app shares between `services.ts` and its queries. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Supabase's own default until an app passes its generated types
 export const createSupabase = <Database = any>({
+  headers = {},
   key,
   url,
 }: Options): SupabaseClient<Database> => {
@@ -80,7 +86,7 @@ export const createSupabase = <Database = any>({
       storage: createStorage(),
       storageKey: SESSION_KEY,
     },
-    global: { fetch: fetchInTime },
+    global: { fetch: fetchInTime, headers },
   });
 
   AppState.addEventListener('change', (state) => {

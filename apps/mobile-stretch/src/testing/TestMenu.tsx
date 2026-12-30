@@ -48,6 +48,13 @@ const sections: {
   },
   {
     items: [
+      { link: 'updateOptional', title: 'An update is ready' },
+      { link: 'updateRequired', title: 'This version is too old' },
+    ],
+    title: 'Update, until you leave the app and come back',
+  },
+  {
+    items: [
       { link: 'clock?hours=1', title: 'An hour later' },
       { link: 'clock?days=1', title: 'A day later' },
       { link: 'clock?days=7', title: 'A week later' },

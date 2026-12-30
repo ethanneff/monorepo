@@ -19,6 +19,7 @@ import { capture, supabase } from '@/testing/accountServices';
 import { clearBackend } from '@/testing/backend';
 import { standIn } from '@/testing/purchases';
 import { noop } from '@/ui/testing';
+import { useUpdate } from '@/update/update';
 import { signOut } from '../account';
 import { push } from '../remote';
 import { getSyncOwner, useStatus } from '../status';
@@ -63,6 +64,25 @@ describe('syncing with an account', () => {
 
     expect(getSyncOwner()).toBeUndefined();
     expect(selectUnsent(get())).toHaveLength(1);
+  });
+
+  it('sends nothing from a version that is too old, and all of it after', async () => {
+    expect.assertions(3);
+
+    await enter('ann@example.com');
+    useUpdate.setState({
+      update: { latest: '2.0.0', status: 'required', storeUrl: '' },
+    });
+    write('From the old one');
+    await syncNow();
+
+    expect(selectUnsent(get())).toHaveLength(1);
+    expect(useStatus.getState().problem).toBeUndefined();
+
+    useUpdate.setState({ update: undefined });
+    await syncNow();
+
+    expect(selectUnsent(get())).toHaveLength(0);
   });
 
   it('brings everything back on a second phone', async () => {

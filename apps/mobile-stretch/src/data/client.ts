@@ -1,4 +1,6 @@
 import { createSupabase } from '@shared/services/supabase';
+import { nativeApplicationVersion } from 'expo-application';
+import { Platform } from 'react-native';
 import { config } from '@/config';
 
 // Metro leaves out a `require` that can never run, but only when the check is
@@ -14,5 +16,13 @@ const { supabaseKey, supabaseUrl } = standIn?.startBackend() ?? config;
 /** The app's database client. Undefined until its keys are set. */
 export const supabase =
   supabaseKey && supabaseUrl
-    ? createSupabase({ key: supabaseKey, url: supabaseUrl })
+    ? createSupabase({
+        // So the server can still understand an old version after a change.
+        headers: {
+          'x-app-platform': Platform.OS,
+          'x-app-version': nativeApplicationVersion ?? '',
+        },
+        key: supabaseKey,
+        url: supabaseUrl,
+      })
     : undefined;

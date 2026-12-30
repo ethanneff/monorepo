@@ -10,6 +10,8 @@ export type ScenarioName =
   | 'new'
   | 'realStore'
   | 'unverified'
+  | 'updateOptional'
+  | 'updateRequired'
   | 'year'
   | StandIn;
 

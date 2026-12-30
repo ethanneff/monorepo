@@ -223,6 +223,7 @@ The values are in the listing, under [Subscriptions](./listing.md#subscriptions)
 
 **19. From then on**
 
+- [ ] Once both stores show Oddquest, add its two rows to `app_versions`, as in [Ask people to update](../../../shared/services/README.md#ask-people-to-update). Until then nobody can be asked.
 - [ ] Answer [deletion requests by email](../../../shared/services/README.md#deleting-someone-at-the-vendors) within 30 days. The page and the policy promise it.
 - [ ] Leave the demo account on while Oddquest is in the stores, because Google can review at any time. If its code gets around, change `STRETCH_DEMO_CODE` as in step 7, and in both stores' forms.
 - [ ] Before a change to what Oddquest collects, sells, or does: tell Apple and Google first. [Texas asks for it](./review-notes.md#state-age-laws).

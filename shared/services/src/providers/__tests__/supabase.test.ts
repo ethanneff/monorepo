@@ -25,7 +25,11 @@ describe('supabase client', () => {
     jest.mocked(createClient).mockReturnValue(client as never);
     const listen = jest.spyOn(AppState, 'addEventListener');
 
-    createSupabase({ key: 'sb_publishable_1', url: 'https://a.supabase.co' });
+    createSupabase({
+      headers: { 'x-app-version': '1.0.0' },
+      key: 'sb_publishable_1',
+      url: 'https://a.supabase.co',
+    });
     const handleChange = listen.mock.lastCall?.[1];
 
     expect(createClient).toHaveBeenCalledWith(
@@ -38,7 +42,10 @@ describe('supabase client', () => {
           persistSession: true,
           storageKey: 'session',
         }) as object,
-        global: { fetch: expect.any(Function) as object },
+        global: {
+          fetch: expect.any(Function) as object,
+          headers: { 'x-app-version': '1.0.0' },
+        },
       },
     );
     expect(auth.startAutoRefresh).not.toHaveBeenCalled();

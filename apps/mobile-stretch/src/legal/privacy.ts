@@ -54,7 +54,7 @@ export const privacy: LegalPage = {
       blocks: [
         'Oddquest can’t work without a few requests. It makes them when you open it, whatever you answered about usage statistics, and we don’t use them to count you.',
         [
-          'Our server at Supabase: whether there is an update. It hears the app’s version and whether you have an iPhone or an Android phone. If you’re signed in, your progress is saved there too.',
+          'Our server at Supabase: whether there is an update. It hears the app’s version and whether you have an iPhone or an Android phone. We count how often each version asks, but not who asked. If you’re signed in, your progress is saved there too.',
           'RevenueCat: whether you have Oddquest+. It hears a random number or your account’s number, the type of phone, its system and language, the app’s version, and your store’s country. On an iPhone it also hears a number Apple gives to our apps on that phone.',
           'Google Firebase: how to send crash reports. It hears a random number for this copy of the app, the type of phone, its system and language, and which app it is.',
         ],
@@ -170,5 +170,5 @@ export const privacy: LegalPage = {
     },
   ],
   title: 'Privacy policy',
-  updated: 'December 29, 2026',
+  updated: 'December 30, 2026',
 };

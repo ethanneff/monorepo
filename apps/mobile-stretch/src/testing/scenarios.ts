@@ -6,11 +6,13 @@ import { getTimesAt } from '@/store/settings';
 import { useStretch } from '@/store/store';
 import { type StretchState } from '@/store/types';
 import { type Rating } from '@/types';
+import { forgetUpdate, refreshUpdate } from '@/update/update';
 import { setStandInAge } from './age';
 import { makeMemories } from './memories';
 import { forgetStore, moveClock, resetClock } from './memory';
 import { standIn } from './purchases';
 import { type ScenarioName, type ScenarioOptions, type StandIn } from './types';
+import { setStandInUpdate } from './update';
 
 type Day = {
   /** The days with a memory, newest first. */
@@ -181,6 +183,13 @@ export const runScenario = async (
     }
     case 'realStore': {
       forgetStore();
+      break;
+    }
+    case 'updateOptional':
+    case 'updateRequired': {
+      forgetUpdate();
+      setStandInUpdate(name === 'updateRequired' ? 'required' : 'optional');
+      await refreshUpdate();
       break;
     }
     default: {

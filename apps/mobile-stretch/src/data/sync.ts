@@ -6,6 +6,7 @@ import { selectUnsent } from '@/store/selectors';
 import { getUnsentSettings } from '@/store/settings';
 import { useStretch } from '@/store/store';
 import { type Settings } from '@/store/types';
+import { isTooOld } from '@/update/update';
 import {
   AccountError,
   BATCH,
@@ -93,7 +94,8 @@ const send = async (owner: string): Promise<void> => {
 const sync = async (): Promise<void> => {
   const owner = getSyncOwner();
 
-  if (owner === undefined) {
+  // The server may no longer understand what an old version sends.
+  if (owner === undefined || isTooOld()) {
     return;
   }
 

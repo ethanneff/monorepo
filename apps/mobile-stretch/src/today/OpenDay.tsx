@@ -123,7 +123,7 @@ export const OpenDay = ({
       {trial ? <TrialNote trial={trial} /> : null}
       {/* At most one thing besides the challenge. */}
       <Invitation
-        mayRecap={!trial && !hasLeftOpen}
+        isFree={!trial && !hasLeftOpen}
         time={time}
       />
       {entry && !challenge ? (
