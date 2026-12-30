@@ -61,3 +61,7 @@ export const lengthWords: Record<Rating, string> = {
   4: 'Felt a bit longer',
   5: 'Felt much longer',
 };
+
+/** "Felt a bit longer" for an average, rounded as the meter does. */
+export const describeAverage = (average: number): string =>
+  lengthWords[Math.round(average) as Rating];

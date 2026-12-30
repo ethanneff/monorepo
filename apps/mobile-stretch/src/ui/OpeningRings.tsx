@@ -2,7 +2,8 @@ import { useReducedMotion, View } from '@shared/components';
 import { OpeningRing } from './OpeningRing';
 import { closedRings } from './rings';
 
-const STAGGER_MS = 70;
+/** The last of three is open after 400 ms. */
+const STAGGER_MS = 50;
 
 /**
 Rings that open outward once, when this appears, over a gradient that clips

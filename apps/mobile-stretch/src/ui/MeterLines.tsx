@@ -1,6 +1,6 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
-import { METER } from './meterWords';
+import { METER, METER_SHORT } from './meterWords';
 import { Words } from './Words';
 
 type Properties = {
@@ -18,7 +18,7 @@ export const MeterLines = ({ isOnGradient, isSmall, lines }: Properties) => (
     gap={spacing.$2}
     importantForAccessibility="no-hide-descendants"
   >
-    {[...lines, METER].map((title, index) => (
+    {[...lines, isSmall ? METER_SHORT : METER].map((title, index) => (
       <Words
         isOnGradient={isOnGradient}
         key={title}

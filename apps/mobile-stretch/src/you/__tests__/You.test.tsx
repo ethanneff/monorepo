@@ -52,9 +52,7 @@ describe('the You tab', () => {
 
     expect(screen.getByLabelText('Level 1, 50 points to level 2')).toBeTruthy();
     expect(screen.getByLabelText('0 days in a row')).toBeTruthy();
-    expect(
-      screen.getByLabelText(/Finish a challenge to start it/u),
-    ).toBeTruthy();
+    expect(screen.getByLabelText(/Do a challenge to start it/u)).toBeTruthy();
   });
 
   it.each([

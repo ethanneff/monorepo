@@ -112,7 +112,11 @@ export const MemoriesScreen = () => {
           )
         }
         ListHeaderComponent={
-          <View gap={spacing.$16}>
+          // The room a memory leaves under it, so the first week is like the rest.
+          <View
+            gap={spacing.$16}
+            paddingBottom={spacing.$12}
+          >
             <Heading
               size="title"
               title={TITLE}

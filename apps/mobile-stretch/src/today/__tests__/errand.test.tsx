@@ -14,7 +14,7 @@ import { getDay } from '@/rules/days';
 import { selectErrand } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { at } from '@/store/testing';
-import { setTextSize } from '@/ui/testing';
+import { pressAndGo, setTextSize } from '@/ui/testing';
 import { getErrandOffer } from '../getErrand';
 import { getTodayEntry, openApp, press, settle } from '../testing';
 
@@ -108,7 +108,12 @@ describe('a challenge for the next errand', () => {
   it('can be let go, and does not come back that day', async () => {
     await openOrdinary();
     await press('Keep it for a week');
-    await press('Let it go');
+
+    // Yesterday's challenge is still open above it.
+    const [, last] = screen.getAllByRole('button', { name: 'Let it go' });
+
+    await pressAndGo(last);
+    await settle();
 
     expect(getKept()).toBeUndefined();
     expect(screen.queryByText(TITLE)).toBeNull();

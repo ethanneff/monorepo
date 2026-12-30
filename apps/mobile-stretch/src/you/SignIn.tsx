@@ -1,3 +1,4 @@
+import { usePreventRemove } from '@react-navigation/native';
 import { useCallback, useMemo, useState } from 'react';
 import { track } from '@/analytics';
 import {
@@ -40,13 +41,29 @@ export const SignInScreen = () => {
     navigation.reset(getStartState());
   }, [navigation]);
 
+  // Behind this is the first visit, which is over once their days are here.
+  usePreventRemove(result !== undefined, ({ data: { action } }) => {
+    const isBack = action.type === 'GO_BACK' || action.type === 'POP';
+
+    if (isBack && !isNewHere()) {
+      moveOn();
+    } else {
+      navigation.dispatch(action);
+    }
+  });
+
   const handleSignedIn = useCallback(
     (next: 'done' | 'waiting') => {
       if (!isFirstVisit) {
         navigation.replace('Account');
       } else if (next === 'done' && !isNewHere()) {
         // It came along with their days, and nothing says that it won't come.
-        if (permission === 'unasked' && useStretch.getState().reminder) {
+        // Someone can have gone back meanwhile, and then nobody sees the question.
+        if (
+          permission === 'unasked' &&
+          useStretch.getState().reminder &&
+          navigation.isFocused()
+        ) {
           setResult('reminder');
         } else {
           moveOn();

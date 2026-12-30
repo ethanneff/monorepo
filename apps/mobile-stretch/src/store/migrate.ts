@@ -43,6 +43,7 @@ const values: Shape = {
   changedAt: isTimes,
   lapse: isMaybe(isText),
   owner: isMaybe(isText),
+  ownerEmail: isMaybe(isText),
   payment: isMaybe(isShaped({ isPaid: isMaybe(isFlag), startedAt: isTime })),
   picking: isMaybe(isText),
   recapWeek: isMaybe(isDay),

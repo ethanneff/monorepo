@@ -74,7 +74,7 @@ export const explainDeletion = (error: unknown, now: number): string => {
 
   switch (backup) {
     case 'gone': {
-      return 'Your backup is deleted, but your sign-in is not yet. Everything on this phone is still here. Try again to finish.';
+      return 'Your backup is deleted. Everything on this phone is still here. Try again to finish.';
     }
     case 'kept': {
       return `Nothing was deleted. ${explain(cause, undefined, now)}`;

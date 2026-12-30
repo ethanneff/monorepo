@@ -18,6 +18,7 @@ export const privacy: LegalPage = {
     {
       blocks: [
         'Stretch keeps your choices, challenges, answers, notes, photos, and progress on your phone. We can’t see them there.',
+        'If you sign in, your phone keeps your email address with your days, also after you sign out and leave them there. That way they come back only for that address. It goes when the days are deleted.',
         'A photo leaves your phone only when you share or export it yourself.',
         'Your phone’s own backup, such as iCloud or Google backup, may hold a copy. You control that in your phone’s settings.',
       ],
@@ -126,7 +127,8 @@ export const privacy: LegalPage = {
     {
       blocks: [
         'You can delete your account in the app: open You, then Delete account. This removes your account’s saved progress from our server and what Stretch keeps for you on this phone. If you use another app we make, your sign-in stays for that app.',
-        'If someone signed out on a phone and kept their days there, those days stay on it when you delete your account. Without an account, Delete everything removes all that Stretch keeps on the phone, theirs too, and says so first.',
+        'Another phone you used Stretch on keeps its own copy of your days, with your notes and photos, until you delete them there too. On that phone, open You, then Delete account. If you sign in there again with the same email address, those days join your new account.',
+        'If someone else signed out on a phone and kept their days there, those days stay on it when you delete your account. Without an account, Delete everything removes all that Stretch keeps on the phone, theirs too, and says so first.',
         'We then ask Google, PostHog, and RevenueCat to delete what they hold under your account’s number. PostHog and RevenueCat usually do it within days, and Google within about two months. If one of them doesn’t confirm it, we delete it there ourselves within 30 days. PostHog keeps one record for all our apps, so this also deletes what it counted in the others.',
         'If you no longer have the app, write to ethan.t.neff@gmail.com from the email address of your account. We’ll delete it within 30 days.',
         'Some things carry only a random number, so we can’t tell which are yours. They go away by themselves:',
@@ -168,5 +170,5 @@ export const privacy: LegalPage = {
     },
   ],
   title: 'Privacy policy',
-  updated: 'December 28, 2026',
+  updated: 'December 29, 2026',
 };

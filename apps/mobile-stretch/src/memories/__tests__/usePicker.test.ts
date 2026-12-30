@@ -14,29 +14,34 @@ describe('usePicker', () => {
   });
 
   it.each([
-    ['take', launchCameraAsync],
-    ['choose', launchImageLibraryAsync],
-  ] as const)('opens once for two quick taps on %s', async (name, launch) => {
-    const onPicked = jest.fn();
+    ['take', 'camera', launchCameraAsync],
+    ['choose', 'library', launchImageLibraryAsync],
+  ] as const)(
+    'opens once for two quick taps on %s',
+    async (name, source, launch) => {
+      const onPicked = jest.fn();
 
-    jest.mocked(launch).mockResolvedValue(chosen);
+      jest.mocked(launch).mockResolvedValue(chosen);
 
-    const { result } = await renderHook(() => usePicker(onPicked));
+      const { result } = await renderHook(() => usePicker(onPicked));
 
-    await act(async () => {
-      result.current[name]();
-      result.current[name]();
-      await Promise.resolve();
-    });
+      await act(async () => {
+        result.current[name]();
+        result.current[name]();
+        await Promise.resolve();
+      });
 
-    expect(launch).toHaveBeenCalledTimes(1);
-    expect(onPicked.mock.calls).toStrictEqual([['file:///phone/a.jpg']]);
+      expect(launch).toHaveBeenCalledTimes(1);
+      expect(onPicked.mock.calls).toStrictEqual([
+        ['file:///phone/a.jpg', source],
+      ]);
 
-    await act(async () => {
-      result.current[name]();
-      await Promise.resolve();
-    });
+      await act(async () => {
+        result.current[name]();
+        await Promise.resolve();
+      });
 
-    expect(launch).toHaveBeenCalledTimes(2);
-  });
+      expect(launch).toHaveBeenCalledTimes(2);
+    },
+  );
 });

@@ -11,6 +11,13 @@ type Input = {
   userId: string | undefined;
 };
 
+/** An earlier try deleted the login, and its answer got lost. */
+const isGone = (error: unknown) =>
+  typeof error === 'object' &&
+  error !== null &&
+  'code' in error &&
+  error.code === 'user_not_found';
+
 /** Deletes one app's data, and the login too once no app uses it. */
 export const handleDeleteAccount = async ({
   body,
@@ -32,7 +39,7 @@ export const handleDeleteAccount = async ({
   if (isLoginNeeded) return Response.json({ deleted: true });
 
   const { error } = await deleteUser(userId);
-  if (error) {
+  if (error && !isGone(error)) {
     console.error('Account deletion failed', error);
     return fail(500, 'The account could not be deleted');
   }

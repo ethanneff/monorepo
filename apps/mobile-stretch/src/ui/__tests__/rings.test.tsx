@@ -6,7 +6,8 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { CornerRings } from '../CornerRings';
 import { RingMeter } from '../RingMeter';
 import { StepRings } from '../StepRings';
 import { getStyles, setTextSize } from '../testing';
@@ -52,6 +53,23 @@ describe('stepRings', () => {
   });
 });
 
+describe('cornerRings', () => {
+  it.each([
+    [400, 260],
+    [170, 170 / 0.75],
+    [100, undefined],
+  ])('in a room of %s, the largest is %s wide', async (height, width) => {
+    await render(<CornerRings />);
+    await fireEvent(screen.container.queryAll(() => true)[0], 'layout', {
+      nativeEvent: { layout: { height } },
+    });
+
+    expect(
+      getStyles(({ borderWidth }) => borderWidth !== undefined)[0]?.width,
+    ).toBe(width);
+  });
+});
+
 describe('ringMeter', () => {
   beforeEach(() => {
     jest.useFakeTimers();
@@ -79,7 +97,7 @@ describe('ringMeter', () => {
     );
 
     expect(getMeter(value).props.accessibilityLabel).toBe(
-      `Time Expansion Meter, last 7 days. 3 days with something new. ${words}.`,
+      `Time Expansion Meter, last 7 days. Something new on 3 days. ${words}.`,
     );
     expect(
       screen.getByText(words, { includeHiddenElements: true }),
@@ -96,12 +114,12 @@ describe('ringMeter', () => {
     );
 
     expect(getMeter(80).props.accessibilityLabel).toContain(
-      '1 day with something new. It felt a bit longer.',
+      'Something new on 1 day. It felt a bit longer.',
     );
   });
 
   it.each([
-    [0, 'Finish a challenge to start it'],
+    [0, 'Do a challenge to start it'],
     [2, 'Say how a day felt to start it'],
   ])(
     'shows no number without an answer, after %s days',

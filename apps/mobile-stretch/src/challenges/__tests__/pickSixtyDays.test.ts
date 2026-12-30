@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import { type Category, type Rating } from '@/types';
 import {
   countNamed,
+  getCompanyShare,
   getGentler,
   getReasons,
   getShareAfterSwaps,
@@ -57,6 +58,44 @@ describe('sixty days of made-up people', () => {
     expect(people.filter(({ inFirstDays }) => inFirstDays > 0)).toStrictEqual(
       [],
     );
+  });
+
+  it('need someone on about half of the bold days at most', () => {
+    expect.assertions(1);
+
+    expect(getCompanyShare(liveAll(bold, () => 4))).toBeLessThanOrEqual(0.52);
+  });
+
+  it.each<[string, Choices['exclusions']]>([
+    ['someone else', ['company']],
+    [
+      'everything',
+      ['company', 'goingOut', 'physical', 'spending', 'strangers'],
+    ],
+  ])('have sixty new bold days alone, leaving out %s', (_name, exclusions) => {
+    expect.assertions(3);
+
+    const people = liveAll(
+      {
+        ...bold,
+        exclusions,
+        hard: ['hearing', 'moving', 'seeing', 'standing'],
+      },
+      () => 4,
+      10,
+    );
+
+    expect(getCompanyShare(people)).toBe(0);
+    expect(
+      people.filter(
+        ({ picks }) =>
+          new Set(picks.map(({ challenge }) => challenge.id)).size <
+          picks.length,
+      ),
+    ).toStrictEqual([]);
+    expect(
+      Math.max(...people.map((person) => getGentler(person).all)),
+    ).toBeLessThanOrEqual(0.3);
   });
 
   it('meet far less of what they swap away', () => {

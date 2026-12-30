@@ -20,6 +20,7 @@ import {
   describeDeleted,
   describePutAway,
   describeQuestion,
+  OTHER_PHONES,
 } from './deletionText';
 import { explainDeletion } from './signInText';
 import { usePutAway } from './usePutAway';
@@ -119,6 +120,7 @@ export const DeleteAccountScreen = () => {
       {putAway.people > 0 ? (
         <Notice text={describePutAway(putAway, hasAccount)} />
       ) : null}
+      {hasAccount ? <Notice text={OTHER_PHONES} /> : null}
       <View gap={spacing.$4}>
         <ListRow
           detail="Keep a copy of your notes and photos"

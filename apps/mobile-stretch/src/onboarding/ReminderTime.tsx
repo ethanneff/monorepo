@@ -32,9 +32,9 @@ export const ReminderTimeScreen = () => {
   const [wasBlocked, setWasBlocked] = useState(false);
   const isBlocked = wasBlocked && permission === 'denied';
   const moveOn = useStep('reminder');
-  const entries = useStretch((store) => store.entries);
+  // Without the first memory, as a note about yesterday makes no sense today.
   const [note] = planReminders({
-    entries: Object.values(entries),
+    entries: [],
     now: now(),
     reminder: NINE,
   });

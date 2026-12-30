@@ -6,7 +6,12 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { render, screen, userEvent } from '@testing-library/react-native';
+import {
+  cleanup,
+  render,
+  screen,
+  userEvent,
+} from '@testing-library/react-native';
 import { Directory, File, Paths } from 'expo-file-system';
 import { shareAsync } from 'expo-sharing';
 import { AccessibilityInfo } from 'react-native';
@@ -127,10 +132,28 @@ describe('recap', () => {
     ).toBeTruthy();
   });
 
-  it('is not due again once it was opened', async () => {
+  it('keeps an answer at the tap, and stays due until the week was shown', async () => {
+    const isDue = () => selectRecapDue(useStretch.getState(), at(today, 12));
+
+    await open();
+    await press(/^4 of 5/u, 'radio');
+
+    expect(useStretch.getState().paces.at(-1)?.pace).toBe(4);
+    expect(isDue()).toBe(week);
+
+    // The phone closed the app before "Show my week".
+    await cleanup();
+    await open();
+
+    expect(screen.getByText('Share my week')).toBeTruthy();
+    expect(isDue()).toBeUndefined();
+  });
+
+  it('is not due again once it was skipped', async () => {
     expect(selectRecapDue(useStretch.getState(), at(today, 12))).toBe(week);
 
     await open();
+    await press('Skip this');
 
     expect(
       selectRecapDue(useStretch.getState(), at(today, 12)),

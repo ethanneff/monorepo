@@ -2,6 +2,7 @@ import { addDays, getWeekStart } from '@/rules/days';
 import { getLength, isFinished } from '@/rules/entries';
 import { getRestDays } from '@/rules/streak';
 import { type Entry, type Rating } from '@/types';
+import { findOpenYesterday } from './findOpenYesterday';
 
 export type WeekDay = {
   day: string;
@@ -9,8 +10,8 @@ export type WeekDay = {
   felt?: Rating;
   /** The same to draw, so it is the middle when nobody said. */
   length?: Rating;
-  /** `rest` is a missed day that is allowed, and `missed` one that is not. */
-  state: 'ahead' | 'before' | 'done' | 'missed' | 'rest' | 'today';
+  /** `rest` is a missed day that is allowed, `missed` one that is not, and `open` is yesterday while it can still be saved. */
+  state: 'ahead' | 'before' | 'done' | 'missed' | 'open' | 'rest' | 'today';
 };
 
 /** Thirty days can touch this many, when the first is late in its week. */
@@ -19,9 +20,12 @@ const MOST_WEEKS = 6;
 const getDays = (entries: Entry[], monday: string, today: string) => {
   const finished = entries.filter(isFinished);
   const rests = getRestDays(entries, today);
+  const openDay = findOpenYesterday(entries, today)?.day;
 
   const getState = (day: string): WeekDay['state'] => {
     if (day >= today) return day === today ? 'today' : 'ahead';
+
+    if (day === openDay && finished.length > 0) return 'open';
 
     if (rests.has(day)) return 'rest';
 

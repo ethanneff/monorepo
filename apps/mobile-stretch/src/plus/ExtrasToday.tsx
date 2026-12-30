@@ -39,32 +39,38 @@ export const ExtrasToday = ({ entries }: Properties) => {
   return shown.length === 0 ? null : (
     <View gap={spacing.$4}>
       <SectionTitle title="Your extras today" />
-      {shown.map((entry) => {
-        const isDone = entry.status === 'done';
-        const text =
-          getEntryText(entry, hard) ??
-          'A challenge from another version of Stretch';
+      <View gap={spacing.$20}>
+        {shown.map((entry) => {
+          const isDone = entry.status === 'done';
+          const text =
+            getEntryText(entry, hard) ??
+            'A challenge from another version of Stretch';
 
-        return (
-          <View key={entry.id}>
-            <ListRow
-              detail={isDone ? 'Done' : 'Waiting for you'}
-              icon={isDone ? icons.done : icons.started}
-              onPress={open(entry)}
-              title={text}
-            />
-            {isDone ? null : (
-              <View paddingLeft={spacing.$40}>
-                <TextAction
-                  accessibilityLabel={`Put it back, ${text}`}
-                  onPress={giveBack(entry.id)}
-                  title="Put it back"
-                />
-              </View>
-            )}
-          </View>
-        );
-      })}
+          return (
+            <View key={entry.id}>
+              <ListRow
+                detail={isDone ? 'Done' : 'Waiting for you'}
+                icon={isDone ? icons.done : icons.started}
+                onPress={open(entry)}
+                title={text}
+              />
+              {isDone ? null : (
+                // Into the row's own room, so it is clear which one it is about.
+                <View
+                  marginTop={-spacing.$8}
+                  paddingLeft={spacing.$40}
+                >
+                  <TextAction
+                    accessibilityLabel={`Put it back, ${text}`}
+                    onPress={giveBack(entry.id)}
+                    title="Put it back"
+                  />
+                </View>
+              )}
+            </View>
+          );
+        })}
+      </View>
     </View>
   );
 };

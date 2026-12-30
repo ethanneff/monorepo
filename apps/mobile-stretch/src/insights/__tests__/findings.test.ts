@@ -1,4 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
+import { describeMeter } from '@/ui/meterWords';
 import {
   describeAll,
   describeEven,
@@ -59,6 +60,36 @@ describe('findings', () => {
       'About as long either way so far: weekdays and weekends.',
     );
     expect(describeEven([weekend])).toBeUndefined();
+  });
+
+  it('counts only the answers of the kinds in its range', () => {
+    const few = { average: 5, category: 'creative', count: 1 } as const;
+
+    expect(
+      describeAll(make({ answers: 18, categories: [few, social, mindful] }))
+        .detail,
+    ).toBe(
+      '2.1 to 4.6 of 5 on average, over 17 answers. Go with what you like.',
+    );
+  });
+
+  it.each([
+    [3.4, 'felt as long as usual'],
+    [4, 'felt a bit longer'],
+    [4.4, 'felt a bit longer'],
+    [4.5, 'felt much longer'],
+  ])('says in the words of the meter that %s %s', (average, words) => {
+    const only = { ...social, average };
+
+    expect(
+      describeAll(make({ categories: [only, mindful], comparable: [only] })),
+    ).toStrictEqual({
+      detail: `${average.toFixed(1)} of 5 on average, over 9 times. With three of another kind, you’ll see which feels longest.`,
+      title: `Your social days ${words}`,
+    });
+    expect(
+      describeMeter({ newDays: 2, value: Math.round(average * 20) })[1],
+    ).toBe(`They ${words}`);
   });
 
   it('says it in honest words whichever way the weeks went', () => {

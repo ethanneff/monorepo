@@ -26,7 +26,8 @@ const Title = ({ hasRecap, title, week }: Properties) => {
       flexDirection="row"
       flexWrap="wrap"
       justifyContent="space-between"
-      minHeight={spacing.$48}
+      // With or without its way back, so every week has the same room above.
+      minHeight={spacing.$64}
       paddingTop={spacing.$16}
     >
       <Heading

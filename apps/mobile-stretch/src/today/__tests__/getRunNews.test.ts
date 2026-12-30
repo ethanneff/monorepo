@@ -18,6 +18,8 @@ const ENDS =
   'A rest day would end your 5 days in a row. Something small today keeps them going.';
 const ENDED =
   'Your 5 days in a row ended, and that’s all right. All 5 days you saved are still here, and today can be the next one.';
+const KEEPS =
+  'You can still save yesterday’s, and your 5 days in a row will go on.';
 
 describe('getRunNews', () => {
   it('says when a miss today would end the run', () => {
@@ -50,6 +52,27 @@ describe('getRunNews', () => {
     const entries = [...make([-3, -2, -1, 0, 1]), visit(3)];
 
     expect(getNews(entries, 5)).toBe(ENDED);
+  });
+
+  it('says that saving yesterday’s keeps the run, until it is let go', () => {
+    const entries = make([-3, -2, -1, 0, 1]);
+
+    expect(getNews([...entries, visit(4)], 5)).toBe(KEEPS);
+    expect(getNews([...entries, visit(4), visit(5)], 5)).toBe(KEEPS);
+    expect(getNews([...entries, { ...visit(4), deletedAt: 1 }], 5)).toBe(ENDED);
+  });
+
+  it('says that the run ended once yesterday’s can’t be saved any more', () => {
+    const entries = [...make([-3, -2, -1, 0, 1]), visit(4), visit(5)];
+
+    expect(getNews(entries, 6)).toBe(ENDED);
+    expect(getNews([...entries, visit(6)], 7)).toBeUndefined();
+  });
+
+  it('promises nothing when yesterday’s would not keep the run', () => {
+    const entries = [...make([-3, -2, -1, 0, 1]), visit(5)];
+
+    expect(getNews(entries, 6)).toBeUndefined();
   });
 
   it('leaves a longer break to the welcome back', () => {

@@ -154,6 +154,12 @@ const watch = (): void => {
   work.isWatching = true;
   services.auth.onChange((user) => {
     useStatus.setState({ user });
+
+    // For someone who signed in before the app kept the address.
+    if (user?.email && user.id === useStretch.getState().owner) {
+      useStretch.setState({ ownerEmail: user.email });
+    }
+
     void syncLater();
   });
 

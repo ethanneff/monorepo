@@ -35,7 +35,7 @@ To see the offer and buy, use the app without the demo account, because that acc
 After subscribing, the same place on the You tab has "Manage subscription" and "Restore purchases". "Restore purchases" is also on the very first screen.
 
 HOW TO REACH EACH PAID FEATURE, with the demo account
-Follow this order. Swaps show only before today's challenge is done, and extras and journeys only after.
+Follow this order. Swaps show only before today's challenge is done. If Today already says that it is done, someone else used the account today: skip steps 1 and 2, or come back tomorrow for a new challenge.
 1. Three swaps a day: Today tab, "Swap it for another".
 2. Finish today's challenge: tap "Done it", then "Save this day", then "See you tomorrow". You don't need to do the challenge.
 3. Extra challenges: Today tab, scroll down to "If you want more", "Extra challenges".

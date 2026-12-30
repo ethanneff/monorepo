@@ -5,6 +5,7 @@ import { weekdays } from './weekdays';
 const states: Partial<Record<WeekDay['state'], string>> = {
   done: 'finished',
   missed: 'nothing new',
+  open: 'still open',
   rest: 'rest day',
   today: 'today, still open',
 };

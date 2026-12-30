@@ -9,6 +9,7 @@ const make = (overrides: Partial<Challenge> = {}): Challenge => ({
   exclusions: [],
   id: 'social-001',
   minutes: 5,
+  needs: ['company'],
   text: 'Ask a friend which song they play when nobody is home.',
   why: 'A small question can open a door.',
   ...overrides,
@@ -17,7 +18,13 @@ const make = (overrides: Partial<Challenge> = {}): Challenge => ({
 const other = make({
   category: 'creative',
   id: 'creative-001',
+  needs: undefined,
   text: 'Draw the view from your window using only triangles.',
+});
+
+const makeEasier = (words: string): Partial<Challenge> => ({
+  asks: ['seeing'],
+  easier: { helps: ['seeing'], text: words },
 });
 
 describe('validate', () => {
@@ -63,9 +70,12 @@ describe('validate', () => {
       'company belongs in needs, not in exclusions',
       { exclusions: ['company'] },
     ],
-    ['unknown need in job, luck', { needs: ['job', 'luck' as 'job'] }],
+    [
+      'unknown need in company, job, luck',
+      { needs: ['company', 'job', 'luck' as 'job'] },
+    ],
     ['a trip has no goingOut tag', { trip: true }],
-    ['an errand has no goingOut tag', { needs: ['errand'] }],
+    ['an errand has no goingOut tag', { needs: ['company', 'errand'] }],
     ['going out or effort asks for moving', { exclusions: ['goingOut'] }],
     [
       'easier text has 111 characters, over 110',
@@ -92,6 +102,18 @@ describe('validate', () => {
       'the easier version helps with nothing the first one asks for',
       { asks: ['seeing'], easier: { helps: ['hearing'], text: 'Hum.' } },
     ],
+    ['needs someone, but not company', { needs: undefined }],
+    [
+      'relies on standing without asking for it',
+      { text: 'Stand barefoot on clean grass.' },
+    ],
+    [
+      'the easier version relies on seeing',
+      {
+        asks: ['seeing'],
+        easier: { helps: ['seeing'], text: 'Watch the sky from a chair.' },
+      },
+    ],
   ])('reports: %s', (problem, overrides) => {
     expect.assertions(1);
 
@@ -106,7 +128,10 @@ describe('validate', () => {
     expect.assertions(1);
 
     expect(
-      validate([make(), { ...other, category: 'social', id: 'social-001' }]),
+      validate([
+        make(),
+        make({ text: 'Text someone the first line of a story.' }),
+      ]),
     ).toStrictEqual(['social-001: id is used more than once']);
   });
 
@@ -136,6 +161,38 @@ describe('validate', () => {
         }),
       ]),
     ).toStrictEqual(['social-002: nearly the same text as social-001']);
+  });
+
+  it.each([
+    ['Tell a friend about your day.'],
+    ['Say what a spoon is for to someone at home.'],
+  ])('reports someone in an easier version alone: %s', (text) => {
+    expect.assertions(1);
+
+    expect(
+      validate([
+        { ...other, asks: ['seeing'], easier: { helps: ['seeing'], text } },
+      ]),
+    ).toStrictEqual(['creative-001: needs someone, but not company']);
+  });
+
+  it.each([
+    ['Pick the oldest thing within reach, and tell its life story.'],
+    ['Draw the views from a window using triangles.'],
+  ])('reports an easier version like another one: %s', (text) => {
+    expect.assertions(1);
+
+    expect(
+      validate([
+        {
+          ...other,
+          ...makeEasier(
+            'Pick the oldest thing within reach. How old were you?',
+          ),
+        },
+        make(makeEasier(text)),
+      ]),
+    ).toHaveLength(1);
   });
 
   it.each([

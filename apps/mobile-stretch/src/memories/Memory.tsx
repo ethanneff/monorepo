@@ -34,15 +34,15 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
   const [isEditing, setIsEditing] = useState(draft !== undefined);
   const [isStillHere, setIsStillHere] = useState(false);
 
-  const [wasEditing, setWasEditing] = useState(false);
+  const [edited, setEdited] = useState<'left' | 'saved'>();
 
   const handleEdit = useCallback(() => {
     setIsEditing(true);
   }, []);
 
-  const handleClose = useCallback(() => {
+  const handleClose = useCallback((isSaved: boolean) => {
     setIsEditing(false);
-    setWasEditing(true);
+    setEdited(isSaved ? 'saved' : 'left');
   }, []);
 
   const isToday =
@@ -102,6 +102,7 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
   }
 
   const { day, note, photo } = entry;
+  const title = joinDate(formatDay(day));
 
   return (
     <Page
@@ -111,8 +112,9 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
           title={note ? 'Edit note' : 'Add a note'}
         />
       }
-      isNew={wasEditing}
-      title={joinDate(formatDay(day))}
+      isNew={edited !== undefined}
+      spokenTitle={edited === 'saved' ? `${title}. Note saved` : undefined}
+      title={title}
     >
       {photo ? <MemoryPhoto name={photo} /> : null}
       <View gap={spacing.$12}>

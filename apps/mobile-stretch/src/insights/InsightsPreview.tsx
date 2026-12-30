@@ -11,7 +11,7 @@ import { Page } from '@/ui/Page';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { Words } from '@/ui/Words';
 import { Finding } from './Finding';
-import { describeOne } from './findings';
+import { describeAll } from './findings';
 import { type Insights } from './getInsights';
 import { PeriodRow } from './PeriodRow';
 import { SCALE } from './words';
@@ -20,12 +20,11 @@ type Properties = { readonly insights: Insights; readonly today: string };
 
 const FREE_WEEKS = 2;
 
-/** Someone's own answers, cut short, and what the rest of them would say. */
+/** Someone's own answers, cut short, and what Stretch+ shows beside them. */
 export const InsightsPreview = ({ insights, today }: Properties) => {
-  const { answers, categories, weeks } = insights;
+  const { answers, categories, longest, weeks } = insights;
   const navigation = useAppNavigation();
-  const [most] = [...categories].sort((a, b) => b.count - a.count);
-  const { detail, title } = describeOne(most);
+  const { detail, title } = describeAll(insights);
   const kinds = categories.length;
   const older = weeks.length - FREE_WEEKS;
 
@@ -43,7 +42,7 @@ export const InsightsPreview = ({ insights, today }: Properties) => {
       }
     >
       <Finding
-        category={most.category}
+        category={longest?.category}
         detail={detail}
         title={title}
       />
@@ -72,7 +71,7 @@ export const InsightsPreview = ({ insights, today }: Properties) => {
               : 'Every kind of challenge compared, as you try them'
           }
           icon={icons.kinds}
-          title="Which kind feels longest"
+          title="Each kind beside the others"
         />
         <ListRow
           detail="Weekends, bolder challenges, longer ones, and days with a note, each beside the others"

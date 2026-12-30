@@ -18,10 +18,58 @@ type Copy = {
   facts: Fact[];
 };
 
-const getStatusFacts = (
-  { done, status, wasFinished, when }: JourneyView,
-  { isPlus, other, waiting }: Context,
-): Fact[] => {
+const getOpenFacts = (
+  { done, takesToday, wasFinished }: JourneyView,
+  { isPlus, other }: Context,
+): Fact[] => [
+  ...(wasFinished
+    ? [
+        {
+          icon: icons.past,
+          text: 'You’ve done all of it before. It begins again with day 1.',
+        },
+      ]
+    : []),
+  ...(done > 0
+    ? [{ icon: icons.past, text: `It goes on with day ${done + 1}.` }]
+    : []),
+  ...(takesToday
+    ? [
+        {
+          icon: icons.someDay,
+          text: `Day ${done + 1} takes the place of today’s challenge.`,
+        },
+      ]
+    : []),
+  {
+    icon: icons.today,
+    text: 'One challenge a day, in place of your daily one. A day you miss isn’t lost.',
+  },
+  ...(isPlus
+    ? []
+    : [
+        {
+          icon: icons.opened,
+          text:
+            done > 0
+              ? 'The free plan has its first three days. After that it waits, and your daily challenges go on.'
+              : 'On the free plan you get the first three days of one journey, so pick the one you like most. After that it waits, and your daily challenges go on.',
+        },
+      ]),
+  ...(other
+    ? [
+        {
+          icon: icons.journeys,
+          text: `You’re on ${other.title} right now.`,
+        },
+      ]
+    : []),
+];
+
+const getStatusFacts = (view: JourneyView, context: Context): Fact[] => {
+  const { done, status, when } = view;
+  const { waiting } = context;
+
   switch (status) {
     case 'active': {
       return [
@@ -42,7 +90,10 @@ const getStatusFacts = (
       return [
         {
           icon: icons.locked,
-          text: 'The free plan has the first three days of one journey, and you’ve started another one. With Stretch+ you can take all three.',
+          text:
+            done > 0
+              ? `The free plan has the first three days of one journey. Day ${done + 1} of this one opens with Stretch+.`
+              : 'The free plan has the first three days of one journey, and you’ve started another one. With Stretch+ you can take all three.',
         },
       ];
     }
@@ -63,39 +114,7 @@ const getStatusFacts = (
       ];
     }
     default: {
-      return [
-        ...(wasFinished
-          ? [
-              {
-                icon: icons.past,
-                text: 'You’ve done all of it before. It begins again with day 1.',
-              },
-            ]
-          : []),
-        ...(done > 0
-          ? [{ icon: icons.past, text: `It goes on with day ${done + 1}.` }]
-          : []),
-        {
-          icon: icons.today,
-          text: 'One challenge a day, in place of your daily one. A day you miss isn’t lost.',
-        },
-        ...(isPlus
-          ? []
-          : [
-              {
-                icon: icons.opened,
-                text: 'On the free plan you get the first three days of one journey, so pick the one you like most. After that it waits, and your daily challenges go on.',
-              },
-            ]),
-        ...(other
-          ? [
-              {
-                icon: icons.journeys,
-                text: `You’re on ${other.title} right now.`,
-              },
-            ]
-          : []),
-      ];
+      return getOpenFacts(view, context);
     }
   }
 };
@@ -195,5 +214,37 @@ export const getSwitchQuestion = ({
       : `${kept} The free plan has the first three days of one journey.`,
     keep: 'Stay',
     title: `Switch to ${title}?`,
+  };
+};
+
+/** What to ask before the one under way stops. */
+export const getStopQuestion = ({
+  canReturn,
+  done,
+  title,
+}: {
+  /** Whether it can be started again on this person's plan. */
+  canReturn: boolean;
+  done: number;
+  title: string;
+}) => {
+  const again =
+    done === 0
+      ? 'You can start it again any time.'
+      : 'You can start again any time, and it goes on where you left off.';
+
+  return {
+    action: 'Stop',
+    detail: [
+      ...(done === 0
+        ? ['Today’s challenge stays, and tomorrow is an ordinary day again.']
+        : [
+            'What you’ve done stays in your memories.',
+            'Today’s challenge stays too, and tomorrow is an ordinary day again.',
+          ]),
+      canReturn ? again : 'Going on with it later is part of Stretch+.',
+    ].join(' '),
+    keep: 'Keep going',
+    title: `Stop ${title}?`,
   };
 };

@@ -1,5 +1,6 @@
 import { getChallenge } from '@/challenges/library';
 import { type Entry } from '@/types';
+import { formatDate } from '@/ui/formatDay';
 import { getMemoryText } from './getMemoryText';
 
 const FIRST_ACCENT = 0x03_00;
@@ -24,10 +25,7 @@ const simplify = (text: string): string => {
 
 const getText = (entry: Entry): string => {
   const { challengeId, day, note = '' } = entry;
-  const date = new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
-    dateStyle: 'full',
-    timeZone: 'UTC',
-  });
+  const date = formatDate(day, { dateStyle: 'full' });
 
   return simplify(
     [

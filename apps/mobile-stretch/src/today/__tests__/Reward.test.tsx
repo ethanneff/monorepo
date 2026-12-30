@@ -61,6 +61,16 @@ describe('reward', () => {
     });
   });
 
+  it('has the level in view, above the memory', async () => {
+    await finish(5);
+
+    const page = JSON.stringify(screen.toJSON());
+
+    expect(page.indexOf(' to level 2')).toBeLessThan(
+      page.indexOf('Saved as a memory'),
+    );
+  });
+
   it('never says that an answer took something away', async () => {
     await finish(1);
 

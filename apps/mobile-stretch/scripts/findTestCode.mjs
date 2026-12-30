@@ -12,7 +12,7 @@ if (!files.some((file) => file.endsWith('/src/challenges/library/social.ts'))) {
 }
 
 const found = files.filter((file) =>
-  /\/(?:check|testing|__\w+__)\//u.test(file),
+  /\/(?:(?:check|testing|__\w+__)\/|(?:simulate|testing)\.\w+$)/u.test(file),
 );
 
 if (found.length > 0) {

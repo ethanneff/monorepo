@@ -1,10 +1,13 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
+import { useCallback } from 'react';
+import { useAppNavigation } from '@/navigation/routes';
 import { useStretch } from '@/store/store';
 import { type Category } from '@/types';
 import { categories } from '@/ui/categories';
 import { formatDay } from '@/ui/formatDay';
 import { Heading } from '@/ui/Heading';
+import { TextAction } from '@/ui/TextAction';
 import { useTextSize } from '@/ui/useTextSize';
 import { Words } from '@/ui/Words';
 import { count } from './count';
@@ -14,6 +17,8 @@ type Properties = {
   /** Today's kind, which the first day speaks of. */
   readonly category?: Category;
   readonly day: string;
+  /** The one of the lines that opens the journeys. */
+  readonly journeyLine?: string;
   /** What to know before the challenge, after the words of a special day. */
   readonly lines: (string | undefined)[];
   readonly moment?: Moment;
@@ -93,14 +98,25 @@ const getWords = (
 };
 
 /** The quiet lines above the challenge, and the screen's name when read out. */
-export const Greeting = ({ category, day, lines, moment }: Properties) => {
+export const Greeting = ({
+  category,
+  day,
+  journeyLine,
+  lines,
+  moment,
+}: Properties) => {
   const isPicked = useStretch(
     ({ choices }) =>
       category !== undefined && choices.interests.includes(category),
   );
   const { isLarge } = useTextSize();
+  const navigation = useAppNavigation();
   const picked = isPicked ? category : undefined;
   const words = moment ? getWords(moment, isLarge, picked) : undefined;
+
+  const handleJourney = useCallback(() => {
+    navigation.navigate('Journeys');
+  }, [navigation]);
 
   return (
     <View gap={spacing.$4}>
@@ -108,15 +124,23 @@ export const Greeting = ({ category, day, lines, moment }: Properties) => {
         size="section"
         title={words?.title ?? formatDay(day)}
       />
-      {[words?.detail, ...lines].map((line) =>
-        line === undefined ? null : (
+      {[words?.detail, ...lines].map((line) => {
+        if (line === undefined) return null;
+
+        return line === journeyLine ? (
+          <TextAction
+            key={line}
+            onPress={handleJourney}
+            title={line}
+          />
+        ) : (
           <Words
             color="mutedForeground"
             key={line}
             title={line}
           />
-        ),
-      )}
+        );
+      })}
     </View>
   );
 };

@@ -94,6 +94,13 @@ export const getSocialShare = (
     ({ challenge }) => isSocial(challenge),
   );
 
+/** How many of the days end with something that needs someone. */
+export const getCompanyShare = (people: Person[]): number =>
+  getShare(
+    people.flatMap(({ picks }) => picks.filter(({ isKept }) => isKept)),
+    ({ challenge }) => challenge.needs?.includes('company') === true,
+  );
+
 /** The most gentler picks someone met, among all of them and those they kept. */
 export const getGentler = ({ choices, picks }: Person) => {
   const isGentler = ({ challenge }: Pick): boolean =>

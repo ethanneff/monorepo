@@ -14,18 +14,18 @@ export const getJourneyLine = (
     return undefined;
   }
 
-  // The store ends a journey with its last day.
-  if (!journey) {
-    return status === 'done' ? `You finished ${title}` : title;
-  }
-
-  if (journey.id !== journeyId) {
+  if (journey && journey.id !== journeyId) {
     return title;
   }
 
-  const others = getDaysDone(journeyId, { entries, journey }).filter(
-    (entry) => entry.id !== id,
-  ).length;
+  const done = getDaysDone(journeyId, { entries, journey });
+
+  // The store ends a journey with its last day. One that was stopped has days left.
+  if (!journey && status === 'done' && done.length === 0) {
+    return `You finished ${title}`;
+  }
+
+  const others = done.filter((entry) => entry.id !== id).length;
 
   return `Day ${others + 1} of ${title}`;
 };

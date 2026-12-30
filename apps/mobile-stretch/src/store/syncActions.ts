@@ -11,7 +11,7 @@ import {
   meetSettings,
   openSettings,
 } from './settings';
-import { type Shelf } from './shelf';
+import { isSameEmail, type Shelf } from './shelf';
 import {
   type Creator,
   type Report,
@@ -202,31 +202,42 @@ export const createSyncActions =
           }
         }
       },
-      openAccount: (owner) => {
+      openAccount: (owner, email) => {
         const state = get();
 
         if (state.owner === owner) {
           // The account can have been emptied since, so everything is sent again.
           set({
+            ownerEmail: email ?? state.ownerEmail,
             synced: { entries: {}, settings: state.synced.settings && {} },
           });
 
           return 'done';
         }
 
-        const kept = attempt(() => shelf.read(owner));
+        const kept = attempt(() => {
+          const name = shelf.find(owner, email).at(0);
+
+          return name === undefined
+            ? undefined
+            : { name, state: shelf.read(name) };
+        });
 
         if (kept.hasFailed) {
           report(new Error('Stretch could not read what it put away'));
         }
 
-        const theirs = kept.hasFailed ? undefined : kept.value;
+        const { name = owner, state: theirs } =
+          (kept.hasFailed ? undefined : kept.value) ?? {};
+        // Deleting an account elsewhere gives the same address a new one.
+        const isTheirs =
+          state.owner === undefined || isSameEmail(state.ownerEmail, email);
 
-        if (state.owner !== undefined && !putAway()) {
+        if (!isTheirs && !putAway()) {
           return 'failed';
         }
 
-        const found = state.owner === undefined ? state : undefined;
+        const found = isTheirs ? state : undefined;
 
         if (theirs) {
           show({
@@ -234,20 +245,32 @@ export const createSyncActions =
             drafts: { ...theirs.drafts, ...found?.drafts },
             entries: { ...theirs.entries, ...found?.entries },
             hidden: { ...theirs.hidden, ...found?.hidden },
+            owner,
+            ownerEmail: email ?? theirs.ownerEmail,
             // What they answered last on this phone, before they signed in.
             settings: {
               statistics:
                 found?.settings.statistics ?? theirs.settings.statistics,
             },
-            synced: { entries: {}, settings: theirs.synced.settings && {} },
+            // A new account has not met these settings yet.
+            synced: {
+              entries: {},
+              settings:
+                name === owner ? theirs.synced.settings && {} : undefined,
+            },
           });
         } else {
-          show({ ...found, owner, synced: { entries: {} } });
+          show({
+            ...found,
+            owner,
+            ownerEmail: email,
+            synced: { entries: {} },
+          });
         }
 
         if (theirs && isSaved()) {
           attempt(() => {
-            shelf.drop(owner);
+            shelf.drop(name);
           });
         }
 

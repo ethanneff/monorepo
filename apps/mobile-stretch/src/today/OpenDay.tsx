@@ -16,6 +16,7 @@ import { type Moment } from './getMoment';
 import { Greeting } from './Greeting';
 import { Invitation } from './Invitation';
 import { MomentPart } from './MomentPart';
+import { More } from './More';
 import { PaymentRow } from './PaymentRow';
 import { SwapAction } from './SwapAction';
 import { SwapLink } from './SwapLink';
@@ -25,6 +26,7 @@ import { TodayPanel } from './TodayPanel';
 import { TrialNote } from './TrialNote';
 import { useDayLines } from './useDayLines';
 import { useEndingTrial } from './useEndingTrial';
+import { useJourneyLine } from './useJourneyLine';
 import { useSwap } from './useSwap';
 import { useWaiting } from './useWaiting';
 import { WaitingRow } from './WaitingRow';
@@ -52,6 +54,7 @@ export const OpenDay = ({
   const navigation = useAppNavigation();
   const { isLarge } = useTextSize();
   const hard = useStretch(({ choices }) => choices.hard);
+  const journeyLine = useJourneyLine(entry);
   const text = entry && getEntryText(entry, hard);
   const trial = useEndingTrial(day);
   const id = entry?.id;
@@ -104,12 +107,17 @@ export const OpenDay = ({
       <Greeting
         category={challenge?.category}
         day={day}
+        journeyLine={journeyLine}
         lines={lines}
         moment={moment}
       />
       <PaymentRow />
       <CardNotice />
-      {trial ? <TrialNote trial={trial} /> : <Invitation time={time} />}
+      {trial ? <TrialNote trial={trial} /> : null}
+      <Invitation
+        mayRecap={!trial}
+        time={time}
+      />
       {entry && !challenge ? (
         <Notice text="This challenge needs a newer version of Stretch. Update the app to see it." />
       ) : (
@@ -151,6 +159,11 @@ export const OpenDay = ({
         />
       ) : null}
       <ThisWeek day={day} />
+      <More
+        isOpen
+        isPlus={isPlus}
+        journeyLine={journeyLine}
+      />
     </Page>
   );
 };

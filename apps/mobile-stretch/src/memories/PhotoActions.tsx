@@ -7,7 +7,7 @@ import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { addPhoto, dropPhoto } from './editMemory';
-import { pickerProblems, usePicker } from './usePicker';
+import { pickerProblems, REMOVAL, usePicker } from './usePicker';
 
 const problems = {
   ...pickerProblems,
@@ -49,8 +49,7 @@ export const PhotoActions = ({ entry }: { readonly entry: Entry }) => {
   const handleRemove = useCallback(async () => {
     const isSure = await confirm({
       action: 'Remove',
-      detail:
-        'It is deleted from Stretch. A copy in your phone’s photos stays there.',
+      detail: REMOVAL,
       isDestructive: true,
       keep: 'Keep photo',
       title: 'Remove this photo?',

@@ -1,6 +1,11 @@
 import { addDays } from '@/rules/days';
-import { findDraft } from '@/store/entries';
-import { getDaysDone, getJourneyPlan, getProgress } from '@/store/journey';
+import { findDraft, hasDraft } from '@/store/entries';
+import {
+  getDaysDone,
+  getJourneyPlan,
+  getProgress,
+  hasFreeDay,
+} from '@/store/journey';
 import { selectToday } from '@/store/selectors';
 import { type StretchState } from '@/store/types';
 
@@ -18,6 +23,8 @@ export type JourneyView = {
   `locked` needs Stretch+ to start, and `open` can be started now.
   */
   status: 'active' | 'locked' | 'open' | 'paused';
+  /** Whether starting it takes the place of a challenge that is open today. */
+  takesToday: boolean;
   /** Whether all of it was done before, so it starts from the first day again. */
   wasFinished: boolean;
   /** When the next day of the one under way comes. */
@@ -49,16 +56,21 @@ export const getJourneyView = (
       done === 0 && finished.some(({ journeyId }) => journeyId === id),
   };
 
+  const entry = selectToday(state, today);
+
   if (journey?.id !== id) {
     return {
       ...shared,
       isCurrent: false,
-      status: isPlus || finished.length === 0 ? 'open' : 'locked',
+      status: isPlus || hasFreeDay(id, entries) ? 'open' : 'locked',
+      takesToday:
+        entry?.status === 'active' &&
+        entry.journeyId !== id &&
+        !hasDraft(state, entry.id),
       when: 'today',
     };
   }
 
-  const entry = selectToday(state, today);
   // One that someone began to save keeps its day, and the journey's comes after.
   const isBegun =
     entry?.source === 'daily' && findDraft(state, entry.id) !== undefined;
@@ -74,6 +86,7 @@ export const getJourneyView = (
       getProgress(state, isPlus).challengeId === undefined
         ? 'paused'
         : 'active',
+    takesToday: false,
     when: isLater ? 'tomorrow' : 'today',
   };
 };

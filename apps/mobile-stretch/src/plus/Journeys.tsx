@@ -17,6 +17,7 @@ import { Hero } from './Hero';
 import { JourneyAction } from './JourneyAction';
 import { getJourneyCopy, getJourneyDetail } from './journeyCopy';
 import { JourneyDays } from './JourneyDays';
+import { JourneyStop } from './JourneyStop';
 
 export const JourneysScreen = () => {
   const { isPlus } = useAccess();
@@ -60,6 +61,15 @@ export const JourneysScreen = () => {
           status={status}
           title={action}
         />
+      }
+      second={
+        status === 'active' ? (
+          <JourneyStop
+            done={done}
+            isPlus={isPlus}
+            journey={chosen}
+          />
+        ) : undefined
       }
     >
       <Hero

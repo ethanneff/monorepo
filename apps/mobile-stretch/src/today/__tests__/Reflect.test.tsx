@@ -13,10 +13,12 @@ import {
   launchImageLibraryAsync,
   requestCameraPermissionsAsync,
 } from 'expo-image-picker';
+import { Fragment } from 'react';
 import { useStretch } from '@/store/store';
 import { clearPhotos } from '@/store/testing';
 import { fakeNavigation } from '@/testing/fakeNavigation';
-import { setTextSize } from '@/ui/testing';
+import { ConfirmBox } from '@/ui/ConfirmBox';
+import { answer, findBox, pressAndGo, setTextSize } from '@/ui/testing';
 import { ReflectScreen } from '../Reflect';
 
 jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
@@ -38,7 +40,12 @@ const picked = {
 const open = async () => {
   const { id } = actions().openToday(false);
 
-  await render(<ReflectScreen route={{ params: { entryId: id } }} />);
+  await render(
+    <Fragment>
+      <ReflectScreen route={{ params: { entryId: id } }} />
+      <ConfirmBox />
+    </Fragment>,
+  );
 
   return id;
 };
@@ -198,8 +205,21 @@ describe('reflect', () => {
     await press('Take a photo');
 
     expect(permission).toHaveBeenCalledTimes(1);
+
+    await pressAndGo(screen.getByRole('button', { name: 'Remove the photo' }));
+
+    expect(findBox()).toBeDefined();
     expect(screen.getByLabelText('Your photo')).toBeTruthy();
 
+    await answer('Remove');
+
+    expect(screen.queryByLabelText('Your photo')).toBeNull();
+  });
+
+  it('removes a chosen photo at once, whose original stays', async () => {
+    await open();
+    library.mockResolvedValueOnce(picked);
+    await press('Choose a photo');
     await press('Remove the photo');
 
     expect(screen.queryByLabelText('Your photo')).toBeNull();

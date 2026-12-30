@@ -1,6 +1,8 @@
 import { type Category, type Comfort, type Entry } from '@/types';
 import { addDays } from '../rules/days';
+import { isFinished } from '../rules/entries';
 import { getChallenge } from './library';
+import { getLongestCategory } from './pickLongest';
 import { getRestStart } from './pickPool';
 import { type Choices } from './types';
 
@@ -18,7 +20,7 @@ const MOST_LIKED = 2;
 type Weights = {
   getCategoryWeight: (category: Category) => number;
   getLevelWeight: (comfort: Comfort) => number;
-  /** Whether its days felt longer than this person's others. */
+  /** Whether its days clearly felt longest, by the test that day 14 uses. */
   isLiked: (category: Category) => boolean;
   /** Whether one was swapped away in the last two weeks. */
   isSwapped: (category: Category) => boolean;
@@ -86,7 +88,9 @@ export const getWeights = (
       SWAPPED_CATEGORY ** (categories.get(category) ?? 0),
     getLevelWeight: (comfort) =>
       CLOSENESS[chosen - comfort] * SWAPPED_LEVEL ** (levels.get(comfort) ?? 0),
-    isLiked: (category) => (likes.get(category) ?? 0) > 0,
+    isLiked: (category) =>
+      (likes.get(category) ?? 0) > 0 &&
+      getLongestCategory(history.filter(isFinished)) === category,
     isSwapped: (category) => categories.has(category),
   };
 };

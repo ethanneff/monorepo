@@ -131,6 +131,15 @@ describe('back while editing a note', () => {
     expect(getPath()).toStrictEqual(['Tabs', 'Memory']);
   });
 
+  it('says that the note is saved where the focus goes', async () => {
+    await openEditor();
+    await fireEvent.changeText(screen.getByLabelText('Your note'), 'Rain');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save note' }));
+    await settle();
+
+    expect(screen.getByLabelText(/\. Note saved$/u)).toBeTruthy();
+  });
+
   it('lets a tapped reminder through, and keeps the words', async () => {
     const { getPath, openElsewhere } = await openEditor();
 

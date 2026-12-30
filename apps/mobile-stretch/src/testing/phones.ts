@@ -11,6 +11,8 @@ export type Phone = {
   permission: 'granted' | 'unasked';
   /** What the phone will show, by ID. */
   reminders: Map<string, OneTimeReminder>;
+  /** The saved files that this phone doesn't wipe when it is told to. */
+  stuck: Set<string>;
 };
 
 type Disk = Map<string, Map<string, string>>;
@@ -53,25 +55,42 @@ export const getPhone = (): Phone => {
     ),
     permission: 'unasked',
     reminders: new Map(),
+    stuck: new Set(),
   };
 };
 
 /** The phone's saved files, for an app that can write until it is closed. */
 export const makeMMKV =
-  ({ disk }: Phone, isRunning: () => boolean) =>
+  ({ disk, files: { File, Paths }, stuck }: Phone, isRunning: () => boolean) =>
   ({ id }: { id: string }) => {
-    const file = openFile(id === STORE || id === SERVER ? elsewhere : disk, id);
+    const isElsewhere = id === STORE || id === SERVER;
+    const file = openFile(isElsewhere ? elsewhere : disk, id);
+    const real = new File(Paths.document, 'mmkv', id);
+
+    // As in a real one, what was saved stays readable until all is wiped.
+    const append = (text: string): void => {
+      if (!isElsewhere) {
+        real.writeSync(`${real.exists ? real.textSync() : ''}${text}`);
+      }
+    };
 
     return {
       clearAll: () => {
-        if (isRunning()) file.clear();
+        if (!isRunning() || stuck.has(id)) return;
+
+        file.clear();
+
+        if (real.exists) real.delete();
       },
       getString: (key: string) => file.get(key),
       remove: (key: string) => {
         if (isRunning()) file.delete(key);
       },
       set: (key: string, value: string) => {
-        if (isRunning()) file.set(key, value);
+        if (!isRunning()) return;
+
+        file.set(key, value);
+        append(value);
       },
     };
   };

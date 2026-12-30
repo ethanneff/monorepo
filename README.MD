@@ -11,7 +11,7 @@
   - [x] revenuecat
   - [x] sentry
   - [x] posthog
-  - [ ] release: see [what is missing](./apps/mobile-stretch/store/review-notes.md#missing)
+  - [ ] release: see [what is missing](./apps/mobile-stretch/store/launch.md)
 
 ## v2 polish
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
+import { type Ability } from '@/challenges/types';
 import { type Category, type Comfort } from '@/types';
 import { describeChoices, getExample, getFirsts } from '../firsts';
 import { toggle } from '../toggle';
@@ -15,7 +16,9 @@ const levels: Comfort[] = [1, 2, 3];
 describe('getFirsts', () => {
   it('starts with the interests in the order they were tapped', () => {
     expect(
-      getFirsts(['social', 'mindful']).map(({ category }) => category),
+      getFirsts({ exclusions: [], interests: ['social', 'mindful'] }).map(
+        ({ category }) => category,
+      ),
     ).toStrictEqual([
       'social',
       'mindful',
@@ -25,8 +28,14 @@ describe('getFirsts', () => {
     ]);
   });
 
+  it('needs nobody else when that was left out', () => {
+    expect(
+      getFirsts({ exclusions: ['company'], interests: ['social'] })[0].category,
+    ).toBe('creative');
+  });
+
   it('takes a minute and suits everyone, whatever was picked', () => {
-    const firsts = getFirsts(all);
+    const firsts = getFirsts({ exclusions: [], interests: all });
 
     expect(firsts.map(({ id }) => id)).toStrictEqual(
       all.map((category) => `${category}-001`),
@@ -88,6 +97,9 @@ describe('getExample', () => {
   });
 });
 
+const say = (hard: Ability[]) =>
+  describeChoices({ comfort: 1, exclusions: [], hard, interests: [] });
+
 describe('describeChoices', () => {
   it('says what comes next in the person’s own terms', () => {
     expect(
@@ -98,6 +110,15 @@ describe('describeChoices', () => {
       }),
     ).toBe(
       'Next come bold challenges, often creative, social and mindful, sometimes gentler. We’ll leave out talking to strangers and spending money.',
+    );
+  });
+
+  it('says what happens with what is hard', () => {
+    expect(say(['moving'])).toBe(
+      'Next come gentle challenges. Anything that needs moving gets changed or left out.',
+    );
+    expect(say(['standing', 'hearing', 'moving'])).toMatch(
+      / needs hearing, moving or standing gets /u,
     );
   });
 

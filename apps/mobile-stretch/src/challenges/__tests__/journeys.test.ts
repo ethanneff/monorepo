@@ -1,4 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
+import { type Exclusion } from '@/types';
 import { getJourney, journeys } from '../journeys';
 import { challenges, getChallenge } from '../library';
 import { isPossible } from '../pickPool';
@@ -68,39 +69,42 @@ describe('journeys', () => {
     it('asks for nothing a day may not have, and no special trip', () => {
       expect.assertions(2);
 
-      expect(new Set(days.map(({ needs }) => needs))).toStrictEqual(
-        new Set([undefined]),
-      );
+      // Someone who leaves out needing others gets another day instead.
+      expect(
+        days
+          .flatMap(({ needs = [] }) => needs)
+          .filter((need) => need !== 'company'),
+      ).toStrictEqual([]);
       expect(new Set(days.map(({ trip }) => trip))).toStrictEqual(
         new Set([undefined]),
       );
     });
 
-    it('ends with one of four endings that anyone can do', () => {
-      expect.assertions(4);
+    it('ends with one of four endings, two of which need nobody', () => {
+      expect.assertions(5);
 
       const endings = challenges.filter(({ arrival }) => arrival === id);
+      const getPossible = (exclusions: Exclusion[]): Challenge[] =>
+        endings.filter((ending) =>
+          isPossible(ending, {
+            exclusions: [
+              'goingOut',
+              'physical',
+              'spending',
+              'strangers',
+              ...exclusions,
+            ],
+            hard: ['hearing', 'moving', 'seeing', 'standing'],
+          }),
+        );
 
       expect(endings).toHaveLength(4);
       expect(endings.map((ending) => ending.id)).toContain(days.at(-1)?.id);
       expect(days.filter(({ arrival }) => arrival !== undefined)).toHaveLength(
         1,
       );
-      expect(
-        endings.filter(
-          (ending) =>
-            !isPossible(ending, {
-              exclusions: [
-                'company',
-                'goingOut',
-                'physical',
-                'spending',
-                'strangers',
-              ],
-              hard: ['hearing', 'moving', 'seeing', 'standing'],
-            }),
-        ),
-      ).toStrictEqual([]);
+      expect(getPossible([])).toStrictEqual(endings);
+      expect(getPossible(['company'])).toHaveLength(2);
     });
 
     it('climbs from gentle to bold', () => {

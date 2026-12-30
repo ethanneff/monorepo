@@ -111,7 +111,7 @@ describe('a payment that has to be approved first', () => {
     await openApp(phone);
     await openTab('You');
     await tap('Your plan, Free', 'Try 14 days free');
-    see(WAITING, 'after January 4, 2027');
+    see(WAITING, 'or you could pay twice.');
     await tap('Carry on with the free plan');
 
     return phone;

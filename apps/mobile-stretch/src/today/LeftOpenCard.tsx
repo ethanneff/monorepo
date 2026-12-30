@@ -5,52 +5,34 @@ import { getDay } from '@/rules/days';
 import { findDraft, getEntryText } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
-import { confirm } from '@/ui/confirm';
 import { formatDay } from '@/ui/formatDay';
+import { letGo } from './letGo';
 import { NoteCard } from './NoteCard';
 
 type Properties = {
   readonly entry: Entry;
   readonly hasDraft: boolean;
-  readonly onLetGo: (id: string) => void;
 };
 
 /** An earlier day's challenge, to finish or to let go. */
-export const LeftOpenCard = ({ entry, hasDraft, onLetGo }: Properties) => {
+export const LeftOpenCard = ({ entry, hasDraft }: Properties) => {
   const navigation = useAppNavigation();
   const { day, id } = entry;
-  const note = useStretch((state) => findDraft(state, id)?.note);
+  const draft = useStretch((state) => findDraft(state, id));
+  // "Done it" leaves an empty draft, so what is left is to answer.
+  const isBegun = draft !== undefined;
   const hard = useStretch(({ choices }) => choices.hard);
   // Another phone can have swapped today's while someone wrote about it here.
   const when = day === getDay(now()) ? 'earlier today' : formatDay(day);
-  const draftTitle = `${note?.trim() ? 'A note' : 'Unfinished'} from ${when}`;
+  const draftTitle = `${draft?.note?.trim() ? 'A note' : 'Unfinished'} from ${when}`;
 
   const handleFinish = useCallback(() => {
-    navigation.navigate(hasDraft ? 'Reflect' : 'Challenge', { entryId: id });
-  }, [hasDraft, id, navigation]);
+    navigation.navigate(isBegun ? 'Reflect' : 'Challenge', { entryId: id });
+  }, [id, isBegun, navigation]);
 
-  const handleLetGo = useCallback(async () => {
-    if (!hasDraft) {
-      onLetGo(id);
-
-      return;
-    }
-
-    const isSure = await confirm({
-      action: 'Delete it',
-      detail: 'It was never saved as a memory.',
-      isDestructive: true,
-      keep: 'Keep it',
-      title: 'Delete what you added?',
-    });
-
-    if (!isSure) {
-      return;
-    }
-
-    useStretch.getState().actions.discardDraft(id);
-    onLetGo(id);
-  }, [hasDraft, id, onLetGo]);
+  const handleLetGo = useCallback(() => {
+    void letGo(id);
+  }, [id]);
 
   return (
     <NoteCard

@@ -98,6 +98,22 @@ describe('syncing with an account', () => {
     expect(selectUnsent(get())).toHaveLength(0);
   });
 
+  it('keeps a stopped journey stopped on a second phone', async () => {
+    expect.assertions(2);
+
+    get().actions.finishOnboarding();
+    get().actions.startJourney('courage', true);
+    await enter('ann@example.com');
+    get().actions.stopJourney();
+    await syncNow();
+    await takeNewPhone();
+    get().actions.startJourney('play', true);
+    await enter('ann@example.com');
+
+    expect(get().journey).toBeUndefined();
+    expect(selectUnsent(get())).toHaveLength(0);
+  });
+
   it('never mixes a second person’s data with the first’s', async () => {
     expect.assertions(4);
 

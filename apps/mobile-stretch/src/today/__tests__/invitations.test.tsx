@@ -6,12 +6,14 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { act, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 import { Linking } from 'react-native';
+import { App } from '../../App';
 import { getChallenge } from '../../challenges/library';
 import { selectDone } from '../../store/selectors';
 import { useStretch } from '../../store/store';
 import { at } from '../../store/testing';
+import { runScenario } from '../../testing/scenarios';
 import { type ScenarioName } from '../../testing/types';
 import { setTextSize } from '../../ui/testing';
 import { getTodayEntry, openApp, press, settle } from '../testing';
@@ -27,6 +29,11 @@ const finishToday = async (store: 'free' | 'plus') => {
   });
   await settle();
 };
+
+const queryWays = () =>
+  screen.queryAllByRole('button', {
+    name: /^(?:Extra challenges|Journeys)/u,
+  });
 
 describe('what else today shows', () => {
   beforeEach(() => {
@@ -111,6 +118,36 @@ describe('what else today shows', () => {
     await press(/^Your week is ready/u);
 
     expect(screen.queryByRole('button', { name: 'Done it' })).toBeNull();
+  });
+
+  describe('before today is done', () => {
+    it('leads to extras and journeys with Stretch+', async () => {
+      await openApp('day14', { store: 'plus' });
+
+      expect(queryWays()).toHaveLength(2);
+    });
+
+    it('asks a free person for nothing more', async () => {
+      await openApp('day14');
+
+      expect(queryWays()).toHaveLength(0);
+    });
+
+    it('opens the journeys from the line about one', async () => {
+      await runScenario('day14', { store: 'plus' });
+
+      const { actions } = useStretch.getState();
+
+      actions.startJourney('courage', true);
+      actions.openToday(true);
+      jest.setSystemTime(at('2026-12-30'));
+      await render(<App />);
+      await settle();
+      await press('Day 1 of 30 Days of Courage');
+
+      expect(screen.queryByRole('button', { name: 'Done it' })).toBeNull();
+      expect(screen.getAllByText(/30 Days of Courage/u)).not.toHaveLength(0);
+    });
   });
 
   describe('after today is done', () => {

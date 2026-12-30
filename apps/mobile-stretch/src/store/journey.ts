@@ -71,6 +71,20 @@ export const getDaysDone = (
 };
 
 /**
+Whether the free plan has a day of this journey left. It has the first days of
+one, also when that one was stopped in between.
+*/
+export const hasFreeDay = (id: string, entries: Run['entries']): boolean => {
+  const done = Object.values(entries).filter(
+    ({ source, status }) => source === 'journey' && status === 'done',
+  );
+
+  return (
+    done.length < FREE_DAYS && done.every(({ journeyId }) => journeyId === id)
+  );
+};
+
+/**
 What was finished within the rest of a challenge. It counts back from the last
 day something was done, so tomorrow's day stays what the app said it would be.
 */

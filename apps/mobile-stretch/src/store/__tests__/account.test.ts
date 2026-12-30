@@ -165,6 +165,49 @@ describe('one phone, more than one person', () => {
     expect(phone.reports).toHaveLength(2);
   });
 
+  it('knows someone by their address when the account is a new one', () => {
+    get().actions.openAccount('ann', 'ann@example.com');
+    finishToday('Ann wrote this');
+    get().actions.markSent({
+      entries: Object.values(get().entries),
+      settings: getSettings(get()),
+    });
+    get().actions.openAccount('bob', 'bob@example.com');
+    store = phone.open();
+    get().actions.openAccount('new-ann', ' Ann@Example.com');
+
+    expect(get().owner).toBe('new-ann');
+    expect(Object.values(get().entries)).toMatchObject([
+      { note: 'Ann wrote this' },
+    ]);
+    // The new account has nothing yet.
+    expect(selectUnsent(get())).toHaveLength(1);
+    expect(get().synced.settings).toBeUndefined();
+  });
+
+  it('deletes what was kept under the old account of the same address', () => {
+    get().actions.openAccount('ann', 'ann@example.com');
+    finishToday('Ann wrote this');
+    get().actions.openAccount('bob', 'bob@example.com');
+    get().actions.openAccount('new-ann', 'ann@example.com');
+    store = phone.open();
+
+    expect(phone.files.has('stretch-kept-ann/state')).toBe(false);
+
+    get().actions.removeAll();
+
+    expect(getText()).not.toMatch(/ann wrote|ann@/iu);
+  });
+
+  it('matches nobody whose address it never knew', () => {
+    get().actions.openAccount('ann');
+    finishToday('Ann wrote this');
+    get().actions.openAccount('bob');
+
+    expect(get().entries).toStrictEqual({});
+    expect(get().actions.countPutAway()).toBe(1);
+  });
+
   it('sends everything again after signing in again', () => {
     expect.assertions(4);
 

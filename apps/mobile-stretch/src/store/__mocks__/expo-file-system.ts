@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals';
 
 type Item = {
+  bytesSync: () => Uint8Array;
   copySync: (target: Item) => void;
   create: (options?: { idempotent?: boolean }) => void;
   delete: () => void;
@@ -33,6 +34,7 @@ const makeItem = (...parts: (Item | string)[]): Item => {
     .join('/');
 
   return {
+    bytesSync: () => new TextEncoder().encode(read(uri)),
     copySync: (target) => {
       const folder = target.uri.slice(0, target.uri.lastIndexOf('/'));
 

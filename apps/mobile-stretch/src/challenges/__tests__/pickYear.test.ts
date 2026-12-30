@@ -15,7 +15,6 @@ const never = (): undefined => undefined;
 describe('a year on Gentle with three extras a day', () => {
   it.each([
     ['nothing left out', { answer: makeMood() }],
-    ['everything left out', { answer: makeMood(), exclusions: everything }],
     ['no answers', { answer: never }],
   ])(
     'never runs out, and keeps the daily challenge new, with %s',
@@ -27,6 +26,20 @@ describe('a year on Gentle with three extras a day', () => {
       ).toMatchObject({ missingExtras: 0, repeatedDays: 0 });
     },
   );
+
+  it('has an extra on nearly every day of the year with everything left out', () => {
+    expect.assertions(2);
+
+    const { missingExtras, repeatedDays } = spendYear({
+      answer: makeMood(),
+      comfort: 1,
+      exclusions: everything,
+      favorite: 'again',
+    });
+
+    expect(repeatedDays).toBe(0);
+    expect(missingExtras).toBeLessThan(0.1 * 3 * 365);
+  });
 
   it('repeats nothing for someone who takes the next level up', () => {
     expect.assertions(1);

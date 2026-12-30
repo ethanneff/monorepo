@@ -28,12 +28,15 @@ export const RecapScreen = ({ route }: ScreenProperties<'Recap'>) => {
   const [isNew, setIsNew] = useState(false);
   const isShown = !isEmpty && !isSharing && !isAsking;
 
+  // Until the week itself was shown, Today keeps inviting someone to it.
   useFocusEffect(
     useCallback(() => {
       const state = useStretch.getState();
 
-      if (selectRecapDue(state, now()) === week) state.actions.showRecap(week);
-    }, [week]),
+      if (!isAsking && selectRecapDue(state, now()) === week) {
+        state.actions.showRecap(week);
+      }
+    }, [isAsking, week]),
   );
 
   useFocusEffect(

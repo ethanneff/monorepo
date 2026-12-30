@@ -54,7 +54,7 @@ describe('first visit', () => {
 
     expect(
       screen.getByText(
-        'Next come bold challenges, often mindful, sometimes gentler. We’ll leave out spending money.',
+        'Next come bold challenges, often mindful, sometimes gentler. We’ll leave out spending money. Anything that needs standing gets changed or left out.',
       ),
     ).toBeTruthy();
 

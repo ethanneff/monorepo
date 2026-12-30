@@ -11,17 +11,29 @@ const categories: Category[] = [
   'social',
 ];
 
-const asksForNothing = {
-  exclusions: [],
-  needs: undefined,
-  seasons: undefined,
-  trip: undefined,
-};
-
 const getLevel = (category: Category, level: Comfort): Challenge[] =>
   challenges
     .filter((challenge) => challenge.category === category)
     .filter(({ comfort }) => comfort === level);
+
+/** Every social one needs someone, so that says nothing there. */
+const isOpen = ({
+  category,
+  exclusions,
+  needs = [],
+  seasons,
+  trip,
+}: Challenge): boolean =>
+  exclusions.length === 0 &&
+  needs.every((need) => category === 'social' && need === 'company') &&
+  seasons === undefined &&
+  trip === undefined;
+
+const getAlone = (category: Category, level: Comfort): Challenge[] =>
+  getLevel(category, level).filter(
+    ({ arrival, exclusions, needs }) =>
+      arrival === undefined && needs === undefined && exclusions.length === 0,
+  );
 
 describe('library tags', () => {
   it.each(categories)('spreads %s over the three levels', (category) => {
@@ -37,11 +49,9 @@ describe('library tags', () => {
     (category) => {
       expect.assertions(1);
 
-      const open = getLevel(category, 1)
-        .map(({ exclusions, needs, seasons, trip }) =>
-          JSON.stringify({ exclusions, needs, seasons, trip }),
-        )
-        .filter((asks) => asks === JSON.stringify(asksForNothing));
+      const open = getLevel(category, 1).filter((challenge) =>
+        isOpen(challenge),
+      );
 
       expect(open.length).toBeGreaterThanOrEqual(28);
     },
@@ -64,6 +74,15 @@ describe('library tags', () => {
       challenges.filter(({ exclusions }) => exclusions.includes('company')),
     ).toStrictEqual([]);
   });
+
+  it.each(categories.filter((category) => category !== 'social'))(
+    'has nine bold %s ones to do alone, at home and for free',
+    (category) => {
+      expect.assertions(1);
+
+      expect(getAlone(category, 3).length).toBeGreaterThanOrEqual(9);
+    },
+  );
 
   it('gives every physical one an easier version', () => {
     expect.assertions(1);

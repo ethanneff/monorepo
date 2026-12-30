@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { now } from '@/clock';
 import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
@@ -18,26 +18,23 @@ type Properties = {
 };
 
 export const PaceQuestion = ({ isNew, onAnswered, week }: Properties) => {
-  const [pace, setPace] = useState<Rating | undefined>(
-    () => findAnswer(useStretch.getState().paces, week)?.pace,
-  );
+  const pace = useStretch(({ paces }) => findAnswer(paces, week)?.pace);
   const reply = pace === undefined ? undefined : paceWords[pace];
   const question = getQuestion(week, getDay(now()));
 
-  const handleShow = useCallback(() => {
-    if (pace !== undefined) {
-      useStretch.getState().actions.answerRecap(week, pace);
-    }
-
-    onAnswered();
-  }, [onAnswered, pace, week]);
+  const handleChange = useCallback(
+    (rating: Rating) => {
+      useStretch.getState().actions.answerRecap(week, rating);
+    },
+    [week],
+  );
 
   return (
     <Page
       footer={
         <ActionButton
           disabled={pace === undefined}
-          onPress={handleShow}
+          onPress={onAnswered}
           title="Show my week"
         />
       }
@@ -46,6 +43,7 @@ export const PaceQuestion = ({ isNew, onAnswered, week }: Properties) => {
       lead="Go with your first thought. Then we’ll look back at it together."
       second={
         <ActionButton
+          disabled={pace !== undefined}
           kind="quiet"
           onPress={onAnswered}
           title="Skip this"
@@ -57,7 +55,7 @@ export const PaceQuestion = ({ isNew, onAnswered, week }: Properties) => {
         accessibilityLabel={question}
         high="It felt long"
         low="It flew by"
-        onChange={setPace}
+        onChange={handleChange}
         value={pace}
       />
       <Reply

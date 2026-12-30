@@ -7,7 +7,7 @@ import {
   jest,
 } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { AppState, Linking } from 'react-native';
+import { AccessibilityInfo, AppState, Linking } from 'react-native';
 import { App } from '../../App';
 import { useStretch } from '../../store/store';
 import { at } from '../../store/testing';
@@ -105,13 +105,42 @@ describe('a new day', () => {
       });
     });
 
-    it('lets go of yesterday’s without touching today', async () => {
+    it('saves yesterday’s for yesterday the next morning', async () => {
+      const old = await passMidnight();
+
+      await press('Done it');
+      await screen.unmount();
+      jest.setSystemTime(at('2026-12-29', 21));
+      await render(<App />);
+      await settle();
+      await press('Finish it');
+      await press('Save this day');
+
+      expect(useStretch.getState().entries[old.id]).toMatchObject({
+        day: '2026-12-28',
+        status: 'done',
+      });
+    });
+
+    it('lets go of yesterday’s for good, says so, and leaves today alone', async () => {
+      const announce = jest.spyOn(
+        AccessibilityInfo,
+        'announceForAccessibility',
+      );
+
       await passMidnight();
       await settle(3_600_000);
       await press('Let it go');
 
       expect(screen.queryByText('Yesterday’s is still open')).toBeNull();
       expect(getTodayEntry().status).toBe('active');
+      expect(announce).toHaveBeenCalledWith('Let go');
+
+      await screen.unmount();
+      await render(<App />);
+      await settle();
+
+      expect(screen.queryByText('Yesterday’s is still open')).toBeNull();
     });
 
     it('looks at the day again when the app comes back', async () => {

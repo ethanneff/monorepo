@@ -3,6 +3,7 @@ import { type Choices } from '@/challenges/types';
 import { type SavedAccess } from '@/rules/access';
 import { type Payment } from '@/rules/payment';
 import { type Entry, type Rating } from '@/types';
+import { type JourneyActions } from './journeyActions';
 
 export type Actions = DraftActions &
   EntryActions &
@@ -167,7 +168,7 @@ is a setting of its own, such as `exclusions.physical`. `null` is no value.
 */
 export type Settings = Record<string, { at: number; value: unknown }>;
 
-export type StartActions = {
+export type StartActions = JourneyActions & {
   /**
   Returns today's challenge, and chooses it the first time. A journey that waited
   for Stretch+ goes on in place of a daily one that nobody began.
@@ -175,7 +176,7 @@ export type StartActions = {
   openToday: (isPlus: boolean) => Entry;
   /**
   Puts an extra back that nobody finished, so another can take its place, or lets
-  go of one for an errand. A draft is only lost with `discardDraft`.
+  go of one for an errand or an earlier day. A draft is only lost with `discardDraft`.
   */
   putBack: (
     id: string,
@@ -187,11 +188,6 @@ export type StartActions = {
   ) => 'done' | 'limit' | 'missing' | 'needsPlus';
   /** Starts the one-minute challenge of the first visit. */
   startFirst: (challengeId: string) => Entry;
-  /** Starts today, or tomorrow when today's challenge is already in use. */
-  startJourney: (
-    id: string,
-    isPlus: boolean,
-  ) => 'done' | 'missing' | 'needsPlus';
   /** Keeps one challenge for the next errand open, for `ERRAND_DAYS`. */
   takeErrand: (challengeId: string) => void;
 };
@@ -218,6 +214,8 @@ export type StretchState = {
   onboarding: { finishedAt?: number; step: OnboardingStep };
   /** The account this data belongs to. */
   owner?: string;
+  /** Their address. After a deletion, the same one gets a new account. */
+  ownerEmail?: string;
   /** The first is the starting point. The rest answer a weekly recap. */
   paces: Pace[];
   /** A payment for Stretch+ that the store did not confirm yet. */
@@ -283,9 +281,9 @@ export type SyncActions = {
   }) => void;
   /**
   Shows this account's data. What nobody owns becomes theirs, and what someone
-  else owns is put away until they are back.
+  else owns is put away until they are back, with the same account or address.
   */
-  openAccount: (owner: string) => 'done' | 'failed';
+  openAccount: (owner: string, email?: string) => 'done' | 'failed';
 };
 
 export type Synced = {

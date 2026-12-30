@@ -29,8 +29,9 @@ type Properties = {
 export const FirstTry = ({ entry, isNew, onDone }: Properties) => {
   const { isShort } = useTextSize();
   const revealedAtRef = useRef(0);
-  const { hard, interests } = useStretch((state) => state.choices);
-  const firsts = getFirsts(interests);
+  const choices = useStretch((state) => state.choices);
+  const { hard, interests } = choices;
+  const firsts = getFirsts(choices);
   const [next] = firsts;
   const challenge = getChallenge(entry?.challengeId ?? '') ?? next;
   const { category, id } = challenge;

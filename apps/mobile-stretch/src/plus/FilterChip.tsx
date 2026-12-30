@@ -41,13 +41,11 @@ export const FilterChip = <Value,>({
         paddingHorizontal: spacing.$16,
       }}
     >
-      {checked ? (
-        <Glyph
-          color={colors.primary}
-          name="radiobox-marked"
-          size="small"
-        />
-      ) : null}
+      <Glyph
+        color={checked ? colors.primary : colors.mutedForeground}
+        name={checked ? 'radiobox-marked' : 'radiobox-blank'}
+        size="small"
+      />
       <Words
         color={checked ? 'accentForeground' : 'cardForeground'}
         size="strong"

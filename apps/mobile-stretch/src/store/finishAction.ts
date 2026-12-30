@@ -43,8 +43,10 @@ const finishOpen = (
     ...entry,
     ...(entry.deletedAt !== undefined && { deletedAt: undefined }),
     ...((easier || entry.easier) && { easier }),
-    // It was kept for the day that someone would be out.
-    ...(entry.source === 'errand' && { day: getDay(now()) }),
+    // Both can wait: one for a day out, the other while someone is away.
+    ...((entry.source === 'errand' || entry.source === 'first') && {
+      day: getDay(now()),
+    }),
     finishedAt: now(),
     longer,
     note: isBlank(note) ? undefined : note,

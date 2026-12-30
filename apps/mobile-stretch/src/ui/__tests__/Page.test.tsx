@@ -8,6 +8,7 @@ import {
 } from '@jest/globals';
 import { TabBarLayoutContext } from '@react-navigation/bottom-tabs';
 import { HeaderShownContext } from '@react-navigation/elements';
+import { NavigationContext } from '@react-navigation/native';
 import { Button, Text } from '@shared/components';
 import {
   fireEvent,
@@ -15,7 +16,7 @@ import {
   screen,
   within,
 } from '@testing-library/react-native';
-import { type ReactElement } from 'react';
+import { type ContextType, type ReactElement } from 'react';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import { Page } from '../Page';
 import {
@@ -64,6 +65,18 @@ const getFooterMove = () =>
     JSON.stringify([transform]).includes('translateY'),
   ).map(({ transform }) => transform);
 
+/** Whether the page keeps a touch from what is under the finger. */
+const takes = (): boolean => {
+  const [page] = screen.container.queryAll(
+    ({ props }) => props.onStartShouldSetResponderCapture !== undefined,
+  );
+  const { onStartShouldSetResponderCapture: take } = page.props as {
+    onStartShouldSetResponderCapture: () => boolean;
+  };
+
+  return take();
+};
+
 describe('page', () => {
   beforeEach(() => {
     setTextSize(1);
@@ -72,6 +85,7 @@ describe('page', () => {
   });
 
   afterEach(() => {
+    jest.useRealTimers();
     setInsets({ bottom: 0, top: 0 });
     setKeyboard(0);
   });
@@ -82,6 +96,37 @@ describe('page', () => {
     expect(screen.getByRole('header', { name: 'Your day' })).toBeTruthy();
     expect(screen.getByText('Inside')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Done it' })).toBeTruthy();
+  });
+
+  it('takes the touches of its first moment, and of the first after going back', async () => {
+    jest.useFakeTimers();
+
+    const listeners = new Set<() => void>();
+    const navigation = {
+      addListener: (_: string, listener: () => void) => {
+        listeners.add(listener);
+
+        return () => listeners.delete(listener);
+      },
+    } as unknown as ContextType<typeof NavigationContext>;
+
+    await renderPage((page) => (
+      <NavigationContext value={navigation}>{page}</NavigationContext>
+    ));
+
+    expect(takes()).toBe(true);
+
+    jest.advanceTimersByTime(299);
+
+    expect(takes()).toBe(true);
+
+    jest.advanceTimersByTime(1);
+
+    expect(takes()).toBe(false);
+
+    for (const listener of listeners) listener();
+
+    expect(takes()).toBe(true);
   });
 
   it.each([

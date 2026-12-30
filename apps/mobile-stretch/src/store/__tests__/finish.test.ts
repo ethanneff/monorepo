@@ -11,7 +11,7 @@ import { getPoints } from '@/rules/points';
 import { findEntry } from '../entries';
 import { getProgress } from '../journey';
 import { getPhotoUri } from '../photos';
-import { selectStreak } from '../selectors';
+import { selectRecapDue, selectStreak } from '../selectors';
 import { at, clearPhotos, getReported, makePhone, secret } from '../testing';
 
 jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
@@ -64,6 +64,19 @@ describe('a finished challenge', () => {
     expect(new File(getPhotoUri(String(entry?.photo))).textSync()).toBe(
       'picture',
     );
+  });
+
+  it('counts the first one for the day it was done, however late', () => {
+    const { actions } = store.getState();
+    const first = actions.startFirst('mindful-001');
+
+    jest.setSystemTime(at('2027-01-08', 8));
+
+    expect(actions.finish(first.id, { longer: 4 })).toBe('done');
+    expect(findEntry(store.getState(), first.id)?.day).toBe('2027-01-08');
+    expect(
+      selectRecapDue(store.getState(), at('2027-01-08', 8)),
+    ).toBeUndefined();
   });
 
   it('changes nothing the second time', () => {

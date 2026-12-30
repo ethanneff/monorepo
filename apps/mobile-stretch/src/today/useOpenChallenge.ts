@@ -26,6 +26,7 @@ export const useOpenChallenge = (
   );
   const [openedId, setOpenedId] = useState(entry?.id);
   const id = entry?.id;
+  const isJourney = entry?.source === 'journey';
   const isOpen = id !== undefined && id === openedId;
 
   useFocusEffect(
@@ -34,8 +35,9 @@ export const useOpenChallenge = (
         return undefined;
       }
 
-      // With Stretch+, a journey that waited goes on in the place of this one.
-      if (id === undefined || isPlus) {
+      // A journey goes on in the place of this one: with Stretch+ after it waited,
+      // and when the same day of it was just saved for yesterday.
+      if (id === undefined || isJourney || isPlus) {
         useStretch.getState().actions.openToday(isPlus);
       }
 
@@ -50,7 +52,7 @@ export const useOpenChallenge = (
       return () => {
         clearTimeout(timer);
       };
-    }, [id, isOpen, isPlus, isReady]),
+    }, [id, isJourney, isOpen, isPlus, isReady]),
   );
 
   return { entry, isOpen, open: setOpenedId };

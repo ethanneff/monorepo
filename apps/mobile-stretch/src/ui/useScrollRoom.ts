@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { useReducedMotion } from '@shared/components';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   type HostInstance,
   type LayoutChangeEvent,
@@ -32,6 +33,13 @@ export const useScrollRoom = ({ covered, paddingBottom }: Options) => {
   const offset = useSharedValue(0);
   const room = useSharedValue(0);
   const { height, progress } = useReanimatedKeyboardAnimation();
+  const isReduced = useReducedMotion();
+  const glidesRef = useRef(!isReduced);
+
+  // Kept aside, so a change of the setting doesn't bring a part back into view.
+  useEffect(() => {
+    glidesRef.current = !isReduced;
+  }, [isReduced]);
 
   const below = useDerivedValue(() => {
     const lift = -height.value - covered * progress.value;
@@ -45,7 +53,10 @@ export const useScrollRoom = ({ covered, paddingBottom }: Options) => {
     const move = (from: number, by: number) => {
       if (by === 0) return;
 
-      ref.current?.scrollTo({ animated: true, y: Math.max(0, from + by) });
+      ref.current?.scrollTo({
+        animated: glidesRef.current,
+        y: Math.max(0, from + by),
+      });
     };
     // Never so far that its first line leaves at the top.
     const getMove = ({ end, top }: Place) =>

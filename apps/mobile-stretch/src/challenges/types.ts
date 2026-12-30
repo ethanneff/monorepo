@@ -38,8 +38,8 @@ export type Choices = {
 };
 
 /**
-What a day may not have. `company`, other people in the same place, is left
-out by the exclusion of that name; `early` and `job` until switched on. An
+What a day may not have. `company`, anyone else at all, also by phone or
+message, is left out by the exclusion of that name; `early` and `job` until switched on. An
 `errand` one only works when out for something else, and is never the day's
 challenge. `daylight` comes only while enough of the day is left.
 */

@@ -9,6 +9,7 @@ import {
 import { cleanup, screen } from '@testing-library/react-native';
 import { services } from '@/services';
 import { useStretch } from '@/store/store';
+import { at } from '@/store/testing';
 import { setTextSize } from '@/ui/testing';
 import { goBack, openOnboarding, press } from '../testing/tools';
 
@@ -44,6 +45,22 @@ describe('the reminder step', () => {
     expect(getReminder()).toStrictEqual({ hour: 9, minute: 0 });
     expect(hasOffer()).toBe(true);
   });
+
+  it.each(['2026-12-28', '2026-12-29', '2026-12-30'])(
+    'never shows a note about yesterday, on %s',
+    async (day) => {
+      const { actions } = useStretch.getState();
+
+      await cleanup();
+      jest.setSystemTime(at(day, 10));
+      actions.finish(actions.startFirst('creative-001').id, { longer: 4 });
+      await openOnboarding('reminder');
+
+      expect(screen.getByLabelText(/^It looks like this: /u)).toBeTruthy();
+      expect(screen.queryByLabelText(/yesterday/iu)).toBeNull();
+      expect(screen.queryByText('Add one next to it')).toBeNull();
+    },
+  );
 
   it('moves by half an hour', async () => {
     await press('Half an hour later');

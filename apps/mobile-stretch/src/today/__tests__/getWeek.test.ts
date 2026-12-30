@@ -95,6 +95,17 @@ describe('describeDays', () => {
     );
   });
 
+  it('leaves yesterday open while it can be saved', () => {
+    const entries = [
+      makeEntry('2026-12-28', { longer: 3 }),
+      makeEntry('2026-12-30', { status: 'active' }),
+    ];
+
+    expect(describeDays(getWeek(entries, today))).toBe(
+      'Monday felt as long as usual. Tuesday, rest day. Wednesday, still open. Thursday, today, still open.',
+    );
+  });
+
   it('tells a rest day from a day without anything new', () => {
     const entries = [makeEntry('2026-12-28', { longer: 3 })];
 

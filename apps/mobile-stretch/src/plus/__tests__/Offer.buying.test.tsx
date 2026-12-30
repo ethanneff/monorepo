@@ -94,6 +94,7 @@ describe('buying from the offer', () => {
 
     expect(screen.getByText(/still has to confirm it/u)).toBeTruthy();
     expect(screen.queryByRole('button', { name: TRY })).toBeNull();
+    expect(screen.queryByText(/turned down/u)).toBeNull();
 
     standIn.set('trial');
     await press('Check again');
@@ -135,6 +136,24 @@ describe('buying from the offer', () => {
     expect(screen.queryByRole('radio')).toBeNull();
     expect(screen.queryByRole('button', { name: TRY })).toBeNull();
     expect(track).not.toHaveBeenCalled();
+  });
+
+  it('shows the plans again when the payment was turned down', async () => {
+    await setStore('pending');
+    await openOffer();
+    await press(TRY);
+
+    expect(screen.getByText(/or you could pay twice/u)).toBeTruthy();
+
+    await press('It was turned down. Choose a plan');
+
+    expect(screen.getAllByRole('radio')).toHaveLength(2);
+
+    // The first one went through after all.
+    await act(() => setStore('trial'));
+    await settle();
+
+    expect(screen.getByText(WELCOME)).toBeTruthy();
   });
 
   it('opens Stretch+ by itself once the payment is approved', async () => {

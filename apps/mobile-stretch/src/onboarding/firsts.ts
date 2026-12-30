@@ -30,7 +30,7 @@ export const exclusions: { id: Exclusion; title: string }[] = [
   { id: 'physical', title: 'Physical activity' },
   { id: 'spending', title: 'Spending money' },
   { id: 'goingOut', title: 'Going out' },
-  { id: 'company', title: 'Needing other people around' },
+  { id: 'company', title: 'Needing someone else' },
 ];
 
 export const abilities: { ability: Ability; detail: string; title: string }[] =
@@ -69,10 +69,16 @@ const getFirst = (category: Category): Challenge => {
 };
 
 /** The one-minute challenges to offer, those of the interests first. */
-export const getFirsts = (interests: Category[]): Challenge[] =>
-  [...new Set([...interests, ...defaults])].map((category) =>
-    getFirst(category),
-  );
+export const getFirsts = ({
+  exclusions: left,
+  interests,
+}: Pick<Choices, 'exclusions' | 'interests'>): Challenge[] =>
+  [...new Set([...interests, ...defaults])]
+    .map((category) => getFirst(category))
+    .filter(
+      ({ needs = [] }) =>
+        !left.includes('company') || !needs.includes('company'),
+    );
 
 export const findFirstEntry = (
   entries: Record<string, Entry>,
@@ -88,7 +94,7 @@ export const followInterests = (): void => {
   );
 
   if (entry && !isChosen && choices.interests.length > 0) {
-    actions.startFirst(getFirsts(choices.interests)[0].id);
+    actions.startFirst(getFirsts(choices)[0].id);
   }
 };
 
@@ -109,15 +115,16 @@ export const getExample = (choices: Choices): Challenge | undefined => {
   );
 };
 
-const join = (words: string[]): string =>
+const join = (words: string[], last = 'and'): string =>
   words.length < 2
     ? words.join('')
-    : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+    : `${words.slice(0, -1).join(', ')} ${last} ${words.at(-1)}`;
 
 /** What the choices change from now on, in the person's own terms. */
 export const describeChoices = ({
   comfort,
   exclusions: left,
+  hard = [],
   interests,
 }: Choices): string => {
   const level = levels
@@ -131,6 +138,12 @@ export const describeChoices = ({
       .filter(({ id }) => left.includes(id))
       .map(({ title }) => title.toLowerCase()),
   );
+  const needs = join(
+    abilities
+      .filter(({ ability }) => hard.includes(ability))
+      .map(({ title }) => title.toLowerCase()),
+    'or',
+  );
 
   const often = kinds === '' ? '' : `, often ${kinds}`;
   // The picker does this, so nobody wonders whether it heard them.
@@ -139,6 +152,9 @@ export const describeChoices = ({
   return [
     `Next come ${level} challenges${often}${gentler}.`,
     without === '' ? '' : `We’ll leave out ${without}.`,
+    needs === ''
+      ? ''
+      : `Anything that needs ${needs} gets changed or left out.`,
   ]
     .filter((sentence) => sentence !== '')
     .join(' ');

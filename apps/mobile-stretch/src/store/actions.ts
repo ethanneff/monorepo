@@ -34,12 +34,14 @@ export const createActions =
     },
     removeAll: ({ withPutAway = false } = {}) => {
       const [set, get] = api;
-      const { owner } = get();
+      const { owner, ownerEmail } = get();
       const hasFailed = [
         attempt(clearDisk),
         attempt(() => {
           if (withPutAway) shelf.clear();
-          else if (owner !== undefined) shelf.drop(owner);
+          else if (owner !== undefined) {
+            for (const name of shelf.find(owner, ownerEmail)) shelf.drop(name);
+          }
         }),
         attempt(() => {
           removePhotos(shelf.getPhotos());

@@ -24,7 +24,7 @@ export const OpeningRing = ({ delay, from }: Properties) => {
     progress.set(
       withDelay(
         delay,
-        withTiming(1, { duration: 400, easing: Easing.out(Easing.quad) }),
+        withTiming(1, { duration: 300, easing: Easing.out(Easing.quad) }),
       ),
     );
   }, [delay, progress]);

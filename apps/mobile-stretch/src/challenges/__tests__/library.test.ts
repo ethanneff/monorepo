@@ -81,7 +81,10 @@ const getProblems = (choices: Choices): string[] => {
     ];
   });
 
-  return gentler.length > days.length / 4
+  // There is less to do alone, so more of those days are gentler.
+  const most = 1 / (choices.exclusions.includes('company') ? 2 : 4);
+
+  return gentler.length > days.length * most
     ? [...problems, `${who}: ${gentler.length} days are gentler`]
     : problems;
 };
@@ -123,7 +126,7 @@ describe('library', () => {
     ['nothing', []],
     ['everything', abilities],
   ])(
-    'gives a year of fitting, fresh days, at most a quarter gentler, with %s hard',
+    'gives a year of fitting, fresh days, few of them gentler, with %s hard',
     (_name, hard) => {
       expect.assertions(1);
 

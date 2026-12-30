@@ -137,6 +137,8 @@ const pull = (person: Person, body: Body): Row[] =>
     .slice(0, PAGE);
 
 const leave = (person: Person): void => {
+  // The login goes too, so signing in again makes a new one.
+  person.id = randomUUID();
   person.isMember = false;
   person.profile = undefined;
   person.rows = {};

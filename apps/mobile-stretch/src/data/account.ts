@@ -84,7 +84,10 @@ export const signIn = async (
 ): Promise<'done' | 'waiting'> => {
   const user = await services.auth.verifyCode(email, code);
 
-  if (useStretch.getState().actions.openAccount(user.id) === 'failed') {
+  if (
+    useStretch.getState().actions.openAccount(user.id, user.email ?? email) ===
+    'failed'
+  ) {
     await services.auth.signOut();
     throw new Error('Stretch could not switch accounts');
   }
@@ -98,7 +101,12 @@ export const signIn = async (
 
 /** Whether the email address and the session are gone from the phone's files. */
 const isForgotten = (): boolean => {
-  const check = attempt(() => [FILE, SESSION_FILE].every((id) => isBlank(id)));
+  const check = attempt(
+    () =>
+      // A short address could pass for what a wiped file still holds.
+      disk.getString(KEY) === undefined &&
+      [FILE, SESSION_FILE].every((id) => isBlank(id)),
+  );
 
   return !check.hasFailed && check.value;
 };

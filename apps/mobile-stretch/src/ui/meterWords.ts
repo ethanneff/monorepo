@@ -2,6 +2,8 @@ import { count } from '@/today/count';
 import { type Rating } from '@/types';
 
 export const METER = 'Time Expansion Meter, last 7 days';
+/** Fits beside the ring inside a card on a small phone, as the lines below do. */
+export const METER_SHORT = 'Time Expansion Meter, 7 days';
 /** What one step of "Did today feel longer?" is on the meter. */
 const STEP = 20;
 
@@ -36,8 +38,8 @@ export const describeMeter = ({
   value?: number;
 }): string[] =>
   newDays === 0
-    ? ['Finish a challenge to start it']
+    ? ['Do a challenge to start it']
     : [
-        `${count(newDays, 'day')} with something new`,
+        `Something new on ${count(newDays, 'day')}`,
         describeFeeling(newDays, value),
       ];

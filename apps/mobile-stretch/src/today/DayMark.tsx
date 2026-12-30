@@ -7,7 +7,7 @@ const REST = 8;
 const LINE = 8;
 const OPEN = 12;
 
-/** A day as long as it felt. One without is a dot, a rest day a small ring, and today is still open. */
+/** A day as long as it felt. One without is a dot, a rest day a small ring, and today is still open, as yesterday can be. */
 export const DayMark = ({ length = 1, state }: Omit<WeekDay, 'day'>) => {
   type Mark = {
     color?: string;
@@ -27,6 +27,7 @@ export const DayMark = ({ length = 1, state }: Omit<WeekDay, 'day'>) => {
       width: `${length * 16 + 12}%`,
     },
     missed: { color: colors.mutedForeground, height: DOT, width: DOT },
+    open: { edge: colors.primary, height: REST, width: REST },
     rest: { edge: colors.mutedForeground, height: REST, width: REST },
     today: { edge: colors.primary, height: OPEN, width: OPEN },
   };

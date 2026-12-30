@@ -6,7 +6,7 @@ import {
   type Insights,
   type Period,
 } from './getInsights';
-import { formatLength } from './words';
+import { describeAverage, formatLength } from './words';
 
 type Finding = { detail: string; title: string };
 
@@ -103,14 +103,17 @@ export const describeMonths = (months: Period[]): string => {
     : `From ${low} to ${high} of 5 on average.`;
 };
 
-const getFeeling = (average: number): string => {
-  if (average >= 4) return 'much longer';
-  if (average > 3) return 'a little longer';
+/** What can be said about the only kind with enough answers. */
+const describeOne = ({
+  average,
+  category,
+  count,
+}: CategoryInsight): Finding => ({
+  detail: `${formatLength(average)} on average, over ${formatCount(count, 'time')}. With three of another kind, you’ll see which feels longest.`,
+  title: `Your ${category} days ${describeAverage(average).toLowerCase()}`,
+});
 
-  return average > 2 ? 'about as long as any other' : 'shorter';
-};
-
-/** The first thing to say about all of someone's answers. */
+/** The first thing to say about someone's answers, the same with and without Stretch+. */
 export const describeAll = ({
   answers,
   comparable,
@@ -146,7 +149,9 @@ export const describeAll = ({
     };
   }
 
-  if (comparable.length < 2) {
+  if (first && comparable.length === 1) return describeOne(first);
+
+  if (!first) {
     return {
       detail: `${formatCount(answers, 'answer')} so far. With three of each kind, you’ll see which feels longest.`,
       title: 'Your picture is taking shape',
@@ -156,20 +161,12 @@ export const describeAll = ({
   const averages = comparable.map(({ average }) => average);
   const low = formatLength(Math.min(...averages));
   const high = formatLength(Math.max(...averages));
+  // Only those in the range. The others say that they have too few.
+  const compared = comparable.reduce((sum, { count }) => sum + count, 0);
   const range = low === high ? high : `${low.slice(0, 3)} to ${high}`;
 
   return {
-    detail: `${range} on average, over ${formatCount(answers, 'answer')}. Go with what you like.`,
+    detail: `${range} on average, over ${formatCount(compared, 'answer')}. Go with what you like.`,
     title: 'No kind of day is far ahead for you',
   };
 };
-
-/** What can be said about the kind someone does most, without the others. */
-export const describeOne = ({
-  average,
-  category,
-  count,
-}: CategoryInsight): Finding => ({
-  detail: `${formatLength(average)} on average, over ${formatCount(count, 'time')}. It’s the kind you do most.`,
-  title: `Your ${category} days feel ${getFeeling(average)}`,
-});

@@ -1,10 +1,9 @@
-import { getLastDay, type Payment } from '@/rules/payment';
-import { formatDay } from '@/ui/formatDay';
+import { type Payment } from '@/rules/payment';
 import { storeName } from './storeName';
 
 type Copy = {
   lead: string;
-  /** What happens if it never goes through. */
+  /** What to know before choosing another plan. */
   otherwise?: string;
   /** The plan until then, for You. */
   plan: string;
@@ -24,7 +23,8 @@ export const getPaymentCopy = (payment: Payment): Copy =>
       }
     : {
         lead: `It’s waiting to be approved, by your bank or a parent for example. Once ${storeName} has it, Stretch+ opens by itself. There’s no need to pay again.`,
-        otherwise: `If it isn’t approved, you can choose a plan again after ${formatDay(getLastDay(payment))}.`,
+        otherwise:
+          'Choose a plan again only if it was turned down, or you could pay twice.',
         plan: 'Free until your payment is approved',
         short: 'Stretch+ opens by itself once it’s approved',
       };

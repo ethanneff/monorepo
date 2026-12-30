@@ -36,6 +36,10 @@ export const EMAILS = getEmailRecords();
 
 export const VENDORS = `We also ask ${WHO} to delete what they hold under your account. Most of it is gone within days, and Google’s part within about two months.`;
 
+/** Deleting reaches the account and this phone, and no other phone. */
+export const OTHER_PHONES =
+  'Another phone you used Stretch on keeps its own copy of your days until you delete them there too. On that phone, open You, then Delete account.';
+
 /** What carries no name, so nobody can delete it by hand, and when it goes. */
 export const NAMELESS: readonly string[] = [
   ...getPolicyPoints(),

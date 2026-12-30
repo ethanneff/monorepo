@@ -66,7 +66,7 @@ describe('settings', () => {
 
   it('learns what someone’s days have, and what suits them', async () => {
     await show(<ChoicesScreen />);
-    await press('checkbox', 'Needing other people around');
+    await press('checkbox', 'Needing someone else');
     await press('checkbox', /^I work with others/u);
     await press('checkbox', /^I’m up early/u);
 

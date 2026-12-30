@@ -11,8 +11,16 @@ import { describeJourneys } from './describeJourneys';
 import { useWaiting } from './useWaiting';
 import { WaitingRow } from './WaitingRow';
 
-/** What else there is to do once today is done. */
-export const More = ({ isPlus }: { readonly isPlus: boolean }) => {
+type Properties = {
+  /** While today's challenge is still to do. */
+  readonly isOpen?: boolean;
+  readonly isPlus: boolean;
+  /** Which day of a journey today's open challenge is. */
+  readonly journeyLine?: string;
+};
+
+/** What else there is to do today. */
+export const More = ({ isOpen = false, isPlus, journeyLine }: Properties) => {
   const navigation = useAppNavigation();
   const waiting = useWaiting(isPlus);
   const journeys = useStretch((state) => describeJourneys(state, isPlus));
@@ -28,6 +36,9 @@ export const More = ({ isPlus }: { readonly isPlus: boolean }) => {
   const handleOffer = useCallback(() => {
     navigation.navigate('Offer', { feature: 'extras', trigger: 'feature' });
   }, [navigation]);
+
+  // Someone on the free plan is not asked for more before they are done.
+  if (isOpen && !isPlus) return null;
 
   // One row at most is about Stretch+: their own journey, if it waits.
   const paid = waiting ? (
@@ -53,7 +64,7 @@ export const More = ({ isPlus }: { readonly isPlus: boolean }) => {
         />
       ) : null}
       <ListRow
-        detail={journeys}
+        detail={journeyLine ? 'See yours, and the other two' : journeys}
         icon={icons.journeys}
         onPress={handleJourneys}
         title="Journeys"

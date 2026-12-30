@@ -34,7 +34,7 @@ export const SearchLink = ({ isPlus }: { readonly isPlus: boolean }) => {
         borderRadius: borderRadius.$16,
         borderWidth: 1,
         flexDirection: 'row',
-        gap: spacing.$12,
+        gap: spacing.$16,
         minHeight: spacing.$56,
         paddingHorizontal: spacing.$16,
         paddingVertical: spacing.$8,

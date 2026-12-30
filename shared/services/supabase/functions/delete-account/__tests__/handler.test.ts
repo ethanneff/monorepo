@@ -97,6 +97,22 @@ describe('handleDeleteAccount', () => {
     await expect(response.text()).resolves.not.toContain('secret detail');
   });
 
+  it('counts a login that an earlier try deleted as deleted', async () => {
+    expect.assertions(2);
+
+    const { deleteUser, handle } = setup({
+      deleteError: Object.assign(new Error('User not found'), {
+        code: 'user_not_found',
+        status: 404,
+      }),
+    });
+
+    const response = await handle({ app: 'stretch' }, '1');
+
+    expect(response.status).toBe(200);
+    expect(deleteUser.mock.calls).toStrictEqual([['1']]);
+  });
+
   it('has the vendors asked once the data here is gone', async () => {
     expect.assertions(3);
 

@@ -7,6 +7,7 @@ import {
   jest,
 } from '@jest/globals';
 import { getJourney } from '@/challenges/journeys';
+import { addDays } from '@/rules/days';
 import { at, makePhone } from '@/store/testing';
 import { getJourneyLine } from '../getJourneyLine';
 import { getLeftOpen } from '../getLeftOpen';
@@ -140,13 +141,30 @@ describe('plans', () => {
       actions().startJourney('noticing', false);
 
       const last = finishToday();
+      const before = Array.from({ length: 29 }, (_, index) => ({
+        ...last,
+        day: addDays(last.day, index - 29),
+        id: String(index),
+      }));
+      const entries = Object.fromEntries(
+        [...before, last].map((entry) => [entry.id, entry]),
+      );
 
-      expect(
-        getJourneyLine(
-          { entries: getState().entries, journey: undefined },
-          last,
-        ),
-      ).toBe('You finished 30 Days of Noticing');
+      expect(getJourneyLine({ entries }, last)).toBe(
+        'You finished 30 Days of Noticing',
+      );
+    });
+
+    it('still says which day it is after the journey was stopped', () => {
+      actions().startJourney('noticing', false);
+      actions().openToday(false);
+      actions().stopJourney();
+
+      const last = finishToday();
+
+      expect(getJourneyLine(getState(), last)).toBe(
+        'Day 1 of 30 Days of Noticing',
+      );
     });
 
     it('has nothing to say about other challenges', () => {
@@ -203,9 +221,11 @@ describe('plans', () => {
   });
 
   describe('getLeftOpen', () => {
-    it('has nothing on a new day in the morning', () => {
-      actions().openToday(false);
-      jest.setSystemTime(at(tomorrow));
+    it('has nothing two days later, when nothing was begun', () => {
+      const { id } = actions().openToday(false);
+
+      actions().saveDraft(id, {});
+      jest.setSystemTime(at('2026-12-30'));
 
       expect(leftOpen()).toBeUndefined();
     });
@@ -219,14 +239,19 @@ describe('plans', () => {
       expect(leftOpen()).toStrictEqual({ entry, hasDraft: true });
     });
 
-    it('keeps the open challenge for a few hours after midnight', () => {
+    it('keeps yesterday’s challenge until the next day ends', () => {
       const entry = actions().openToday(false);
 
       jest.setSystemTime(at(tomorrow, 0));
 
       expect(leftOpen()).toStrictEqual({ entry, hasDraft: false });
 
-      jest.setSystemTime(at(tomorrow, 4));
+      actions().saveDraft(entry.id, {});
+      jest.setSystemTime(at(tomorrow, 23));
+
+      expect(leftOpen()).toStrictEqual({ entry, hasDraft: false });
+
+      actions().putBack(entry.id);
 
       expect(leftOpen()).toBeUndefined();
     });

@@ -62,7 +62,9 @@ const mayReplace = (id: string, old: string, exclusions: Exclusion[]) => {
 
   return (
     breaks(old, exclusions) &&
-    mine.category === original.category &&
+    (mine.category === original.category ||
+      // Every social one needs someone, so another category fills in.
+      (original.category === 'social' && exclusions.includes('company'))) &&
     mine.comfort <= original.comfort &&
     mine.seasons === undefined
   );

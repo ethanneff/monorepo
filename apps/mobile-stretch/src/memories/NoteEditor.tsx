@@ -1,6 +1,6 @@
 import { usePreventRemove } from '@react-navigation/native';
 import { useCallback, useEffect, useState } from 'react';
-import { AccessibilityInfo, Keyboard } from 'react-native';
+import { Keyboard } from 'react-native';
 import { useAppNavigation } from '@/navigation/routes';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
@@ -15,7 +15,7 @@ type Properties = {
   /** What was typed before and not saved. */
   readonly draft?: string;
   readonly entry: Entry;
-  readonly onClose: () => void;
+  readonly onClose: (isSaved: boolean) => void;
 };
 
 /** An iPhone opens the keyboard again once it has stopped a Back. */
@@ -41,11 +41,14 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
     [id],
   );
 
-  const close = useCallback(() => {
-    // A page that opens above the keyboard stays scrolled down after it.
-    Keyboard.dismiss();
-    onClose();
-  }, [onClose]);
+  const close = useCallback(
+    (isSaved: boolean) => {
+      // A page that opens above the keyboard stays scrolled down after it.
+      Keyboard.dismiss();
+      onClose(isSaved);
+    },
+    [onClose],
+  );
 
   const handleSave = useCallback(() => {
     if (useStretch.getState().actions.saveNote(id, text) === 'notSaved') {
@@ -54,8 +57,7 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
       return;
     }
 
-    AccessibilityInfo.announceForAccessibility('Note saved');
-    close();
+    close(true);
   }, [close, id, text]);
 
   const handleCancel = useCallback(async () => {
@@ -74,7 +76,7 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
     }
 
     discardDraft(id);
-    close();
+    close(false);
   }, [close, id, note, text]);
 
   // Back leaves the edit, not the memory. Anything else that leads away, such as

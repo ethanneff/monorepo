@@ -1,13 +1,13 @@
 import { AccessibilityInfo } from 'react-native';
+import { hasDraft } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { confirm } from '@/ui/confirm';
 
-/** Lets go of a challenge for the next errand, and asks before words are lost. */
+/** Lets go of a challenge that is still open, and asks before words are lost. */
 export const letGo = async (id: string): Promise<boolean> => {
-  const { actions } = useStretch.getState();
-  let result = actions.putBack(id);
+  const { actions, ...state } = useStretch.getState();
 
-  if (result === 'hasDraft') {
+  if (hasDraft(state, id)) {
     const isSure = await confirm({
       action: 'Delete it',
       detail: 'It was never saved as a memory.',
@@ -19,14 +19,11 @@ export const letGo = async (id: string): Promise<boolean> => {
     if (!isSure) {
       return false;
     }
-
-    result = actions.putBack(id, { discardDraft: true });
   }
 
-  if (result !== 'done') {
-    return false;
-  }
-
+  actions.discardDraft(id);
+  // One that another phone swapped is gone with its draft.
+  actions.putBack(id);
   AccessibilityInfo.announceForAccessibility('Let go');
 
   return true;

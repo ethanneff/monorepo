@@ -156,6 +156,23 @@ describe('leaving', () => {
     await expect(getSaved()).resolves.toStrictEqual([]);
   });
 
+  it('says that another phone keeps its copy, as the policy does', async () => {
+    const words = /^Another phone you used Stretch on keeps its own copy/u;
+
+    await show(<DeleteAccountScreen />);
+
+    expect(screen.getByText(words)).toBeTruthy();
+    expect(privacy.sections.flatMap(({ blocks }) => blocks)).toContainEqual(
+      expect.stringMatching(words),
+    );
+
+    await cleanup();
+    get().actions.removeAll();
+    await show(<DeleteAccountScreen />);
+
+    expect(screen.queryByText(words)).toBeNull();
+  });
+
   it('says that nothing was deleted when it could not be', async () => {
     standIn.set('offline');
     await show(<DeleteAccountScreen />);

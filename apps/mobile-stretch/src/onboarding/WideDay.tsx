@@ -16,8 +16,10 @@ import { NewDay } from './NewDay';
 const CAPTION = 'A week with one new thing in it';
 const MEMORY = 'Drew our front door from memory';
 const NEW_DAY = 4;
-const OPEN_MS = 400;
-const PAUSE_MS = 500;
+// Together 400 ms, so the example can be read almost at once.
+const PAUSE_MS = 80;
+const OPEN_MS = 220;
+const WORDS_MS = 100;
 const WIDE = 6;
 
 const days = Array.from({ length: 7 }, (_, index) => index);
@@ -39,7 +41,7 @@ export const WideDay = () => {
     memory.set(
       isReduced
         ? 1
-        : withDelay(PAUSE_MS + OPEN_MS, withTiming(1, { duration: 300 })),
+        : withDelay(PAUSE_MS + OPEN_MS, withTiming(1, { duration: WORDS_MS })),
     );
   }, [isReduced, memory, width]);
 

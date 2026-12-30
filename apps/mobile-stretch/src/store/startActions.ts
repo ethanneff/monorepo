@@ -6,7 +6,7 @@ import { addDays, getDay } from '@/rules/days';
 import { EXTRAS_A_DAY } from '@/rules/limits';
 import { type Entry } from '@/types';
 import { findDraft, findEntry, getNextTime, hasDraft } from './entries';
-import { getProgress } from './journey';
+import { getDaysDone, getProgress, hasFreeDay } from './journey';
 import { makeToday, pickToday, type Start } from './pickToday';
 import {
   selectErrand,
@@ -35,17 +35,27 @@ const goOn = (state: StretchState, { id, updatedAt }: Entry, next?: string) => {
   });
 };
 
-/** The day of a journey that should be here instead, after it waited. */
+/** Whether a journey's day was saved for the day before while it was open here too. */
+const isRepeated = (state: StretchState, entry: Entry): boolean =>
+  entry.source === 'journey' &&
+  entry.journeyId !== undefined &&
+  entry.journeyId === state.journey?.id &&
+  getDaysDone(entry.journeyId, state).some(
+    ({ challengeId, day }) =>
+      challengeId === entry.challengeId && day === addDays(entry.day, -1),
+  );
+
+/** The day of a journey that should be here instead, after it waited or moved on. */
 const getWaited = (
   state: StretchState,
-  { day, id, source, status }: Entry,
+  entry: Entry,
   isPlus: boolean,
 ): string | undefined =>
-  source === 'daily' &&
-  status === 'active' &&
-  findDraft(state, id) === undefined &&
+  (entry.source === 'daily' || isRepeated(state, entry)) &&
+  entry.status === 'active' &&
+  findDraft(state, entry.id) === undefined &&
   state.journey &&
-  state.journey.startedOn <= day
+  state.journey.startedOn <= entry.day
     ? getProgress(state, isPlus).challengeId
     : undefined;
 
@@ -129,7 +139,12 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
 
       if (
         !entry ||
-        !(entry.source === 'extra' || entry.source === 'errand') ||
+        !(
+          entry.source === 'extra' ||
+          entry.source === 'errand' ||
+          // Today's own is swapped. An earlier one can only be let go.
+          entry.day < getDay(now())
+        ) ||
         entry.status !== 'active' ||
         entry.deletedAt !== undefined
       ) {
@@ -214,30 +229,32 @@ export const createStartActions: Creator<StartActions> = (set, get) => {
         return 'done';
       }
 
-      if (
-        !isPlus &&
-        Object.values(state.entries).some(
-          ({ source, status }) => source === 'journey' && status === 'done',
-        )
-      ) {
+      if (!isPlus && !hasFreeDay(id, state.entries)) {
         return 'needsPlus';
       }
 
       const today = getDay(now());
       const entry = selectToday(state, today);
-      const isWaiting = entry !== undefined && isInUse(entry);
+      // After it was stopped, its open day is still here.
+      const isOwn = entry?.status === 'active' && entry.journeyId === id;
+      const isWaiting = entry !== undefined && !isOwn && isInUse(entry);
 
       set((draft) => {
         changeSettings(draft, {
           journey: { id, startedOn: isWaiting ? addDays(today, 1) : today },
         });
 
-        if (entry && !isWaiting) {
+        if (entry && !isOwn && !isWaiting) {
           goOn(draft, entry, getProgress(draft, isPlus).challengeId);
         }
       });
 
       return 'done';
+    },
+    stopJourney: () => {
+      set((draft) => {
+        changeSettings(draft, { journey: undefined });
+      });
     },
     takeErrand: (challengeId) => {
       const day = getDay(now());

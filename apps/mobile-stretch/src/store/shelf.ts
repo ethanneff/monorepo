@@ -16,6 +16,11 @@ export type Shelf = {
   countDays: () => number;
   /** Forgets what was put away for someone. Throws when it can't. */
   drop: (owner: string) => void;
+  /**
+  The accounts of one person: this one, then those with the same address. Throws
+  when the list can't be read.
+  */
+  find: (owner: string, email?: string) => string[];
   /** The names of every photo put away. Throws when one can't be known. */
   getPhotos: () => string[];
   /** Throws unless all of it is on the phone. */
@@ -23,6 +28,12 @@ export type Shelf = {
   /** Reads what was put away for someone, and leaves it there. */
   read: (owner: string) => StretchState | undefined;
 };
+
+/** Whether both are known and the same. Case makes no difference in an address. */
+export const isSameEmail = (one?: string, other?: string): boolean =>
+  one !== undefined &&
+  one.trim() !== '' &&
+  one.trim().toLowerCase() === other?.trim().toLowerCase();
 
 const OWNERS = 'owners';
 const STATE = 'state';
@@ -105,6 +116,22 @@ export const createShelf = (
         .flatMap((owner) => Object.values(read(owner)?.entries ?? {}))
         .filter((entry) => isFinished(entry)).length,
     drop,
+    find: (owner, email) => {
+      const owners = getOwners();
+
+      return [
+        ...owners.filter((other) => other === owner),
+        ...owners.filter((other) => {
+          const kept = attempt(() => read(other));
+
+          return (
+            other !== owner &&
+            !kept.hasFailed &&
+            isSameEmail(kept.value?.ownerEmail, email)
+          );
+        }),
+      ];
+    },
     getPhotos: () =>
       getOwners().flatMap((owner) => getPhotoNames(read(owner) ?? {})),
     put: (owner, state) => {

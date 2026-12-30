@@ -48,7 +48,7 @@ describe('search', () => {
     await render(<SearchScreen />);
     await type('toast');
 
-    expect(screen.getByText('3 memories')).toBeTruthy();
+    expect(screen.getByText('2 memories')).toBeTruthy();
 
     await user.press(screen.getByRole('button', { name: /asking for toast/u }));
 

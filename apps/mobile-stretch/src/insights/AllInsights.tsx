@@ -20,10 +20,23 @@ import { formatMonth, SCALE, shortenMonth, shortenWeek, TALLER } from './words';
 type Properties = { readonly insights: Insights; readonly today: string };
 
 export const AllInsights = ({ insights, today }: Properties) => {
-  const { categories, comparisons, isApart, longest, months, weeks } = insights;
+  const {
+    categories,
+    comparable,
+    comparisons,
+    isApart,
+    longest,
+    months,
+    weeks,
+  } = insights;
   const { detail, title } = describeAll(insights);
   const clear = comparisons.filter((comparison) => comparison.isClear);
   const even = describeEven(comparisons);
+  // One day that felt long does not put its kind on top.
+  const rows = [
+    ...comparable,
+    ...categories.filter((insight) => !comparable.includes(insight)),
+  ];
   // Bars that all end in one place would only look like a result.
   const hasBars = longest !== undefined || isApart;
 
@@ -42,7 +55,7 @@ export const AllInsights = ({ insights, today }: Properties) => {
             title={SCALE}
           />
         </View>
-        {categories.map((insight) => (
+        {rows.map((insight) => (
           <CategoryRow
             hasBar={hasBars}
             insight={insight}

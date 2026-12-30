@@ -8,6 +8,7 @@ import { PageEnd } from './PageEnd';
 import { PageFooter } from './PageFooter';
 import { PageTitle } from './PageTitle';
 import { RevealContext } from './reveal';
+import { useFirstMoment } from './useFirstMoment';
 import { useFooterPlace } from './useFooterPlace';
 import { FOOTER_TOP, useFooterRoom } from './useFooterRoom';
 import { useScrollRoom } from './useScrollRoom';
@@ -56,6 +57,7 @@ export const Page = ({
   const { height: screenHeight } = useTextSize();
   const insets = useSafeAreaInsets();
   const hasHeader = use(HeaderShownContext);
+  const isFirstMoment = useFirstMoment(isNew);
   const { bottom, covered, footerBottom } = useFooterRoom();
   const place = useFooterPlace(footer, footerBottom + FOOTER_TOP);
   const { handlePinned, isPinned, isSecondInside } = place;
@@ -95,6 +97,7 @@ export const Page = ({
     <View
       backgroundColor={colors.background}
       flex={1}
+      onStartShouldSetResponderCapture={isFirstMoment}
       paddingTop={hasHeader ? 0 : insets.top}
     >
       {scrolls ? (

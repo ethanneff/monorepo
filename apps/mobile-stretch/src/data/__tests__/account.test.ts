@@ -20,6 +20,15 @@ jest.mock('../../services', () =>
 );
 jest.mock('../client', () => jest.requireActual('@/testing/accountServices'));
 
+/** Deletes the account as another phone does, which ends the session here. */
+const deleteElsewhere = async () => {
+  await supabase.functions.invoke('delete-account', { body: {} });
+  await services.auth.signOut();
+  await new Promise((resolve) => {
+    setTimeout(resolve, 5);
+  });
+};
+
 describe('deleting an account', () => {
   beforeEach(async () => {
     clearBackend();
@@ -49,6 +58,41 @@ describe('deleting an account', () => {
     await enter('ann@example.com');
 
     expect(getNotes()).toStrictEqual([]);
+  });
+
+  it('gives the days on this phone to the same address after a deletion elsewhere', async () => {
+    write('Mine');
+    await enter('ann@example.com');
+
+    const { owner } = get();
+
+    await deleteElsewhere();
+    await enter('Ann@example.com');
+
+    expect(get().owner).not.toBe(owner);
+    expect(getNotes()).toStrictEqual(['Mine']);
+    expect(get().actions.countPutAway()).toBe(0);
+
+    await expect(deleteEverything(true)).resolves.toBe('done');
+    expect(getNotes()).toStrictEqual([]);
+  });
+
+  it('gives back what was put away, and never to another address', async () => {
+    write('Mine');
+    await enter('ann@example.com');
+    await deleteElsewhere();
+    await enter('bob@example.com');
+
+    expect(getNotes()).toStrictEqual([]);
+    expect(get().actions.countPutAway()).toBe(1);
+
+    await enter('ann@example.com');
+
+    expect(getNotes()).toStrictEqual(['Mine']);
+
+    await expect(deleteEverything(true)).resolves.toBe('done');
+    // Bob's stay.
+    expect(get().actions.countPutAway()).toBe(1);
   });
 
   it('keeps everything when deleting fails', async () => {

@@ -96,6 +96,7 @@ export const RewardScreen = ({ route }: ScreenProperties<'Reward'>) => {
     >
       <GradientCard
         fills={!isShort}
+        isCompact={isShort}
         justifyContent="center"
       >
         <RingMeter
@@ -121,13 +122,12 @@ export const RewardScreen = ({ route }: ScreenProperties<'Reward'>) => {
           value={reward.restsLeft}
         />
       </Row>
-      {/* News comes before what is the same every day. */}
-      {reward.isNewLevel ? level : null}
+      {/* What the points are for stays in view above the button. */}
+      {level}
       <View gap={spacing.$4}>
         <SectionTitle title="Saved as a memory" />
         <EntryRow entry={entry} />
       </View>
-      {reward.isNewLevel ? null : level}
     </Page>
   );
 };

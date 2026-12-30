@@ -44,7 +44,8 @@ export type Period = {
 
 type Trend = { before: number; isClear: boolean; now: number };
 
-const ENOUGH = 3;
+/** Fewer answers about a kind are too few to compare it. */
+export const ENOUGH = 3;
 const ENOUGH_FOR_TREND = 6;
 const TREND_DAYS = 28;
 /** For the two furthest apart of several, which chance alone sets apart sooner. */

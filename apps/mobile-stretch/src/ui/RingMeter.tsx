@@ -45,7 +45,7 @@ export const RingMeter = ({
     <View
       alignItems={isSmall && isLarge ? 'flex-start' : 'center'}
       flexDirection={isSmall && !isLarge ? 'row' : 'column'}
-      gap={spacing.$16}
+      gap={isSmall ? spacing.$12 : spacing.$16}
     >
       <View>
         <ProgressRing

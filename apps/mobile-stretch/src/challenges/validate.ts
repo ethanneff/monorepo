@@ -1,9 +1,9 @@
-import { type Challenge } from './types';
+import { type Ability, type Challenge } from './types';
+import { compare, makeVersion, type Version } from './validateRepeats';
 
 const MAX_TEXT = 110;
 const MAX_WHY = 90;
 const MAX_MINUTES = 15;
-const SIMILAR = 0.6;
 
 const categories = new Set<string>([
   'adventurous',
@@ -20,12 +20,6 @@ const knownNeeds = new Set<string>([
   'errand',
   'job',
 ]);
-
-const fillers = new Set(
-  'a about after all an and any are as at be been before but by can do does each else for from had has have how if in into is it its just like more most no not of off on once one only or other out over so some than that the their them then there these they this those to until up was what when where which while who whose with without would you your'.split(
-    ' ',
-  ),
-);
 
 const place =
   '(?:an?|the|someone’s|your neighbor’s) (?:\\w+ )?(?:building|garden|home|hotel|house|pool|property|roof|school|site|theater|yard)';
@@ -108,30 +102,21 @@ const topics = Object.entries(forbidden).map(([topic, phrases]) => ({
   topic,
 }));
 
-const getWords = (text: string): string[] =>
-  text
-    .toLowerCase()
-    .replaceAll(/['’]/gu, '')
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter((word) => word !== '');
+const people =
+  '(?:coworkers?|friends?|librarian|neighbors?|person|relatives?|some(?:body|one)|strangers?|workers?)';
 
-const getKeywords = (words: string[]): Set<string> =>
-  new Set(
-    words
-      .filter((word) => !fillers.has(word))
-      .map((word) => word.replace(/s$/u, '')),
-  );
+/** Asking, telling, or sending something to someone. */
+const needsSomeone = new RegExp(
+  String.raw`\b(?:ask|call|challenge|email|for|have|help|invite|let|message|send|show|teach|tell|text|thank|to|with) (?:an? |another |one |your )?(?:older )?${people}\b`,
+  'iu',
+);
 
-const getSimilarity = (a: Set<string>, b: Set<string>): number => {
-  let shared = 0;
-
-  for (const word of a) {
-    shared += b.has(word) ? 1 : 0;
-  }
-
-  const all = a.size + b.size - shared;
-
-  return all === 0 ? 0 : shared / all;
+/** Words that always rely on an ability. */
+const reliesOn: Record<Ability, RegExp> = {
+  hearing: /\b(?:listen|make a sound)\b/iu,
+  moving: /\b(?:both hands|fold|stack|tie)\b/iu,
+  seeing: /\b(?:photograph|sketch|watch)\b/iu,
+  standing: /\b(?:flight of stairs|stand (?:barefoot|still|under))\b/iu,
 };
 
 const count = (name: string, text: string, most: number): [boolean, string] => [
@@ -163,6 +148,41 @@ const checkEasier = ({
     ],
   ];
 };
+
+const checkAbilities = ({
+  asks = [],
+  easier,
+  text,
+}: Challenge): [boolean, string][] =>
+  (Object.keys(reliesOn) as Ability[]).flatMap((ability) => [
+    [
+      reliesOn[ability].test(text) && !asks.includes(ability),
+      `relies on ${ability} without asking for it`,
+    ],
+    [
+      easier !== undefined &&
+        easier.helps.includes(ability) &&
+        reliesOn[ability].test(easier.text),
+      `the easier version relies on ${ability}`,
+    ],
+  ]);
+
+const checkCompany = ({
+  category,
+  easier,
+  exclusions,
+  needs = [],
+  text,
+}: Challenge): [boolean, string][] => [
+  [
+    !needs.includes('company') &&
+      (category === 'social' ||
+        exclusions.includes('strangers') ||
+        needsSomeone.test(text) ||
+        needsSomeone.test(easier?.text ?? '')),
+    'needs someone, but not company',
+  ],
+];
 
 const getOwnProblems = (challenge: Challenge): string[] => {
   const {
@@ -214,6 +234,8 @@ const getOwnProblems = (challenge: Challenge): string[] => {
       'going out or effort asks for moving',
     ],
     ...checkEasier(challenge),
+    ...checkAbilities(challenge),
+    ...checkCompany(challenge),
     ...topics.map(({ pattern, topic }): [boolean, string] => [
       pattern.test(words),
       `mentions ${topic}`,
@@ -224,30 +246,26 @@ const getOwnProblems = (challenge: Challenge): string[] => {
 };
 
 export const validate = (challenges: Challenge[]): string[] => {
-  const earlier: { id: string; keywords: Set<string>; plain: string }[] = [];
+  const earlier: Version[] = [];
   const ids = new Set<string>();
 
   return challenges.flatMap((challenge) => {
-    const { id, text } = challenge;
-    const words = getWords(text);
-    const plain = words.join(' ');
-    const keywords = getKeywords(words);
-    const problems = getOwnProblems(challenge);
-
-    if (ids.has(id)) {
-      problems.push('id is used more than once');
-    }
-
-    for (const other of earlier) {
-      if (other.plain === plain) {
-        problems.push(`same text as ${other.id}`);
-      } else if (getSimilarity(keywords, other.keywords) >= SIMILAR) {
-        problems.push(`nearly the same text as ${other.id}`);
-      }
-    }
+    const { easier, id, text } = challenge;
+    // The two versions of one challenge may be alike.
+    const versions = [
+      makeVersion(id, text, false),
+      ...(easier ? [makeVersion(id, easier.text, true)] : []),
+    ];
+    const problems = [
+      ...getOwnProblems(challenge),
+      ...(ids.has(id) ? ['id is used more than once'] : []),
+      ...versions.flatMap((version) =>
+        earlier.flatMap((other) => compare(version, other)),
+      ),
+    ];
 
     ids.add(id);
-    earlier.push({ id, keywords, plain });
+    earlier.push(...versions);
 
     return problems.map((problem) => `${id}: ${problem}`);
   });
