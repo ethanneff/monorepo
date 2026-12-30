@@ -52,7 +52,7 @@ The project is `ptmlwnvdwsdwnxlxjhil`, which Legacy and MindLoop use too. Run th
 **6. Database and functions**
 
 - [x] The database has both migrations, `20261228000000_stretch.sql` and `20261228000001_demo_sign_in.sql`, since December 29, 2026. To add one later, see [Migrations](../../../shared/services/README.md#the-shared-backend).
-- [ ] Put the functions online:
+- [x] The functions `delete-account`, `send-email`, and `demo-sign-in` are online since December 30, 2026. Put them online again after each change to them:
 
   ```sh
   npx supabase@latest login
