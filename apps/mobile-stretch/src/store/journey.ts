@@ -61,7 +61,16 @@ export const getDaysDone = (
         belongs(entry) &&
         (entry.deletedAt === undefined || !kept.has(entry.day)),
     )
-    .sort((a, b) => a.day.localeCompare(b.day));
+    .sort((a, b) => a.day.localeCompare(b.day))
+    // Yesterday's can be saved after today's, when both were the same step.
+    .filter(({ challengeId, finishedAt = 0 }, index, all) => {
+      const next = all.at(index + 1);
+
+      return (
+        next?.challengeId !== challengeId ||
+        finishedAt <= (next.finishedAt ?? 0)
+      );
+    });
   const before = done.filter((entry) => !isNow(entry));
   // Those of each time it was finished are over.
   const ended =

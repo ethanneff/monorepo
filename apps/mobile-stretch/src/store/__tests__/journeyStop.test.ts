@@ -123,4 +123,21 @@ describe('a journey that was stopped', () => {
     expect(store.getState().journey?.startedOn).toBe(today);
     expect(openOn(0, true)).toMatchObject({ challengeId: 'social-001', id });
   });
+
+  it('counts a step once when yesterday’s is saved after today’s', () => {
+    expect.assertions(2);
+
+    const { actions } = store.getState();
+
+    actions.startJourney('courage', true);
+
+    const yesterday = openOn(0, true);
+
+    expect(finishOn(1, true)).toBe(yesterday.challengeId);
+
+    jest.advanceTimersByTime(60_000);
+    actions.finish(yesterday.id, {});
+
+    expect(openOn(2, true).challengeId).toBe('social-002');
+  });
 });

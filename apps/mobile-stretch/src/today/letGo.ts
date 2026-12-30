@@ -41,6 +41,7 @@ const getQuestion = (
     ? {
         action: 'Let it go',
         detail: `That’s all right, but ${run}. Every day you saved stays.`,
+        isDestructive: true,
         keep: 'Keep it open',
         title: 'Let yesterday’s go?',
       }
