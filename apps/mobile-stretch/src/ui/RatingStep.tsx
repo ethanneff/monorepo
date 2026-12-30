@@ -1,6 +1,7 @@
 import { Touchable, useTheme, View } from '@shared/components';
 import { useCallback } from 'react';
 import { type Rating } from '@/types';
+import { Glyph } from './Glyph';
 
 type Properties = {
   readonly isChecked: boolean;
@@ -35,11 +36,11 @@ export const RatingStep = ({
         backgroundColor: isChecked ? colors.accent : colors.card,
         borderColor: isChecked ? colors.primary : colors.input,
         borderRadius: borderRadius.$16,
-        // Nothing else marks the answer for someone who doesn't see the colors.
-        borderWidth: isChecked ? 2.5 : 1,
+        borderWidth: 1,
         flex: 1,
-        height: spacing.$64,
+        gap: spacing.$8,
         justifyContent: 'center',
+        minHeight: spacing.$64,
       }}
     >
       <View
@@ -47,6 +48,11 @@ export const RatingStep = ({
         borderRadius={borderRadius.$9999}
         height={6}
         width={`${value * 14}%`}
+      />
+      <Glyph
+        color={isChecked ? colors.primary : colors.mutedForeground}
+        name={isChecked ? 'radiobox-marked' : 'radiobox-blank'}
+        size="small"
       />
     </Touchable>
   );

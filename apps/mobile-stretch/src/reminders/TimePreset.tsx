@@ -1,4 +1,5 @@
 import { Touchable, useTheme } from '@shared/components';
+import { Glyph } from '@/ui/Glyph';
 import { useTextSize } from '@/ui/useTextSize';
 import { Words } from '@/ui/Words';
 import { formatTime } from './formatTime';
@@ -26,9 +27,9 @@ export const TimePreset = ({ isChecked, onPress, time, title }: Properties) => {
         backgroundColor: isChecked ? colors.accent : colors.card,
         borderColor: isChecked ? colors.primary : colors.input,
         borderRadius: borderRadius.$16,
-        // Nothing else marks the choice for someone who doesn't see the colors.
-        borderWidth: isChecked ? 2.5 : 1,
+        borderWidth: 1,
         flex: isLarge ? undefined : 1,
+        gap: spacing.$4,
         justifyContent: 'center',
         minHeight: spacing.$56,
         padding: spacing.$8,
@@ -39,6 +40,11 @@ export const TimePreset = ({ isChecked, onPress, time, title }: Properties) => {
         size="strong"
         textAlign="center"
         title={title}
+      />
+      <Glyph
+        color={isChecked ? colors.primary : colors.mutedForeground}
+        name={isChecked ? 'radiobox-marked' : 'radiobox-blank'}
+        size="small"
       />
     </Touchable>
   );

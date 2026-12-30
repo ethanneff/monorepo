@@ -15,6 +15,7 @@ export const makeReveal = () => ({
   follow: jest.fn(),
   show: jest.fn(),
   start: jest.fn(),
+  watch: () => noop,
 });
 
 /** Call before rendering. */

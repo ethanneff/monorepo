@@ -27,6 +27,7 @@ const MARGIN = 16;
 export const useScrollRoom = ({ covered, paddingBottom }: Options) => {
   const ref = useRef<KeyboardAwareScrollViewRef>(null);
   const partRef = useRef<HostInstance>(null);
+  const listenersRef = useRef(new Set<() => void>());
   const content = useSharedValue(0);
   const offset = useSharedValue(0);
   const room = useSharedValue(0);
@@ -84,6 +85,13 @@ export const useScrollRoom = ({ covered, paddingBottom }: Options) => {
           move(from, top < 0 || top > all / 2 ? top - MARGIN : 0);
         });
       },
+      watch: (listener) => {
+        listenersRef.current.add(listener);
+
+        return () => {
+          listenersRef.current.delete(listener);
+        };
+      },
     };
   }, [find]);
 
@@ -101,6 +109,7 @@ export const useScrollRoom = ({ covered, paddingBottom }: Options) => {
   const handleLayout = useCallback(
     ({ nativeEvent }: LayoutChangeEvent) => {
       room.set(nativeEvent.layout.height);
+      for (const listener of listenersRef.current) listener();
     },
     [room],
   );

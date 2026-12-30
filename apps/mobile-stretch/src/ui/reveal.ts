@@ -12,6 +12,8 @@ export type Reveal = {
   show: (part: HostInstance | null) => void;
   /** Goes to a part that replaced another: its start comes into the upper half. */
   start: (part: HostInstance | null) => void;
+  /** Calls back each time the page gets more or less room. Returns how to stop. */
+  watch: (listener: () => void) => () => void;
 };
 
 const nothing = () => undefined;
@@ -23,4 +25,5 @@ export const RevealContext = createContext<Reveal>({
   follow: nothing,
   show: nothing,
   start: nothing,
+  watch: () => nothing,
 });
