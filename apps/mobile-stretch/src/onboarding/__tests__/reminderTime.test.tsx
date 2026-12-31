@@ -111,6 +111,16 @@ describe('the reminder step', () => {
     expect(getReminder()).toStrictEqual({ hour: 9, minute: 0 });
   });
 
+  it('keeps a time that is picked after the phone refused', async () => {
+    jest.spyOn(services.errors, 'capture').mockReturnValue();
+    jest.mocked(reminders.setOnce).mockRejectedValue(new Error('Refused'));
+    await press('Remind me at 9:00 AM');
+    await press('Half an hour later');
+    await press('Continue');
+
+    expect(getReminder()).toStrictEqual({ hour: 9, minute: 30 });
+  });
+
   it('moves on when another try works', async () => {
     jest.spyOn(services.errors, 'capture').mockReturnValue();
     jest.mocked(reminders.setOnce).mockRejectedValueOnce(new Error('Refused'));

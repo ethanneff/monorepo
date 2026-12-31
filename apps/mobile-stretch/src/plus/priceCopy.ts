@@ -51,14 +51,25 @@ export const getPlanCopy = (item: Package): PlanCopy => {
   };
 };
 
+const getReminderStep = (canRemind: boolean, hasPlanFailed: boolean) => {
+  if (!canRemind) return 'We can remind you, once you turn on notifications.';
+
+  return hasPlanFailed
+    ? 'We’ll try to remind you. Your phone didn’t take our last reminder.'
+    : 'We remind you that the trial is ending.';
+};
+
 /** What happens in a trial, and when. Nothing for a plan without one. */
 export const getTrialSteps = ({
   canRemind,
+  hasPlanFailed = false,
   item: { period, price, trialDays },
   now,
 }: {
   /** Whether the phone may show notifications. */
   canRemind: boolean;
+  /** Whether it allowed them, and still did not take the last one. */
+  hasPlanFailed?: boolean;
   item: Package;
   now: number;
 }): Step[] => {
@@ -88,9 +99,7 @@ export const getTrialSteps = ({
     ...(reminder
       ? [
           {
-            detail: canRemind
-              ? 'We remind you that the trial is ending.'
-              : 'We can remind you, once you turn on notifications.',
+            detail: getReminderStep(canRemind, hasPlanFailed),
             icon: icons.reminder,
             title: formatDay(getDay(reminder.at)),
           } as const,

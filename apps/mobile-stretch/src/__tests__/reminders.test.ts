@@ -63,6 +63,28 @@ describe('reminders', () => {
     expect(phone.size).toBe(0);
   });
 
+  it.each(['denied', 'unasked'] as const)(
+    'leaves none behind after everything is deleted while %s',
+    async (permission) => {
+      actions().setReminder({ hour: 9, minute: 0 });
+      await refreshReminders();
+      jest.mocked(reminders.getPermission).mockResolvedValue(permission);
+      actions().removeAll();
+      await refreshReminders();
+
+      expect(phone.size).toBe(0);
+    },
+  );
+
+  it('keeps what is still wanted while notifications are off', async () => {
+    actions().setReminder({ hour: 9, minute: 0 });
+    await refreshReminders();
+    jest.mocked(reminders.getPermission).mockResolvedValue('denied');
+    await refreshReminders();
+
+    expect(getDays()).toHaveLength(14);
+  });
+
   it('plans 14 days once a time is chosen', async () => {
     actions().setReminder({ hour: 9, minute: 0 });
     await refreshReminders();

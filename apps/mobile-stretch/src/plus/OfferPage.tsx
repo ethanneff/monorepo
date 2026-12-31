@@ -165,7 +165,8 @@ export const OfferPage = ({
       {isLarge && chosen ? <Words title={getPlanCopy(chosen).renewal} /> : null}
       {chosen ? (
         <TrialSteps
-          canRemind={permission === 'granted' && !hasPlanFailed}
+          canRemind={permission === 'granted'}
+          hasPlanFailed={hasPlanFailed}
           item={chosen}
         />
       ) : null}

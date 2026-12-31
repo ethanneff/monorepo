@@ -63,6 +63,12 @@ export const ReminderTimeScreen = () => {
     }
   }, [moveOn, permission, time, turnOn]);
 
+  /** On without a reminder that comes, but with the time that is chosen now. */
+  const handleGoOn = useCallback(() => {
+    useStretch.getState().actions.setReminder(time);
+    moveOn();
+  }, [moveOn, time]);
+
   const handleSkip = useCallback(() => {
     const { actions } = useStretch.getState();
 
@@ -77,7 +83,7 @@ export const ReminderTimeScreen = () => {
       footer={
         isBlocked ? (
           <ActionButton
-            onPress={moveOn}
+            onPress={handleGoOn}
             title="Continue"
           />
         ) : (
@@ -94,7 +100,7 @@ export const ReminderTimeScreen = () => {
           <ActionButton
             disabled={isAsking}
             kind="quiet"
-            onPress={hasFailed ? moveOn : handleSkip}
+            onPress={hasFailed ? handleGoOn : handleSkip}
             title={hasFailed ? 'Continue' : 'Not now'}
           />
         )

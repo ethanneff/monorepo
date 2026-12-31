@@ -10,11 +10,12 @@ import { describeRunAtStake, getRunAtStake, RUN } from './getRunAtStake';
 /**
 What someone should know about their days in a row before today's challenge: that
 a miss today ends them, that saving yesterday's keeps them, or, on the first visit
-after it is too late for that, that they ended.
+after it is too late for that, that they ended. Large text gets the short words, so the challenge stays in view.
 */
 export const getRunNews = (
   entries: Entry[],
   today: string,
+  isShort = false,
 ): string | undefined => {
   const atStake = getRunAtStake(entries, today);
 
@@ -51,7 +52,11 @@ export const getRunNews = (
     wasKept ? addDays(lastVisit, -1) : lastVisit,
   );
 
-  return before < RUN
-    ? undefined
-    : `Your ${count(before, 'day')} in a row ended, and that’s all right. All ${count(total, 'day')} you saved are still here, and today can be the next one.`;
+  if (before < RUN) return undefined;
+
+  const ended = `Your ${count(before, 'day')} in a row ended, and that’s all right.`;
+
+  return isShort
+    ? ended
+    : `${ended} All ${count(total, 'day')} you saved are still here, and today can be the next one.`;
 };

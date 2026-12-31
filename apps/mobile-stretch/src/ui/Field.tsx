@@ -111,6 +111,20 @@ export const Field = ({
     show(partRef.current);
   }, [show]);
 
+  // At large text the keyboard closes for the error, and the page moves with it.
+  useEffect(() => {
+    if (error === undefined) return undefined;
+
+    const subscription = Keyboard.addListener(
+      'keyboardDidHide',
+      handleErrorLayout,
+    );
+
+    return () => {
+      subscription.remove();
+    };
+  }, [error, handleErrorLayout]);
+
   const growth = useGrowingNote({ isFocused, isNote, partRef, text });
 
   const handleFocus = useCallback(() => {

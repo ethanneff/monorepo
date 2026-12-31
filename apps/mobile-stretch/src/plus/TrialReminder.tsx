@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react';
 import { Linking } from 'react-native';
 import { usePermission } from '@/permission';
 import { usePlanFailed, useTrialPlanned } from '@/reminders';
@@ -16,6 +17,13 @@ export const TrialReminder = ({ trialEnd }: Properties) => {
   const { permission, tries, turnOn } = usePermission();
   const hasFailed = usePlanFailed();
   const isPlanned = useTrialPlanned();
+  // Until a tap, it is part of the page and not an answer.
+  const [hasTapped, setHasTapped] = useState(false);
+
+  const handleTurnOn = useCallback(async () => {
+    await turnOn();
+    setHasTapped(true);
+  }, [turnOn]);
 
   if (permission === undefined) {
     return null;
@@ -25,6 +33,7 @@ export const TrialReminder = ({ trialEnd }: Properties) => {
     return (
       <Notice
         action={{ onPress: openSettings, title: 'Open settings' }}
+        isNew={hasTapped}
         text={`Your phone is blocking notifications from Oddquest, so we can’t remind you. Your trial ends ${trialEnd}.`}
       />
     );
@@ -38,7 +47,7 @@ export const TrialReminder = ({ trialEnd }: Properties) => {
 
     return (
       <Notice
-        action={{ onPress: turnOn, title: 'Try again' }}
+        action={{ onPress: handleTurnOn, title: 'Try again' }}
         isNew={tries > 0}
         text={`${reason} Your trial ends ${trialEnd}.`}
       />
@@ -48,7 +57,7 @@ export const TrialReminder = ({ trialEnd }: Properties) => {
   if (permission === 'unasked') {
     return (
       <Notice
-        action={{ onPress: turnOn, title: 'Remind me' }}
+        action={{ onPress: handleTurnOn, title: 'Remind me' }}
         text="Want a reminder two days before your trial ends? Your phone will ask if Oddquest may notify you."
       />
     );
@@ -60,6 +69,7 @@ export const TrialReminder = ({ trialEnd }: Properties) => {
 
   return (
     <Notice
+      isNew={hasTapped}
       text={`${start} If you don’t want to pay, cancel in ${getCancelPlace()} ${getCancelTime()}.`}
     />
   );

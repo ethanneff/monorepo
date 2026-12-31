@@ -57,7 +57,7 @@ No account is needed. Leaving halfway returns to the same step.
 
 - The streak counts active days and allows two rest days a week, free for everyone. After a longer break, the app welcomes people back and keeps their total.
 - A weekly recap shows the week's memories and how it compared with the starting point. It can be shared as an image that leaves out notes and photos unless the person adds them.
-- Challenges adapt to what people finish, swap and rate. A finished challenge doesn't come back within 90 days, and a swapped one within 14. The narrowest set of choices still has at least 90 challenges.
+- Challenges adapt to what people finish, swap and rate. A finished challenge doesn't come back within 90 days, or 30 in a journey that would otherwise leave its subject, and a swapped one within 14. The narrowest set of choices still has at least 90 challenges.
 
 ## Free and paid
 

@@ -9,6 +9,7 @@ import { ChangeAnnouncement } from '@/ui/ChangeAnnouncement';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { useTextSize } from '@/ui/useTextSize';
+import { BySize } from './BySize';
 import { ErrandCard } from './ErrandCard';
 import { type Moment } from './getMoment';
 import { Greeting } from './Greeting';
@@ -113,8 +114,10 @@ export const OpenDay = ({
         lines={lines}
         moment={moment}
       />
-      <PaymentRow />
-      <CardNotice />
+      <BySize place="above">
+        <PaymentRow />
+        <CardNotice />
+      </BySize>
       {trial ? <TrialNote trial={trial} /> : null}
       <Invitation
         isFree={isFree}
@@ -155,6 +158,10 @@ export const OpenDay = ({
         leftOpen={card}
         showsRun={runPlace === 'below'}
       />
+      <BySize place="below">
+        <PaymentRow />
+        <CardNotice />
+      </BySize>
       <Invitation
         isFree={isFree}
         place="below"

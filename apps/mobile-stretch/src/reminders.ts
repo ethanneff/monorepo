@@ -50,10 +50,6 @@ const apply = async (mayAsk: boolean): Promise<Result> => {
   const { reminders } = services;
   const permission = await reminders.getPermission();
 
-  if (permission === 'denied' || (permission === 'unasked' && !mayAsk)) {
-    return 'denied';
-  }
-
   const state = useStretch.getState();
   const entries = Object.values(state.entries);
   const time = now();
@@ -71,6 +67,17 @@ const apply = async (mayAsk: boolean): Promise<Result> => {
     now: time,
     subscription: getAccess().subscription,
   });
+
+  if (permission === 'denied' || (permission === 'unasked' && !mayAsk)) {
+    // What nobody wants any more goes, or it comes once the phone allows it again.
+    await Promise.all([
+      daily.length === 0 && reminders.plan(DAILY, []),
+      trial === undefined && reminders.plan(TRIAL, []),
+    ]);
+
+    return 'denied';
+  }
+
   const plan = [...daily, ...(trial ? [trial] : [])];
   const first = plan.at(0);
 

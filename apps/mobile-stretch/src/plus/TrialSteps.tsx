@@ -7,12 +7,16 @@ import { SectionTitle } from '@/ui/SectionTitle';
 import { Words } from '@/ui/Words';
 import { getTrialSteps } from './priceCopy';
 
-type Properties = { readonly canRemind: boolean; readonly item: Package };
+type Properties = {
+  readonly canRemind: boolean;
+  readonly hasPlanFailed: boolean;
+  readonly item: Package;
+};
 
 /** What happens in the trial, day by day. Nothing for a plan without one. */
-export const TrialSteps = ({ canRemind, item }: Properties) => {
+export const TrialSteps = ({ canRemind, hasPlanFailed, item }: Properties) => {
   const { colors } = useTheme();
-  const steps = getTrialSteps({ canRemind, item, now: now() });
+  const steps = getTrialSteps({ canRemind, hasPlanFailed, item, now: now() });
 
   return steps.length === 0 ? null : (
     <View gap={spacing.$12}>

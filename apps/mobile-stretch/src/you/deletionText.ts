@@ -78,28 +78,47 @@ export const describePutAway = (
     ? `This leaves ${namePutAway(putAway)}. To delete that too, sign in there.`
     : `This also deletes ${namePutAway(putAway)}. Photos, and anything not backed up, are then gone for good. To keep them, sign in there first.`;
 
-/** Whether the store takes more money from this person, unless they cancel. */
-export const isPaying = ({ isPlus, subscription }: Access): boolean =>
-  isPlus &&
-  // After a failed payment the store tries again, and calls it not renewing.
-  (subscription.willRenew || subscription.paymentFailed === true);
+/** What the store goes on with unless this person cancels, and takes money for. */
+export type PlanLeft = 'paid' | 'trial' | undefined;
 
-export const describePlanLeft = (isPayer: boolean): string =>
-  isPayer
-    ? `Deleting doesn’t cancel your Oddquest+ plan. You’ll be charged for it until you cancel it in ${getCancelPlace()}.`
-    : `Deleting doesn’t cancel Oddquest+. If you pay for it, cancel in ${getCancelPlace()}.`;
+export const getPlanLeft = ({ isPlus, subscription }: Access): PlanLeft => {
+  const goesOn =
+    isPlus &&
+    // After a failed payment the store tries again, and calls it not renewing.
+    (subscription.willRenew || subscription.paymentFailed === true);
+
+  if (!goesOn) return undefined;
+
+  return subscription.isTrial ? 'trial' : 'paid';
+};
+
+export const describePlanLeft = (plan: PlanLeft): string => {
+  const place = getCancelPlace();
+
+  switch (plan) {
+    case 'paid': {
+      return `Deleting doesn’t cancel your Oddquest+ plan. You’ll be charged for it until you cancel it in ${place}.`;
+    }
+    case 'trial': {
+      return `Deleting doesn’t cancel your free trial. You’ll be charged when it ends, unless you cancel it in ${place}.`;
+    }
+    default: {
+      return `Deleting doesn’t cancel Oddquest+. If you pay for it, cancel in ${place}.`;
+    }
+  }
+};
 
 export const describeQuestion = (
   putAway: PutAway,
   hasAccount: boolean,
-  isPayer: boolean,
+  planLeft?: PlanLeft,
 ): string => {
   const others =
     hasAccount || putAway.people === 0
       ? ''
       : `This includes ${namePutAway(putAway)}. `;
 
-  const plan = isPayer ? ` ${describePlanLeft(true)}` : '';
+  const plan = planLeft ? ` ${describePlanLeft(planLeft)}` : '';
 
   return `${others}Nobody can bring it back, and that includes us.${plan}`;
 };
@@ -115,10 +134,13 @@ export const describeDeleted = (
 ): string => {
   if (!hasAccount) return describePhone(putAway);
 
-  const rest =
+  const [start, rest] =
     putAway.people === 0
-      ? ''
-      : ` Still on this phone: ${namePutAway(putAway)}.`;
+      ? ['Nothing of yours is left on this phone or in your account.', '']
+      : [
+          'Everything in this account is gone, here and on our server.',
+          ` Still on this phone: ${namePutAway(putAway)}.`,
+        ];
 
-  return `Nothing of yours is left on this phone or in your account. We asked ${WHO} to delete what they hold under it, which can take about two months.${rest}`;
+  return `${start} We asked ${WHO} to delete what they hold under it, which can take about two months.${rest}`;
 };

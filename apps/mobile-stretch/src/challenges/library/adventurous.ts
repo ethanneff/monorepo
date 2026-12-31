@@ -1296,21 +1296,14 @@ export const adventurous: Challenge[] = [
     why: 'It’s pot roast day somewhere, and now you know where.',
   },
   {
-    asks: ['seeing'],
     category: 'adventurous',
     comfort: 3,
     cost: 'free',
-    easier: {
-      helps: ['hearing', 'moving', 'seeing', 'standing'],
-      minutes: 3,
-      text: 'Open a news page in a language you can’t read, and work out what one headline is about.',
-      why: 'A name here, a number there, and you are halfway in.',
-    },
     exclusions: [],
     id: 'adventurous-085',
     minutes: 5,
-    text: 'Note how to undo it, then switch your phone to a language you can’t read, and use it for five minutes.',
-    why: 'Your thumb knows the way better than your eyes do.',
+    text: 'Break one small, silly house rule of your own, such as no feet on the table, for three proud minutes.',
+    why: 'The person who made that rule has always had a soft spot for you.',
   },
   {
     asks: ['hearing'],

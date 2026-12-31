@@ -4,6 +4,7 @@ import { type WaitingDay } from '@/plus/getWaitingDay';
 import { selectUndone } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
+import { useTextSize } from '@/ui/useTextSize';
 import { describeReason } from './describeReason';
 import { getJourneyLine } from './getJourneyLine';
 import { getRunNews } from './getRunNews';
@@ -30,6 +31,7 @@ export const useDayLines = ({
   runPlace,
   waiting,
 }: Input): (string | undefined)[] => {
+  const { isLarge } = useTextSize();
   const choices = useStretch((state) => state.choices);
   const entries = useStretch((state) => state.entries);
   const journey = useStretch((state) => state.journey);
@@ -53,8 +55,8 @@ export const useDayLines = ({
   }, [choices, dailyId, day, entries, hasMoment, seed]);
 
   const news = useMemo(
-    () => getRunNews(Object.values(entries), day),
-    [day, entries],
+    () => getRunNews(Object.values(entries), day, isLarge),
+    [day, entries, isLarge],
   );
 
   const again =

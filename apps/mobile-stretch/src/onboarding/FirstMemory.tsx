@@ -73,7 +73,7 @@ export const FirstMemory = ({ entry, onContinue }: Properties) => {
         </View>
         <Words
           isOnGradient
-          size={isShort ? 'strong' : 'section'}
+          size="section"
           title={text}
         />
         {why === '' ? null : (

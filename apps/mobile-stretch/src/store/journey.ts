@@ -1,9 +1,10 @@
 import { getJourney } from '@/challenges/journeys';
 import { challenges, getChallenge } from '@/challenges/library';
-import { getRestStart, isPossible } from '@/challenges/pickPool';
+import { isPossible } from '@/challenges/pickPool';
 import { type Challenge } from '@/challenges/types';
 import { type Entry } from '@/types';
 import { getJourneyId } from './getJourneyId';
+import { getRests, type Rest } from './getRests';
 import { getSum } from './getSum';
 import { type StretchState } from './types';
 
@@ -100,25 +101,6 @@ export const hasFreeDay = (id: string, entries: Run['entries']): boolean => {
   );
 };
 
-/**
-What was finished within the rest of a challenge. It counts back from the last
-day something was done, so tomorrow's day stays what the app said it would be.
-*/
-const getResting = (entries: Entry[]): Set<string> => {
-  const done = entries.filter(({ status }) => status === 'done');
-  const last = done
-    .map(({ day }) => day)
-    .sort((a, b) => b.localeCompare(a))
-    .at(0);
-  const start = last === undefined ? '' : getRestStart(last);
-
-  return new Set(
-    done
-      .filter(({ day }) => day >= start)
-      .map(({ challengeId }) => challengeId),
-  );
-};
-
 /** The endings of one journey that someone can do, starting with this one. */
 const getEndings = (
   first: Challenge,
@@ -175,7 +157,7 @@ export const getJourneyPlan = (
   const behind = getDaysDone(journeyId, { entries, journey }).map(
     ({ challengeId }) => challengeId,
   );
-  const resting = getResting(Object.values(entries));
+  const rests = getRests(Object.values(entries));
   const taken = new Set([...behind, ...original, ...planned]);
   const fitting = new Set([
     ...(found?.spares ?? []),
@@ -195,7 +177,9 @@ export const getJourneyPlan = (
 
   const isFitting = ({ id }: Challenge): boolean => fitting.has(id);
 
-  const isResting = ({ id }: Challenge): boolean => resting.has(id);
+  const getRest = ({ id }: Challenge): Rest => rests.get(id) ?? 0;
+
+  const isResting = (challenge: Challenge): boolean => getRest(challenge) > 0;
 
   const findOthers = ({ comfort }: Challenge): Challenge[] =>
     challenges.filter(
@@ -211,25 +195,30 @@ export const getJourneyPlan = (
     const isPlayable = isPossible(old, choices);
     const isOther = ({ category }: Challenge): boolean =>
       category !== old.category;
-    const pick = findOthers(old)
+    // Its own day may come again too, when that has rested a little.
+    const isOwn = (challenge: Challenge): boolean =>
+      challenge === old || isFitting(challenge);
+    const pick = [...(isPlayable ? [old] : []), ...findOthers(old)]
       .filter(
         (challenge) =>
           !isPlayable ||
-          (!isResting(challenge) &&
-            (isFitting(challenge) || !isOther(challenge))),
+          (isOwn(challenge)
+            ? getRest(challenge) < 2
+            : !isResting(challenge) && !isOther(challenge)),
       )
       .sort(
         (a, b) =>
           Number(isAway(a)) - Number(isAway(b)) ||
-          Number(isResting(a)) - Number(isResting(b)) ||
-          Number(isFitting(b)) - Number(isFitting(a)) ||
-          Number(isOther(a)) - Number(isOther(b)) ||
+          Math.floor(getRest(a) / 2) - Math.floor(getRest(b) / 2) ||
+          Number(isOwn(b)) - Number(isOwn(a)) ||
+          getRest(a) - getRest(b) ||
           b.comfort - a.comfort ||
+          Number(isOther(a)) - Number(isOther(b)) ||
           getPlace(a) - getPlace(b),
       )
       .at(0);
 
-    if (!pick) {
+    if (!pick || pick === old) {
       return old.id;
     }
 

@@ -81,6 +81,14 @@ describe('getRunNews', () => {
     expect(getNews(entries, 6)).toBeUndefined();
   });
 
+  it('says less at large text, so the challenge stays in view', () => {
+    const entries = make([-3, -2, -1, 0, 1]);
+
+    expect(getRunNews(entries, addDays(monday, 5), true)).toBe(
+      'Your 5 days in a row ended, and that’s all right.',
+    );
+  });
+
   it('leaves a longer break to the welcome back', () => {
     expect(getNews(make([-3, -2, -1, 0, 1]), 8)).toBeUndefined();
   });

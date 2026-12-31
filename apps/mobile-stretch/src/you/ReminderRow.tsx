@@ -6,10 +6,10 @@ import { type Reminder } from '@/store/types';
 import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 
-/** Why it is off although someone wants it. */
+/** Why it won't come although someone wants it. */
 const reasons: Partial<Record<ReminderStatus, string>> = {
   blocked: 'Your phone is blocking it',
-  failed: 'Your phone didn’t take it',
+  failed: 'Not set yet. Your phone didn’t take it',
   unasked: 'Your phone hasn’t allowed it yet',
 };
 
@@ -22,11 +22,12 @@ const describe = (
 
   return {
     detail: reasons[status],
-    value: status === 'on' ? formatTime(time) : 'Off',
+    // The switch behind it is on after a failure, so this can't say it is off.
+    value: status === 'on' || status === 'failed' ? formatTime(time) : 'Off',
   };
 };
 
-/** The daily reminder in You: its time only when it will come. */
+/** The daily reminder in You: its time, and why when it won't come. */
 export const ReminderRow = () => {
   const navigation = useAppNavigation();
   const { status, time } = useReminder();

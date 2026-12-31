@@ -22,7 +22,7 @@ import {
   describePlanLeft,
   describePutAway,
   describeQuestion,
-  isPaying,
+  getPlanLeft,
   OTHER_PHONES,
 } from './deletionText';
 import { explainDeletion } from './signInText';
@@ -35,13 +35,13 @@ export const DeleteAccountScreen = () => {
   const { isShort } = useTextSize();
   const { clearProblem, problem, showProblem } = usePageProblem();
   const live = {
-    isPayer: isPaying(useAccess()),
+    planLeft: getPlanLeft(useAccess()),
     putAway: usePutAway(),
     state: useAccount().state,
   };
   // Deleting signs them out, and the page still says what it said until it is left.
   const [kept, setKept] = useState<typeof live>();
-  const { isPayer, putAway, state } = kept ?? live;
+  const { planLeft, putAway, state } = kept ?? live;
   const isDeleting = kept !== undefined;
   const hasAccount = state === 'signedIn';
   const { manage, problem: planProblem } = useManage();
@@ -60,7 +60,7 @@ export const DeleteAccountScreen = () => {
 
   const remove = useCallback(async () => {
     clearProblem();
-    setKept({ isPayer, putAway, state });
+    setKept({ planLeft, putAway, state });
 
     try {
       const result = await deleteEverything(hasAccount);
@@ -85,7 +85,7 @@ export const DeleteAccountScreen = () => {
   }, [
     clearProblem,
     hasAccount,
-    isPayer,
+    planLeft,
     navigation,
     putAway,
     showProblem,
@@ -95,7 +95,7 @@ export const DeleteAccountScreen = () => {
   const handleDelete = useCallback(async () => {
     const isSure = await confirm({
       action: 'Delete',
-      detail: describeQuestion(putAway, hasAccount, isPayer),
+      detail: describeQuestion(putAway, hasAccount, planLeft),
       isDestructive: true,
       keep: 'Keep it',
       title: 'Delete everything for good?',
@@ -104,7 +104,7 @@ export const DeleteAccountScreen = () => {
     if (isSure) {
       await remove();
     }
-  }, [hasAccount, isPayer, putAway, remove]);
+  }, [hasAccount, planLeft, putAway, remove]);
 
   return (
     <Page
@@ -146,7 +146,7 @@ export const DeleteAccountScreen = () => {
           title="Export first"
         />
         <ListRow
-          detail={describePlanLeft(isPayer)}
+          detail={describePlanLeft(planLeft)}
           icon={icons.payment}
           onPress={manage}
           title={words.manage}

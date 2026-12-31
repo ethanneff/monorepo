@@ -113,7 +113,7 @@ We share data with anyone else only if the law requires it, or if someone takes 
 
 You can delete your account in the app: open You, then Delete account. This removes your account’s saved progress from our server and what Oddquest keeps for you on this phone. If you use another app we make, your sign-in stays for that app.
 
-Another phone you used Oddquest on keeps its own copy of your days, with your notes and photos, until you delete them there too. On that phone, open You, then Delete account. If you sign in there again with the same email address, those days join your new account.
+Another phone you used Oddquest on keeps its own copy of your days, with your notes and photos, until you delete them there too. On that phone, open You, then Delete account. If you sign in there again with the same email address, those days join your new account. Opening Oddquest there after you deleted your account can also make a new record under the old number at RevenueCat, and at Google and PostHog if you said yes to statistics. It holds nothing you wrote. Write to us, and we delete it.
 
 If someone else signed out on a phone and kept their days there, those days stay on it when you delete your account. Without an account, Delete everything removes all that Oddquest keeps on the phone, theirs too, and says so first.
 

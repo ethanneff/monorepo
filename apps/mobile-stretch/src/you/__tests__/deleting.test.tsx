@@ -88,7 +88,6 @@ describe('deleting an account', () => {
 
   it.each([
     ['a plan', {}],
-    ['a trial that goes on', { isTrial: true }],
     ['a failed payment', { paymentFailed: true, willRenew: false }],
   ])('says twice that %s goes on', async (_what, plan) => {
     pay(plan);
@@ -99,6 +98,18 @@ describe('deleting an account', () => {
     await askToDelete();
 
     expect(screen.getAllByText(CHARGED)).toHaveLength(2);
+  });
+
+  it('says twice that a trial turns into a plan', async () => {
+    pay({ isTrial: true });
+    await show(<DeleteAccountScreen />);
+    await askToDelete();
+
+    expect(
+      screen.getAllByText(
+        /doesn’t cancel your free trial\. You’ll be charged when it ends/u,
+      ),
+    ).toHaveLength(2);
   });
 
   it.each([

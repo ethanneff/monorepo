@@ -102,3 +102,63 @@ describe.each(journeys.map(({ id }) => id))('the filled days of %s', (id) => {
     },
   );
 });
+
+const getComfort = (days: Challenge[]): number =>
+  days.reduce((total, { comfort }) => total + comfort, 0);
+
+describe('courage for a bold person alone, after 60 days', () => {
+  const journey = getJourney('courage');
+  const own = new Set([
+    ...(journey?.alone?.days ?? []),
+    ...(journey?.spares ?? []),
+  ]);
+  const isOff = ({ arrival, id }: Challenge): boolean =>
+    arrival === undefined && !own.has(id);
+  const person: Person = { before: 60, exclusions: ['company'] };
+  const lives = Array.from({ length: 40 }, (_, n) => {
+    const entries = live(person, `person-${n}`);
+    const { days } = getJourneyPlan('courage', {
+      choices: makeChoices(person),
+      entries: Object.fromEntries(entries.map((entry) => [entry.id, entry])),
+      seed: `person-${n}`,
+    });
+
+    return { days: days.flatMap((day) => getChallenge(day) ?? []), entries };
+  });
+
+  it('leaves its subject on two days at most', () => {
+    expect.assertions(1);
+
+    const off = lives.map(
+      ({ days }) => days.filter((day) => isOff(day)).length,
+    );
+
+    expect(Math.max(...off)).toBeLessThanOrEqual(2);
+  });
+
+  it('still climbs for four in five', () => {
+    expect.assertions(1);
+
+    const climbing = lives.filter(
+      ({ days }) => getComfort(days.slice(0, 10)) < getComfort(days.slice(-10)),
+    );
+
+    expect(climbing.length / lives.length).toBeGreaterThanOrEqual(0.8);
+  });
+
+  it('gives nothing again within 30 days', () => {
+    expect.assertions(1);
+
+    const recent = lives.flatMap(({ days, entries }) => {
+      const done = new Set(
+        entries
+          .filter(({ day }) => day >= addDays(today, -31))
+          .map(({ challengeId }) => challengeId),
+      );
+
+      return days.filter(({ id }) => done.has(id));
+    });
+
+    expect(recent).toStrictEqual([]);
+  });
+});

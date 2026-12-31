@@ -58,12 +58,15 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
     entry?.day === getDay(now()) &&
     (entry.source === 'daily' || entry.source === 'journey');
 
+  const journeyNote =
+    entry?.source === 'journey' ? ' Your journey stays where it is.' : '';
+
   const handleDelete = useCallback(async () => {
     const isSure = await confirm({
       action: 'Delete',
       detail: isToday
         ? 'Its note and photo are deleted for good. Today’s challenge opens again, and the day counts once you finish it.'
-        : 'Its note and photo are deleted for good, and the day no longer counts.',
+        : `Its note and photo are deleted for good, and the day no longer counts.${journeyNote}`,
       isDestructive: true,
       keep: 'Keep memory',
       title: 'Delete this memory?',
@@ -81,7 +84,7 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
 
     navigation.goBack();
     setTimeout(sayDeleted, PAGE_CLOSED_MS);
-  }, [entryId, isToday, navigation, showProblem]);
+  }, [entryId, isToday, journeyNote, navigation, showProblem]);
 
   const handleBack = useCallback(() => {
     navigation.goBack();

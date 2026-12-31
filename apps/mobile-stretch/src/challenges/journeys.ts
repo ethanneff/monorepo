@@ -118,7 +118,7 @@ export const journeys: Journey[] = [
         'mindful-093',
         'reflective-097',
         'mindful-083',
-        'adventurous-085',
+        'creative-094',
         'mindful-072',
         'reflective-048',
         'mindful-085',
