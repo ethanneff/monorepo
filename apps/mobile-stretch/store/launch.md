@@ -37,9 +37,8 @@ What only Ethan can do before and after Oddquest goes to the stores, in order. E
 - [ ] Register it, such as an LLC. A trade name (DBA) is not enough, and Apple counts a sole proprietor as an individual. Its name, address, and phone number are public on Google Play, so don't use your home address or your own number.
 - [ ] Get its free [D-U-N-S number](https://developer.apple.com/help/account/membership/D-U-N-S/), which both stores ask for. It takes up to 5 business days, and up to 2 more until Apple knows it.
 - [x] The app's ID is `com.eneff.oddquest`, since December 30, 2026. It can never change once a store has it.
-- [x] Firebase knows that ID since December 30, 2026, for Apple and Android, with the push key.
+- [x] Firebase knows that ID since December 30, 2026, for Apple and Android, with the push key. The two apps with the old ID are removed, and can be restored there for 30 days.
 - [ ] Before a store build, put the `GoogleService-Info.plist` and `google-services.json` for `com.eneff.oddquest` in `apps/mobile-stretch`, from the [Firebase console](https://console.firebase.google.com) > `eneff-stretch` > Project settings > General. Older copies have the old ID.
-- [ ] Remove the two apps with the old ID there, "Stretch iOS" and "Stretch Android".
 - [ ] Check that `mail@eneff.com` takes mail: send it a message from another account. The app, the legal texts, and the web pages show it. If it bounces, add it in [Google Admin](https://admin.google.com) > Directory > Users > you > Alternate email addresses.
 - [ ] Turn your own [Developer Program](https://developer.apple.com/support/account/) membership into the company's: "Updating an individual membership to an organization membership" has the request. Apple asks for the D-U-N-S number, a website, and a work email address at its domain, and maybe for business documents. Do this before the app is in the store, or it shows your name until then.
 - [ ] [App Store Connect](https://appstoreconnect.apple.com) > Business: accept the **Paid Apps** agreement, and add the bank account and tax forms.
