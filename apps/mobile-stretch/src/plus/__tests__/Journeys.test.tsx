@@ -240,7 +240,7 @@ describe('journeys', () => {
 
     expect(
       screen.getByText(
-        '2 days are new, because you did their challenges lately.',
+        '2 days are changed, because you did their challenges lately.',
       ),
     ).toBeTruthy();
   });

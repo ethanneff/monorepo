@@ -134,8 +134,8 @@ const getChangeFacts = ({ adapted, length, renewed }: JourneyView): Fact[] =>
       icon: icons.renewed,
       text:
         renewed === 1
-          ? 'One day is new, because you did its challenge lately.'
-          : `${renewed} days are new, because you did their challenges lately.`,
+          ? 'One day is changed, because you did its challenge lately.'
+          : `${renewed} days are changed, because you did their challenges lately.`,
     },
   ]
     .filter(({ count }) => count > 0)
