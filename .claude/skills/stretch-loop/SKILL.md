@@ -42,6 +42,8 @@ Quick scores are rough: most checks rest on code and tests, not on a walk. Say s
 4. **Send the fixes to the graders who found the problems.** They keep what they know, so it takes them minutes. Look at Android, dark, and the largest text in this pass, with one walker on Android and one who tries to break the fixes.
 5. **Measure start time last,** when the Mac is quiet.
 
+Before the agents start, picture one screen with each command you are about to run: after a changed word or name, `screens.json` and `shoot.py` wait for the old one. A simulator made minutes ago can refuse every reminder until it restarts.
+
 A test link that opens Today hides pages that open by themselves, such as the end of a plan. Go to another tab first, then tap Today.
 
 ## The round
