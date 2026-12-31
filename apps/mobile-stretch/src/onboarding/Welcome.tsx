@@ -30,7 +30,7 @@ export const WelcomeScreen = () => {
       lead={
         isSignedIn
           ? describeAccount(email)
-          : 'The first takes a minute. No sign-up.'
+          : 'First challenge: one minute. No sign-up.'
       }
       second={
         <Returning

@@ -67,6 +67,11 @@ export const createProfileActions: Creator<ProfileActions> = (set) => ({
   },
   setStartingPace: (pace) => {
     set((state) => {
+      // Their days can arrive during the question, with the start they gave then.
+      if (state.onboarding.finishedAt !== undefined) {
+        return;
+      }
+
       const start = { day: getDay(now()), pace };
 
       changeSettings(state, {

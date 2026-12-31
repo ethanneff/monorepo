@@ -14,7 +14,7 @@ import { getDay } from '@/rules/days';
 import { selectErrand } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { at } from '@/store/testing';
-import { pressAndGo, setTextSize } from '@/ui/testing';
+import { answer, pressAndGo, setTextSize } from '@/ui/testing';
 import { getErrandOffer } from '../getErrand';
 import { getTodayEntry, openApp, press, settle } from '../testing';
 
@@ -113,6 +113,10 @@ describe('a challenge for the next errand', () => {
     const [, last] = screen.getAllByRole('button', { name: 'Let it go' });
 
     await pressAndGo(last);
+
+    expect(screen.getByText('Let this one go?')).toBeTruthy();
+
+    await answer('Let it go');
     await settle();
 
     expect(getKept()).toBeUndefined();

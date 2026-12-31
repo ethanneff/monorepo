@@ -7,10 +7,12 @@ import { FirstFeeling } from './FirstFeeling';
 import { FirstMemory } from './FirstMemory';
 import { findFirstEntry } from './firsts';
 import { FirstTry } from './FirstTry';
+import { useStep } from './useStep';
 
 /** One minute of Oddquest: a challenge, how it felt, and the first memory. */
 export const FirstChallengeScreen = () => {
   const navigation = useAppNavigation();
+  const moveOn = useStep('challenge');
   const entry = useStretch(({ entries }) => findFirstEntry(entries));
   const wasAsked = useStretch(
     (state) => entry !== undefined && findDraft(state, entry.id) !== undefined,
@@ -40,7 +42,12 @@ export const FirstChallengeScreen = () => {
   });
 
   if (isDone) {
-    return <FirstMemory entry={entry} />;
+    return (
+      <FirstMemory
+        entry={entry}
+        onContinue={moveOn}
+      />
+    );
   }
 
   return entry && isAsking ? (

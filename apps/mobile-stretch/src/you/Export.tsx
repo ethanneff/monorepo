@@ -8,6 +8,7 @@ import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
+import { usePageProblem } from '@/ui/usePageProblem';
 import { shareFolder } from './shareFolder';
 import { clearExport, writeExport } from './writeExport';
 
@@ -39,32 +40,36 @@ const getLead = (): string =>
     : 'Everything you made in Oddquest, in one folder. Save it where you like.';
 
 export const ExportScreen = () => {
-  const [state, setState] = useState<'idle' | 'working' | keyof typeof answers>(
-    'idle',
-  );
-  const answer =
-    state === 'idle' || state === 'working' ? null : answers[state];
+  const [isWorking, setIsWorking] = useState(false);
+  const [end, setEnd] = useState<Exclude<keyof typeof answers, 'failed'>>();
+  const { clearProblem, problem, showProblem } = usePageProblem<'failed'>();
+  const result = problem ?? end;
+  const answer = result && answers[result];
 
   const handleExport = useCallback(async () => {
-    setState('working');
+    clearProblem();
+    setEnd(undefined);
+    setIsWorking(true);
 
     try {
-      const end = await shareFolder(writeExport());
+      const next = await shareFolder(writeExport());
 
       clearExport();
-      setState(end);
+      setEnd(next);
     } catch {
       // The error itself can name a photo.
       services.errors.capture(new Error('Oddquest could not export'));
-      setState('failed');
+      showProblem('failed');
     }
-  }, []);
+
+    setIsWorking(false);
+  }, [clearProblem, showProblem]);
 
   return (
     <Page
       footer={
         <ActionButton
-          loading={state === 'working'}
+          loading={isWorking}
           onPress={handleExport}
           title="Export my days"
         />

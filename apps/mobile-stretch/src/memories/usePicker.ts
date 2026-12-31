@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef } from 'react';
+import { usePageProblem } from '@/ui/usePageProblem';
 import { type PhotoSource, pickPhoto } from './pickPhoto';
 
 type Problem = 'cameraDenied' | PhotoSource;
@@ -18,7 +19,7 @@ export const usePicker = (
   onPicked: (uri: string, source: PhotoSource) => void,
   entryId?: string,
 ) => {
-  const [problem, setProblem] = useState<Problem>();
+  const { clearProblem, problem, showProblem } = usePageProblem<Problem>();
   const isPickingRef = useRef(false);
 
   const finish = useCallback(() => {
@@ -33,7 +34,7 @@ export const usePicker = (
       }
 
       isPickingRef.current = true;
-      setProblem(undefined);
+      clearProblem();
 
       const picked = await pickPhoto(source, entryId);
 
@@ -42,10 +43,10 @@ export const usePicker = (
       if (picked.status === 'done') {
         onPicked(picked.uri, source);
       } else if (picked.status !== 'cancelled') {
-        setProblem(picked.status);
+        showProblem(picked.status);
       }
     },
-    [entryId, finish, onPicked],
+    [clearProblem, entryId, finish, onPicked, showProblem],
   );
 
   const take = useCallback(() => {

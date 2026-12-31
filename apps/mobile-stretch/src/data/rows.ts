@@ -42,7 +42,8 @@ export const toRow = (entry: Entry): Row => ({
   finished_at: entry.finishedAt ?? null,
   has_photo: hasPhoto(entry),
   id: entry.id,
-  journey_id: entry.journeyId ?? null,
+  // The account keeps nothing but the day of a deleted memory.
+  journey_id: entry.deletedAt === undefined ? (entry.journeyId ?? null) : null,
   longer: entry.longer ?? null,
   longer_at: entry.longer === undefined ? null : getSaidAt(entry, 'longer'),
   note: entry.note === undefined ? null : clean(entry.note),

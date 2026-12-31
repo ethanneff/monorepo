@@ -1,5 +1,7 @@
 import { Linking } from 'react-native';
 import { usePermission } from '@/permission';
+import { usePlanFailed, useTrialPlanned } from '@/reminders';
+import { describeFailure } from '@/reminders/describeFailure';
 import { Notice } from '@/ui/Notice';
 import { getCancelPlace, getCancelTime } from './storeName';
 
@@ -11,34 +13,54 @@ const openSettings = () => {
 
 /** Whether the promised reminder will come, and how to get it if not. */
 export const TrialReminder = ({ trialEnd }: Properties) => {
-  const { permission, turnOn } = usePermission();
+  const { permission, tries, turnOn } = usePermission();
+  const hasFailed = usePlanFailed();
+  const isPlanned = useTrialPlanned();
 
-  switch (permission) {
-    case 'denied': {
-      return (
-        <Notice
-          action={{ onPress: openSettings, title: 'Open settings' }}
-          text={`Your phone is blocking notifications from Oddquest, so we can’t remind you. Your trial ends ${trialEnd}.`}
-        />
-      );
-    }
-    case 'granted': {
-      return (
-        <Notice
-          text={`We’ll remind you two days before your trial ends. If you don’t want to pay, cancel in ${getCancelPlace()} ${getCancelTime()}.`}
-        />
-      );
-    }
-    case 'unasked': {
-      return (
-        <Notice
-          action={{ onPress: turnOn, title: 'Remind me' }}
-          text="Want a reminder two days before your trial ends? Your phone will ask if Oddquest may notify you."
-        />
-      );
-    }
-    default: {
-      return null;
-    }
+  if (permission === undefined) {
+    return null;
   }
+
+  if (permission === 'denied') {
+    return (
+      <Notice
+        action={{ onPress: openSettings, title: 'Open settings' }}
+        text={`Your phone is blocking notifications from Oddquest, so we can’t remind you. Your trial ends ${trialEnd}.`}
+      />
+    );
+  }
+
+  if (hasFailed) {
+    const reason =
+      tries === 0
+        ? 'Your phone didn’t take the reminder, so we may not be able to remind you.'
+        : `${describeFailure(tries)} We may not be able to remind you.`;
+
+    return (
+      <Notice
+        action={{ onPress: turnOn, title: 'Try again' }}
+        isNew={tries > 0}
+        text={`${reason} Your trial ends ${trialEnd}.`}
+      />
+    );
+  }
+
+  if (permission === 'unasked') {
+    return (
+      <Notice
+        action={{ onPress: turnOn, title: 'Remind me' }}
+        text="Want a reminder two days before your trial ends? Your phone will ask if Oddquest may notify you."
+      />
+    );
+  }
+
+  const start = isPlanned
+    ? 'We’ll remind you two days before your trial ends.'
+    : `Your trial ends ${trialEnd}.`;
+
+  return (
+    <Notice
+      text={`${start} If you don’t want to pay, cancel in ${getCancelPlace()} ${getCancelTime()}.`}
+    />
+  );
 };

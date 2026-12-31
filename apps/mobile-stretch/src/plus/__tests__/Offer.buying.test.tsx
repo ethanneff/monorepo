@@ -7,8 +7,9 @@ import {
   jest,
 } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { AppState } from 'react-native';
+import { AccessibilityInfo, AppState } from 'react-native';
 import { getAccess } from '@/access';
+import { refreshReminders } from '@/reminders';
 import { services } from '@/services';
 import { standIn } from '@/testing/purchases';
 import { openOffer, press, setStore, settle, startOver } from '../testing';
@@ -139,15 +140,19 @@ describe('buying from the offer', () => {
   });
 
   it('shows the plans again when the payment was turned down', async () => {
+    const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent');
+
     await setStore('pending');
     await openOffer();
     await press(TRY);
 
     expect(screen.getByText(/or you could pay twice/u)).toBeTruthy();
 
+    focus.mockClear();
     await press('It was turned down. Choose a plan');
 
     expect(screen.getAllByRole('radio')).toHaveLength(2);
+    expect(focus).toHaveBeenCalledTimes(1);
 
     // The first one went through after all.
     await act(() => setStore('trial'));
@@ -260,6 +265,8 @@ describe('buying from the offer', () => {
     await act(() => {
       for (const [, listener] of listeners.mock.calls) listener('active');
     });
+    // The app does this too when it comes to the front.
+    await act(refreshReminders);
     await settle();
 
     expect(screen.getByText(/^We’ll remind you two days before/u)).toBeTruthy();

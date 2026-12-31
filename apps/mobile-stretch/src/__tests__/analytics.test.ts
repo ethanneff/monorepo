@@ -190,6 +190,17 @@ describe('analytics', () => {
       expect(send).not.toHaveBeenCalled();
     });
 
+    it('drops what happens after a no, also when a yes follows', () => {
+      const stop = waitForAnswer();
+
+      setStatistics(false);
+      track('recap_viewed', { active_days: 4 });
+      setStatistics(true);
+      stop();
+
+      expect(send).not.toHaveBeenCalled();
+    });
+
     it('drops what happened when everything is deleted', () => {
       const stop = waitForAnswer();
 

@@ -26,6 +26,7 @@ const Navigation = createStaticNavigation(
       Account: Elsewhere,
       Offer: Elsewhere,
       SignIn: Elsewhere,
+      Tabs: Elsewhere,
     },
   }),
 );

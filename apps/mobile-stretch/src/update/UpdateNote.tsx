@@ -1,14 +1,14 @@
 import { NoteCard } from '@/today/NoteCard';
 import { Notice } from '@/ui/Notice';
-import { putOffUpdate, useUpdate } from './update';
+import { type Update } from './types';
+import { putOffUpdate } from './update';
 import { useStoreLink } from './useStoreLink';
 
-/** Suggests an update, until someone puts off that version. */
-export const UpdateNote = () => {
-  const { putOff, update } = useUpdate();
-  const { openStore, problem } = useStoreLink(update?.storeUrl ?? '');
+/** Suggests an update. */
+export const UpdateNote = ({ update }: { readonly update: Update }) => {
+  const { openStore, problem } = useStoreLink(update.storeUrl);
 
-  return update?.status === 'optional' && update.latest !== putOff ? (
+  return (
     <NoteCard
       actions={[
         { onPress: openStore, title: 'Update' },
@@ -24,5 +24,5 @@ export const UpdateNote = () => {
         />
       )}
     </NoteCard>
-  ) : null;
+  );
 };

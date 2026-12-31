@@ -4,6 +4,7 @@ import { refreshReminders } from '@/reminders';
 import { services } from '@/services';
 import { useStretch } from '@/store/store';
 import { useReminder } from '../useReminder';
+import { useReminderMissing } from '../useReminderMissing';
 
 const { reminders } = services;
 const evening = { hour: 19, minute: 0 };
@@ -57,14 +58,51 @@ describe('useReminder', () => {
     expect(result.current.status).toBe('blocked');
   });
 
-  it('is not on when the phone did not take the plan', async () => {
+  it('stays failed when the phone does not take the plan, also after another try', async () => {
     const result = await open('granted');
 
     jest.spyOn(services.errors, 'capture').mockReturnValue();
     jest.spyOn(reminders, 'plan').mockRejectedValue(new Error('No room'));
     await act(() => result.current.toggle());
 
-    expect(result.current.status).not.toBe('on');
+    expect(result.current).toMatchObject({ status: 'failed', tries: 1 });
+
+    await act(() => result.current.retry());
+
+    expect(result.current).toMatchObject({ status: 'failed', tries: 2 });
+
+    jest.mocked(reminders.plan).mockResolvedValue('granted');
+    await act(() => result.current.retry());
+
+    expect(result.current.status).toBe('on');
+  });
+
+  it('can be turned off after the phone did not take it', async () => {
+    const result = await open('granted');
+
+    jest.spyOn(services.errors, 'capture').mockReturnValue();
+    jest.spyOn(reminders, 'plan').mockRejectedValue(new Error('No room'));
+    await act(() => result.current.toggle());
+    await act(() => result.current.toggle());
+
+    expect(result.current.status).toBe('off');
+  });
+
+  it('is missing only while it is wanted and the phone did not take it', async () => {
+    const { result } = await renderHook(useReminderMissing);
+
+    jest.spyOn(services.errors, 'capture').mockReturnValue();
+    jest.spyOn(reminders, 'plan').mockRejectedValue(new Error('No room'));
+    await act(refreshReminders);
+
+    expect(result.current).toBe(false);
+
+    await act(async () => {
+      useStretch.getState().actions.setReminder(evening);
+      await refreshReminders();
+    });
+
+    expect(result.current).toBe(true);
   });
 
   it('turns off and on, and keeps the time meanwhile', async () => {

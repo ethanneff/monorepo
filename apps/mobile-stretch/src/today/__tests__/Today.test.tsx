@@ -31,6 +31,7 @@ jest.mock('../../data/sync', () => ({
 }));
 jest.mock('../../reminders', () => ({
   refreshReminders: jest.fn(() => Promise.resolve()),
+  usePlanFailed: () => false,
 }));
 
 const NOW = at('2026-12-28', 9);

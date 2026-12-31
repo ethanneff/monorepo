@@ -14,6 +14,7 @@ import { RatingScale } from '@/ui/RatingScale';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { TextAction } from '@/ui/TextAction';
 import { useNewPart } from '@/ui/useNewPart';
+import { usePageProblem } from '@/ui/usePageProblem';
 
 type Properties = { readonly entry: Entry };
 
@@ -23,7 +24,7 @@ export const MemoryRating = ({ entry }: Properties) => {
   const [isChanging, setIsChanging] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const savedRef = useNewPart(isSaved && !isChanging);
-  const [hasFailed, setHasFailed] = useState(false);
+  const { clearProblem, problem, showProblem } = usePageProblem<'notSaved'>();
   const challenge = getChallenge(challengeId);
   const look = challenge ? categories[challenge.category] : undefined;
   const question =
@@ -39,7 +40,11 @@ export const MemoryRating = ({ entry }: Properties) => {
     (value: Rating) => {
       const result = useStretch.getState().actions.setRating(id, value);
 
-      setHasFailed(result === 'notSaved');
+      if (result === 'notSaved') {
+        showProblem('notSaved');
+      } else {
+        clearProblem();
+      }
 
       if (result !== 'done') {
         return;
@@ -48,7 +53,7 @@ export const MemoryRating = ({ entry }: Properties) => {
       setIsChanging(false);
       setIsSaved(true);
     },
-    [id],
+    [clearProblem, id, showProblem],
   );
 
   if (longer !== undefined && !isChanging) {
@@ -83,7 +88,7 @@ export const MemoryRating = ({ entry }: Properties) => {
         onChange={handleRate}
         value={longer}
       />
-      {hasFailed ? (
+      {problem ? (
         <Notice
           text="Your phone couldn’t save this. Try again in a moment."
           tone="error"

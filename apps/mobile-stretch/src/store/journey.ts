@@ -3,6 +3,7 @@ import { challenges, getChallenge } from '@/challenges/library';
 import { getRestStart, isPossible } from '@/challenges/pickPool';
 import { type Challenge } from '@/challenges/types';
 import { type Entry } from '@/types';
+import { getJourneyId } from './getJourneyId';
 import { getSum } from './getSum';
 import { type StretchState } from './types';
 
@@ -25,6 +26,10 @@ type Progress = {
 };
 
 type Run = Pick<StretchState, 'choices' | 'entries' | 'journey' | 'seed'>;
+
+/** Whether it asks for a special trip or for money. */
+const isAway = ({ cost, trip }: Challenge): boolean =>
+  trip === true || cost === 'small';
 
 const isDayPick = ({ source }: Entry): boolean =>
   source === 'daily' || source === 'journey';
@@ -50,9 +55,9 @@ export const getDaysDone = (
   const start = journey?.id === id ? journey.startedOn : undefined;
   const isNow = ({ day }: Entry): boolean =>
     start !== undefined && day >= start;
-  // A deleted memory no longer says which journey it belonged to.
   const belongs = (entry: Entry): boolean =>
-    entry.journeyId === undefined ? isNow(entry) : entry.journeyId === id;
+    (entry.journeyId === undefined && isNow(entry)) ||
+    getJourneyId(entry, entries) === id;
   const done = picks
     .filter(
       (entry) =>
@@ -88,8 +93,10 @@ export const hasFreeDay = (id: string, entries: Run['entries']): boolean => {
     ({ source, status }) => source === 'journey' && status === 'done',
   );
 
+  // One that was deleted and done again on its day is one day.
   return (
-    done.length < FREE_DAYS && done.every(({ journeyId }) => journeyId === id)
+    new Set(done.map(({ day }) => day)).size < FREE_DAYS &&
+    done.every((entry) => (getJourneyId(entry, entries) ?? id) === id)
   );
 };
 
@@ -150,9 +157,10 @@ export const getOtherEnding = (
 /**
 A journey's days for this person. The days behind them are what they did, also
 in a journey they left. A day ahead that they can't do, or did lately, becomes
-another of its category that is no bolder, and always the same one for them. The
-last day is always one of the journey's own endings. Someone who leaves out
-needing others gets the days that were written for that, when there are any.
+another that is no bolder, and always the same one for them: one that fits the
+journey when there is one, or else one of its category. A special trip or a cost
+comes last. The last day is always one of the journey's own endings. Someone who
+leaves out needing others gets the days that were written for that.
 */
 export const getJourneyPlan = (
   journeyId: string,
@@ -169,6 +177,10 @@ export const getJourneyPlan = (
   );
   const resting = getResting(Object.values(entries));
   const taken = new Set([...behind, ...original, ...planned]);
+  const fitting = new Set([
+    ...(found?.spares ?? []),
+    ...(found?.alone?.days ?? []),
+  ]);
   const places = new Map<string, number>();
   let renewed = 0;
 
@@ -180,6 +192,8 @@ export const getJourneyPlan = (
 
     return place;
   };
+
+  const isFitting = ({ id }: Challenge): boolean => fitting.has(id);
 
   const isResting = ({ id }: Challenge): boolean => resting.has(id);
 
@@ -195,20 +209,21 @@ export const getJourneyPlan = (
 
   const replace = (old: Challenge): string => {
     const isPlayable = isPossible(old, choices);
-    const isSpare = ({ id }: Challenge): boolean =>
-      alone?.spares.includes(id) === true;
     const isOther = ({ category }: Challenge): boolean =>
       category !== old.category;
     const pick = findOthers(old)
       .filter(
         (challenge) =>
-          !isPlayable || !(isOther(challenge) || isResting(challenge)),
+          !isPlayable ||
+          (!isResting(challenge) &&
+            (isFitting(challenge) || !isOther(challenge))),
       )
       .sort(
         (a, b) =>
+          Number(isAway(a)) - Number(isAway(b)) ||
           Number(isResting(a)) - Number(isResting(b)) ||
+          Number(isFitting(b)) - Number(isFitting(a)) ||
           Number(isOther(a)) - Number(isOther(b)) ||
-          Number(isSpare(b)) - Number(isSpare(a)) ||
           b.comfort - a.comfort ||
           getPlace(a) - getPlace(b),
       )

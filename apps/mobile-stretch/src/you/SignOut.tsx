@@ -13,6 +13,7 @@ import { ActionButton } from '@/ui/ActionButton';
 import { Notice } from '@/ui/Notice';
 import { OptionTile } from '@/ui/OptionTile';
 import { Page } from '@/ui/Page';
+import { usePageProblem } from '@/ui/usePageProblem';
 import { describePutAway } from './deletionText';
 import { explain } from './signInText';
 import { usePutAway } from './usePutAway';
@@ -29,7 +30,7 @@ export const SignOutScreen = () => {
   const putAway = usePutAway();
   const [choice, setChoice] = useState<'keep' | 'remove'>('keep');
   const [isLeaving, setIsLeaving] = useState(false);
-  const [problem, setProblem] = useState<string>();
+  const { clearProblem, problem, showProblem } = usePageProblem();
 
   // The last changes should be safe before someone removes them here.
   useEffect(() => {
@@ -53,7 +54,7 @@ export const SignOutScreen = () => {
   }, [navigation]);
 
   const handleSignOut = useCallback(async () => {
-    setProblem(undefined);
+    clearProblem();
     setIsLeaving(true);
 
     try {
@@ -63,15 +64,15 @@ export const SignOutScreen = () => {
         return;
       }
 
-      setProblem(
+      showProblem(
         'You’re signed out, but this phone couldn’t put your days away. Check that it has free space.',
       );
     } catch (error) {
-      setProblem(explain(error, undefined, now()));
+      showProblem(explain(error, undefined, now()));
     }
 
     setIsLeaving(false);
-  }, [choice, navigation]);
+  }, [choice, clearProblem, navigation, showProblem]);
 
   return (
     <Page

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { track } from '@/analytics';
 import { getChallenge } from '@/challenges/library';
 import { findDraft } from '@/store/entries';
@@ -8,6 +8,7 @@ import { ActionButton } from '@/ui/ActionButton';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { RatingScale } from '@/ui/RatingScale';
+import { usePageProblem } from '@/ui/usePageProblem';
 
 const TITLE = 'Did that minute feel longer?';
 
@@ -15,7 +16,7 @@ type Properties = { readonly entry: Entry };
 
 export const FirstFeeling = ({ entry: { challengeId, id } }: Properties) => {
   const longer = useStretch((state) => findDraft(state, id)?.longer);
-  const [hasFailed, setHasFailed] = useState(false);
+  const { clearProblem, problem, showProblem } = usePageProblem();
 
   const handleChange = useCallback(
     (rating: Rating) => {
@@ -33,11 +34,20 @@ export const FirstFeeling = ({ entry: { challengeId, id } }: Properties) => {
     }
 
     const result = actions.finish(id, {});
+
+    if (result !== 'done') {
+      showProblem(
+        'Your phone couldn’t save that. Free up some space, then try again.',
+      );
+
+      return;
+    }
+
+    clearProblem();
+
     const category = getChallenge(challengeId)?.category;
 
-    setHasFailed(result !== 'done');
-
-    if (result !== 'done' || !category) {
+    if (!category) {
       return;
     }
 
@@ -45,7 +55,7 @@ export const FirstFeeling = ({ entry: { challengeId, id } }: Properties) => {
 
     track('challenge_finished', { ...challenge, source: 'first' });
     track('reflection_answered', challenge);
-  }, [challengeId, id]);
+  }, [challengeId, clearProblem, id, showProblem]);
 
   return (
     <Page
@@ -68,9 +78,9 @@ export const FirstFeeling = ({ entry: { challengeId, id } }: Properties) => {
         onChange={handleChange}
         value={longer}
       />
-      {hasFailed ? (
+      {problem ? (
         <Notice
-          text="Your phone couldn’t save that. Free up some space, then try again."
+          text={problem}
           tone="error"
         />
       ) : null}

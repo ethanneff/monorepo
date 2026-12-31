@@ -30,7 +30,7 @@ Tap "Email me a code", then type this code. It never changes, and you don't need
 {demo code}
 If the app asks you to wait, wait one minute and tap the button again. All days in the account are made up.
 
-STRETCH+ (auto-renewable subscription, monthly or yearly)
+ODDQUEST+ (auto-renewable subscription, monthly or yearly)
 To see the offer and buy, use the app without the demo account, because that account already has Oddquest+. The yearly plan has a free trial for new subscribers. To see the offer again: You tab, scroll down to "Oddquest+", "Your plan". Scroll down in the offer for "Restore purchases", "Terms", and "Privacy".
 After subscribing, the same place on the You tab has "Manage subscription" and "Restore purchases". "Restore purchases" is also on the very first screen.
 

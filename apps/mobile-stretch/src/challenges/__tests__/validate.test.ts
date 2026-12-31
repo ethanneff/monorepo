@@ -34,6 +34,35 @@ describe('validate', () => {
     expect(validate([make(), other])).toStrictEqual([]);
   });
 
+  it.each([
+    'Leave your phone in a drawer for the next three hours.',
+    'Live the next two hours without a clock.',
+    'Wear a paper crown for an hour.',
+    'Say nothing for half an hour.',
+    'Keep one glove on for the next few hours.',
+  ])('reports one that goes on for hours: %s', (text) => {
+    expect.assertions(2);
+
+    const problem = 'goes on for hours, not 5 minutes';
+
+    expect(validate([{ ...other, text }])).toStrictEqual([
+      `creative-001: ${problem}`,
+    ]);
+    expect(validate([{ ...other, ...makeEasier(text) }])).toStrictEqual([
+      `creative-001: ${problem}`,
+    ]);
+  });
+
+  it.each([
+    'Set an alarm for an odd time in the next hour.',
+    'Book one hour next week for yourself.',
+    'Go through a good day again, hour by hour.',
+  ])('accepts an hour that is only named: %s', (text) => {
+    expect.assertions(1);
+
+    expect(validate([{ ...other, text }])).toStrictEqual([]);
+  });
+
   it('accepts text at every limit', () => {
     expect.assertions(1);
 

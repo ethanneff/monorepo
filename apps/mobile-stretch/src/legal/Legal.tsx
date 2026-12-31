@@ -1,10 +1,11 @@
 import { View } from '@shared/components';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { Linking } from 'react-native';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
+import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { TextAction } from '@/ui/TextAction';
-import { Words } from '@/ui/Words';
+import { usePageProblem } from '@/ui/usePageProblem';
 import { contact } from './contact';
 import { privacy } from './privacy';
 import { Section } from './Section';
@@ -20,7 +21,7 @@ const others = {
 export const LegalScreen = ({ route }: ScreenProperties<'Legal'>) => {
   const { page } = route.params;
   const navigation = useAppNavigation();
-  const [problem, setProblem] = useState<string>();
+  const { clearProblem, problem, showProblem } = usePageProblem();
   const { sections, title, updated } = pages[page];
   const other = others[page];
 
@@ -31,22 +32,26 @@ export const LegalScreen = ({ route }: ScreenProperties<'Legal'>) => {
   const handleWeb = useCallback(async () => {
     const address = `${contact.web}/${page}`;
 
+    clearProblem();
+
     try {
       await Linking.openURL(address);
     } catch {
-      setProblem(`This phone can’t open it. The address is ${address}.`);
+      showProblem(`This phone can’t open it. The address is ${address}.`);
     }
-  }, [page]);
+  }, [clearProblem, page, showProblem]);
 
   const handleWrite = useCallback(async () => {
+    clearProblem();
+
     try {
       await Linking.openURL(`mailto:${contact.email}?subject=Oddquest`);
     } catch {
-      setProblem(
+      showProblem(
         `This phone has no email app. The address is ${contact.email}.`,
       );
     }
-  }, []);
+  }, [clearProblem, showProblem]);
 
   return (
     <Page
@@ -73,9 +78,9 @@ export const LegalScreen = ({ route }: ScreenProperties<'Legal'>) => {
           title="Open this page on eneff.com"
         />
         {problem ? (
-          <Words
-            size="detail"
-            title={problem}
+          <Notice
+            text={problem}
+            tone="error"
           />
         ) : null}
       </View>

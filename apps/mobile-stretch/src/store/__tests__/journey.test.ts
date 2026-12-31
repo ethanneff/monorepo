@@ -16,7 +16,10 @@ jest.mock('../../challenges/journeys', () => {
     play: ['creative-001', 'creative-002'],
   };
 
-  return { getJourney: (id: string) => days[id] && { days: days[id], id } };
+  return {
+    findJourney: () => undefined,
+    getJourney: (id: string) => days[id] && { days: days[id], id, spares: [] },
+  };
 });
 
 const today = '2026-12-28';

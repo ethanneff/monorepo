@@ -90,11 +90,21 @@ const getOwn = (
 ): Partial<Benefit> => {
   switch (feature) {
     case 'extras': {
-      return interests.length === 0 || interests.length > MOST_NAMED
+      const longest = getLongestCategory(done);
+      const kinds = longest ? [longest] : interests;
+
+      return kinds.length === 0 || kinds.length > MOST_NAMED
         ? {}
         : {
-            text: `Up to three extra ${joinWords(interests, 'or')} challenges a day`,
+            text: `Up to three extra ${joinWords(kinds, 'or')} challenges a day`,
           };
+    }
+    case 'insights': {
+      const answers = done.filter(({ longer }) => longer !== undefined).length;
+
+      return answers > 1
+        ? { text: `What your ${answers} answers say, by kind and by month` }
+        : {};
     }
     case 'memories':
     case 'search': {
@@ -111,6 +121,28 @@ const getOwn = (
       return {};
     }
   }
+};
+
+/** The one thing to say first about this person, or nothing yet. */
+const describePerson = (
+  feature: Feature,
+  { choices: { interests } }: Input['state'],
+  done: Entry[],
+): string | undefined => {
+  if (feature !== 'extras' && feature !== 'insights' && feature !== 'swaps') {
+    return undefined;
+  }
+
+  const longest = getLongestCategory(done);
+
+  if (longest) {
+    return `Your ${longest} days feel longest.`;
+  }
+
+  // What someone picked says nothing about how their days felt.
+  return feature === 'insights' || interests.length === 0
+    ? undefined
+    : `You picked ${joinWords(interests, 'and')}.`;
 };
 
 /** For someone who did the free days of a journey. */
@@ -133,9 +165,7 @@ const getPlainCopy = (
 
   if (longest) {
     return {
-      benefits: list('extras', {
-        text: `Up to three extra ${longest} challenges a day`,
-      }),
+      benefits: list('extras', getOwn('extras', state, input)),
       lead: `That’s what your own answers say. ${GET}`,
       title: `Your ${longest} days feel longest`,
     };
@@ -245,10 +275,12 @@ export const getOfferCopy = ({
     return getPlainCopy(state, { done, today });
   }
 
-  const { first, ...words } = tapped[feature];
+  const { first, lead, title } = tapped[feature];
+  const person = describePerson(feature, state, done);
 
   return {
-    ...words,
     benefits: list(first, getOwn(feature, state, { done, today })),
+    lead: person ? `${person} ${lead}` : lead,
+    title,
   };
 };

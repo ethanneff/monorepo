@@ -1219,20 +1219,14 @@ export const reflective: Challenge[] = [
     why: 'A plan gets heavier, in a good way, when two people hold it.',
   },
   {
-    asks: ['moving'],
     category: 'reflective',
     comfort: 3,
     cost: 'free',
-    easier: {
-      helps: ['hearing', 'moving', 'seeing', 'standing'],
-      minutes: 4,
-      text: 'Choose one good thing you own but never use, and write down who could love it more than you do.',
-    },
     exclusions: [],
     id: 'reflective-097',
     minutes: 8,
-    text: 'Choose one good thing you own but never use, thank it, and put it by the door to give away this week.',
-    why: 'It has been waiting a long time to be useful.',
+    text: 'Read the last twenty messages you sent as if a stranger wrote them, and describe that person in a line.',
+    why: 'You have never met them, and they sound a lot like you.',
   },
   {
     asks: ['moving', 'standing'],

@@ -9,6 +9,7 @@ import {
 import { useStore } from '@shared/store';
 import { cleanup, fireEvent, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Appearance } from 'react-native';
+import { refreshReminders } from '@/reminders';
 import { services } from '@/services';
 import { useStretch } from '@/store/store';
 import { runScenario } from '@/testing/scenarios';
@@ -28,6 +29,7 @@ describe('settings', () => {
   beforeEach(async () => {
     setTextSize(1);
     await runScenario('day30');
+    await refreshReminders();
   });
 
   afterEach(async () => {
@@ -150,6 +152,30 @@ describe('settings', () => {
     expect(announce).toHaveBeenCalledWith(
       expect.stringMatching(/^Your phone is blocking/u),
     );
+  });
+
+  it('answers every try when the phone does not take the reminder', async () => {
+    jest.spyOn(services.errors, 'capture').mockReturnValue();
+    jest
+      .spyOn(services.reminders, 'getPermission')
+      .mockResolvedValue('granted');
+
+    jest
+      .spyOn(services.reminders, 'plan')
+      .mockRejectedValue(new Error('Refused'));
+
+    get().actions.setReminder(undefined);
+    await show(<ReminderScreen />);
+    await press('switch', 'Remind me every day');
+    await settle();
+
+    expect(screen.getByText(/^That didn’t work\./u)).toBeTruthy();
+
+    await press('button', 'Try again');
+    await settle();
+
+    expect(screen.getByText(/^That didn’t work, after 2 tries/u)).toBeTruthy();
+    expect(screen.queryByText(/hasn’t allowed/u)).toBeNull();
   });
 
   it('is off until this phone was asked, and asks it from here', async () => {

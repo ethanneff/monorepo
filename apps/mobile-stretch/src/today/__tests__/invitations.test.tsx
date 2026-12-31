@@ -10,12 +10,15 @@ import { act, render, screen } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import { App } from '../../App';
 import { getChallenge } from '../../challenges/library';
+import { usePlanFailed } from '../../reminders';
+import { services } from '../../services';
 import { selectDone } from '../../store/selectors';
 import { useStretch } from '../../store/store';
 import { at } from '../../store/testing';
 import { runScenario } from '../../testing/scenarios';
 import { type ScenarioName } from '../../testing/types';
-import { setTextSize } from '../../ui/testing';
+import { LARGEST_TEXT, setTextSize } from '../../ui/testing';
+import { forgetUpdate } from '../../update/update';
 import { getTodayEntry, openApp, press, settle } from '../testing';
 
 jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
@@ -59,6 +62,53 @@ describe('what else today shows', () => {
       await openApp(name);
 
       expect(screen.getByRole('header', { name: title })).toBeTruthy();
+    });
+
+    it.each<[ScenarioName, string]>([
+      ['day7', 'Further down is the day that felt longest so far.'],
+      [
+        'day30',
+        'Further down is your whole month, each day as long as it felt.',
+      ],
+    ])('says on %s where the day or the month is', async (name, line) => {
+      await openApp(name);
+
+      expect(screen.getByText(line)).toBeTruthy();
+    });
+
+    it.each<[ScenarioName, string]>([
+      ['day1', 'Your first day is saved'],
+      ['day2', 'Day one is saved'],
+      ['day7', 'One week in'],
+      ['day14', 'Two weeks in'],
+      ['day30', 'One month in'],
+      ['missedWeek', 'Welcome back'],
+    ])('names a journey that starts on %s', async (name, title) => {
+      await openApp(name, { store: 'plus' });
+      await act(() => {
+        useStretch.getState().actions.startJourney('courage', true);
+      });
+      await settle();
+
+      expect(screen.getByRole('header', { name: title })).toBeTruthy();
+      expect(
+        screen.getByRole('button', { name: 'Day 1 of 30 Days of Courage' }),
+      ).toBeTruthy();
+      expect(screen.queryByText(/as you picked|picked (?:for|to)/u)).toBeNull();
+    });
+
+    it('leaves out its own second line before the journey at large text', async () => {
+      setTextSize(LARGEST_TEXT);
+      await openApp('day7', { store: 'plus' });
+      await act(() => {
+        useStretch.getState().actions.startJourney('courage', true);
+      });
+      await settle();
+
+      expect(
+        screen.getByRole('button', { name: 'Day 1 of 30 Days of Courage' }),
+      ).toBeTruthy();
+      expect(screen.queryByText(/^Further down/u)).toBeNull();
     });
 
     it('offers one more on the first day, and says the first one counts', async () => {
@@ -118,6 +168,55 @@ describe('what else today shows', () => {
     await press(/^Your week is ready/u);
 
     expect(screen.queryByRole('button', { name: 'Done it' })).toBeNull();
+  });
+
+  describe('a reminder that the phone did not take', () => {
+    const ROW = /^Your daily reminder isn’t set/u;
+
+    beforeEach(() => {
+      jest.spyOn(services.errors, 'capture').mockReturnValue();
+      jest
+        .spyOn(services.reminders, 'getPermission')
+        .mockResolvedValue('granted');
+      jest
+        .spyOn(services.reminders, 'plan')
+        .mockRejectedValue(new Error('Not authorized'));
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+      usePlanFailed.setState(false, true);
+      forgetUpdate();
+    });
+
+    it('is said on Today, and leads to the reminder', async () => {
+      await openApp('day14');
+      await press(ROW);
+
+      expect(
+        screen.getByRole('header', { name: 'Daily reminder' }),
+      ).toBeTruthy();
+    });
+
+    it('waits while a recap is there', async () => {
+      await openApp('day7');
+
+      expect(
+        screen.getByRole('button', { name: /^Your week is ready/u }),
+      ).toBeTruthy();
+      expect(screen.queryByRole('button', { name: ROW })).toBeNull();
+    });
+
+    it('waits until an update is put off', async () => {
+      await runScenario('updateOptional');
+      await openApp('day14');
+
+      expect(screen.queryByRole('button', { name: ROW })).toBeNull();
+
+      await press('Not now');
+
+      expect(screen.getByRole('button', { name: ROW })).toBeTruthy();
+    });
   });
 
   describe('before today is done', () => {

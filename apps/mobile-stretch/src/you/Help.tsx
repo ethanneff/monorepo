@@ -1,5 +1,5 @@
 import { nativeApplicationVersion, nativeBuildVersion } from 'expo-application';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { Linking, Platform } from 'react-native';
 import { useAccount } from '@/data/status';
 import { contact } from '@/legal/contact';
@@ -8,6 +8,7 @@ import { getCancelPlace, storeTitle } from '@/plus/storeName';
 import { ActionButton } from '@/ui/ActionButton';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
+import { usePageProblem } from '@/ui/usePageProblem';
 import { words } from '@/words';
 import { Question } from './Question';
 import { useRestore } from './useRestore';
@@ -29,18 +30,18 @@ export const HelpScreen = () => {
   const navigation = useAppNavigation();
   const { state } = useAccount();
   const { answer, isRestoring, restore } = useRestore();
-  const [hasEmail, setHasEmail] = useState(true);
+  const { clearProblem, problem, showProblem } = usePageProblem<'noEmail'>();
   const isSignedIn = state === 'signedIn';
 
   const handleWrite = useCallback(async () => {
-    setHasEmail(true);
+    clearProblem();
 
     try {
       await Linking.openURL(getAddress());
     } catch {
-      setHasEmail(false);
+      showProblem('noEmail');
     }
-  }, []);
+  }, [clearProblem, showProblem]);
 
   const handleAccount = useCallback(() => {
     navigation.navigate(isSignedIn ? 'Account' : 'SignIn');
@@ -61,12 +62,12 @@ export const HelpScreen = () => {
       lead={`Not here, or it didn’t help? Write to us at ${contact.email}.`}
       title="Help"
     >
-      {hasEmail ? null : (
+      {problem ? (
         <Notice
           text={`This phone has no email app. Write to ${contact.email} from anywhere else.`}
           tone="error"
         />
-      )}
+      ) : null}
       <Question
         action={{ onPress: restore, title: words.restore }}
         answer={

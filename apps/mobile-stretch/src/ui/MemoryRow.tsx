@@ -29,7 +29,7 @@ export const MemoryRow = ({
 }: Properties) => {
   const { borderRadius, colors, spacing } = useTheme();
   const { isLarge } = useTextSize();
-  const { color, icon } = categories[category];
+  const { color, icon, title } = categories[category];
   const date = formatDay(day);
   const [firstLine] = note.trim().split('\n', 1);
 
@@ -37,6 +37,7 @@ export const MemoryRow = ({
     <Touchable
       accessibilityLabel={[
         `${date}.`,
+        `${title}.`,
         challenge,
         firstLine,
         photoUri ? 'With a photo.' : '',
@@ -88,6 +89,10 @@ export const MemoryRow = ({
       {photoUri ? (
         <Image
           contentFit="cover"
+          // An iPhone opens all of a camera photo otherwise. Wide, it needs that.
+          enforceEarlyResizing={!isLarge}
+          // A list uses its rows again, and would show the last photo until this one.
+          recyclingKey={photoUri}
           source={{ uri: photoUri }}
           style={{
             backgroundColor: colors.muted,

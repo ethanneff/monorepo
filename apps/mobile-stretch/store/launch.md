@@ -172,7 +172,9 @@ The values are in the listing, under [Subscriptions](./listing.md#subscriptions)
 
 **13. Make it**
 
-- [ ] Fill in `apps/mobile-stretch/.env.local`, with `EXPO_PUBLIC_ENVIRONMENT=production` and RevenueCat's two public keys from its API keys page. Then follow [For the stores](../README.MD#for-the-stores).
+- [ ] Fill in `apps/mobile-stretch/.env.local`, with `EXPO_PUBLIC_ENVIRONMENT=production` and RevenueCat's two public keys from its API keys page.
+- [ ] Make `apps/mobile-stretch/.env.sentry-build-plugin` with `SENTRY_ORG`, `SENTRY_PROJECT`, and `SENTRY_AUTH_TOKEN`, copied from [Sentry](https://sentry.io). [For the stores](../README.MD#for-the-stores) says where each one is. The token is a secret and stays out of Git. The build stops at once without them.
+- [ ] Follow [For the stores](../README.MD#for-the-stores).
 - [ ] In Xcode > Signing & Capabilities, pick your team. **Declared Age Range** must be in the list. Add **In-App Purchase**.
 - [ ] Upload to TestFlight, and to the closed test of step 5.
 

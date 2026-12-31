@@ -111,6 +111,15 @@ const needsSomeone = new RegExp(
   'iu',
 );
 
+const amount =
+  '(?:an?|couple|few|five|four|half|next|of|one|several|six|the|three|two|whole|\\d+)';
+
+/** Something that goes on for hours. No time the card could show is true of it. */
+const lastsHours = new RegExp(
+  String.raw`\b(?:all|for|live|spend|(?<!in )the next)(?: ${amount})* hours?\b`,
+  'iu',
+);
+
 /** Words that always rely on an ability. */
 const reliesOn: Record<Ability, RegExp> = {
   hearing: /\b(?:listen|make a sound)\b/iu,
@@ -221,6 +230,10 @@ const getOwnProblems = (challenge: Challenge): string[] => {
     [
       needs.some((need) => !knownNeeds.has(need)),
       `unknown need in ${needs.join(', ')}`,
+    ],
+    [
+      lastsHours.test(text) || lastsHours.test(easier?.text ?? ''),
+      `goes on for hours, not ${minutes} minutes`,
     ],
     [trip && !exclusions.includes('goingOut'), 'a trip has no goingOut tag'],
     [

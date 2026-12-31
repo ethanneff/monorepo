@@ -26,11 +26,25 @@ type Properties = {
   readonly moment?: Moment;
 };
 
+type Setting = {
+  /** Whether today's is a day of a journey. */
+  isJourney: boolean;
+  isLarge: boolean;
+  /** Today's kind, if someone asked for it. */
+  picked?: Category;
+};
+
 const getFirstWords = (
   hasDone: boolean,
-  isLarge: boolean,
-  picked?: string,
-): string => {
+  { isJourney, isLarge, picked }: Setting,
+): string | undefined => {
+  // Nobody picked it for them, and the line about the journey says what it is.
+  if (isJourney) {
+    return hasDone
+      ? 'What you just did counts. This is one more, only if you like.'
+      : undefined;
+  }
+
   // Large words would push the challenge off a small screen.
   if (isLarge) return hasDone ? 'One more, if you like.' : 'Picked for you.';
 
@@ -47,15 +61,14 @@ const getFirstWords = (
 
 const getWords = (
   moment: Moment,
-  isLarge: boolean,
-  picked?: Category,
-): { detail: string; title: string } => {
+  setting: Setting,
+): { detail?: string; title: string } => {
   // Every kind has its words, which the types check.
   // eslint-disable-next-line default-case
   switch (moment.kind) {
     case 'first': {
       return {
-        detail: getFirstWords(moment.entry !== undefined, isLarge, picked),
+        detail: getFirstWords(moment.entry !== undefined, setting),
         title: moment.entry ? 'Your first day is saved' : 'Your first day',
       };
     }
@@ -69,7 +82,8 @@ const getWords = (
     }
     case 'month': {
       return {
-        detail: 'Your whole month is below, each day as long as it felt.',
+        detail:
+          'Further down is your whole month, each day as long as it felt.',
         title: 'One month in',
       };
     }
@@ -91,7 +105,7 @@ const getWords = (
     case 'week': {
       return {
         detail: moment.entry
-          ? 'The day that felt longest so far is below.'
+          ? 'Further down is the day that felt longest so far.'
           : 'Your first week is saved.',
         title: 'One week in',
       };
@@ -115,7 +129,13 @@ export const Greeting = ({
   const { isLarge } = useTextSize();
   const navigation = useAppNavigation();
   const picked = isPicked ? category : undefined;
-  const words = moment ? getWords(moment, isLarge, picked) : undefined;
+  const isJourney = journeyLine !== undefined;
+  const words = moment
+    ? getWords(moment, { isJourney, isLarge, picked })
+    : undefined;
+  const said = lines.filter((line) => line !== undefined);
+  // The challenge has to stay in view, and the journey matters more.
+  const hasRoom = !isJourney || (said.length < 2 && !isLarge);
 
   const handleAction = action?.onPress;
 
@@ -129,10 +149,14 @@ export const Greeting = ({
         size="section"
         title={words?.title ?? formatDay(day)}
       />
-      {[words?.detail, ...lines].map((line) => {
-        if (line === undefined) return null;
-
-        return line === journeyLine ? (
+      {hasRoom && words?.detail ? (
+        <Words
+          color="mutedForeground"
+          title={words.detail}
+        />
+      ) : null}
+      {said.map((line) =>
+        line === journeyLine ? (
           <TextAction
             key={line}
             onPress={handleJourney}
@@ -144,8 +168,8 @@ export const Greeting = ({
             key={line}
             title={line}
           />
-        );
-      })}
+        ),
+      )}
       {action && handleAction ? (
         <TextAction
           onPress={handleAction}

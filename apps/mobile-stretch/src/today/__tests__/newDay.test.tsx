@@ -131,6 +131,8 @@ describe('a new day', () => {
       await passMidnight();
       await settle(3_600_000);
       await press('Let it go');
+      await answer('Let it go');
+      await settle();
 
       expect(screen.queryByText('Yesterday’s is still open')).toBeNull();
       expect(getTodayEntry().status).toBe('active');

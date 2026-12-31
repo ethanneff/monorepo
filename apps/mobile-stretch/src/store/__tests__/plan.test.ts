@@ -57,33 +57,41 @@ const breaks = (id: string, exclusions: Exclusion[]): boolean =>
   !isPossible(find(id), choose(exclusions));
 
 /** Whether a challenge may stand in for one of a journey's days. */
-const mayReplace = (id: string, old: string, exclusions: Exclusion[]) => {
+const mayReplace = (
+  id: string,
+  old: string,
+  { exclusions, journey }: { exclusions: Exclusion[]; journey: Journey },
+) => {
   const [mine, original] = [find(id), find(old)];
 
   return (
     breaks(old, exclusions) &&
-    (mine.category === original.category ||
-      // Every social one needs someone, so another category fills in.
-      (original.category === 'social' && exclusions.includes('company'))) &&
+    [...journey.spares, ...(journey.alone?.days ?? [])].includes(id) &&
     mine.comfort <= original.comfort &&
-    mine.seasons === undefined
+    mine.cost === 'free' &&
+    mine.seasons === undefined &&
+    mine.trip === undefined
   );
 };
 
 /** Whether a day is the planned one, or a fair one in its place. */
-const isFair = (id: string, planned: string, exclusions: Exclusion[]) =>
-  id === planned || mayReplace(id, planned, exclusions);
+const isFair = (
+  id: string,
+  planned: string,
+  person: { exclusions: Exclusion[]; journey: Journey },
+) => id === planned || mayReplace(id, planned, person);
 
 /** The days as written for someone with these choices. */
 const getPlanned = (journey: Journey, exclusions: Exclusion[]): string[] =>
   (exclusions.includes('company') ? journey.alone?.days : undefined) ??
   journey.days;
 
-const courageAlone = getJourney('courage')?.alone;
+const courage = getJourney('courage');
+const courageAlone = courage?.alone;
 
 const isCourageAlone = (id: string): boolean =>
   courageAlone?.days.includes(id) === true ||
-  courageAlone?.spares.includes(id) === true;
+  courage?.spares.includes(id) === true;
 
 describe('getJourneyPlan', () => {
   it.each(
@@ -114,7 +122,9 @@ describe('getJourneyPlan', () => {
       plans.reduce((sum, { adapted }) => sum + adapted, 0),
     );
     expect(
-      swaps.filter(({ id, planned }) => !isFair(id, planned, exclusions)),
+      swaps.filter(
+        ({ id, planned }) => !isFair(id, planned, { exclusions, journey }),
+      ),
     ).toStrictEqual([]);
   });
 

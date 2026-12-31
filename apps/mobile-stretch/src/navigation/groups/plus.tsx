@@ -19,7 +19,7 @@ export const plusScreens = {
     screen: OfferScreen,
   },
   TrialGains: {
-    options: { title: 'Your free trial' },
+    options: { title: '' },
     screen: TrialGainsScreen,
   },
 };

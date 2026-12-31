@@ -10,6 +10,7 @@ import { act, render, screen } from '@testing-library/react-native';
 import { hide } from 'expo-splash-screen';
 import { AppState, Linking } from 'react-native';
 import { App } from '@/App';
+import { at } from '@/store/testing';
 import { runScenario } from '@/testing/scenarios';
 import { openApp, press, settle } from '@/today/testing';
 import { forgetUpdate, useUpdate } from '../update';
@@ -34,7 +35,8 @@ const comeBack = async () => {
 
 describe('what an update shows', () => {
   beforeEach(() => {
-    jest.useFakeTimers();
+    // A Monday, when last week's recap is ready.
+    jest.useFakeTimers({ now: at('2026-12-28') });
     jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(null);
     forgetUpdate();
   });

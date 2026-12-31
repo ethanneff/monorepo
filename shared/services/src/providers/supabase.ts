@@ -22,9 +22,18 @@ const SESSION_KEY = 'session';
 /** Long enough for a slow connection, and short enough to try again. */
 const LIMIT_MS = 30_000;
 
+/** Reads all of the answer, so whoever asked never waits for the rest of it. */
+const ask: typeof fetch = async (input, init) => {
+  const answer = await fetch(input, init);
+  const { headers, status, statusText } = answer;
+  // Everything our apps ask Supabase for is text. A 204 may have no body at all.
+  const body = (await answer.text()) || null;
+  return new Response(body, { headers, status, statusText });
+};
+
 /**
-Ends a request that gets no answer. Android waits for one without a limit, and
-every later request would wait behind it.
+Ends a request whose answer isn't complete in time. Android waits without a
+limit, and every later request would wait behind it.
 */
 const fetchInTime: typeof fetch = async (input, init) => {
   const limit = new AbortController();
@@ -47,7 +56,7 @@ const fetchInTime: typeof fetch = async (input, init) => {
 
   try {
     return await Promise.race([
-      fetch(input, { ...init, signal: limit.signal }),
+      ask(input, { ...init, signal: limit.signal }),
       late,
     ]);
   } finally {

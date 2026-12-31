@@ -100,7 +100,7 @@ describe('legal screen', () => {
   });
 
   it('still shows where to write when the phone has no email app', async () => {
-    expect.assertions(1);
+    expect.assertions(2);
 
     jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('No app'));
     await open('privacy');
@@ -111,5 +111,6 @@ describe('legal screen', () => {
         'This phone has no email app. The address is mail@eneff.com.',
       ),
     ).resolves.toBeTruthy();
+    expect(screen.getByRole('alert')).toBeTruthy();
   });
 });

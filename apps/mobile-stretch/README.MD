@@ -84,7 +84,7 @@ Only `src/clock.ts` reads the real time, so tests and the test menu can move it.
 
 ## Build a release
 
-Release builds need `EXPO_PUBLIC_ENVIRONMENT`. `staging` keeps the test links and allows missing keys. `production` stops if a key or a Firebase file is missing, or if `legal/terms.md` or `legal/privacy.md` has a `[TO FILL IN]` blank.
+Release builds need `EXPO_PUBLIC_ENVIRONMENT`. `staging` keeps the test links and allows missing keys. `production` stops if a key, a Firebase file, or one of Sentry's three values is missing, or if `legal/terms.md` or `legal/privacy.md` has a `[TO FILL IN]` blank.
 
 **To try one on a simulator:**
 
@@ -106,7 +106,25 @@ RevenueCat's test key crashes release builds on purpose, so those two keys stay 
 
 ### For the stores
 
-Fill in every key in `.env.local`, with `EXPO_PUBLIC_ENVIRONMENT=production`, and run `pnpm build:mobile`.
+Fill in every key in `.env.local`, with `EXPO_PUBLIC_ENVIRONMENT=production`.
+
+Then make the file `.env.sentry-build-plugin` in this folder. The build sends its code map to Sentry with it. Without the map, nobody can read the crash reports.
+
+```sh
+SENTRY_ORG=
+SENTRY_PROJECT=
+SENTRY_AUTH_TOKEN=
+```
+
+Copy all three from [Sentry](https://sentry.io), and don't guess the names:
+
+- `SENTRY_ORG`: Settings > General Settings > Organization Slug.
+- `SENTRY_PROJECT`: Settings > Projects > this app's project > the slug. It is the project that `EXPO_PUBLIC_SENTRY_DSN` comes from. Ours are named `eneff-<app>`.
+- `SENTRY_AUTH_TOKEN`: Settings > Organization Tokens > Create New Token. Sentry shows it only once.
+
+**The token is a secret.** Git ignores this file, so keep it there: never in `.env.local`, whose values end up in the app, and never in `app.json`.
+
+Open a new terminal, because `SENTRY_DISABLE_AUTO_UPLOAD` from a trial build would leave the map out without a word. Then run `pnpm build:mobile`.
 
 - **iPhone:** open `ios/Oddquest.xcworkspace` in Xcode. Choose your team, then Product > Archive, then Distribute App.
 - **Android:** make an upload key once, and keep the file and its password safe. Google asks for the same key for every update.

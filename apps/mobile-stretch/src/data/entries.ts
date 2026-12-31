@@ -110,9 +110,13 @@ const joinHere = (mine: Entry, theirs: Entry): Entry => {
   const day = joinEntries(mine, theirs);
   // A photo is only on the phone it was added on.
   const photo = day.deletedAt === undefined ? mine.photo : undefined;
+  // The account forgets which journey a deleted memory was a day of.
+  const journeyId =
+    day.journeyId ?? (day.deletedAt === undefined ? undefined : mine.journeyId);
 
   return {
     ...omit(day, 'photoElsewhere'),
+    ...(journeyId !== undefined && { journeyId }),
     photo,
     ...(photo === undefined && hasPhoto(day) && { photoElsewhere: true }),
   };

@@ -11,7 +11,7 @@ What people read before they install. Limits are from [App Store Connect](https:
 - **Why "Oddquest" in front:** "Side Quest" by itself is used by many apps and is a registered trademark for software, so it can only describe the app. On December 29, 2026, no app in the App Store (US, UK, Canada, Australia) or in Google Play (US) was called Oddquest, and a web search found no company or trademark with that name. That is not a legal check.
 - **Why "try something new" in the subtitle:** searches for it in the US are about three times what they were three years ago.
 
-In the code, the app is still `stretch`: the folder, the bundle ID, the database, and the product IDs. Nobody sees those, except the bundle ID in the address of the Google Play page.
+In the code, the app is still `stretch`: the folder, the database, and the product IDs. Nobody sees those. The app's ID, which the address of the Google Play page shows, is `com.eneff.oddquest`.
 
 ## Apple
 

@@ -267,7 +267,7 @@ describe('recap', () => {
 
       expect(captureRef).toHaveBeenCalledTimes(1);
       expect(shareAsync).toHaveBeenCalledWith(
-        'file:///phone/cache/shared/my-week-with-stretch.jpg',
+        'file:///phone/cache/shared/my-week-with-oddquest.jpg',
         expect.objectContaining({ mimeType: 'image/jpeg' }),
       );
       expect(track.mock.calls).toStrictEqual([

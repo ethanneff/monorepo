@@ -160,6 +160,16 @@ describe('reflect', () => {
       expect(fakeNavigation.dispatch).not.toHaveBeenCalled();
     });
 
+    it('says so again when it fails again', async () => {
+      await failOnce();
+      finish.mockReturnValueOnce('notSaved');
+      await press('Try again');
+
+      expect(screen.queryByRole('alert')).toBeNull();
+      await expect(screen.findByRole('alert')).resolves.toBeTruthy();
+      expect(fakeNavigation.dispatch).not.toHaveBeenCalled();
+    });
+
     it('tries again with the same answer', async () => {
       const id = await failOnce();
 

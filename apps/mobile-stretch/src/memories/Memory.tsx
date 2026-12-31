@@ -17,6 +17,7 @@ import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
+import { usePageProblem } from '@/ui/usePageProblem';
 import { Words } from '@/ui/Words';
 import { deleteMemory } from './editMemory';
 import { getMemoryText } from './getMemoryText';
@@ -41,8 +42,7 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
   const entry = useStretch((state) => findEntry(state, entryId));
   const draft = useStretch((state) => findDraftNote(state, entryId));
   const [isEditing, setIsEditing] = useState(draft !== undefined);
-  const [isStillHere, setIsStillHere] = useState(false);
-
+  const { problem, showProblem } = usePageProblem<'notDeleted'>();
   const [edited, setEdited] = useState<'left' | 'saved'>();
 
   const handleEdit = useCallback(() => {
@@ -74,14 +74,14 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
     }
 
     if (deleteMemory(entryId) === 'failed') {
-      setIsStillHere(true);
+      showProblem('notDeleted');
 
       return;
     }
 
     navigation.goBack();
     setTimeout(sayDeleted, PAGE_CLOSED_MS);
-  }, [entryId, isToday, navigation]);
+  }, [entryId, isToday, navigation, showProblem]);
 
   const handleBack = useCallback(() => {
     navigation.goBack();
@@ -125,6 +125,7 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
       spokenTitle={edited === 'saved' ? `${title}. Note saved` : undefined}
       title={title}
     >
+      {edited === 'saved' ? <Notice text="Note saved" /> : null}
       {photo ? <MemoryPhoto name={photo} /> : null}
       <View gap={spacing.$12}>
         <Words
@@ -143,7 +144,7 @@ export const MemoryScreen = ({ route }: ScreenProperties<'Memory'>) => {
           title="Delete this memory"
         />
       </View>
-      {isStillHere ? (
+      {problem ? (
         <Notice
           text="Your phone couldn’t delete this memory. Check that it has free space, then try again."
           tone="error"

@@ -62,21 +62,19 @@ export const useDayLines = ({
       ? 'You deleted what you saved today, so today is open again.'
       : undefined;
 
+  const journeyLine = entry && getJourneyLine({ entries, journey }, entry);
+
   // The challenge has to stay in view under them.
   if (runPlace === 'above') {
-    return [again, news];
+    return [journeyLine, again, news];
   }
 
-  const journeyLine =
-    entry && !hasMoment
-      ? getJourneyLine({ entries, journey }, entry)
-      : undefined;
   const wait = waiting
     ? `Your free days of ${waiting.title} are done. Day ${waiting.day} is waiting below.`
     : undefined;
   const change = again ?? (runPlace === 'below' ? undefined : news);
 
   return hasMoment && change
-    ? [change]
+    ? [journeyLine, change]
     : [wait ?? journeyLine ?? reason, change];
 };

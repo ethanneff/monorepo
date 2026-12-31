@@ -5,6 +5,7 @@ import { Fragment, useCallback, useMemo, useState } from 'react';
 import { now } from '@/clock';
 import { type Routes, useAppNavigation } from '@/navigation/routes';
 import { usePermission } from '@/permission';
+import { usePlanFailed } from '@/reminders';
 import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
@@ -26,21 +27,33 @@ import { useOfferCount } from './useOfferCount';
 import { usePayment } from './usePayment';
 import { usePlans } from './usePlans';
 
-type Properties = Routes['Offer'] & { readonly onClose: () => void };
+type Properties = Routes['Offer'] & {
+  /** After the page about a payment. */
+  readonly isNew?: boolean;
+  readonly onClose: () => void;
+};
 
 /** From this text size on, the footer would cover the prices. */
 const FULL_FOOTER = 1.3;
 
 /** The offer, for someone without Oddquest+. */
-export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
+export const OfferPage = ({
+  feature,
+  isNew = false,
+  onClose,
+  trigger,
+}: Properties) => {
   const navigation = useAppNavigation();
   const { fontScale } = useTextSize();
   const isLarge = fontScale >= FULL_FOOTER;
   const plans = usePlans();
   const handleRetry = plans.retry;
   const { permission } = usePermission();
+  const hasPlanFailed = usePlanFailed();
   const { buy, restore, status } = useCheckout(trigger);
   const payment = usePayment();
+  const isPending = payment !== undefined && status !== 'buying';
+  const [wasPending, setWasPending] = useState(isNew);
   const [picked, setPicked] = useState<Package>();
   const chosen =
     plans.items.find(({ id }) => id === picked?.id) ?? plans.items.at(0);
@@ -75,7 +88,11 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
     navigation.navigate('Legal', { page: 'terms' });
   }, [navigation]);
 
-  if (payment && status !== 'buying') {
+  if (isPending && !wasPending) {
+    setWasPending(true);
+  }
+
+  if (isPending) {
     return (
       <PendingPayment
         onClose={onClose}
@@ -137,6 +154,7 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
       <OfferTop
         chosen={chosen}
         copy={copy}
+        isNew={wasPending}
         onChoose={setPicked}
         plans={plans}
       />
@@ -147,7 +165,7 @@ export const OfferPage = ({ feature, onClose, trigger }: Properties) => {
       {isLarge && chosen ? <Words title={getPlanCopy(chosen).renewal} /> : null}
       {chosen ? (
         <TrialSteps
-          canRemind={permission === 'granted'}
+          canRemind={permission === 'granted' && !hasPlanFailed}
           item={chosen}
         />
       ) : null}

@@ -9,13 +9,15 @@ import { PlanList } from './PlanList';
 
 type Properties = ComponentProps<typeof PlanList> & {
   readonly copy: ReturnType<typeof getOfferCopy>;
+  /** For one that replaced another page. */
+  readonly isNew?: boolean;
 };
 
 /** As it is, then smaller, then without the sentence under the title. */
 const VERSIONS = 3;
 
 /** What the offer opens and both prices, whole above the button on any phone. */
-export const OfferTop = ({ copy, ...plans }: Properties) => {
+export const OfferTop = ({ copy, isNew, ...plans }: Properties) => {
   const { fit, version } = useFirstFit(VERSIONS);
   const isCompact = version > 0;
 
@@ -27,6 +29,7 @@ export const OfferTop = ({ copy, ...plans }: Properties) => {
     >
       <Hero
         isCompact={isCompact}
+        isNew={isNew}
         lead={version < VERSIONS - 1 ? copy.lead : undefined}
         title={copy.title}
       >

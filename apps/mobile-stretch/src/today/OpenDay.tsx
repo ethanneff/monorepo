@@ -1,7 +1,5 @@
 import { View } from '@shared/components';
-import { useCallback } from 'react';
 import { getChallenge } from '@/challenges/library';
-import { useAppNavigation } from '@/navigation/routes';
 import { CardNotice } from '@/plus/CardNotice';
 import { getEntryText } from '@/store/entries';
 import { useStretch } from '@/store/store';
@@ -26,6 +24,7 @@ import { ThisWeek } from './ThisWeek';
 import { TodayPanel } from './TodayPanel';
 import { TrialNote } from './TrialNote';
 import { useDayLines } from './useDayLines';
+import { useDoneIt } from './useDoneIt';
 import { useEarlierDay } from './useEarlierDay';
 import { useEndingTrial } from './useEndingTrial';
 import { useJourneyLine } from './useJourneyLine';
@@ -53,7 +52,7 @@ export const OpenDay = ({
   onSwapped,
   time,
 }: Properties) => {
-  const navigation = useAppNavigation();
+  const handleDone = useDoneIt(entry?.id);
   const { isLarge } = useTextSize();
   const hard = useStretch(({ choices }) => choices.hard);
   const journeyLine = useJourneyLine(entry);
@@ -62,12 +61,18 @@ export const OpenDay = ({
   const id = entry?.id;
   const challenge = entry && getChallenge(entry.challengeId);
   // Someone who just did the first one owes nothing more today.
-  const isExtra = moment?.kind === 'first' && moment.entry !== undefined;
+  const closedTitle =
+    moment?.kind === 'first' && moment.entry
+      ? 'One more, if you like'
+      : undefined;
   const waiting = useWaiting(isPlus);
   const news = waiting?.isNews ? waiting : undefined;
 
   const { card, doneTitle, finish, hasLeftOpen, runPlace } =
     useEarlierDay(time);
+
+  // At most one thing comes between the greeting and the challenge.
+  const isFree = !trial && !hasLeftOpen;
 
   const lines = useDayLines({
     day,
@@ -82,16 +87,6 @@ export const OpenDay = ({
     isPlus,
     onSwapped,
   });
-
-  const handleDone = useCallback(() => {
-    if (!id) {
-      return;
-    }
-
-    // Having begun keeps it open here if another phone swaps it now.
-    useStretch.getState().actions.saveDraft(id, {});
-    navigation.navigate('Reflect', { entryId: id });
-  }, [id, navigation]);
 
   return (
     <Page
@@ -121,9 +116,9 @@ export const OpenDay = ({
       <PaymentRow />
       <CardNotice />
       {trial ? <TrialNote trial={trial} /> : null}
-      {/* At most one thing besides the challenge. */}
       <Invitation
-        isFree={!trial && !hasLeftOpen}
+        isFree={isFree}
+        place="above"
         time={time}
       />
       {entry && !challenge ? (
@@ -131,7 +126,7 @@ export const OpenDay = ({
       ) : (
         <View flexGrow={1}>
           <TodayPanel
-            closedTitle={isExtra ? 'One more, if you like' : undefined}
+            closedTitle={closedTitle}
             entry={entry}
             isOpen={isOpen}
             onUndo={handleUndo}
@@ -159,6 +154,11 @@ export const OpenDay = ({
       <LeftOpenPart
         leftOpen={card}
         showsRun={runPlace === 'below'}
+      />
+      <Invitation
+        isFree={isFree}
+        place="below"
+        time={time}
       />
       {news ? <WaitingRow waiting={news} /> : null}
       <ErrandCard

@@ -15,7 +15,7 @@ import { useStretch } from '../../store/store';
 import { at } from '../../store/testing';
 import { runScenario } from '../../testing/scenarios';
 import { type Entry } from '../../types';
-import { answer, findBox, LARGEST_TEXT, setTextSize } from '../../ui/testing';
+import { answer, LARGEST_TEXT, setTextSize } from '../../ui/testing';
 import { getSpoken, getTodayEntry, press, settle } from '../testing';
 
 jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
@@ -118,17 +118,32 @@ describe('yesterday’s challenge, left open', () => {
     expect(screen.getByText(OPEN)).toBeTruthy();
   });
 
-  it('comes under today’s, and goes at once when no run ends', async () => {
+  it('comes under today’s', async () => {
     await openAfter([addDays(TODAY, -2)]);
 
     const today = getPlace(getSpoken(getTodayEntry()));
 
     expect(today).toBeGreaterThan(-1);
     expect(getPlace(OPEN)).toBeGreaterThan(today);
+  });
 
+  it('asks before it goes, also when no run ends', async () => {
+    await openAfter([addDays(TODAY, -2)]);
     await press('Let it go');
 
-    expect(findBox()).toBeUndefined();
+    expect(
+      screen.getByText('That’s all right, but you can’t save it afterwards.'),
+    ).toBeTruthy();
+
+    await answer('Keep it open');
+    await settle();
+
+    expect(screen.getByText(OPEN)).toBeTruthy();
+
+    await press('Let it go');
+    await answer('Let it go');
+    await settle();
+
     expect(screen.queryByText(OPEN)).toBeNull();
   });
 
@@ -185,6 +200,60 @@ describe('yesterday’s challenge, left open', () => {
 
     expect(screen.getByRole('header', { name: 'Today is done' })).toBeTruthy();
     expect(screen.getByText(KEEPS)).toBeTruthy();
+  });
+
+  describe('with a week to look back on', () => {
+    const WEEK = 'Your week is ready';
+
+    // A week ends on Sunday, so this one is over on Monday the 4th.
+    const openOnMonday = async (store: 'free' | 'trial', more: Entry[]) => {
+      const days = ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02'];
+
+      jest.setSystemTime(at('2026-12-23'));
+      await runScenario('day14', { store });
+      useStretch.setState({
+        drafts: {},
+        entries: toEntries([...days.map((day) => makeEntry(day)), ...more]),
+        recapWeek: undefined,
+      });
+      jest.setSystemTime(at('2027-01-04'));
+      await render(<App />);
+      await settle();
+    };
+
+    const sunday = makeEntry('2027-01-03', {
+      challengeId: 'creative-043',
+      status: 'active',
+    });
+
+    it('shows it under today’s and yesterday’s, and still once today is done', async () => {
+      await openOnMonday('free', [sunday]);
+
+      const today = getPlace(getSpoken(getTodayEntry()));
+
+      expect(getPlace(OPEN)).toBeGreaterThan(today);
+      expect(getPlace(WEEK)).toBeGreaterThan(getPlace(OPEN));
+
+      await act(() => {
+        useStretch.getState().actions.finish(getTodayEntry().id, {});
+      });
+      await settle();
+
+      expect(
+        screen.getByRole('header', { name: 'Today is done' }),
+      ).toBeTruthy();
+      expect(getPlace(WEEK)).toBeGreaterThan(getPlace(OPEN));
+    });
+
+    it('shows it under today’s in the last days of a trial', async () => {
+      await openOnMonday('trial', []);
+
+      const today = getPlace(getSpoken(getTodayEntry()));
+
+      expect(getPlace(/^Your free trial ends/u)).toBeLessThan(today);
+      expect(getPlace(/^Your free trial ends/u)).toBeGreaterThan(-1);
+      expect(getPlace(WEEK)).toBeGreaterThan(today);
+    });
   });
 
   describe('in a journey that was started again', () => {

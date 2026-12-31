@@ -12,6 +12,7 @@ import { Field } from '@/ui/Field';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { RatingScale } from '@/ui/RatingScale';
+import { usePageProblem } from '@/ui/usePageProblem';
 import { finishEntry } from './finishEntry';
 import { GoneChallenge } from './GoneChallenge';
 import { PhotoField } from './PhotoField';
@@ -49,7 +50,9 @@ export const ReflectScreen = ({ route }: ScreenProperties<'Reflect'>) => {
     [entryId],
   );
   const [longer, setLonger] = useState(draft.longer);
-  const [problem, setProblem] = useState<'missing' | 'notSaved'>();
+  const { hasProblem, problem, showProblem } = usePageProblem<
+    'missing' | 'notSaved'
+  >();
   const photo = usePhoto(entryId);
   const isLeavingRef = useRef(false);
 
@@ -82,7 +85,7 @@ export const ReflectScreen = ({ route }: ScreenProperties<'Reflect'>) => {
       result === 'notSaved' ||
       result === 'photoFailed'
     ) {
-      setProblem(result === 'missing' ? 'missing' : 'notSaved');
+      showProblem(result === 'missing' ? 'missing' : 'notSaved');
 
       return;
     }
@@ -102,7 +105,7 @@ export const ReflectScreen = ({ route }: ScreenProperties<'Reflect'>) => {
         ] as typeof state.routes,
       }),
     );
-  }, [entryId, navigation]);
+  }, [entryId, navigation, showProblem]);
 
   if (!isOpen || problem === 'missing') {
     return <GoneChallenge />;
@@ -113,7 +116,7 @@ export const ReflectScreen = ({ route }: ScreenProperties<'Reflect'>) => {
       footer={
         <ActionButton
           onPress={handleSave}
-          title={problem ? 'Try again' : 'Save this day'}
+          title={hasProblem ? 'Try again' : 'Save this day'}
         />
       }
       lead={text}

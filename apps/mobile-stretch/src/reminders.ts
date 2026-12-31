@@ -28,6 +28,9 @@ const work: {
 /** Whether the phone took the last plan. Until it refuses one, it did. */
 export const usePlanFailed = create<boolean>()(() => false);
 
+/** Whether the phone holds the reminder that a trial is about to end. */
+export const useTrialPlanned = create<boolean>()(() => false);
+
 /** Remembers what this phone will show, and that today's has come. */
 const remember = (
   plannedFor: StretchState['plannedFor'],
@@ -90,6 +93,7 @@ const apply = async (mayAsk: boolean): Promise<Result> => {
   }
 
   remember(daily.at(0)?.clock, remindedOn);
+  useTrialPlanned.setState(trial !== undefined, true);
 
   return 'granted';
 };
@@ -110,10 +114,15 @@ const run = async (mayAsk: boolean): Promise<Result> => {
 
       usePlanFailed.setState(false, true);
 
+      if (result === 'denied') {
+        useTrialPlanned.setState(false, true);
+      }
+
       return result;
     } catch (error) {
       services.errors.capture(error);
       usePlanFailed.setState(true, true);
+      useTrialPlanned.setState(false, true);
 
       return 'failed';
     }

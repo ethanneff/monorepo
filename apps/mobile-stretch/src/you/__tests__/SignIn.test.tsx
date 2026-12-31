@@ -14,6 +14,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
 import { setClockOffset } from '@/clock';
 import { signOut } from '@/data/account';
 import { syncNow } from '@/data/sync';
@@ -221,6 +222,19 @@ describe('signing in', () => {
     expect(screen.getByLabelText('Email address').props.value).toBe(
       'ann@example.com',
     );
+  });
+
+  it('takes a screen reader back to the page for the address', async () => {
+    const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent');
+
+    await askForCode();
+    focus.mockClear();
+    await press('Use another email address');
+    await waitFor(() => {
+      expect(focus).toHaveBeenCalledWith(expect.anything(), 'focus');
+    });
+
+    expect(focus).toHaveBeenCalledTimes(1);
   });
 
   it('tells someone new that the account is empty, and goes on from there', async () => {

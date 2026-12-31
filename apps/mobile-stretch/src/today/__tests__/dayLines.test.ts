@@ -80,6 +80,7 @@ describe('what came of the days before', () => {
 
   it('says one thing at most on a day with words of its own', async () => {
     await expect(getAll(true)).resolves.toStrictEqual([
+      undefined,
       'You deleted what you saved today, so today is open again.',
     ]);
   });

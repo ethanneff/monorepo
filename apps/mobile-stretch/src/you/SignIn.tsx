@@ -24,6 +24,7 @@ export const SignInScreen = () => {
   const navigation = useAppNavigation();
   const [sent, setSent] = useState<SentCode | undefined>(getSentCode);
   const [email, setEmail] = useState(sent?.email ?? '');
+  const [isEmailAgain, setIsEmailAgain] = useState(false);
   const { permission } = usePermission();
   const [result, setResult] = useState<'done' | 'reminder' | 'waiting'>();
   // Signing in can finish onboarding, so this is how it was before.
@@ -82,6 +83,7 @@ export const SignInScreen = () => {
   const handleOtherEmail = useCallback(() => {
     forgetCode();
     setSent(undefined);
+    setIsEmailAgain(true);
   }, []);
 
   if (result === 'reminder') {
@@ -109,6 +111,7 @@ export const SignInScreen = () => {
     <EmailStep
       email={email}
       isFirstVisit={isFirstVisit}
+      isNew={isEmailAgain}
       onChange={setEmail}
       onSent={setSent}
     />

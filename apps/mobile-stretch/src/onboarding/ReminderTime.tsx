@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Linking } from 'react-native';
 import { now } from '@/clock';
 import { usePermission } from '@/permission';
+import { describeFailure } from '@/reminders/describeFailure';
 import { formatTime } from '@/reminders/formatTime';
 import { planReminders } from '@/reminders/plan';
 import { TimePicker } from '@/reminders/TimePicker';
@@ -15,6 +16,9 @@ import { useStep } from './useStep';
 
 const NINE = { hour: 9, minute: 0 };
 
+const FAILED =
+  'Your phone didn’t take the reminder. You can try again, or go on and turn it on later in You.';
+
 const openSettings = () => {
   void Linking.openSettings();
 };
@@ -27,10 +31,11 @@ export const ReminderTimeScreen = () => {
   const time = useStretch(
     ({ reminder = NINE, reminderDraft = reminder }) => reminderDraft,
   );
-  const { permission, turnOn } = usePermission();
+  const { permission, tries, turnOn } = usePermission();
   const [isAsking, setIsAsking] = useState(false);
   const [wasBlocked, setWasBlocked] = useState(false);
   const isBlocked = wasBlocked && permission === 'denied';
+  const hasFailed = tries > 0 && !isBlocked;
   const moveOn = useStep('reminder');
   // Without the first memory, as a note about yesterday makes no sense today.
   const [note] = planReminders({
@@ -50,9 +55,12 @@ export const ReminderTimeScreen = () => {
     }
 
     setIsAsking(true);
-    await turnOn();
+    const result = await turnOn();
     setIsAsking(false);
-    moveOn();
+
+    if (result !== 'failed') {
+      moveOn();
+    }
   }, [moveOn, permission, time, turnOn]);
 
   const handleSkip = useCallback(() => {
@@ -76,7 +84,7 @@ export const ReminderTimeScreen = () => {
           <ActionButton
             loading={isAsking}
             onPress={handleRemind}
-            title={`Remind me at ${formatTime(time)}`}
+            title={hasFailed ? 'Try again' : `Remind me at ${formatTime(time)}`}
           />
         )
       }
@@ -86,8 +94,8 @@ export const ReminderTimeScreen = () => {
           <ActionButton
             disabled={isAsking}
             kind="quiet"
-            onPress={handleSkip}
-            title="Not now"
+            onPress={hasFailed ? moveOn : handleSkip}
+            title={hasFailed ? 'Continue' : 'Not now'}
           />
         )
       }
@@ -103,7 +111,18 @@ export const ReminderTimeScreen = () => {
           text="Your phone is blocking notifications from Oddquest. You can allow them in its settings, now or later."
           tone="error"
         />
-      ) : (
+      ) : null}
+      {hasFailed ? (
+        <Notice
+          text={
+            tries === 1
+              ? FAILED
+              : `${describeFailure(tries)} You can also go on and turn it on later in You.`
+          }
+          tone="error"
+        />
+      ) : null}
+      {isBlocked || hasFailed ? null : (
         <ReminderPreview
           body={note.body}
           title={note.title}

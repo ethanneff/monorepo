@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import { makeEntry } from '@/rules/testing';
 import { type Entry } from '@/types';
 import { mergeEntries } from '../entries';
+import { isSameRow, toEntry, toRow } from '../rows';
 
 const make = (changes: Partial<Entry>): Entry =>
   makeEntry('2026-12-28', { id: 'a', ...changes });
@@ -34,6 +35,18 @@ describe('mergeEntries', () => {
     expect(mergeEntries([edited], [deleted])).toMatchObject([deleted]);
     expect(mergeEntries([deleted], [edited])).toMatchObject([deleted]);
     expect(mergeEntries([deleted], [later])[0].deletedAt).toBeUndefined();
+  });
+
+  it('keeps which journey a deleted memory was of, which the account forgets', () => {
+    const mine = make({ journeyId: 'play', updatedAt: 1 });
+    const gone = { ...mine, deletedAt: 2, updatedAt: 2 };
+    const theirs = toEntry(toRow(gone));
+
+    expect(theirs.journeyId).toBeUndefined();
+    expect(isSameRow(gone, theirs)).toBe(true);
+    // On the phone that deleted it, and on one that still had it.
+    expect(mergeEntries([gone], [theirs])).toMatchObject([gone]);
+    expect(mergeEntries([mine], [theirs])).toMatchObject([gone]);
   });
 
   it('keeps the photo on this phone', () => {

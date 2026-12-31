@@ -54,18 +54,27 @@ describe('usePermission', () => {
     expect(result.current.permission).toBe('denied');
   });
 
-  it('keeps offering it when the reminders could not be planned', async () => {
+  it('stays allowed when the phone did not take the plan, and counts the tries', async () => {
     jest.spyOn(services.errors, 'capture').mockReturnValue();
     jest.spyOn(reminders, 'getPermission').mockResolvedValue('granted');
     const { result } = await renderHook(usePermission);
     jest
       .spyOn(reminders, 'plan')
-      .mockRejectedValueOnce(new Error('The phone failed'));
+      .mockRejectedValue(new Error('The phone failed'));
 
     const answer = await act(() => result.current.turnOn());
 
     expect(answer).toBe('failed');
-    expect(result.current.permission).toBe('unasked');
+    expect(result.current).toMatchObject({ permission: 'granted', tries: 1 });
+
+    await act(() => result.current.turnOn());
+
+    expect(result.current.tries).toBe(2);
+
+    jest.mocked(reminders.plan).mockResolvedValue('granted');
+    await act(() => result.current.turnOn());
+
+    expect(result.current.tries).toBe(0);
   });
 
   it('stops listening when the page closes', async () => {

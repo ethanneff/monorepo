@@ -56,6 +56,14 @@ useUpdate.subscribe(({ putOff, update }) => {
   );
 });
 
+/** The version to suggest, until someone puts it off. */
+export const useNewVersion = (): undefined | Update =>
+  useUpdate(({ putOff, update }) =>
+    update?.status === 'optional' && update.latest !== putOff
+      ? update
+      : undefined,
+  );
+
 export const isTooOld = (): boolean =>
   useUpdate.getState().update?.status === 'required';
 

@@ -89,6 +89,37 @@ describe('the reminder step', () => {
     expect(hasOffer()).toBe(true);
   });
 
+  it('says so when the phone allows it but does not take it, and lets go on', async () => {
+    jest.spyOn(services.errors, 'capture').mockReturnValue();
+    jest.mocked(reminders.setOnce).mockRejectedValue(new Error('Refused'));
+    await press('Remind me at 9:00 AM');
+
+    expect(hasOffer()).toBe(false);
+    expect(
+      screen.getByText(
+        'Your phone didn’t take the reminder. You can try again, or go on and turn it on later in You.',
+      ),
+    ).toBeTruthy();
+
+    await press('Try again');
+
+    expect(screen.getByText(/^That didn’t work, after 2 tries/u)).toBeTruthy();
+
+    await press('Continue');
+
+    expect(hasOffer()).toBe(true);
+    expect(getReminder()).toStrictEqual({ hour: 9, minute: 0 });
+  });
+
+  it('moves on when another try works', async () => {
+    jest.spyOn(services.errors, 'capture').mockReturnValue();
+    jest.mocked(reminders.setOnce).mockRejectedValueOnce(new Error('Refused'));
+    await press('Remind me at 9:00 AM');
+    await press('Try again');
+
+    expect(hasOffer()).toBe(true);
+  });
+
   it('says so when the phone already blocks notifications', async () => {
     jest.mocked(reminders.getPermission).mockResolvedValue('denied');
     await openOnboarding('reminder');

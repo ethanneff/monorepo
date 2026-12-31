@@ -9,6 +9,7 @@ import { confirm } from '@/ui/confirm';
 import { Field } from '@/ui/Field';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
+import { usePageProblem } from '@/ui/usePageProblem';
 import { discardDraft, saveDraft } from './editMemory';
 
 type Properties = {
@@ -25,7 +26,7 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
   const navigation = useAppNavigation();
   const { id, note = '' } = entry;
   const [text, setText] = useState(draft ?? note);
-  const [hasFailed, setHasFailed] = useState(false);
+  const { hasProblem, problem, showProblem } = usePageProblem<'notSaved'>();
 
   // Another phone can have written about the day meanwhile. The editor then shows
   // both notes, and the draft has to hold both before anything is changed.
@@ -52,13 +53,13 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
 
   const handleSave = useCallback(() => {
     if (useStretch.getState().actions.saveNote(id, text) === 'notSaved') {
-      setHasFailed(true);
+      showProblem('notSaved');
 
       return;
     }
 
     close(true);
-  }, [close, id, text]);
+  }, [close, id, showProblem, text]);
 
   const handleCancel = useCallback(async () => {
     const isSure =
@@ -96,7 +97,7 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
       footer={
         <ActionButton
           onPress={handleSave}
-          title={hasFailed ? 'Try again' : 'Save note'}
+          title={hasProblem ? 'Try again' : 'Save note'}
         />
       }
       second={
@@ -117,7 +118,7 @@ export const NoteEditor = ({ draft, entry, onClose }: Properties) => {
         placeholder="A word, a smell, what someone said"
         startsOpen
       />
-      {hasFailed ? (
+      {problem ? (
         <Notice
           text="Your phone couldn’t save this. Everything you wrote is still here."
           tone="error"

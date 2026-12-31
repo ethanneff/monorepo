@@ -6,6 +6,7 @@ import { ActionButton } from '@/ui/ActionButton';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { TextAction } from '@/ui/TextAction';
+import { usePageProblem } from '@/ui/usePageProblem';
 import { Words } from '@/ui/Words';
 import { refreshAge, useAge } from './age';
 import { getAgeText } from './ageText';
@@ -20,7 +21,7 @@ export const AgePage = ({ answer }: Properties) => {
   const { isAsking } = useAge();
   const hasDays = useStretch(({ entries }) => Object.keys(entries).length > 0);
   const [hasChecked, setHasChecked] = useState(false);
-  const [problem, setProblem] = useState<string>();
+  const { problem, showProblem } = usePageProblem();
   const text = getAgeText(answer, Platform.OS === 'android');
 
   const handleCheck = useCallback(async () => {
@@ -34,19 +35,19 @@ export const AgePage = ({ answer }: Properties) => {
     try {
       await Linking.openURL(GOOGLE_PLAY);
     } catch {
-      setProblem('Google Play didn’t open. Open it yourself, then come back.');
+      showProblem('Google Play didn’t open. Open it yourself, then come back.');
     }
-  }, []);
+  }, [showProblem]);
 
   const handleWrite = useCallback(async () => {
     try {
       await Linking.openURL(`mailto:${contact.email}?subject=Oddquest`);
     } catch {
-      setProblem(
+      showProblem(
         `This phone has no email app. The address is ${contact.email}.`,
       );
     }
-  }, []);
+  }, [showProblem]);
 
   const isMinor = answer === 'minor';
 

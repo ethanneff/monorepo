@@ -7,6 +7,7 @@ import {
   jest,
 } from '@jest/globals';
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -19,6 +20,7 @@ import { at } from '@/store/testing';
 import { fakeNavigation } from '@/testing/fakeNavigation';
 import { ConfirmBox } from '@/ui/ConfirmBox';
 import { answer } from '@/ui/testing';
+import { AGAIN_MS } from '@/ui/usePageProblem';
 import { MemoryScreen } from '../Memory';
 
 const user = userEvent.setup({
@@ -98,6 +100,37 @@ describe('a memory that something else happens to', () => {
 
     expect(screen.getByText(/couldn’t delete this memory/u)).toBeTruthy();
     expect(fakeNavigation.goBack).not.toHaveBeenCalled();
+  });
+
+  it('says it again when it fails again', async () => {
+    refuse('removeEntry');
+    await open();
+    await press('Delete this memory');
+    await answer('Delete');
+    await press('Delete this memory');
+    await answer('Delete');
+
+    expect(screen.queryByText(/couldn’t delete this memory/u)).toBeNull();
+
+    await act(() => {
+      jest.advanceTimersByTime(AGAIN_MS);
+    });
+
+    expect(screen.getByText(/couldn’t delete this memory/u)).toBeTruthy();
+  });
+
+  it('shows that a changed note is saved, until it is changed again', async () => {
+    await open();
+    await press('Edit note');
+    await fireEvent.changeText(screen.getByLabelText('Your note'), 'Changed');
+    await press('Save note');
+
+    expect(screen.getByText('Note saved')).toBeTruthy();
+
+    await press('Edit note');
+    await press('Cancel');
+
+    expect(screen.queryByText('Note saved')).toBeNull();
   });
 
   it('says when its photo could not be removed', async () => {

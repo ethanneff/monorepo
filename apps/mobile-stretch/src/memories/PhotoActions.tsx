@@ -1,11 +1,12 @@
 import { View } from '@shared/components';
-import { Fragment, useCallback, useState } from 'react';
+import { Fragment, useCallback } from 'react';
 import { AccessibilityInfo, Linking } from 'react-native';
 import { type Entry } from '@/types';
 import { confirm } from '@/ui/confirm';
 import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
+import { usePageProblem } from '@/ui/usePageProblem';
 import { addPhoto, dropPhoto } from './editMemory';
 import { pickerProblems, REMOVAL, usePicker } from './usePicker';
 
@@ -24,19 +25,24 @@ const handleSettings = () => {
 /** Adds a photo to a memory, or removes the one it has. */
 export const PhotoActions = ({ entry }: { readonly entry: Entry }) => {
   const { id, photo } = entry;
-  const [failure, setFailure] = useState<'notKept' | 'notRemoved'>();
+  const {
+    clearProblem,
+    problem: failure,
+    showProblem,
+  } = usePageProblem<'notKept' | 'notRemoved'>();
 
   const handlePicked = useCallback(
     (uri: string) => {
-      const hasFailed = addPhoto(id, uri) === 'failed';
+      if (addPhoto(id, uri) === 'failed') {
+        showProblem('notKept');
 
-      setFailure(hasFailed ? 'notKept' : undefined);
-
-      if (!hasFailed) {
-        AccessibilityInfo.announceForAccessibility('Photo added');
+        return;
       }
+
+      clearProblem();
+      AccessibilityInfo.announceForAccessibility('Photo added');
     },
-    [id],
+    [clearProblem, id, showProblem],
   );
 
   const {
@@ -60,14 +66,14 @@ export const PhotoActions = ({ entry }: { readonly entry: Entry }) => {
     }
 
     if (dropPhoto(id) === 'failed') {
-      setFailure('notRemoved');
+      showProblem('notRemoved');
 
       return;
     }
 
-    setFailure(undefined);
+    clearProblem();
     AccessibilityInfo.announceForAccessibility('Photo removed');
-  }, [id]);
+  }, [clearProblem, id, showProblem]);
 
   return (
     <View>

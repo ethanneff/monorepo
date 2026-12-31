@@ -893,6 +893,7 @@ export const social: Challenge[] = [
       helps: ['hearing', 'moving', 'seeing', 'standing'],
       minutes: 4,
       text: 'Post one thing you like about living here in an online group for your street or area.',
+      why: 'Most posts in there are about parking. Yours is not.',
     },
     exclusions: ['goingOut', 'strangers'],
     id: 'social-069',

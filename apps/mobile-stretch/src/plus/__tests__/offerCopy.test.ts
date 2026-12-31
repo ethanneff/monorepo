@@ -115,6 +115,58 @@ describe('the offer from You', () => {
   );
 });
 
+const clearlySocial = [
+  ...rate('social-001', [5, 5, 4], 20),
+  ...rate('creative-001', [2, 2, 3], 15),
+];
+
+const getTapped = (
+  feature: 'extras' | 'insights' | 'swaps',
+  input: Parameters<typeof makeState>[0],
+) =>
+  getOfferCopy({ feature, state: makeState(input), today, trigger: 'feature' });
+
+describe('the offer from a feature', () => {
+  it.each([
+    ['extras', 'Up to three extra social challenges a day'],
+    ['insights', 'What your 6 answers say, by kind and by month'],
+    ['swaps', 'Three swaps a day instead of one'],
+  ] as const)('says which days feel longest for %s', (feature, first) => {
+    const { benefits, lead } = getTapped(feature, {
+      entries: clearlySocial,
+      interests: ['creative', 'mindful', 'reflective'],
+    });
+
+    expect(lead).toBe(
+      'Your social days feel longest. With Oddquest+ you get this, and more:',
+    );
+    expect(benefits[0].text).toBe(first);
+  });
+
+  it.each(['extras', 'swaps'] as const)(
+    'says what someone picked for %s, before their answers say more',
+    (feature) => {
+      const { lead } = getTapped(feature, {
+        interests: ['creative', 'mindful', 'social'],
+      });
+
+      expect(lead).toMatch(/^You picked creative, mindful, and social\. With/u);
+    },
+  );
+
+  it('counts the answers for insights when no kind is ahead', () => {
+    const { benefits, lead } = getTapped('insights', {
+      entries: rate('social-001', [5, 3], 20),
+      interests: ['creative'],
+    });
+
+    expect(lead).toBe('With Oddquest+ you get this, and more:');
+    expect(benefits[0].text).toBe(
+      'What your 2 answers say, by kind and by month',
+    );
+  });
+});
+
 describe('getOfferCopy', () => {
   it('uses the challenge after the first visit', () => {
     const copy = getOfferCopy({

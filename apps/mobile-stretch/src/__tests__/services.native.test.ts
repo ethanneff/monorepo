@@ -15,6 +15,18 @@ describe('what starts before the app does', () => {
     });
   });
 
+  // Google would send these with each count. They stay the same when someone
+  // deletes everything, which the privacy policy says no number does.
+  it.each([
+    'analytics_idfv_collection_enabled',
+    'google_analytics_adid_collection_enabled',
+    'google_analytics_ssaid_collection_enabled',
+  ])('gives Google no number of the phone: %s', (name) => {
+    expect(read('firebase.json')).toMatchObject({
+      'react-native': { [name]: false },
+    });
+  });
+
   // On an iPhone nothing brings Firebase Messaging. On Android the reminders do,
   // and the plugin keeps it quiet.
   it('has no push, and leaves out Firebase’s report of each opening', () => {

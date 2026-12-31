@@ -70,6 +70,7 @@ export const OfferScreen = ({ route }: ScreenProperties<'Offer'>) => {
   ) : (
     <OfferPage
       feature={feature}
+      isNew={wasWaiting}
       onClose={close}
       trigger={trigger}
     />

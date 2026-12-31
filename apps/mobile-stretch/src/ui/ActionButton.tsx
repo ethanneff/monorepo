@@ -1,4 +1,5 @@
 import { Touchable, useTheme } from '@shared/components';
+import { spacing } from '@shared/utils';
 // The shared package has no wrapper for this one.
 // eslint-disable-next-line no-restricted-imports
 import { ActivityIndicator } from 'react-native';
@@ -25,6 +26,17 @@ const textColors = {
   quiet: 'primary',
 } as const;
 
+/**
+Most that fits: "Delete my account" shares a line with "Keep it" on a phone 360
+wide, and two choices share a box.
+*/
+const sides = {
+  choice: spacing.$8,
+  destructive: spacing.$16,
+  main: spacing.$32,
+  quiet: spacing.$8,
+};
+
 export const ActionButton = ({
   disabled = false,
   kind = 'main',
@@ -32,7 +44,7 @@ export const ActionButton = ({
   onPress,
   title,
 }: Properties) => {
-  const { borderRadius, colors, spacing } = useTheme();
+  const { borderRadius, colors } = useTheme();
   const { isShort } = useTextSize();
   const isMain = kind === 'main';
   const color = textColors[kind];
@@ -55,7 +67,7 @@ export const ActionButton = ({
         justifyContent: 'center',
         minHeight: isMain && !isShort ? spacing.$56 : spacing.$48,
         opacity: disabled ? 0.5 : 1,
-        paddingHorizontal: isMain ? spacing.$32 : spacing.$8,
+        paddingHorizontal: sides[kind],
         paddingVertical: spacing.$8,
       }}
     >

@@ -91,6 +91,19 @@ describe('whether usage may be counted', () => {
     expect(parts[0]).toHaveTextContent(/^Next come/u);
   });
 
+  it('leaves room for the answers on a short screen', async () => {
+    const short = { fontScale: 1, height: 667, scale: 2, width: 375 };
+
+    Dimensions.set({ screen: short, window: short });
+    await finishFirst();
+
+    expect(screen.getByText(/^Pick the plainest thing/u)).toHaveStyle({
+      lineHeight: 22,
+    });
+    expect(screen.queryByText(/^You just made an ordinary/u)).toBeNull();
+    expect(screen.getByText(/^Next come/u)).toHaveStyle({ lineHeight: 20 });
+  });
+
   it('keeps its room after an answer, so the memory stays as it is', async () => {
     await finishFirst();
 

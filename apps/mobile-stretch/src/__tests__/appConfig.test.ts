@@ -3,7 +3,7 @@ import { type ExpoConfig } from 'expo/config';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import appConfig, { keys } from '../../app.config';
+import appConfig, { keys, sentryKeys } from '../../app.config';
 
 const context = {
   config: { name: 'Oddquest', slug: 'mobile-stretch' },
@@ -16,26 +16,48 @@ const context = {
 const buildWith = (
   terms: string,
   config: Partial<ExpoConfig> = context.config,
+  sentry?: string,
 ) => {
   const projectRoot = mkdtempSync(path.join(tmpdir(), 'stretch-'));
 
   mkdirSync(path.join(projectRoot, 'legal'));
   writeFileSync(path.join(projectRoot, 'legal/privacy.md'), '# Privacy');
   writeFileSync(path.join(projectRoot, 'legal/terms.md'), terms);
+
+  if (sentry !== undefined) {
+    writeFileSync(path.join(projectRoot, '.env.sentry-build-plugin'), sentry);
+  }
+
   process.env.EXPO_PUBLIC_ENVIRONMENT = 'production';
 
-  for (const key of keys) {
+  for (const key of [...keys, ...sentryKeys]) {
     process.env[key] = 'key';
   }
 
   return () => appConfig({ ...context, config, projectRoot });
 };
 
+/** The same without Sentry's keys in the terminal, and with this file for them. */
+const buildWithout = (sentry?: string) => {
+  const build = buildWith('# Terms', context.config, sentry);
+
+  for (const key of sentryKeys) {
+    Reflect.deleteProperty(process.env, key);
+  }
+
+  return build;
+};
+
 describe('appConfig', () => {
   afterEach(() => {
     Object.assign(process.env, { NODE_ENV: 'test' });
 
-    for (const key of [...keys, 'CHECK_BUNDLE', 'EXPO_PUBLIC_ENVIRONMENT']) {
+    for (const key of [
+      ...keys,
+      ...sentryKeys,
+      'CHECK_BUNDLE',
+      'EXPO_PUBLIC_ENVIRONMENT',
+    ]) {
       Reflect.deleteProperty(process.env, key);
     }
   });
@@ -92,6 +114,38 @@ describe('appConfig', () => {
     process.env.CHECK_BUNDLE = 'true';
 
     expect(buildWith('# Terms\n\n[TO FILL IN: address]')).not.toThrow();
+  });
+
+  describe('without the keys for Sentry’s code map in the terminal', () => {
+    it.each([
+      [undefined, 'SENTRY_ORG, SENTRY_PROJECT, SENTRY_AUTH_TOKEN'],
+      [
+        'SENTRY_ORG=a\nSENTRY_PROJECT=b\nSENTRY_AUTH_TOKEN=\n',
+        'SENTRY_AUTH_TOKEN',
+      ],
+    ])('stops a production build, and names them', (sentry, missing) => {
+      expect.assertions(1);
+
+      expect(buildWithout(sentry)).toThrow(
+        `Add ${missing} to .env.sentry-build-plugin`,
+      );
+    });
+
+    it('builds with the file that Xcode and Gradle read', () => {
+      expect.assertions(1);
+
+      expect(
+        buildWithout('SENTRY_ORG=a\nSENTRY_PROJECT=b\nSENTRY_AUTH_TOKEN=c\n'),
+      ).not.toThrow();
+    });
+
+    it('lets the check of the bundle run', () => {
+      expect.assertions(1);
+
+      process.env.CHECK_BUNDLE = 'true';
+
+      expect(buildWithout()).not.toThrow();
+    });
   });
 
   it('allows missing keys in a staging build', () => {

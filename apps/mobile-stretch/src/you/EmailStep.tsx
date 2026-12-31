@@ -13,6 +13,8 @@ import { WhatIsKept } from './WhatIsKept';
 type Properties = {
   readonly email: string;
   readonly isFirstVisit: boolean;
+  /** After the page for the code. */
+  readonly isNew?: boolean;
   readonly onChange: (email: string) => void;
   readonly onSent: (sent: SentCode) => void;
 };
@@ -20,6 +22,7 @@ type Properties = {
 export const EmailStep = ({
   email,
   isFirstVisit,
+  isNew,
   onChange,
   onSent,
 }: Properties) => {
@@ -68,6 +71,7 @@ export const EmailStep = ({
           title="Email me a code"
         />
       }
+      isNew={isNew}
       lead={`We’ll email you a code, so there’s no password.${isFirstVisit || state === 'ended' ? '' : ' The days on this phone join your account.'}`}
       title={isFirstVisit ? 'Welcome back' : 'Back up your days'}
     >

@@ -1,26 +1,23 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { Keyboard } from 'react-native';
+import { usePageProblem } from '@/ui/usePageProblem';
 import { useTextSize } from '@/ui/useTextSize';
 
 /** What went wrong, under a field. At large text the keyboard would hide it. */
 export const useProblem = () => {
   const { isLarge } = useTextSize();
-  const [problem, setProblem] = useState<string>();
+  const { clearProblem, problem, showProblem: show } = usePageProblem();
 
   const showProblem = useCallback(
     (text: string) => {
-      setProblem(text);
+      show(text);
 
       if (isLarge) {
         Keyboard.dismiss();
       }
     },
-    [isLarge],
+    [isLarge, show],
   );
-
-  const clearProblem = useCallback(() => {
-    setProblem(undefined);
-  }, []);
 
   return { clearProblem, problem, showProblem };
 };

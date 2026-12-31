@@ -1,14 +1,16 @@
+import { spares } from './journeySpares';
+
 export type Journey = {
   /** The same journey for someone who leaves out needing others. */
   alone?: {
     days: string[];
-    /** These come first when one of its days doesn’t suit someone either. */
-    spares: string[];
     text: string;
   };
   /** The last is one of its endings, which are the challenges with its `arrival`. */
   days: string[];
   id: string;
+  /** What fits it too, for days that have to be filled in. */
+  spares: string[];
   text: string;
   title: string;
 };
@@ -48,33 +50,6 @@ export const journeys: Journey[] = [
         'reflective-046',
         'reflective-094',
       ],
-      spares: [
-        'adventurous-072',
-        'adventurous-079',
-        'adventurous-080',
-        'adventurous-081',
-        'adventurous-082',
-        'adventurous-091',
-        'creative-046',
-        'creative-064',
-        'creative-067',
-        'creative-070',
-        'creative-088',
-        'creative-099',
-        'creative-100',
-        'mindful-053',
-        'mindful-059',
-        'mindful-094',
-        'reflective-043',
-        'reflective-057',
-        'reflective-071',
-        'reflective-076',
-        'reflective-084',
-        'reflective-086',
-        'reflective-087',
-        'reflective-089',
-        'reflective-100',
-      ],
       text: 'Start with something made badly on purpose, and work up to telling yourself the truth.',
     },
     days: [
@@ -110,10 +85,46 @@ export const journeys: Journey[] = [
       'reflective-094',
     ],
     id: 'courage',
+    spares: spares.courage,
     text: 'Start with a kind word to a friend, and work up to the truth about how you are.',
     title: '30 Days of Courage',
   },
   {
+    alone: {
+      days: [
+        'mindful-010',
+        'creative-002',
+        'mindful-026',
+        'reflective-001',
+        'mindful-027',
+        'adventurous-014',
+        'creative-031',
+        'reflective-022',
+        'mindful-006',
+        'reflective-032',
+        'mindful-062',
+        'creative-077',
+        'mindful-047',
+        'reflective-035',
+        'mindful-076',
+        'creative-021',
+        'adventurous-017',
+        'mindful-061',
+        'creative-054',
+        'mindful-068',
+        'reflective-079',
+        'mindful-056',
+        'creative-095',
+        'mindful-093',
+        'reflective-097',
+        'mindful-083',
+        'adventurous-085',
+        'mindful-072',
+        'reflective-048',
+        'mindful-085',
+      ],
+      text: 'Listen for a singer’s breath, move your trash can, and find how much was there all along.',
+    },
     days: [
       'mindful-010',
       'creative-002',
@@ -147,10 +158,46 @@ export const journeys: Journey[] = [
       'mindful-085',
     ],
     id: 'noticing',
+    spares: spares.noticing,
     text: 'Listen for a singer’s breath, look behind the ordinary, and find how much was there all along.',
     title: '30 Days of Noticing',
   },
   {
+    alone: {
+      days: [
+        'creative-015',
+        'adventurous-028',
+        'reflective-044',
+        'creative-010',
+        'mindful-033',
+        'adventurous-021',
+        'reflective-015',
+        'creative-041',
+        'adventurous-032',
+        'reflective-012',
+        'creative-049',
+        'adventurous-048',
+        'mindful-063',
+        'creative-061',
+        'reflective-026',
+        'adventurous-059',
+        'creative-066',
+        'reflective-078',
+        'adventurous-050',
+        'creative-073',
+        'adventurous-057',
+        'mindful-051',
+        'adventurous-097',
+        'creative-022',
+        'mindful-075',
+        'adventurous-095',
+        'reflective-074',
+        'creative-091',
+        'adventurous-083',
+        'creative-050',
+      ],
+      text: 'Begin with a word from your couch, which is taking the week off, and finish with a closing ceremony.',
+    },
     days: [
       'creative-015',
       'adventurous-028',
@@ -184,6 +231,7 @@ export const journeys: Journey[] = [
       'creative-084',
     ],
     id: 'play',
+    spares: spares.play,
     text: 'Begin with a word from your couch, which is taking the week off, and finish by taking a bow.',
     title: '30 Days of Play',
   },
@@ -191,3 +239,9 @@ export const journeys: Journey[] = [
 
 export const getJourney = (id: string): Journey | undefined =>
   journeys.find((journey) => journey.id === id);
+
+/** The journey that has this challenge as one of its own days. */
+export const findJourney = (challengeId: string): Journey | undefined =>
+  journeys.find(({ alone, days }) =>
+    [...days, ...(alone?.days ?? [])].includes(challengeId),
+  );

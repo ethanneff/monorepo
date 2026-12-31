@@ -11,17 +11,15 @@ import { getRunAtStake } from './getRunAtStake';
 
 type State = Pick<StretchState, 'drafts' | 'entries'>;
 
-/** What to ask before words or days in a row are lost, if any are. */
+/** What to ask, as nothing brings it back. */
 const getQuestion = (
   state: State,
   id: string,
-): Parameters<typeof confirm>[0] | undefined => {
+): Parameters<typeof confirm>[0] => {
   const today = getDay(now());
   const entries = Object.values(state.entries);
-  const days =
-    findOpenYesterday(entries, today)?.id === id
-      ? getRunAtStake(entries, today)
-      : 0;
+  const isYesterday = findOpenYesterday(entries, today)?.id === id;
+  const days = isYesterday ? getRunAtStake(entries, today) : 0;
   const run = `your ${count(days, 'day')} in a row will end`;
 
   if (hasDraft(state, id)) {
@@ -29,31 +27,31 @@ const getQuestion = (
       action: 'Delete it',
       detail:
         days > 0
-          ? `It was never saved as a memory, and ${run}.`
-          : 'It was never saved as a memory.',
+          ? `You can’t save it afterwards, and ${run}.`
+          : 'You can’t save it afterwards.',
       isDestructive: true,
       keep: 'Keep it',
       title: 'Delete what you added?',
     };
   }
 
-  return days > 0
-    ? {
-        action: 'Let it go',
-        detail: `That’s all right, but ${run}. Every day you saved stays.`,
-        isDestructive: true,
-        keep: 'Keep it open',
-        title: 'Let yesterday’s go?',
-      }
-    : undefined;
+  return {
+    action: 'Let it go',
+    detail:
+      days > 0
+        ? `That’s all right, but you can’t save it afterwards, and ${run}.`
+        : 'That’s all right, but you can’t save it afterwards.',
+    isDestructive: true,
+    keep: 'Keep it open',
+    title: isYesterday ? 'Let yesterday’s go?' : 'Let this one go?',
+  };
 };
 
-/** Lets go of a challenge that is still open, and asks first if something is lost. */
+/** Lets go of a challenge that is still open, and always asks first. */
 export const letGo = async (id: string): Promise<boolean> => {
   const { actions, ...state } = useStretch.getState();
-  const question = getQuestion(state, id);
 
-  if (question && !(await confirm(question))) {
+  if (!(await confirm(getQuestion(state, id)))) {
     return false;
   }
 

@@ -34,7 +34,15 @@ export const createEntryActions =
           return 'missing';
         }
 
-        const { challengeId, day, photo, source, status, updatedAt } = entry;
+        const {
+          challengeId,
+          day,
+          journeyId,
+          photo,
+          source,
+          status,
+          updatedAt,
+        } = entry;
         const draft = findDraft(get(), id);
         const isKept = change((state) => {
           state.entries[id] = {
@@ -42,6 +50,8 @@ export const createEntryActions =
             day,
             deletedAt: now(),
             id,
+            // So its journey still counts the day.
+            ...(journeyId !== undefined && { journeyId }),
             source,
             status,
             updatedAt: getNextTime(updatedAt),

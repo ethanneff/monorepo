@@ -1,12 +1,12 @@
 import { View } from '@shared/components';
 import { spacing } from '@shared/utils';
 import { useCallback, useState } from 'react';
+import { useAccess } from '@/access';
 import { now } from '@/clock';
 import { deleteEverything } from '@/data/account';
 import { useAccount } from '@/data/status';
 import { getStartState } from '@/navigation/getStartState';
 import { useAppNavigation } from '@/navigation/routes';
-import { getCancelPlace } from '@/plus/storeName';
 import { useManage } from '@/plus/useManage';
 import { ActionButton } from '@/ui/ActionButton';
 import { confirm } from '@/ui/confirm';
@@ -14,12 +14,15 @@ import { icons } from '@/ui/icons';
 import { ListRow } from '@/ui/ListRow';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
+import { usePageProblem } from '@/ui/usePageProblem';
 import { useTextSize } from '@/ui/useTextSize';
 import { words } from '@/words';
 import {
   describeDeleted,
+  describePlanLeft,
   describePutAway,
   describeQuestion,
+  isPaying,
   OTHER_PHONES,
 } from './deletionText';
 import { explainDeletion } from './signInText';
@@ -29,12 +32,18 @@ import { clearExport } from './writeExport';
 
 export const DeleteAccountScreen = () => {
   const navigation = useAppNavigation();
-  const { state } = useAccount();
   const { isShort } = useTextSize();
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [problem, setProblem] = useState<string>();
+  const { clearProblem, problem, showProblem } = usePageProblem();
+  const live = {
+    isPayer: isPaying(useAccess()),
+    putAway: usePutAway(),
+    state: useAccount().state,
+  };
+  // Deleting signs them out, and the page still says what it said until it is left.
+  const [kept, setKept] = useState<typeof live>();
+  const { isPayer, putAway, state } = kept ?? live;
+  const isDeleting = kept !== undefined;
   const hasAccount = state === 'signedIn';
-  const putAway = usePutAway();
   const { manage, problem: planProblem } = useManage();
 
   const handleExport = useCallback(() => {
@@ -50,8 +59,8 @@ export const DeleteAccountScreen = () => {
   }, [navigation]);
 
   const remove = useCallback(async () => {
-    setProblem(undefined);
-    setIsDeleting(true);
+    clearProblem();
+    setKept({ isPayer, putAway, state });
 
     try {
       const result = await deleteEverything(hasAccount);
@@ -70,15 +79,23 @@ export const DeleteAccountScreen = () => {
             : 'Almost everything is deleted',
       });
     } catch (error) {
-      setProblem(explainDeletion(error, now()));
-      setIsDeleting(false);
+      showProblem(explainDeletion(error, now()));
+      setKept(undefined);
     }
-  }, [hasAccount, navigation, putAway]);
+  }, [
+    clearProblem,
+    hasAccount,
+    isPayer,
+    navigation,
+    putAway,
+    showProblem,
+    state,
+  ]);
 
   const handleDelete = useCallback(async () => {
     const isSure = await confirm({
       action: 'Delete',
-      detail: describeQuestion(putAway, hasAccount),
+      detail: describeQuestion(putAway, hasAccount, isPayer),
       isDestructive: true,
       keep: 'Keep it',
       title: 'Delete everything for good?',
@@ -87,7 +104,7 @@ export const DeleteAccountScreen = () => {
     if (isSure) {
       await remove();
     }
-  }, [hasAccount, putAway, remove]);
+  }, [hasAccount, isPayer, putAway, remove]);
 
   return (
     <Page
@@ -129,7 +146,7 @@ export const DeleteAccountScreen = () => {
           title="Export first"
         />
         <ListRow
-          detail={`Deleting doesn’t cancel Oddquest+. If you pay for it, cancel in ${getCancelPlace()}.`}
+          detail={describePlanLeft(isPayer)}
           icon={icons.payment}
           onPress={manage}
           title={words.manage}

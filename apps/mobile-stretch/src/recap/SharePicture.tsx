@@ -31,7 +31,7 @@ const RADIUS = 20;
 const PREVIEW_SHARE = 0.72;
 /** In pixels, as wide as a story, on every phone. */
 const PICTURE_WIDTH = 1080;
-const FILE_NAME = 'my-week-with-stretch.jpg';
+const FILE_NAME = 'my-week-with-oddquest.jpg';
 
 export const SharePicture = ({ recap }: { readonly recap: RecapWeek }) => {
   const { activeDays, bestEntry, categories, days, name } = recap;

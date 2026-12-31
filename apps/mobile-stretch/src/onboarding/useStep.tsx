@@ -1,22 +1,30 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback } from 'react';
 import { track } from '@/analytics';
-import { onboardingRoutes } from '@/navigation/getStartState';
+import { getStartState, onboardingRoutes } from '@/navigation/getStartState';
 import { useAppNavigation } from '@/navigation/routes';
 import { useStretch } from '@/store/store';
 import { type OnboardingStep } from '@/store/types';
 
 /**
 Remembers the step on screen, also after going back to it, so the app opens
-there again. Returns what moves on to the next step.
+there again. Leaves for Today once the first visit is over, which it is when the
+days of someone who signed in arrive late. Returns what moves on to the next step.
 */
 export const useStep = (step: Exclude<OnboardingStep, 'offer'>) => {
   const navigation = useAppNavigation();
+  const isOver = useStretch(
+    ({ onboarding }) => onboarding.finishedAt !== undefined,
+  );
 
   useFocusEffect(
     useCallback(() => {
-      useStretch.getState().actions.goToStep(step);
-    }, [step]),
+      if (isOver) {
+        navigation.reset(getStartState());
+      } else {
+        useStretch.getState().actions.goToStep(step);
+      }
+    }, [isOver, navigation, step]),
   );
 
   return useCallback(() => {

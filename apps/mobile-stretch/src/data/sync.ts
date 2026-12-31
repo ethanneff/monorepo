@@ -6,7 +6,7 @@ import { selectUnsent } from '@/store/selectors';
 import { getUnsentSettings } from '@/store/settings';
 import { useStretch } from '@/store/store';
 import { type Settings } from '@/store/types';
-import { isTooOld } from '@/update/update';
+import { isTooOld, useUpdate } from '@/update/update';
 import {
   AccountError,
   BATCH,
@@ -173,6 +173,12 @@ const watch = (): void => {
     }
 
     wasConnected = isConnected;
+  });
+  useUpdate.subscribe((_state, { update }) => {
+    // The server took the lock back, and nothing was sent while it stood.
+    if (update?.status === 'required' && !isTooOld()) {
+      void syncLater();
+    }
   });
   useStretch.subscribe((state, previous) => {
     if (

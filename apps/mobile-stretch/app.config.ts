@@ -13,6 +13,12 @@ export const keys = [
   'EXPO_PUBLIC_HOT_UPDATER_KEY',
 ];
 
+/** What sends the code map to Sentry, without which its reports can't be read. */
+export const sentryKeys = ['SENTRY_ORG', 'SENTRY_PROJECT', 'SENTRY_AUTH_TOKEN'];
+
+/** Sentry's steps in Xcode and Gradle read them here. Git ignores it. */
+const SENTRY_FILE = '.env.sentry-build-plugin';
+
 const legal = ['legal/privacy.md', 'legal/terms.md'];
 
 /** Let the app run without our Firebase project. They reach nobody. */
@@ -29,6 +35,18 @@ const findMissing = (config: Partial<ExpoConfig>, projectRoot: string) =>
       ? [{ file: path.basename(file), system }]
       : [];
   });
+
+const findMissingSentry = (projectRoot: string) => {
+  const file = path.join(projectRoot, SENTRY_FILE);
+  const lines = existsSync(file) ? readFileSync(file, 'utf8').split('\n') : [];
+  return sentryKeys.filter(
+    (key) =>
+      (process.env[key] ?? '') === '' &&
+      lines.every(
+        (line) => !line.startsWith(`${key}=`) || line.trim() === `${key}=`,
+      ),
+  );
+};
 
 /**
 Stops a build that would ship with a service turned off, with test tools, or
@@ -77,6 +95,14 @@ const appConfig = ({
     if (withoutFile.length > 0) {
       const names = withoutFile.map(({ file }) => file).join(' and ');
       throw new Error(`Download ${names} from Firebase. See the README.`);
+    }
+
+    const missingSentry = findMissingSentry(projectRoot);
+
+    if (missingSentry.length > 0) {
+      throw new Error(
+        `Add ${missingSentry.join(', ')} to ${SENTRY_FILE}, or nobody can read the crash reports. See "For the stores" in the README.`,
+      );
     }
   }
   return {

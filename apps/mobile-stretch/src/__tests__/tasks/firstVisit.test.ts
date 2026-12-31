@@ -62,7 +62,7 @@ describe('task 1: first visit to first challenge', () => {
     see('Your first day', today);
     seeNo('$39.99');
     await openTab('Memories');
-    see(`Monday, December 28. ${first}`);
+    see(`Monday, December 28. Mindful. ${first}`);
     await openTab('You');
     see('Your plan, Free', 'Daily reminder, 9:00 AM');
 

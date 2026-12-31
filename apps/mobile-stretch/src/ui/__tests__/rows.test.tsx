@@ -184,7 +184,7 @@ describe('memoryRow', () => {
     expect(screen.queryByText(/ten/u)).toBeNull();
     expect(
       screen.getByRole('button', {
-        name: 'Tuesday, December 22. Watch the sky for a whole minute. Pink, then grey.',
+        name: 'Tuesday, December 22. Mindful. Watch the sky for a whole minute. Pink, then grey.',
       }),
     ).toBeTruthy();
   });
@@ -202,12 +202,19 @@ describe('memoryRow', () => {
     ).toBeTruthy();
   });
 
+  it('drops the last photo when a list uses the row again', async () => {
+    const { rerender } = await render(row({ photoUri: 'file:///phone/a.jpg' }));
+    await rerender(row({ photoUri: 'file:///phone/b.jpg' }));
+
+    expect(getPhotos()[0].props.recyclingKey).toBe('file:///phone/b.jpg');
+  });
+
   it('leaves out an empty note', async () => {
     await render(row({ note: '  \n ' }));
 
     expect(
       screen.getByRole('button', {
-        name: 'Tuesday, December 22. Watch the sky for a whole minute.',
+        name: 'Tuesday, December 22. Mindful. Watch the sky for a whole minute.',
       }),
     ).toBeTruthy();
   });

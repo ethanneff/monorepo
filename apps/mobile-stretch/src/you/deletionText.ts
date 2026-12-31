@@ -1,4 +1,6 @@
 import { privacy } from '@/legal/privacy';
+import { getCancelPlace } from '@/plus/storeName';
+import { type Access } from '@/rules/access';
 import { count } from '@/today/count';
 
 const WHO = 'Google, PostHog, and RevenueCat';
@@ -76,16 +78,30 @@ export const describePutAway = (
     ? `This leaves ${namePutAway(putAway)}. To delete that too, sign in there.`
     : `This also deletes ${namePutAway(putAway)}. Photos, and anything not backed up, are then gone for good. To keep them, sign in there first.`;
 
+/** Whether the store takes more money from this person, unless they cancel. */
+export const isPaying = ({ isPlus, subscription }: Access): boolean =>
+  isPlus &&
+  // After a failed payment the store tries again, and calls it not renewing.
+  (subscription.willRenew || subscription.paymentFailed === true);
+
+export const describePlanLeft = (isPayer: boolean): string =>
+  isPayer
+    ? `Deleting doesn’t cancel your Oddquest+ plan. You’ll be charged for it until you cancel it in ${getCancelPlace()}.`
+    : `Deleting doesn’t cancel Oddquest+. If you pay for it, cancel in ${getCancelPlace()}.`;
+
 export const describeQuestion = (
   putAway: PutAway,
   hasAccount: boolean,
+  isPayer: boolean,
 ): string => {
   const others =
     hasAccount || putAway.people === 0
       ? ''
       : `This includes ${namePutAway(putAway)}. `;
 
-  return `${others}Nobody can bring it back, and that includes us.`;
+  const plan = isPayer ? ` ${describePlanLeft(true)}` : '';
+
+  return `${others}Nobody can bring it back, and that includes us.${plan}`;
 };
 
 const describePhone = ({ people }: PutAway): string =>

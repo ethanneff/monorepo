@@ -6,6 +6,7 @@ import { findDraft } from '@/store/entries';
 import { getPhotoUri } from '@/store/photos';
 import { useStretch } from '@/store/store';
 import { confirm } from '@/ui/confirm';
+import { usePageProblem } from '@/ui/usePageProblem';
 
 /** The photo of a day that is not saved yet. It is kept as soon as it is picked. */
 export const usePhoto = (entryId: string) => {
@@ -13,7 +14,11 @@ export const usePhoto = (entryId: string) => {
   const [name, setName] = useState(
     () => findDraft(useStretch.getState(), entryId)?.photo,
   );
-  const [hasFailed, setHasFailed] = useState(false);
+  const {
+    clearProblem,
+    problem: failure,
+    showProblem,
+  } = usePageProblem<'notKept'>();
   /** Not known for a photo from before this screen opened. */
   const sourceRef = useRef<PhotoSource>(undefined);
 
@@ -22,17 +27,19 @@ export const usePhoto = (entryId: string) => {
       const { actions } = useStretch.getState();
       const result = actions.saveDraft(entryId, { photo: picked });
 
-      setHasFailed(result !== 'done');
-
       if (result !== 'done') {
+        showProblem('notKept');
+
         return;
       }
+
+      clearProblem();
 
       sourceRef.current = source;
       setName(findDraft(useStretch.getState(), entryId)?.photo);
       AccessibilityInfo.announceForAccessibility('Photo added');
     },
-    [entryId],
+    [clearProblem, entryId, showProblem],
   );
 
   const { choose, problem, take } = usePicker(handlePicked, entryId);
@@ -60,7 +67,7 @@ export const usePhoto = (entryId: string) => {
 
   return {
     choose,
-    problem: hasFailed && !problem ? ('notKept' as const) : problem,
+    problem: problem ?? failure,
     remove,
     take,
     uri: name === undefined ? undefined : getPhotoUri(name),

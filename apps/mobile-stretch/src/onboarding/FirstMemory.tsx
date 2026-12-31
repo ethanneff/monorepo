@@ -12,26 +12,30 @@ import { useTextSize } from '@/ui/useTextSize';
 import { Words } from '@/ui/Words';
 import { CountQuestion } from './CountQuestion';
 import { describeChoices } from './firsts';
-import { useStep } from './useStep';
 
 const LONGER = 4;
 
-type Properties = { readonly entry: Entry };
+type Properties = {
+  readonly entry: Entry;
+  readonly onContinue: () => void;
+};
 
 /** What the first challenge gave: a memory, points, and what comes next. */
-export const FirstMemory = ({ entry }: Properties) => {
+export const FirstMemory = ({ entry, onContinue }: Properties) => {
   const { isShort } = useTextSize();
   const choices = useStretch((state) => state.choices);
-  const moveOn = useStep('challenge');
   const challenge = getChallenge(entry.challengeId);
   const version = challenge && getVersion(challenge, entry.easier === true);
+  // A short screen keeps the answers under the card in view, and shows less in it.
+  const text = version?.text ?? '';
+  const why = isShort ? '' : (version?.why ?? '');
   const points = `+${getPoints(entry)} points`;
 
   return (
     <Page
       footer={
         <ActionButton
-          onPress={moveOn}
+          onPress={onContinue}
           title="Continue"
         />
       }
@@ -43,7 +47,7 @@ export const FirstMemory = ({ entry }: Properties) => {
       }
     >
       <GradientCard
-        accessibilityLabel={`Your first memory, ${points}. ${version?.text} ${version?.why}`}
+        accessibilityLabel={`Your first memory, ${points}. ${text} ${why}`.trim()}
         fills
         hasRings
         // What the answers changed comes after it, and has to show too.
@@ -69,15 +73,21 @@ export const FirstMemory = ({ entry }: Properties) => {
         </View>
         <Words
           isOnGradient
-          size="section"
-          title={version?.text ?? ''}
+          size={isShort ? 'strong' : 'section'}
+          title={text}
         />
-        <Words
-          isOnGradient
-          title={version?.why ?? ''}
-        />
+        {why === '' ? null : (
+          <Words
+            isOnGradient
+            title={why}
+          />
+        )}
       </GradientCard>
-      <Words title={describeChoices(choices)} />
+      <Words
+        color="foreground"
+        size={isShort ? 'detail' : 'body'}
+        title={describeChoices(choices)}
+      />
       <CountQuestion />
     </Page>
   );
