@@ -1,4 +1,11 @@
-import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from '@jest/globals';
 import { type Package } from '@shared/services';
 import { Platform } from 'react-native';
 import { getPlanCopy, getTrialSteps } from '../priceCopy';
@@ -16,7 +23,12 @@ const makePackage = (change: Partial<Package> = {}): Package => ({
 });
 
 describe('prices in words', () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now });
+  });
+
   afterEach(() => {
+    jest.useRealTimers();
     jest.restoreAllMocks();
   });
 
