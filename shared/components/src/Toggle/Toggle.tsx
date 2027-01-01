@@ -4,13 +4,14 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated';
+import { getTapSize } from '../Theme/getTapSize';
 import { useTheme } from '../Theme/useTheme';
 import { Touchable } from '../Touchable/Touchable';
 import { View } from '../View/View';
 
 type Properties = {
-  /** Accessible name for the switch (e.g. "Dark mode"). Required for screen reader users. */
-  readonly accessibilityLabel?: string;
+  /** What the switch controls, such as "Dark mode". */
+  readonly accessibilityLabel: string;
   readonly checked: boolean;
   readonly onPress: () => void;
   readonly size?: number;
@@ -23,6 +24,7 @@ export const Toggle = ({
   size = 16,
 }: Properties) => {
   const { colors, spacing } = useTheme();
+  const tapSize = getTapSize();
   const animatedStyle = useAnimatedStyle(() => {
     return {
       transform: [
@@ -36,7 +38,13 @@ export const Toggle = ({
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="switch"
       accessibilityState={{ checked }}
-      onPressIn={onPress}
+      onPress={onPress}
+      style={{
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: tapSize,
+        minWidth: tapSize,
+      }}
       withoutFeedback
     >
       <View

@@ -9,7 +9,7 @@ import { createMMKV } from 'react-native-mmkv';
 import { type PushProvider } from '../types';
 import { withTimeout } from '../withTimeout';
 import {
-  askNotificationPermission,
+  createPermissionRequest,
   hasNotificationPermission,
 } from './notificationPermission';
 
@@ -35,6 +35,7 @@ export const messaging = ({
   saveToken,
 }: Options): PushProvider => {
   const storage = createMMKV({ id: 'push' });
+  const askPermission = createPermissionRequest('default', 'General');
   let isSignedIn = false;
   let retryTimer: null | ReturnType<typeof setTimeout> = null;
   let stopRefresh: (() => void) | null = null;
@@ -107,7 +108,7 @@ export const messaging = ({
       await sync();
     },
     register: async () => {
-      const isGranted = await askNotificationPermission('default', 'General');
+      const isGranted = await askPermission();
       if (!isGranted) return 'denied';
       await sync();
       return 'granted';

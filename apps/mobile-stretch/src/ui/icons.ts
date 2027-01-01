@@ -1,0 +1,72 @@
+import { type IconName } from '@shared/components';
+
+/** Every size of an icon at the usual text. `Glyph` grows it with the words. */
+export const iconSizes = {
+  large: 40,
+  medium: 24,
+  /** Beside a line of small text, such as a date. */
+  small: 18,
+};
+
+export type IconSize = keyof typeof iconSizes;
+
+/** One icon for each thing, everywhere. `categories` has those of the challenges. */
+export const icons = {
+  account: 'account-outline',
+  appearance: 'theme-light-dark',
+  backup: 'cloud-outline',
+  backupDone: 'cloud-check-outline',
+  camera: 'camera-outline',
+  cancel: 'calendar-remove-outline',
+  /** What people picked in Choices, and what follows from it. */
+  choices: 'tune-variant',
+  chosen: 'check',
+  close: 'close',
+  dark: 'weather-night',
+  data: 'code-json',
+  delete: 'trash-can-outline',
+  done: 'check-circle',
+  error: 'alert-circle-outline',
+  export: 'export-variant',
+  extras: 'plus-circle-outline',
+  gone: 'weather-sunset',
+  help: 'help-circle-outline',
+  hidden: 'eye-outline',
+  info: 'information-outline',
+  insights: 'chart-timeline-variant',
+  journeys: 'map-marker-path',
+  kindness: 'heart-outline',
+  kinds: 'format-list-bulleted-type',
+  less: 'minus',
+  light: 'weather-sunny',
+  locked: 'lock-outline',
+  memories: 'image-multiple-outline',
+  missing: 'image-off-outline',
+  more: 'plus',
+  note: 'text',
+  offline: 'cloud-off-outline',
+  open: 'chevron-right',
+  opened: 'lock-open-outline',
+  past: 'history',
+  payment: 'credit-card-outline',
+  phone: 'cellphone',
+  photo: 'image-outline',
+  photoRemoval: 'image-remove-outline',
+  plus: 'creation-outline',
+  privacy: 'shield-lock-outline',
+  reading: 'book-open-page-variant-outline',
+  recap: 'calendar-week',
+  reminder: 'bell-outline',
+  renewed: 'autorenew',
+  restore: 'restore',
+  search: 'magnify',
+  signOut: 'logout',
+  someDay: 'calendar-check',
+  started: 'play-circle-outline',
+  statistics: 'chart-bar',
+  swaps: 'shuffle-variant',
+  terms: 'file-document-outline',
+  today: 'white-balance-sunny',
+  trial: 'calendar-star',
+  waiting: 'clock-outline',
+} as const satisfies Record<string, IconName>;

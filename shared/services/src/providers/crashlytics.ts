@@ -7,7 +7,14 @@ import {
 } from '@react-native-firebase/crashlytics';
 import { type ErrorsProvider } from '../types';
 
-export const crashlytics = (): ErrorsProvider => ({
+type Options = {
+  /** Leaves the account's ID out of every report. */
+  isAnonymous?: boolean;
+};
+
+export const crashlytics = ({
+  isAnonymous = false,
+}: Options = {}): ErrorsProvider => ({
   capture: (error, context = {}) => {
     const instance = getCrashlytics();
     const attributes = Object.fromEntries(
@@ -16,12 +23,14 @@ export const crashlytics = (): ErrorsProvider => ({
     void setAttributes(instance, attributes);
     recordError(instance, error);
   },
-  identify: async ({ id }) => {
-    await setUserId(getCrashlytics(), id);
-  },
-  reset: async () => {
-    await setUserId(getCrashlytics(), '');
-  },
+  ...(!isAnonymous && {
+    identify: async ({ id }) => {
+      await setUserId(getCrashlytics(), id);
+    },
+    reset: async () => {
+      await setUserId(getCrashlytics(), '');
+    },
+  }),
   start: () => {
     // Loading the module installs its handler for uncaught JavaScript errors.
     getCrashlytics();

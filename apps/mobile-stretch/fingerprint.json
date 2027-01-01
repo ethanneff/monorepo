@@ -1,7 +1,7 @@
 {
   "ios": {
     "engine": "hot-updater/interface@1",
-    "hash": "60bd4a8a85018ba8e04ddeb8e0f51304a89dbcce38383e856c672e4043af1119",
+    "hash": "0b82f131604e98b22bb5ab71256a6e1c8cfb1b224021abf7a75a08f1b9b0f5d9",
     "sources": [
       {
         "type": "contents",
@@ -54,13 +54,6 @@
       },
       {
         "type": "contents",
-        "id": "dependency:@react-native-firebase/messaging",
-        "contents": "@react-native-firebase/messaging@27.2.0",
-        "reasons": ["native-dependency"],
-        "hash": "5dea59bbe8a3ae5322fee7c414be869c9e013d471aa0c430f3e5f73f1c751351"
-      },
-      {
-        "type": "contents",
         "id": "dependency:@sentry/react-native",
         "contents": "@sentry/react-native@8.41.0",
         "reasons": ["native-dependency"],
@@ -72,6 +65,13 @@
         "contents": "expo@58.1.4",
         "reasons": ["native-dependency"],
         "hash": "a6045dd6caf58ce0b2dd0002a7cd07cf138c48dc292903c9619b51ca7b84d11d"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:expo-age-range",
+        "contents": "expo-age-range@58.0.3",
+        "reasons": ["native-dependency"],
+        "hash": "f45b137f082c2a6b52bf39a5cb7f6b68b5daf6d7e3545bf24f1afb6d629d48ba"
       },
       {
         "type": "contents",
@@ -173,6 +173,13 @@
       },
       {
         "type": "contents",
+        "id": "dependency:expo-image-picker",
+        "contents": "expo-image-picker@58.0.10",
+        "reasons": ["native-dependency"],
+        "hash": "722b539910524940658602b36f695aba0c3fdfe985aad8cd79012c39149014ee"
+      },
+      {
+        "type": "contents",
         "id": "dependency:expo-json-utils",
         "contents": "expo-json-utils@58.0.1",
         "reasons": ["native-dependency"],
@@ -226,6 +233,13 @@
         "contents": "expo-notifications@58.1.12",
         "reasons": ["native-dependency"],
         "hash": "68f1c5e301687705a7e23ab073076f6cb84378700215e2e00f350737b5b4b8e7"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:expo-sharing",
+        "contents": "expo-sharing@58.0.25",
+        "reasons": ["native-dependency"],
+        "hash": "e66d5cf66fb20fa8ae009009614d0360a8cee3977c9f65f880987ae9bb14f452"
       },
       {
         "type": "contents",
@@ -348,6 +362,13 @@
       },
       {
         "type": "contents",
+        "id": "dependency:react-native-view-shot",
+        "contents": "react-native-view-shot@6.1.1",
+        "reasons": ["native-dependency"],
+        "hash": "64827b7cb1599836b2081b4cd54e1cf9410c7b3fd417f0b9233eec74564c59db"
+      },
+      {
+        "type": "contents",
         "id": "dependency:react-native-webview",
         "contents": "react-native-webview@14.0.1",
         "reasons": ["native-dependency"],
@@ -362,6 +383,13 @@
       },
       {
         "type": "contents",
+        "id": "expo-module-config:local-reminders",
+        "contents": "{\"coreFeatures\":null,\"listed\":true,\"section\":{\"modules\":[\"LocalRemindersModule\"]}}",
+        "reasons": ["local-dependency-expo-module"],
+        "hash": "0c288a760863bf521e12d638a75383183c44ad23d5dadd8d8747de56b5f9025f"
+      },
+      {
+        "type": "contents",
         "id": "runtime",
         "contents": "react-native@0.88.2",
         "reasons": ["runtime"],
@@ -373,12 +401,24 @@
         "contents": "hermes",
         "reasons": ["native-setting"],
         "hash": "8cfde6efdfc4ed5ab1f6acbbd1ba49bf31932f84d0a4c090eb41c7d151e8b180"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/local-reminders/ios/LocalReminders.podspec",
+        "reasons": ["local-dependency-native"],
+        "hash": "8238df773ce623c9c5d5bd0c28a67c3c020cf4b388842a42b889a500140b9639"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/local-reminders/ios/LocalRemindersModule.swift",
+        "reasons": ["local-dependency-native"],
+        "hash": "51459f8de040b3ea820f89bd879879b48a02bac86f4bb342384c0b861a393aaf"
       }
     ]
   },
   "android": {
     "engine": "hot-updater/interface@1",
-    "hash": "66412602208d698d130a1fff58125aa815a3d87dc4d88896abde47fe77b122a8",
+    "hash": "72b42b2f0a8a1478bb9bfe861170969fdafb6f6142e442988f21c7ea895f6db4",
     "sources": [
       {
         "type": "contents",
@@ -431,13 +471,6 @@
       },
       {
         "type": "contents",
-        "id": "dependency:@react-native-firebase/messaging",
-        "contents": "@react-native-firebase/messaging@27.2.0",
-        "reasons": ["native-dependency"],
-        "hash": "5dea59bbe8a3ae5322fee7c414be869c9e013d471aa0c430f3e5f73f1c751351"
-      },
-      {
-        "type": "contents",
         "id": "dependency:@sentry/react-native",
         "contents": "@sentry/react-native@8.41.0",
         "reasons": ["native-dependency"],
@@ -449,6 +482,13 @@
         "contents": "expo@58.1.4",
         "reasons": ["native-dependency"],
         "hash": "a6045dd6caf58ce0b2dd0002a7cd07cf138c48dc292903c9619b51ca7b84d11d"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:expo-age-range",
+        "contents": "expo-age-range@58.0.3",
+        "reasons": ["native-dependency"],
+        "hash": "f45b137f082c2a6b52bf39a5cb7f6b68b5daf6d7e3545bf24f1afb6d629d48ba"
       },
       {
         "type": "contents",
@@ -550,6 +590,20 @@
       },
       {
         "type": "contents",
+        "id": "dependency:expo-image-loader",
+        "contents": "expo-image-loader@58.0.3",
+        "reasons": ["native-dependency"],
+        "hash": "fbe5c67ebdbb384d6893be26d84937d100635542f4a17372222613440dd669f7"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:expo-image-picker",
+        "contents": "expo-image-picker@58.0.10",
+        "reasons": ["native-dependency"],
+        "hash": "722b539910524940658602b36f695aba0c3fdfe985aad8cd79012c39149014ee"
+      },
+      {
+        "type": "contents",
         "id": "dependency:expo-json-utils",
         "contents": "expo-json-utils@58.0.1",
         "reasons": ["native-dependency"],
@@ -596,6 +650,13 @@
         "contents": "expo-notifications@58.1.12",
         "reasons": ["native-dependency"],
         "hash": "68f1c5e301687705a7e23ab073076f6cb84378700215e2e00f350737b5b4b8e7"
+      },
+      {
+        "type": "contents",
+        "id": "dependency:expo-sharing",
+        "contents": "expo-sharing@58.0.25",
+        "reasons": ["native-dependency"],
+        "hash": "e66d5cf66fb20fa8ae009009614d0360a8cee3977c9f65f880987ae9bb14f452"
       },
       {
         "type": "contents",
@@ -711,6 +772,13 @@
       },
       {
         "type": "contents",
+        "id": "dependency:react-native-view-shot",
+        "contents": "react-native-view-shot@6.1.1",
+        "reasons": ["native-dependency"],
+        "hash": "64827b7cb1599836b2081b4cd54e1cf9410c7b3fd417f0b9233eec74564c59db"
+      },
+      {
+        "type": "contents",
         "id": "dependency:react-native-webview",
         "contents": "react-native-webview@14.0.1",
         "reasons": ["native-dependency"],
@@ -725,6 +793,20 @@
       },
       {
         "type": "contents",
+        "id": "expo-module-config:age-check",
+        "contents": "{\"coreFeatures\":null,\"listed\":true,\"section\":{\"modules\":[\"expo.modules.agecheck.AgeCheckModule\"]}}",
+        "reasons": ["local-dependency-expo-module"],
+        "hash": "7a9ff623889b929375a34ef4530e79be088f53099ae98ef79fcc88b114456acd"
+      },
+      {
+        "type": "contents",
+        "id": "expo-module-config:local-reminders",
+        "contents": "{\"coreFeatures\":null,\"listed\":true,\"section\":{\"modules\":[]}}",
+        "reasons": ["local-dependency-expo-module"],
+        "hash": "3597bfed5362bcb4db28ae204cc2b082ef44c9b7bda5bbe9cc172f2b32642adc"
+      },
+      {
+        "type": "contents",
         "id": "runtime",
         "contents": "react-native@0.88.2",
         "reasons": ["runtime"],
@@ -736,6 +818,30 @@
         "contents": "hermes",
         "reasons": ["native-setting"],
         "hash": "8cfde6efdfc4ed5ab1f6acbbd1ba49bf31932f84d0a4c090eb41c7d151e8b180"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/age-check/android/build.gradle",
+        "reasons": ["local-dependency-native"],
+        "hash": "bfba3d95834d7fafecde8d01ce3eba63457b9e03129a54ca9b0d8df226994398"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/age-check/android/src/main/java/expo/modules/agecheck/AgeCheckModule.kt",
+        "reasons": ["local-dependency-native"],
+        "hash": "5be7bfca499ac868fa84db1f7e17165b31d66d88239bd036f021be393c476707"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/local-reminders/android/build.gradle",
+        "reasons": ["local-dependency-native"],
+        "hash": "c6f1f04cd415b3ee13a512e6190308b59a0ce455e041011bd018c2e36baef3dd"
+      },
+      {
+        "type": "file",
+        "filePath": "modules/local-reminders/android/src/main/java/expo/modules/localreminders/TimeZoneReceiver.kt",
+        "reasons": ["local-dependency-native"],
+        "hash": "a672ddcf311af07884014bc2b41c7def9e2ba7e6983c815337b8aa8bd3bb3e3a"
       }
     ]
   },

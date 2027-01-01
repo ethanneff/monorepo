@@ -1,0 +1,30 @@
+import { storeName, storeTitle } from './storeName';
+import { type CheckoutStatus } from './useCheckout';
+
+/** What to say about buying or restoring. With `canRestore` it can start from there. */
+export const checkoutCopy: Partial<
+  Record<
+    CheckoutStatus,
+    { canRestore?: true; text: string; tone: 'error' | 'info' }
+  >
+> = {
+  cancelled: {
+    text: 'No problem. You haven’t subscribed, and there’s nothing to pay.',
+    tone: 'info',
+  },
+  failed: {
+    canRestore: true,
+    text: 'That didn’t go through. If you were charged anyway, restore it here.',
+    tone: 'error',
+  },
+  notFound: {
+    text: `${storeTitle} has no Oddquest+ plan for the account on this phone.`,
+    tone: 'info',
+  },
+  restoreFailed: {
+    canRestore: true,
+    text: `We couldn’t reach ${storeName} to look for your plan. Check your connection and try again.`,
+    tone: 'error',
+  },
+  restoring: { text: 'Looking for a plan you already have', tone: 'info' },
+};

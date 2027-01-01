@@ -1,5 +1,4 @@
 import { type StyleProp, type ViewStyle } from 'react-native';
-import { useStore } from '../../../store/src';
 import { useTheme } from '../Theme/useTheme';
 import { View } from '../View/View';
 
@@ -9,8 +8,7 @@ type CardProperties = {
 };
 
 export const Card = ({ children, style }: CardProperties) => {
-  const { borderRadius, colors, spacing } = useTheme();
-  const theme = useStore((state) => state.application.theme);
+  const { borderRadius, colors, spacing, theme } = useTheme();
 
   return (
     <View

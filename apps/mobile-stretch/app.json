@@ -5,30 +5,191 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#ffffff",
-        "foregroundImage": "src/assets/images/adaptive-icon.png"
+        "backgroundColor": "#a8386f",
+        "backgroundImage": "src/assets/images/android-background.png",
+        "foregroundImage": "src/assets/images/android-foreground.png",
+        "monochromeImage": "src/assets/images/android-monochrome.png"
       },
-      "package": "com.ethanneff.mobile.stretch",
+      "blockedPermissions": [
+        "com.google.android.gms.permission.AD_ID",
+        "android.permission.ACCESS_ADSERVICES_AD_ID",
+        "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
+      "package": "com.eneff.oddquest",
       "googleServicesFile": "./google-services.json"
     },
     "icon": "src/assets/images/icon.png",
     "ios": {
-      "bundleIdentifier": "com.ethanneff.mobile.stretch",
-      "supportsTablet": true,
+      "bundleIdentifier": "com.eneff.oddquest",
+      "supportsTablet": false,
       "googleServicesFile": "./GoogleService-Info.plist",
       "entitlements": {
-        "aps-environment": "production"
+        "com.apple.developer.declared-age-range": true
+      },
+      "icon": {
+        "light": "src/assets/images/icon.png",
+        "dark": "src/assets/images/icon-dark.png",
+        "tinted": "src/assets/images/icon-tinted.png"
+      },
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyCollectedDataTypes": [
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeEmailAddress",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherUserContent",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeSensitiveInfo",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeUserID",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality",
+              "NSPrivacyCollectedDataTypePurposeAnalytics"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeDeviceID",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality",
+              "NSPrivacyCollectedDataTypePurposeAnalytics"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePurchaseHistory",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality",
+              "NSPrivacyCollectedDataTypePurposeAnalytics"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeProductInteraction",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAnalytics"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeCoarseLocation",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality",
+              "NSPrivacyCollectedDataTypePurposeAnalytics"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeCrashData",
+            "NSPrivacyCollectedDataTypeLinked": false,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+            "NSPrivacyCollectedDataTypeLinked": false,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          }
+        ],
+        "NSPrivacyTracking": false
       }
     },
-    "name": "Stretch",
+    "name": "Oddquest",
     "orientation": "portrait",
     "plugins": [
+      [
+        "expo-dev-client",
+        {
+          "showMenuAtLaunch": false,
+          "skipOnboarding": true,
+          "toolsButton": false
+        }
+      ],
       "expo-asset",
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              {
+                "fontFamily": "Figtree",
+                "fontDefinitions": [
+                  {
+                    "path": "../../node_modules/@expo-google-fonts/figtree/400Regular/Figtree_400Regular.ttf",
+                    "weight": 400
+                  },
+                  {
+                    "path": "../../node_modules/@expo-google-fonts/figtree/500Medium/Figtree_500Medium.ttf",
+                    "weight": 500
+                  }
+                ]
+              },
+              {
+                "fontFamily": "Syne",
+                "fontDefinitions": [
+                  {
+                    "path": "../../node_modules/@expo-google-fonts/syne/600SemiBold/Syne_600SemiBold.ttf",
+                    "weight": 600
+                  },
+                  {
+                    "path": "../../node_modules/@expo-google-fonts/syne/700Bold/Syne_700Bold.ttf",
+                    "weight": 700
+                  }
+                ]
+              }
+            ]
+          },
+          "ios": {
+            "fonts": [
+              "../../node_modules/@expo-google-fonts/figtree/400Regular/Figtree_400Regular.ttf",
+              "../../node_modules/@expo-google-fonts/figtree/500Medium/Figtree_500Medium.ttf",
+              "../../node_modules/@expo-google-fonts/syne/600SemiBold/Syne_600SemiBold.ttf",
+              "../../node_modules/@expo-google-fonts/syne/700Bold/Syne_700Bold.ttf"
+            ]
+          }
+        }
+      ],
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#ffffff",
-          "image": "src/assets/images/splash-icon.png"
+          "backgroundColor": "#fff6ec",
+          "dark": {
+            "backgroundColor": "#1d1024",
+            "image": "src/assets/images/splash-dark.png"
+          },
+          "image": "src/assets/images/splash-light.png",
+          "imageWidth": 140
         }
       ],
       "expo-localization",
@@ -42,7 +203,8 @@
         }
       ],
       "@react-native-firebase/crashlytics",
-      "@react-native-firebase/messaging",
+      "@shared/services",
+      "./plugins/withSingleTop",
       "@sentry/react-native",
       [
         "expo-build-properties",
@@ -52,7 +214,22 @@
           }
         }
       ],
-      "expo-notifications",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Oddquest uses the camera when you take a photo to keep with a challenge.",
+          "microphonePermission": false,
+          "photosPermission": "Oddquest opens your photos when you pick one to keep with a challenge. It is never uploaded."
+        }
+      ],
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false,
+          "icon": "src/assets/images/notification.png"
+        }
+      ],
       [
         "@hot-updater/expo",
         {
@@ -60,7 +237,7 @@
         }
       ]
     ],
-    "scheme": "mobile-stretch",
+    "scheme": "stretch",
     "slug": "mobile-stretch",
     "userInterfaceStyle": "automatic",
     "version": "1.0.0",

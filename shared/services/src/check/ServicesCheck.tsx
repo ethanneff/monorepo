@@ -19,6 +19,7 @@ type Properties = { readonly services: Services<CheckNames> };
 const noop = () => undefined;
 
 const REMINDER_ID = 'services-check';
+const REMINDER_ONCE_ID = `${REMINDER_ID}-once`;
 const REMINDER_DELAY = 2 * 60 * 1000;
 
 const describe = (value: unknown) => {
@@ -59,6 +60,11 @@ const createActions = (
   { run: () => auth.verifyCode(form.email, form.code), title: 'Verify code' },
   { run: auth.signOut, title: 'Sign out' },
   { run: () => purchases.hasAccess('premium'), title: 'Check premium' },
+  {
+    run: () => purchases.getSubscription('premium'),
+    title: 'Show subscription',
+  },
+  { run: purchases.manage, title: 'Manage subscription' },
   { run: purchases.getPackages, title: 'List packages' },
   {
     run: async () => {
@@ -86,7 +92,18 @@ const createActions = (
     },
     title: 'Remind me in 2 minutes',
   },
-  { run: () => reminders.cancel(REMINDER_ID), title: 'Cancel reminder' },
+  {
+    run: () =>
+      reminders.setOnce({
+        at: Date.now() + REMINDER_DELAY,
+        body: 'The dated reminder works.',
+        id: REMINDER_ONCE_ID,
+        title: 'Services check',
+      }),
+    title: 'Remind me once in 2 minutes',
+  },
+  { run: reminders.getPermission, title: 'Check reminder permission' },
+  { run: () => reminders.cancelAll(REMINDER_ID), title: 'Cancel reminders' },
 ];
 
 /** One button per service, to prove an app's keys and native setup work. */

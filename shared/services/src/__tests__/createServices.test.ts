@@ -23,6 +23,8 @@ const empty = createServices({});
 
 const reminder = { body: '', hour: 9, id: 'daily', minute: 0, title: '' };
 
+const dated = { at: 1, body: '', id: 'trial', title: '' };
+
 describe('createServices', () => {
   it('sends one event to every analytics provider', () => {
     expect.assertions(1);
@@ -230,14 +232,32 @@ describe('createServices', () => {
     await expect(services.updates.check()).resolves.toBe('none');
   });
 
+  it('has no subscription or reminders when they are left out', async () => {
+    expect.assertions(4);
+
+    await expect(
+      empty.purchases.getSubscription('premium'),
+    ).resolves.toStrictEqual({
+      isActive: false,
+      isTrial: false,
+      willRenew: false,
+    });
+    await expect(empty.reminders.getPermission()).resolves.toBe('denied');
+    expect(empty.purchases.onChange(jest.fn())).not.toThrow();
+    expect(empty.reminders.onOpen(jest.fn())).not.toThrow();
+  });
+
   it.each([
     ['auth', () => empty.auth.sendCode('a@b.c')],
     ['auth', () => empty.auth.deleteAccount()],
     ['auth', () => empty.auth.signOut()],
     ['purchases', () => empty.purchases.purchase('monthly')],
+    ['purchases', () => empty.purchases.manage()],
     ['push', () => empty.push.register()],
     ['email', () => empty.email.send('welcome')],
     ['reminders', () => empty.reminders.setDaily(reminder)],
+    ['reminders', () => empty.reminders.setOnce(dated)],
+    ['reminders', () => empty.reminders.cancelAll('trial')],
   ])('rejects active calls when %s is left out', async (service, call) => {
     expect.assertions(1);
 

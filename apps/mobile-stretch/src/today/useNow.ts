@@ -1,0 +1,41 @@
+import { useCallback, useEffect, useState } from 'react';
+import { AppState } from 'react-native';
+import { getLocal, now } from '@/clock';
+import { useAppNavigation } from '@/navigation/routes';
+
+const MINUTE = 60_000;
+
+const getNextHour = (time: number): number =>
+  (Math.floor(time / MINUTE) + 60 - getLocal(time).minute) * MINUTE;
+
+/**
+The time, kept fresh each hour, when the app comes to the front, and when the
+screen does. So a day begins at midnight in an app that stays open.
+*/
+export const useNow = (): number => {
+  const navigation = useAppNavigation();
+  const [time, setTime] = useState(now);
+
+  const refresh = useCallback(() => {
+    setTime(now());
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(refresh, getNextHour(time) - now());
+    const front = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        refresh();
+      }
+    });
+
+    const focus = navigation.addListener('focus', refresh);
+
+    return () => {
+      clearTimeout(timer);
+      front.remove();
+      focus();
+    };
+  }, [navigation, refresh, time]);
+
+  return time;
+};

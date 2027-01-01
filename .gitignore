@@ -90,6 +90,9 @@ storybook-static/
 next-env.d.ts
 ios/
 android/
+# Native code written by hand, in an app's own modules
+!apps/*/modules/*/ios/
+!apps/*/modules/*/android/
 
 # Environment files
 .env*

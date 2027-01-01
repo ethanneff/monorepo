@@ -1,16 +1,36 @@
 {
   "ignore": [
-    "**/__tests__/*",
-    "**/testing/**",
+    "**/__tests__/**",
     "**/eslint.config.mjs",
     "**/jest.*.js",
     "**/babel.config.js",
-    "**/hot-updater.config.ts",
-    "**/*.web.*",
     "**/supabase/functions/**"
   ],
+  "ignoreDependencies": ["@jest/globals", "@testing-library/react-native"],
   "rules": {
     "binaries": "off",
     "dependencies": "off"
+  },
+  "workspaces": {
+    "apps/*": {
+      "entry": ["src/**/*.web.{ts,tsx}", "src/**/__tests__/**"]
+    },
+    "apps/mobile-stretch": {
+      "entry": [
+        "hot-updater.config.ts",
+        "scripts/*.{mjs,ts}",
+        "src/testing/tools.ts",
+        "src/**/*.web.{ts,tsx}",
+        "src/**/__mocks__/**",
+        "src/**/__tests__/**",
+        "store/pictures/*.ts"
+      ]
+    },
+    "shared/*": {
+      "entry": ["src/**/*.web.{ts,tsx}", "{src,supabase}/**/__tests__/**"]
+    },
+    "tooling/*": {
+      "entry": ["src/**/__tests__/**"]
+    }
   }
 }

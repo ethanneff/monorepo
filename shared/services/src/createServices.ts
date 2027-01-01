@@ -9,6 +9,7 @@ import {
   type Services,
   type ServicesConfig,
   type UpdatesProvider,
+  type User,
 } from './types';
 import { withTimeout } from './withTimeout';
 
@@ -47,7 +48,11 @@ const noEmail: EmailProvider = { send: missing('email') };
 
 const noPurchases: PurchasesProvider = {
   getPackages: missing('purchases'),
+  getSubscription: () =>
+    Promise.resolve({ isActive: false, isTrial: false, willRenew: false }),
   hasAccess: () => Promise.resolve(false),
+  manage: missing('purchases'),
+  onChange: () => noop,
   purchase: missing('purchases'),
   restore: missing('purchases'),
 };
@@ -59,7 +64,12 @@ const noPush: PushProvider = {
 
 const noReminders: RemindersProvider = {
   cancel: missing('reminders'),
+  cancelAll: missing('reminders'),
+  getPermission: () => Promise.resolve('denied'),
+  onOpen: () => noop,
+  plan: missing('reminders'),
   setDaily: missing('reminders'),
+  setOnce: missing('reminders'),
 };
 
 const noUpdates: UpdatesProvider = {
@@ -112,14 +122,42 @@ export const createServices = <N extends Names = Names>({
 
   const linked = [...errors, ...analytics, purchases, push];
   const identity = createIdentity(linked, run);
+  const counter = analytics.find(({ getUserId }) => getUserId);
+  let isStarted = false;
+
+  const linkPurchases = async () => {
+    if (!isStarted || !counter?.getUserId || !purchases.setAnalyticsId) return;
+    try {
+      await Promise.all([
+        identity.settled(counter),
+        identity.settled(purchases),
+      ]);
+    } catch {
+      // Already reported. The wrong person must not be linked.
+      return;
+    }
+    await purchases.setAnalyticsId((await counter.getUserId()) ?? null);
+  };
+
+  const changeUser = (user: null | User) => {
+    identity.change(user);
+    void run(linkPurchases);
+  };
 
   return {
     analytics: {
+      forget: () => {
+        runAll(analytics, (provider) =>
+          provider.forget ? provider.forget() : provider.setEnabled(false),
+        );
+        void run(linkPurchases);
+      },
       screen: (name) => {
         runAll(analytics, (provider) => provider.screen(name));
       },
       setEnabled: (enabled) => {
         runAll(analytics, (provider) => provider.setEnabled(enabled));
+        void run(linkPurchases);
       },
       track: (event, properties) => {
         runAll(analytics, (provider) => provider.track(event, properties));
@@ -129,7 +167,7 @@ export const createServices = <N extends Names = Names>({
       deleteAccount: async () => {
         // This also deletes the push tokens saved for this app.
         await auth.deleteAccount();
-        identity.change(null);
+        changeUser(null);
       },
       onChange: auth.onChange,
       sendCode: auth.sendCode,
@@ -139,12 +177,12 @@ export const createServices = <N extends Names = Names>({
           withTimeout(push.unregister(), SIGN_OUT_WAIT, 'Turning off push'),
         );
         await auth.signOut();
-        identity.change(null);
+        changeUser(null);
       },
       verifyCode: async (address, code) => {
         const user = await auth.verifyCode(address, code);
         // `onChange` may report this only after the caller continues.
-        identity.change(user);
+        changeUser(user);
         return user;
       },
     },
@@ -156,11 +194,20 @@ export const createServices = <N extends Names = Names>({
       },
     },
     purchases: {
-      getPackages: purchases.getPackages,
+      getPackages: async () => {
+        await identity.settled(purchases);
+        return purchases.getPackages();
+      },
+      getSubscription: async (entitlement, options) => {
+        await identity.settled(purchases);
+        return purchases.getSubscription(entitlement, options);
+      },
       hasAccess: async (entitlement) => {
         await identity.settled(purchases);
         return purchases.hasAccess(entitlement);
       },
+      manage: purchases.manage,
+      onChange: purchases.onChange,
       purchase: async (packageId) => {
         await identity.settled(purchases);
         return purchases.purchase(packageId);
@@ -174,11 +221,13 @@ export const createServices = <N extends Names = Names>({
     reminders,
     start: () => {
       runAll([...linked, updates], (provider) => provider.start?.());
+      isStarted = true;
+      void run(linkPurchases);
       void run(async () => {
         const status = await updates.check();
         if (status === 'required') await updates.apply();
       });
-      return auth.onChange(identity.change);
+      return auth.onChange(changeUser);
     },
     updates: { apply: updates.apply, check: updates.check },
   };

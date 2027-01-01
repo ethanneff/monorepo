@@ -1,0 +1,348 @@
+<!doctype html>
+<!-- The "photo" in the made-up memory: a front door drawn from memory, with what was wrong circled. -->
+<meta charset="utf-8" />
+<style>
+  body {
+    margin: 0;
+  }
+</style>
+<svg
+  width="1200"
+  height="1200"
+  viewBox="0 0 1200 1200"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <defs>
+    <linearGradient
+      id="table"
+      x1="0"
+      x2="1"
+      y1="0"
+      y2="1"
+    >
+      <stop
+        offset="0"
+        stop-color="#b98a5e"
+      />
+      <stop
+        offset="1"
+        stop-color="#7d5334"
+      />
+    </linearGradient>
+    <linearGradient
+      id="light"
+      x1="0"
+      x2="1"
+      y1="0"
+      y2="1"
+    >
+      <stop
+        offset="0"
+        stop-color="#fff3d6"
+        stop-opacity="0.55"
+      />
+      <stop
+        offset="0.55"
+        stop-color="#fff3d6"
+        stop-opacity="0"
+      />
+      <stop
+        offset="1"
+        stop-color="#2a1420"
+        stop-opacity="0.38"
+      />
+    </linearGradient>
+    <filter
+      id="wood"
+      x="0"
+      y="0"
+      width="100%"
+      height="100%"
+    >
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.0035 0.09"
+        numOctaves="4"
+        seed="8"
+      />
+      <feColorMatrix
+        values="0 0 0 0 0.22  0 0 0 0 0.11  0 0 0 0 0.05  0 0 0 1.5 -0.55"
+      />
+    </filter>
+    <filter
+      id="grain"
+      x="0"
+      y="0"
+      width="100%"
+      height="100%"
+    >
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.7"
+        numOctaves="3"
+        seed="3"
+      />
+      <feColorMatrix
+        values="0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0.35 -0.1"
+      />
+    </filter>
+    <filter
+      id="hand"
+      x="-5%"
+      y="-5%"
+      width="110%"
+      height="110%"
+    >
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.012"
+        numOctaves="2"
+        seed="5"
+        result="wobble"
+      />
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="wobble"
+        scale="15"
+        result="line"
+      />
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.55"
+        numOctaves="2"
+        seed="11"
+      />
+      <feColorMatrix
+        values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 2.1"
+        result="tooth"
+      />
+      <feComposite
+        in="line"
+        in2="tooth"
+        operator="in"
+      />
+    </filter>
+    <filter
+      id="pen"
+      x="-10%"
+      y="-10%"
+      width="120%"
+      height="120%"
+    >
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.01"
+        numOctaves="2"
+        seed="21"
+      />
+      <feDisplacementMap
+        in="SourceGraphic"
+        scale="16"
+      />
+    </filter>
+    <filter
+      id="shadow"
+      x="-20%"
+      y="-20%"
+      width="140%"
+      height="140%"
+    >
+      <feDropShadow
+        dx="16"
+        dy="22"
+        stdDeviation="20"
+        flood-color="#24100a"
+        flood-opacity="0.55"
+      />
+    </filter>
+  </defs>
+
+  <rect
+    width="1200"
+    height="1200"
+    fill="url(#table)"
+  />
+  <rect
+    width="1200"
+    height="1200"
+    filter="url(#wood)"
+  />
+
+  <g transform="rotate(-4 600 600)">
+    <g filter="url(#shadow)">
+      <path
+        d="M150 70 L1050 64 L1056 1270 L146 1270 Z"
+        fill="#fbf6ea"
+      />
+    </g>
+    <path
+      d="M150 70 L1050 64 L1056 1270 L146 1270 Z"
+      filter="url(#grain)"
+      opacity="0.18"
+    />
+
+    <g
+      filter="url(#hand)"
+      fill="none"
+      stroke="#3b3640"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <!-- the frame and the door, gone over twice -->
+      <path
+        stroke-width="8"
+        d="M360 1060 V420 C360 210 820 205 826 420 V1062"
+      />
+      <path
+        stroke-width="5"
+        opacity="0.6"
+        d="M352 1050 V430 C358 218 812 196 834 412 V1056"
+      />
+      <path
+        stroke-width="7"
+        d="M408 1058 V440 C410 270 776 268 780 440 V1058"
+      />
+      <!-- the window above -->
+      <path
+        stroke-width="6"
+        d="M462 512 C450 340 735 338 728 512 Z"
+      />
+      <path
+        stroke-width="5"
+        d="M594 384 V512 M480 440 L594 512 L712 440"
+      />
+      <!-- panels -->
+      <path
+        stroke-width="6"
+        d="M462 580 H566 V770 H462 Z M622 580 H728 V770 H622 Z"
+      />
+      <path
+        stroke-width="6"
+        d="M462 850 H566 V1000 H462 Z M622 850 H728 V1000 H622 Z"
+      />
+      <!-- the knob -->
+      <circle
+        cx="750"
+        cy="812"
+        r="15"
+        stroke-width="7"
+      />
+      <path
+        stroke-width="5"
+        d="M740 806 l18 12 M742 818 l14 -12"
+      />
+      <!-- the step, the mat, and a plant -->
+      <path
+        stroke-width="8"
+        d="M270 1064 H930 M300 1118 H905 M270 1064 L300 1118 M930 1064 L905 1118"
+      />
+      <path
+        stroke-width="6"
+        d="M196 960 L214 1066 H296 L312 960 Z"
+      />
+      <path
+        stroke-width="6"
+        d="M254 956 C250 880 214 850 190 836 M254 956 C256 860 262 830 254 780 M256 956 C262 890 300 858 324 850"
+      />
+      <path
+        stroke-width="5"
+        d="M190 836 c-22 24 8 48 34 40 M254 780 c-28 22 -20 60 4 70 M324 850 c18 30 -14 48 -36 44"
+      />
+      <!-- shading -->
+      <g
+        stroke-width="4"
+        opacity="0.5"
+      >
+        <path
+          d="M790 500 l28 -26 M790 545 l30 -28 M790 590 l30 -28 M790 635 l30 -28 M790 680 l30 -28 M790 725 l30 -28 M790 770 l30 -28 M790 860 l30 -28 M790 905 l30 -28 M790 950 l30 -28 M790 995 l30 -28 M790 1040 l30 -28"
+        />
+      </g>
+      <!-- the number, half remembered -->
+      <path
+        stroke-width="7"
+        d="M898 470 C900 440 940 446 930 480 C922 506 900 520 896 536 H938 M966 452 V538"
+      />
+    </g>
+
+    <!-- what was wrong, in red -->
+    <g
+      filter="url(#pen)"
+      fill="none"
+      stroke="#d2342a"
+      stroke-linecap="round"
+      stroke-width="9"
+    >
+      <path
+        d="M476 812 C470 776 716 768 722 808 C728 852 470 856 468 816 C468 792 560 778 640 782"
+      />
+      <path
+        d="M520 806 H668 V826 H520 Z"
+        stroke-width="6"
+      />
+      <path d="M876 500 C872 416 1000 408 1000 494 C1000 580 872 580 878 490" />
+      <path
+        d="M452 818 C380 830 352 850 322 742 M322 742 l-14 34 M322 742 l28 22"
+        stroke-width="7"
+      />
+    </g>
+    <text
+      x="0"
+      y="0"
+      transform="translate(196 716) rotate(-7)"
+      fill="#d2342a"
+      font-family="Bradley Hand"
+      font-size="62"
+      font-weight="700"
+    >
+      mail slot!
+    </text>
+  </g>
+
+  <!-- a pencil across the corner -->
+  <g
+    transform="translate(905 1010) rotate(-52)"
+    filter="url(#shadow)"
+  >
+    <rect
+      x="-300"
+      y="-17"
+      width="560"
+      height="34"
+      fill="#e2a03a"
+    />
+    <rect
+      x="-300"
+      y="-17"
+      width="560"
+      height="11"
+      fill="#f3bf66"
+    />
+    <rect
+      x="-300"
+      y="7"
+      width="560"
+      height="10"
+      fill="#b8741d"
+    />
+    <path
+      d="M260 -17 L330 0 L260 17 Z"
+      fill="#ecd0a4"
+    />
+    <path
+      d="M308 -5.400 L330 0 L308 5.400 Z"
+      fill="#2f2a33"
+    />
+  </g>
+
+  <rect
+    width="1200"
+    height="1200"
+    fill="url(#light)"
+  />
+  <rect
+    width="1200"
+    height="1200"
+    filter="url(#grain)"
+    opacity="0.22"
+  />
+</svg>

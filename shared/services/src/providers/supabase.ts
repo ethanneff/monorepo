@@ -8,10 +8,62 @@ import { AppState } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
 import { AccessDeniedError } from '../errors';
 import { type AuthProvider, type EmailProvider, type User } from '../types';
+import { wipe } from '../wipe';
 
-type Options = { key: string; url: string };
+type Options = {
+  /** Sent with every request, such as the app's version. */
+  headers?: Record<string, string>;
+  key: string;
+  url: string;
+};
 
 const SESSION_KEY = 'session';
+
+/** Long enough for a slow connection, and short enough to try again. */
+const LIMIT_MS = 30_000;
+
+/** Reads all of the answer, so whoever asked never waits for the rest of it. */
+const ask: typeof fetch = async (input, init) => {
+  const answer = await fetch(input, init);
+  const { headers, status, statusText } = answer;
+  // Everything our apps ask Supabase for is text. A 204 may have no body at all.
+  const body = (await answer.text()) || null;
+  return new Response(body, { headers, status, statusText });
+};
+
+/**
+Ends a request whose answer isn't complete in time. Android waits without a
+limit, and every later request would wait behind it.
+*/
+const fetchInTime: typeof fetch = async (input, init) => {
+  const limit = new AbortController();
+  const caller = init?.signal;
+  const timers: ReturnType<typeof setTimeout>[] = [];
+  const stop = () => {
+    limit.abort();
+  };
+
+  caller?.addEventListener('abort', stop);
+
+  const late = new Promise<never>((_resolve, reject) => {
+    timers.push(
+      setTimeout(() => {
+        stop();
+        reject(new TypeError('Network request timed out'));
+      }, LIMIT_MS),
+    );
+  });
+
+  try {
+    return await Promise.race([
+      ask(input, { ...init, signal: limit.signal }),
+      late,
+    ]);
+  } finally {
+    for (const timer of timers) clearTimeout(timer);
+    caller?.removeEventListener('abort', stop);
+  }
+};
 
 const createStorage = () => {
   const storage = createMMKV({ id: 'supabase-auth' });
@@ -19,6 +71,8 @@ const createStorage = () => {
     getItem: (name: string) => storage.getString(name) ?? null,
     removeItem: (name: string) => {
       storage.remove(name);
+      // It holds the person's email address and the keys to their account.
+      if (name === SESSION_KEY) wipe(storage);
     },
     setItem: (name: string, value: string) => {
       storage.set(name, value);
@@ -29,6 +83,7 @@ const createStorage = () => {
 /** Creates the client an app shares between `services.ts` and its queries. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Supabase's own default until an app passes its generated types
 export const createSupabase = <Database = any>({
+  headers = {},
   key,
   url,
 }: Options): SupabaseClient<Database> => {
@@ -40,6 +95,7 @@ export const createSupabase = <Database = any>({
       storage: createStorage(),
       storageKey: SESSION_KEY,
     },
+    global: { fetch: fetchInTime, headers },
   });
 
   AppState.addEventListener('change', (state) => {
@@ -84,6 +140,26 @@ const callDatabase = async (
     throw new Error(result.error.message, { cause: result.error });
   }
   return result.data as unknown;
+};
+
+type Code = { app: string; code: string; email: string };
+
+/**
+A wrong code may be the fixed one of the account that app stores review with.
+Only the server knows that address and code. See the function `demo-sign-in`.
+*/
+const checkCode = async (
+  { auth, functions }: SupabaseClient,
+  { app, code, email }: Code,
+) => {
+  const answer = await auth.verifyOtp({ email, token: code, type: 'email' });
+  if (answer.error?.code !== 'otp_expired') return answer;
+
+  const demo = await functions.invoke<{ token?: string }>('demo-sign-in', {
+    body: { app, code, email },
+  });
+  const token = demo.data?.token;
+  return token ? auth.verifyOtp({ token_hash: token, type: 'email' }) : answer;
 };
 
 /** One login works in every app, but each app grants its own access. */
@@ -152,11 +228,7 @@ export const supabaseAuth = (
     verifyCode: async (email, code) => {
       isJoining = true;
       try {
-        const { data, error } = await client.auth.verifyOtp({
-          email,
-          token: code,
-          type: 'email',
-        });
+        const { data, error } = await checkCode(client, { app, code, email });
         if (error) throw error;
         if (!data.user) throw new Error('Supabase returned no user');
         await join();

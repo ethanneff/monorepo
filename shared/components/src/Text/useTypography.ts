@@ -1,12 +1,7 @@
 import { assertNever } from '@shared/utils';
 import { type TextStyle } from 'react-native';
-import {
-  geistFontFamily,
-  geistMonoFontFamily,
-  letterSpacing,
-  textSize,
-  type Variant,
-} from '../Text/utilities';
+import { letterSpacing, textSize, type Variant } from '../Text/utilities';
+import { getFont } from '../Theme/fonts';
 import { useTheme } from '../Theme/useTheme';
 
 export const useTypography = (variant: Variant): TextStyle => {
@@ -19,7 +14,7 @@ export const useTypography = (variant: Variant): TextStyle => {
         color: colors.mutedForeground,
         paddingLeft: spacing.$16,
         ...textSize.md,
-        ...geistFontFamily.regular,
+        ...getFont('body', 'regular'),
         ...letterSpacing.normal,
       };
     }
@@ -27,21 +22,21 @@ export const useTypography = (variant: Variant): TextStyle => {
       return {
         backgroundColor: colors.muted,
         ...textSize.sm,
-        ...geistMonoFontFamily.semibold,
+        ...getFont('code', 'semibold'),
         ...letterSpacing.normal,
       };
     }
     case 'h1': {
       return {
         ...textSize['4xl'],
-        ...geistFontFamily.extrabold,
+        ...getFont('headings', 'extrabold'),
         ...letterSpacing.tight,
       };
     }
     case 'h2': {
       return {
         ...textSize['3xl'],
-        ...geistFontFamily.semibold,
+        ...getFont('headings', 'semibold'),
         ...letterSpacing.tight,
         borderBottomColor: colors.border,
         borderBottomWidth: 1.5,
@@ -51,21 +46,21 @@ export const useTypography = (variant: Variant): TextStyle => {
     case 'h3': {
       return {
         ...textSize['2xl'],
-        ...geistFontFamily.semibold,
+        ...getFont('headings', 'semibold'),
         ...letterSpacing.tight,
       };
     }
     case 'h4': {
       return {
         ...textSize.xl,
-        ...geistFontFamily.semibold,
+        ...getFont('headings', 'semibold'),
         ...letterSpacing.tight,
       };
     }
     case 'large': {
       return {
         ...textSize.lg,
-        ...geistFontFamily.regular,
+        ...getFont('body', 'regular'),
         ...letterSpacing.normal,
       };
     }
@@ -73,7 +68,7 @@ export const useTypography = (variant: Variant): TextStyle => {
       return {
         color: colors.mutedForeground,
         ...textSize.xl,
-        ...geistFontFamily.regular,
+        ...getFont('body', 'regular'),
         ...letterSpacing.normal,
       };
     }
@@ -81,21 +76,21 @@ export const useTypography = (variant: Variant): TextStyle => {
       return {
         color: colors.mutedForeground,
         ...textSize.sm,
-        ...geistFontFamily.regular,
+        ...getFont('body', 'regular'),
         ...letterSpacing.normal,
       };
     }
     case 'p': {
       return {
         ...textSize.md,
-        ...geistFontFamily.regular,
+        ...getFont('body', 'regular'),
         ...letterSpacing.normal,
       };
     }
     case 'small': {
       return {
         ...textSize.sm,
-        ...geistFontFamily.medium,
+        ...getFont('body', 'medium'),
         ...letterSpacing.normal,
       };
     }
@@ -103,7 +98,7 @@ export const useTypography = (variant: Variant): TextStyle => {
       return {
         color: colors.mutedForeground,
         ...textSize.xs,
-        ...geistFontFamily.regular,
+        ...getFont('body', 'regular'),
         ...letterSpacing.normal,
       };
     }

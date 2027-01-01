@@ -6,6 +6,8 @@ import {
   type User,
 } from '../types';
 
+const noop = () => undefined;
+
 /** Providers that record each call as `<name>.<method>:<first argument>`. */
 export const fakeProviders = () => {
   const calls: string[] = [];
@@ -100,10 +102,27 @@ export const fakeProviders = () => {
       ...linked('purchases'),
       getPackages: () =>
         answer(
-          [{ id: 'monthly', price: '$4.99', title: 'Monthly' }],
+          [
+            {
+              amount: 4.99,
+              currency: 'USD',
+              id: 'monthly',
+              period: 'month',
+              price: '$4.99',
+              title: 'Monthly',
+            },
+          ],
           'purchases.getPackages',
         ),
+      getSubscription: (name) =>
+        answer(
+          { isActive: true, isTrial: false, willRenew: true },
+          'purchases.getSubscription',
+          name,
+        ),
       hasAccess: (name) => answer(true, 'purchases.hasAccess', name),
+      manage: () => call('purchases.manage'),
+      onChange: () => noop,
       purchase: (id) => answer('purchased', 'purchases.purchase', id),
       restore: () => call('purchases.restore'),
     },
@@ -114,7 +133,12 @@ export const fakeProviders = () => {
     },
     reminders: {
       cancel: (id) => call('reminders.cancel', id),
+      cancelAll: (prefix) => call('reminders.cancelAll', prefix),
+      getPermission: () => answer('granted', 'reminders.getPermission'),
+      onOpen: () => noop,
+      plan: (prefix) => answer('granted', 'reminders.plan', prefix),
       setDaily: ({ id }) => answer('granted', 'reminders.setDaily', id),
+      setOnce: ({ id }) => answer('granted', 'reminders.setOnce', id),
     },
     updates: {
       ...linked('updates'),

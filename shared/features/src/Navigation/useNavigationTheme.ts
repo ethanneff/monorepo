@@ -1,12 +1,13 @@
 'use client';
 
 import { DefaultTheme, type Theme } from '@react-navigation/native';
-import { useStore } from '@shared/store/src/useStore';
-import { colors } from '@shared/utils';
+import { useTheme } from '@shared/components';
 
 export const useNavigationTheme = (): Theme => {
-  const theme = useStore((state) => state.application.theme);
-  const { background, border, card, foreground, primary } = colors[theme];
+  const {
+    colors: { background, border, card, foreground, primary },
+    theme,
+  } = useTheme();
   return {
     ...DefaultTheme,
     colors: {

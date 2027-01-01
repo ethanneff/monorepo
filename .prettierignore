@@ -4,6 +4,9 @@ package-lock.json
 yarn.lock
 Podfile.lock
 
+# Working notes of coding agents
+.superpowers/
+
 # Dependencies
 node_modules/
 Pods/

@@ -8,6 +8,7 @@ import { useButtonStyles } from '../Button/useButtonStyles';
 import { Icon, type IconName } from '../Icon/Icon';
 import { Loader } from '../Loader/Loader';
 import { Text } from '../Text/Text';
+import { getTapSize } from '../Theme/getTapSize';
 import { useTheme } from '../Theme/useTheme';
 import { View } from '../View/View';
 
@@ -22,17 +23,18 @@ type Properties = {
 };
 
 export const Button = ({
-  disabled,
+  disabled = false,
   fitContent,
   icon,
-  loading,
+  loading = false,
   onPress,
   title,
   variant,
 }: Properties) => {
   const { colors, spacing } = useTheme();
   const [isPressed, setIsPressed] = useState(false);
-  const isDisabled = disabled ?? loading;
+  const isDisabled = disabled || loading;
+  const tapSize = getTapSize();
   const { backgroundColor, borderColor, color } = useButtonStyles(variant);
 
   const togglePressed = useCallback(
@@ -46,14 +48,20 @@ export const Button = ({
     ({ pressed }: { pressed: boolean }): ViewStyle => {
       return {
         cursor: isDisabled ? 'auto' : 'pointer',
+        justifyContent: 'center',
+        minHeight: tapSize,
+        minWidth: tapSize,
         opacity: pressed ? 0.25 : 1,
       };
     },
-    [isDisabled],
+    [isDisabled, tapSize],
   );
 
   return (
     <Pressable
+      accessibilityLabel={title}
+      accessibilityRole="button"
+      aria-busy={loading}
       disabled={isDisabled}
       onHoverIn={togglePressed(true)}
       onHoverOut={togglePressed(false)}
@@ -68,6 +76,7 @@ export const Button = ({
         borderColor={borderColor}
         borderRadius={spacing.$8}
         borderWidth={1}
+        justifyContent="center"
         opacity={isDisabled ? 0.5 : 1}
         paddingHorizontal={spacing.$16}
         paddingVertical={spacing.$6}
@@ -75,7 +84,7 @@ export const Button = ({
         <Loader
           absoluteFillObject
           color={color}
-          visible={loading ?? false}
+          visible={loading}
         />
         <View
           alignItems="center"
@@ -99,6 +108,8 @@ export const Button = ({
           ) : null}
           <Text
             color={color}
+            style={{ flexShrink: 1 }}
+            textAlign="center"
             textDecorationLine={
               variant === 'link' && isPressed ? 'underline' : 'none'
             }

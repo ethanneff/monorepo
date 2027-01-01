@@ -2,15 +2,16 @@
 
 ## v3 app
 
-- [ ] stretch
-  - [ ] tab navigation
-  - [ ] onboarding navigation
-  - [ ] clean up ui
-  - [ ] supabase
-  - [ ] auth
-  - [ ] revenuecat
-  - [ ] sentry
-  - [ ] posthog
+- [ ] stretch: how to run, test, and build it is in its [own README](./apps/mobile-stretch/README.MD)
+  - [x] tab navigation
+  - [x] onboarding navigation
+  - [x] clean up ui
+  - [x] supabase
+  - [x] auth
+  - [x] revenuecat
+  - [x] sentry
+  - [x] posthog
+  - [ ] release: see [what is missing](./apps/mobile-stretch/store/launch.md)
 
 ## v2 polish
 
