@@ -130,7 +130,8 @@ The values are in the listing, under [Subscriptions](./listing.md#subscriptions)
 
 **9. In the stores**
 
-- [ ] App Store Connect > Apps > **+**: bundle ID `com.eneff.oddquest`. Then Monetization > Subscriptions: one group with both plans, each with its price, its review screenshot, and its review notes. Add the 14-day trial to the yearly one as an introductory offer.
+- [x] App Store Connect has the app since December 31, 2026, with the Apple ID `6854930817`. TestFlight has an internal group, "Oddquest team".
+- [ ] App Store Connect > Oddquest > Monetization > Subscriptions: one group with both plans, each with its price, its review screenshot, and its review notes. Add the 14-day trial to the yearly one as an introductory offer.
 - [ ] The same page: turn on **Billing Grace Period**.
 - [ ] Play Console > Create app, then Monetize with Play > Products > Subscriptions: one subscription, two base plans. Add the trial as an offer on the yearly one, for new customers. Set the age rating of the subscription.
 
@@ -176,7 +177,7 @@ The values are in the listing, under [Subscriptions](./listing.md#subscriptions)
 - [ ] Make `apps/mobile-stretch/.env.sentry-build-plugin` with `SENTRY_ORG`, `SENTRY_PROJECT`, and `SENTRY_AUTH_TOKEN`, copied from [Sentry](https://sentry.io). [For the stores](../README.MD#for-the-stores) says where each one is. The token is a secret and stays out of Git. The build stops at once without them.
 - [ ] Follow [For the stores](../README.MD#for-the-stores).
 - [ ] In Xcode > Signing & Capabilities, pick your team. **Declared Age Range** must be in the list. Add **In-App Purchase**.
-- [ ] Upload to TestFlight, and to the closed test of step 5.
+- [ ] Upload to TestFlight, and to the closed test of step 5. The builds in TestFlight so far are `staging` ones with pretend purchases, and Apple doesn't let those into the store.
 
 **14. Try it on real phones,** which no simulator can stand in for
 

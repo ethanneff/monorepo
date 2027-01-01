@@ -126,7 +126,7 @@ Copy all three from [Sentry](https://sentry.io), and don't guess the names:
 
 Open a new terminal, because `SENTRY_DISABLE_AUTO_UPLOAD` from a trial build would leave the map out without a word. Then run `pnpm build:mobile`.
 
-- **iPhone:** open `ios/Oddquest.xcworkspace` in Xcode. Choose your team, then Product > Archive, then Distribute App.
+- **iPhone:** open `ios/Oddquest.xcworkspace` in Xcode. Choose your team, then Product > Archive, then Distribute App. Archive stops with "Your team has no devices" until an iPhone is connected once, or added under [Devices](https://developer.apple.com/account/resources/devices/list).
 - **Android:** make an upload key once, and keep the file and its password safe. Google asks for the same key for every update.
 
   ```sh
@@ -142,7 +142,7 @@ Open a new terminal, because `SENTRY_DISABLE_AUTO_UPLOAD` from a trial build wou
     -Pandroid.injected.signing.key.alias=upload
   ```
 
-This has not been done yet. The [launch checklist](./store/launch.md) has it in its place among everything else.
+No store build has been made yet, only test builds for TestFlight. The [launch checklist](./store/launch.md) has it in its place among everything else.
 
 After a native change, run `pnpm exec hot-updater fingerprint create` and commit `fingerprint.json`. It stops an over-the-air update from reaching an app it doesn't fit.
 
