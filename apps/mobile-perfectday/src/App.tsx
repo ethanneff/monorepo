@@ -1,3 +1,4 @@
+import { useTheme } from '@shared/components';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -12,6 +13,7 @@ const links = __DEV__
 
 export const App = () => {
   const [run, setRun] = useState(0);
+  const { theme } = useTheme();
 
   useEffect(() => start(), []);
   useEffect(
@@ -25,8 +27,8 @@ export const App = () => {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <KeyboardProvider preload={false}>
-        {/* eslint-disable-next-line react/style-prop-object -- its own kind of style */}
-        <StatusBar style="dark" />
+        {}
+        <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
         <Navigation key={run} />
       </KeyboardProvider>
     </GestureHandlerRootView>

@@ -3,12 +3,12 @@ import { useCallback, useState } from 'react';
 import { useAppNavigation } from '@/navigation/routes';
 import { Pet } from '@/pet/Pet';
 import { getBlocks, getDoneDays } from '@/rules/blocks';
-import { getLevel } from '@/rules/level';
+import { countPoints, getLevel } from '@/rules/level';
 import { ME } from '@/store/state';
 import { useDay } from '@/store/store';
 import { BigButton } from '@/ui/BigButton';
 import { Field } from '@/ui/Field';
-import { count, formatDay } from '@/ui/format';
+import { count } from '@/ui/format';
 import { Page } from '@/ui/Page';
 import { shareText } from '@/ui/share';
 import { Switch } from '@/ui/Switch';
@@ -18,19 +18,14 @@ import { ReminderLine } from './ReminderLine';
 import { writeCopy } from './writeCopy';
 
 const PET_SIZE = 130;
-const REVIEWS = 8;
 
-/** The pet, reminders, past reviews, the account, and the way out. */
+/** The pet, reminders, the account, and the way out. */
 export const YouPage = () => {
   const state = useDay();
   const navigation = useAppNavigation();
   const profile = state.profiles[ME];
   const [name, setName] = useState(profile.petName);
   const done = getDoneDays(state).length;
-  const reviews = Object.values(state.reviews)
-    .filter(({ finishedAt }) => finishedAt !== undefined)
-    .sort((a, b) => b.week.localeCompare(a.week))
-    .slice(0, REVIEWS);
 
   const rename = useCallback(() => {
     useDay.getState().actions.editPet({ petName: name });
@@ -51,7 +46,7 @@ export const YouPage = () => {
         <View gap={8}>
           {profile.hasPet ? (
             <Pet
-              level={getLevel(done).level}
+              level={getLevel(countPoints(state)).level}
               mood="calm"
               name={profile.petName}
               size={PET_SIZE}
@@ -64,7 +59,7 @@ export const YouPage = () => {
           />
           <Words
             align={profile.hasPet ? 'center' : 'left'}
-            title={`Level ${getLevel(done).level}, with ${count(done, 'finished block')}`}
+            title={`Level ${getLevel(countPoints(state)).level}, with ${count(done, 'finished block')}`}
           />
         </View>
       }
@@ -103,37 +98,6 @@ export const YouPage = () => {
           key={id}
         />
       ))}
-      {reviews.length === 0 ? null : (
-        <View gap={6}>
-          <Words
-            title="Past reviews"
-            variant="section"
-          />
-          {reviews.map(({ week }) => {
-            const changes = Object.values(state.choices).filter(
-              (choice) => choice.week === week && choice.choice !== 'keep',
-            ).length;
-
-            return (
-              <View
-                flexDirection="row"
-                gap={12}
-                justifyContent="space-between"
-                key={week}
-              >
-                <Words
-                  grow
-                  title={`Week of ${formatDay(week)}`}
-                />
-                <Words
-                  color="mutedForeground"
-                  title={changes === 0 ? 'Kept' : count(changes, 'change')}
-                />
-              </View>
-            );
-          })}
-        </View>
-      )}
       <Words
         title="Your data"
         variant="section"

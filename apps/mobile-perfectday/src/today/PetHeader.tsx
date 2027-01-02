@@ -1,8 +1,7 @@
 import { View } from '@shared/components';
 import { type Need } from '@/library/types';
 import { Pet } from '@/pet/Pet';
-import { getDoneDays } from '@/rules/blocks';
-import { getLevel } from '@/rules/level';
+import { countPoints, getLevel } from '@/rules/level';
 import { type Mood } from '@/rules/mood';
 import { ME } from '@/store/state';
 import { useDay } from '@/store/store';
@@ -37,7 +36,7 @@ export const PetHeader = ({
   const { hasPet, petName } = Object.hasOwn(state.profiles, ME)
     ? state.profiles[ME]
     : { hasPet: false, petName: '' };
-  const { level } = getLevel(getDoneDays(state).length);
+  const { level } = getLevel(countPoints(state));
   const says = title ?? sayMood(petName, mood, need);
 
   return (

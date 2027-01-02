@@ -1,7 +1,8 @@
 import { type Fonts } from '@shared/components';
+import { useStore } from '@shared/store';
 import { type ColorName, type Theme } from '@shared/utils';
 
-const colors = {
+const light = {
   accent: '#107565',
   accentForeground: '#ffffff',
   background: '#cde9f8',
@@ -25,10 +26,40 @@ const colors = {
   secondaryForeground: '#1e2a4a',
 } satisfies Partial<Record<ColorName, string>>;
 
-/** The app looks the same by day and by night. */
-export const palette: Record<Theme, typeof colors> = {
-  dark: colors,
-  light: colors,
+/** Quiet enough for a dark bedroom, with the same yellow for what comes next. */
+const dark: typeof light = {
+  accent: '#5fcdb4',
+  accentForeground: '#141b2e',
+  background: '#141b2e',
+  border: '#33405f',
+  card: '#1d2740',
+  cardForeground: '#eaf0fb',
+  chart1: '#ff9d6b',
+  chart2: '#4a3b12',
+  chart3: '#3d3620',
+  destructive: '#ff9a8f',
+  foreground: '#eaf0fb',
+  input: '#8fa0c2',
+  muted: '#232c42',
+  mutedForeground: '#b4c0d8',
+  popover: '#1d2740',
+  popoverForeground: '#eaf0fb',
+  primary: '#ffc83d',
+  primaryForeground: '#1e2a4a',
+  ring: '#eaf0fb',
+  secondary: '#27334f',
+  secondaryForeground: '#eaf0fb',
+};
+
+export const palette: Record<Theme, typeof light> = { dark, light };
+
+/** The app has no switch of its own, so it always does what the phone does. */
+export const followPhone = (): void => {
+  const { actions, themePreference } = useStore.getState().application;
+
+  if (themePreference !== 'system') {
+    actions.setThemePreference('system');
+  }
 };
 
 /** Built into the app by the `expo-font` plugin in app.json. */

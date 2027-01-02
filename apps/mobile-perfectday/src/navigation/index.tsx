@@ -5,6 +5,7 @@ import {
   type Theme,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useTheme } from '@shared/components';
 import { hide } from 'expo-splash-screen';
 import { useEffect, useMemo } from 'react';
 import { BlockScreen } from '@/blocks/Block';
@@ -15,11 +16,12 @@ import { MakeBlockScreen } from '@/blocks/MakeBlock';
 import { NextBlockScreen } from '@/blocks/NextBlock';
 import { ReadyBlockScreen } from '@/blocks/ReadyBlock';
 import { FirstVisitScreen } from '@/onboarding/FirstVisit';
+import { HistoryScreen } from '@/progress/History';
+import { PastDayScreen } from '@/progress/PastDay';
 import { ReviewScreen } from '@/review/Review';
 import { ReviewBlockScreen } from '@/review/ReviewBlock';
 import { ME } from '@/store/state';
 import { useDay } from '@/store/store';
-import { palette } from '@/theme';
 import { DoneScreen } from '@/today/Done';
 import { DeleteAllScreen } from '@/you/DeleteAll';
 import { SignInScreen } from '@/you/SignIn';
@@ -27,18 +29,16 @@ import { followReminders } from './followReminders';
 import { type Routes } from './routes';
 import { Tabs } from './tabs';
 
-const { background, card, foreground } = palette.light;
-
 const isBare = { headerShown: false } as const;
 
 const Stack = createNativeStackNavigator({
-  screenOptions: {
+  screenOptions: ({ theme }) => ({
     headerBackButtonDisplayMode: 'minimal',
     headerShadowVisible: false,
-    headerStyle: { backgroundColor: background },
-    headerTintColor: foreground,
+    headerStyle: { backgroundColor: theme.colors.background },
+    headerTintColor: theme.colors.text,
     title: '',
-  },
+  }),
   screens: {
     Block: BlockScreen,
     DeleteAll: DeleteAllScreen,
@@ -46,9 +46,11 @@ const Stack = createNativeStackNavigator({
     EditBlock: EditBlockScreen,
     EditStep: EditStepScreen,
     FirstVisit: { options: isBare, screen: FirstVisitScreen },
+    History: HistoryScreen,
     Library: LibraryScreen,
     MakeBlock: MakeBlockScreen,
     NextBlock: NextBlockScreen,
+    PastDay: PastDayScreen,
     ReadyBlock: ReadyBlockScreen,
     Review: ReviewScreen,
     ReviewBlock: ReviewBlockScreen,
@@ -59,14 +61,24 @@ const Stack = createNativeStackNavigator({
 
 const StaticNavigation = createStaticNavigation(Stack);
 
-const theme: Theme = {
-  ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background, card, text: foreground },
-};
-
 const navigation = createNavigationContainerRef<Routes>();
 
 export const Navigation = () => {
+  const { colors, theme: name } = useTheme();
+  const theme = useMemo(
+    (): Theme => ({
+      ...DefaultTheme,
+      colors: {
+        ...DefaultTheme.colors,
+        background: colors.background,
+        border: colors.border,
+        card: colors.card,
+        text: colors.foreground,
+      },
+      dark: name === 'dark',
+    }),
+    [colors, name],
+  );
   useEffect(() => followReminders(navigation), []);
 
   // Only the first one counts, so finishing the first visit moves by itself.

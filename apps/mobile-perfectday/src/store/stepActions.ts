@@ -1,6 +1,6 @@
-import { now } from '@shared/time';
+import { addDays, now } from '@shared/time';
 import { randomUUID } from 'expo-crypto';
-import { getSteps, getTickKey } from '@/rules/blocks';
+import { getBlockDay, getSteps, getTickKey } from '@/rules/blocks';
 import { getAppDay } from '@/rules/day';
 import { canAdd } from '@/rules/ramp';
 import { type Step } from '@/types';
@@ -179,6 +179,32 @@ export const createStepActions = (get: Get, set: Set) => {
 
         for (const { id } of getSteps(state, blockId)) {
           setTick(state, getTickKey(today, id), true);
+        }
+      });
+      settle(get, set, blockId);
+    },
+    /**
+    Ticks a step on a day that is over, or takes it back. Only yesterday, for what was
+    done and forgotten. A step that joined since is no part of that day.
+    */
+    tickOn: (day: string, stepId: string): void => {
+      const today = getAppDay(now());
+      const { blockId } = get().steps[stepId];
+      const isNear = day === today || day === addDays(today, -1);
+
+      if (!isNear || get().blocks[blockId].startedOn > day) {
+        return;
+      }
+
+      set((state) => {
+        const key = getTickKey(day, stepId);
+
+        if (getBlockDay(state, blockId, day) === undefined) {
+          beginDay(state, blockId, day);
+        }
+
+        if (Object.hasOwn(state.ticks, key)) {
+          setTick(state, key, !state.ticks[key].isDone);
         }
       });
       settle(get, set, blockId);

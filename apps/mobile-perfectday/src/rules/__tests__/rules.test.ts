@@ -160,9 +160,10 @@ describe('done days and levels', () => {
     [9, 2, 1],
     [10, 3, 15],
     [299, 8, 1],
-    [300, 9, 0],
+    [300, 9, 100],
+    [401, 10, 99],
   ])('%i finished blocks are level %i', (done, level, next) => {
-    const { level: found, next: left = 0 } = getLevel(done);
+    const { level: found, next: left } = getLevel(done);
 
     expect([found, left]).toStrictEqual([level, next]);
   });

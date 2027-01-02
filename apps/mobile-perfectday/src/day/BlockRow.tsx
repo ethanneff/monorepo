@@ -34,6 +34,7 @@ export const BlockRow = ({ block, isDue, today }: Properties) => {
       ? `${steps}, ${lately} of the last 14 days`
       : steps;
   const detail = weekdays ? `${steps}, ${formatWeekdays(weekdays)}` : progress;
+  const color = isDue ? 'primaryForeground' : 'foreground';
   const open = useCallback(() => {
     navigation.navigate('Block', { blockId: block.id });
   }, [block.id, navigation]);
@@ -67,17 +68,20 @@ export const BlockRow = ({ block, isDue, today }: Properties) => {
         flexShrink={1}
       >
         <Words
+          color={color}
           strong
           title={name}
           variant="label"
         />
         <Words
+          color={color}
           title={detail}
           variant="note"
         />
       </View>
       {isDue ? (
         <Words
+          color={color}
           strong
           title="Start"
         />

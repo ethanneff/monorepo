@@ -1,18 +1,16 @@
 import { View } from '@shared/components';
-import { useCallback } from 'react';
-import { useAppNavigation } from '@/navigation/routes';
 import { byPosition, getBlockDay, getBlocks } from '@/rules/blocks';
 import { getAppDay } from '@/rules/day';
 import { getDueBlock } from '@/rules/due';
 import { isPlanned } from '@/rules/pace';
 import { useDay } from '@/store/store';
 import { Notices } from '@/today/Notices';
-import { BigButton } from '@/ui/BigButton';
 import { count } from '@/ui/format';
 import { Page } from '@/ui/Page';
 import { useNow } from '@/ui/useNow';
 import { Words } from '@/ui/Words';
 import { BlockRow } from './BlockRow';
+import { DayLinks } from './DayLinks';
 
 /** All blocks in the order of the day, and when the next one opens. */
 export const MyDayScreen = () => {
@@ -20,7 +18,6 @@ export const MyDayScreen = () => {
   const now = useNow();
   const today = getAppDay(now);
   const due = getDueBlock(state, now);
-  const navigation = useAppNavigation();
   const all = getBlocks(state);
   const blocks = all.filter((block) => isPlanned(state, block, today));
   const others = all.filter((block) => !blocks.includes(block));
@@ -30,20 +27,10 @@ export const MyDayScreen = () => {
   const done = blocks.filter(
     ({ id }) => getBlockDay(state, id, today)?.isDone === true,
   ).length;
-  const seeAll = useCallback(() => {
-    navigation.navigate('Library');
-  }, [navigation]);
 
   return (
     <Page
-      footer={
-        <BigButton
-          label="See all ready-made blocks"
-          onPress={seeAll}
-          small
-          tone="line"
-        />
-      }
+      footer={<DayLinks today={today} />}
       header={
         <View gap={4}>
           <Words

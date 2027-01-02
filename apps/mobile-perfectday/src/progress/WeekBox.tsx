@@ -22,11 +22,11 @@ export const WeekBox = ({
       variant="note"
     />
     <Words
-      title={count(span.steps, 'step')}
+      title={count(span.days, 'good day')}
       variant="section"
     />
     <Words
-      title={`on ${count(span.days, 'day')}`}
+      title={`up to ${count(span.steps, 'step')} a day`}
       variant="note"
     />
   </View>
