@@ -19,6 +19,7 @@ import { Idle } from './Idle';
 import { Notices } from './Notices';
 import { NotYet } from './NotYet';
 import { PetHeader } from './PetHeader';
+import { SaveWarning } from './SaveWarning';
 
 /** The block to do now, or what comes next. */
 export const TodayScreen = () => {
@@ -127,7 +128,7 @@ export const TodayScreen = () => {
         today={today}
       />
       {isNew ? <NotYet blockId={block.id} /> : null}
-      {isDone || isNew ? null : <Notices now={now} />}
+      {isDone || isNew ? <SaveWarning /> : <Notices now={now} />}
     </Page>
   );
 };

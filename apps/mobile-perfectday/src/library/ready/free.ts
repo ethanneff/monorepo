@@ -1,0 +1,117 @@
+import { type LibraryBlock } from '../types';
+
+export const people: LibraryBlock = {
+  from: 19,
+  id: 'people',
+  name: 'People',
+  need: 'friends',
+  part: 'evening',
+  remindAt: { hour: 19, minute: 30 },
+  startsWhen: 'When you sit down in the evening',
+  steps: [
+    {
+      evidence: 'good',
+      id: 'people-message',
+      isCore: true,
+      name: 'Message someone you miss',
+      source:
+        'https://business.ku.edu/news/article/2022/07/15/people-underestimate-surprising-impact-reaching-out-study-finds',
+      time: '2 min',
+      why: 'In 13 experiments, people valued being contacted more than the sender expected.',
+    },
+    {
+      evidence: 'good',
+      id: 'people-question',
+      isCore: false,
+      name: 'Ask a question, then a follow-up',
+      source:
+        'https://www.hks.harvard.edu/publications/it-helps-ask-cumulative-benefits-asking-follow-questions',
+      time: '5 min',
+      why: 'People who ask follow-up questions are liked more.',
+    },
+    {
+      evidence: 'good',
+      id: 'people-thanks',
+      isCore: false,
+      name: 'Thank someone for one specific thing',
+      source: 'https://pubmed.ncbi.nlm.nih.gov/29949445/',
+      time: '1 min',
+      why: 'It feels better to them, and less awkward, than you’d guess.',
+    },
+    {
+      evidence: 'strong',
+      id: 'people-kind',
+      isCore: false,
+      name: 'Do one small kind thing',
+      source:
+        'https://ora.ox.ac.uk/objects/uuid:4701365b-5760-4ece-a390-857a5f7b3c0c',
+      time: '5 min',
+      why: 'It lifts your own mood a little, across 27 studies.',
+    },
+    {
+      evidence: 'comfort',
+      id: 'people-no-phones',
+      isCore: false,
+      name: 'Eat or talk without phones',
+      time: '20 min',
+      why: 'Full attention is easier to give with phones away.',
+    },
+  ],
+  why: 'People with close ties tend to live longer.',
+};
+
+export const learn: LibraryBlock = {
+  from: 19,
+  id: 'learn',
+  name: 'Learn and play',
+  need: 'play',
+  part: 'evening',
+  remindAt: { hour: 20, minute: 0 },
+  startsWhen: 'When the kitchen is done',
+  steps: [
+    {
+      evidence: 'strong',
+      id: 'learn-recall',
+      isCore: true,
+      name: 'Recall last time’s lesson without looking',
+      source: 'https://scholars.duke.edu/publication/954654',
+      time: '2 min',
+      why: 'In a review of ten study methods, testing yourself was one of the two rated highest.',
+    },
+    {
+      evidence: 'strong',
+      id: 'learn-learn',
+      isCore: true,
+      name: 'Learn for 15 minutes',
+      source: 'https://scholars.duke.edu/publication/954654',
+      time: '15 min',
+      why: 'Spreading study over time was one of the two best rated of ten methods in a review.',
+    },
+    {
+      evidence: 'comfort',
+      id: 'learn-note',
+      isCore: false,
+      name: 'Note where to start next time',
+      time: '15 sec',
+      why: 'You begin without searching.',
+    },
+    {
+      evidence: 'early',
+      id: 'learn-fun',
+      isCore: false,
+      name: 'Do something just for fun',
+      source: 'https://pubmed.ncbi.nlm.nih.gov/37696932/',
+      time: '20 min',
+      why: 'Over-65s with a hobby had fewer low moods, in 16 countries. It is a link, not proof.',
+    },
+    {
+      evidence: 'comfort',
+      id: 'learn-ready',
+      isCore: false,
+      name: 'Leave your things ready',
+      time: '1 min',
+      why: 'It is easier to pick up again.',
+    },
+  ],
+  why: 'A few minutes a day add up.',
+};

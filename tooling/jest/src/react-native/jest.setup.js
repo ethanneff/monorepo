@@ -82,8 +82,9 @@ jest.mock('react-native-gesture-handler', () => {
   };
 });
 
-// Stops a hung test. The first render can take seconds on a busy CI runner.
-jest.setTimeout(15_000);
+// Stops a hung test. A file's first test also loads React Native, which alone has
+// taken more than 15 seconds on the CI runner, where every package tests at once.
+jest.setTimeout(process.env.CI === 'true' ? 60_000 : 15_000);
 
 jest.mock('expo-store-review', () => ({
   isAvailableAsync: jest.fn(() => Promise.resolve(true)),

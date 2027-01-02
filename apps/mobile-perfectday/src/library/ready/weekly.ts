@@ -1,0 +1,201 @@
+import { type LibraryBlock } from '../types';
+
+export const weeklyHome: LibraryBlock = {
+  from: 9,
+  id: 'weekly-home',
+  name: 'Weekly home',
+  need: 'home',
+  part: 'weekly',
+  remindAt: { hour: 10, minute: 0 },
+  startsWhen: 'After a weekend breakfast',
+  steps: [
+    {
+      evidence: 'good',
+      id: 'weekly-home-sheets',
+      isCore: true,
+      name: 'Change the sheets',
+      source:
+        'https://health.clevelandclinic.org/how-often-should-you-wash-your-bed-sheets',
+      time: '10 min',
+      why: 'Experts advise once a week.',
+    },
+    {
+      evidence: 'strong',
+      id: 'weekly-home-fridge',
+      isCore: true,
+      name: 'Throw out old leftovers',
+      source: 'https://www.fda.gov/media/74435/download',
+      time: '3 min',
+      why: 'Most cooked leftovers keep three to four days in the fridge. Throw out anything older.',
+    },
+    {
+      evidence: 'early',
+      id: 'weekly-home-dinners',
+      isCore: false,
+      name: 'Plan dinners for the week',
+      source: 'https://pubmed.ncbi.nlm.nih.gov/28153017/',
+      time: '10 min',
+      why: 'People who plan eat more variety. It is a link, not proof.',
+    },
+    {
+      evidence: 'comfort',
+      id: 'weekly-home-list',
+      isCore: false,
+      name: 'Write the shopping list',
+      time: '5 min',
+      why: 'The plan is fresh in your mind.',
+    },
+    {
+      evidence: 'comfort',
+      id: 'weekly-home-vacuum',
+      isCore: false,
+      name: 'Vacuum',
+      time: '20 min',
+      why: 'Less dust, and a room that feels done.',
+    },
+    {
+      evidence: 'comfort',
+      id: 'weekly-home-bathroom',
+      isCore: false,
+      name: 'Clean the bathroom',
+      time: '15 min',
+      why: 'Weekly is quicker than monthly.',
+    },
+    {
+      evidence: 'strong',
+      id: 'weekly-home-alarm',
+      isCore: false,
+      name: 'Test the smoke alarm, once a month',
+      source:
+        'https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/',
+      time: '1 min',
+      why: 'The US Fire Administration says to test it every month.',
+    },
+  ],
+  weekdays: [5],
+  why: 'One round, and the home is good for a week.',
+};
+
+export const weeklyCare: LibraryBlock = {
+  care: 'With diabetes or poor circulation in your feet, ask your doctor who should trim your toenails.',
+  from: 10,
+  id: 'weekly-care',
+  name: 'Weekly care',
+  need: 'wash',
+  part: 'weekly',
+  remindAt: { hour: 11, minute: 0 },
+  startsWhen: 'After a weekend shower',
+  steps: [
+    {
+      evidence: 'good',
+      id: 'weekly-care-fingernails',
+      isCore: true,
+      name: 'Trim your fingernails',
+      source:
+        'https://www.aad.org/public/everyday-care/nail-care-secrets/basics/how-to-trim-nails',
+      time: '3 min',
+      why: 'Slightly rounded corners keep nails strong and catch less. Leave the cuticles alone.',
+    },
+    {
+      evidence: 'good',
+      id: 'weekly-care-toenails',
+      isCore: true,
+      name: 'Trim your toenails straight across',
+      source:
+        'https://www.aad.org/public/everyday-care/nail-care-secrets/basics/how-to-trim-nails',
+      time: '3 min',
+      why: 'It lowers the chance of an ingrown nail.',
+    },
+    {
+      evidence: 'good',
+      id: 'weekly-care-brushes',
+      isCore: false,
+      name: 'Wash the brushes that touch your face',
+      source:
+        'https://www.aad.org/public/everyday-care/skin-care-secrets/routine/clean-your-makeup-brushes',
+      time: '5 min',
+      why: 'Skin doctors advise it every 7 to 10 days.',
+    },
+    {
+      evidence: 'good',
+      id: 'weekly-care-toothbrush',
+      isCore: false,
+      name: 'Check your toothbrush',
+      source:
+        'https://www.ada.org/resources/ada-library/oral-health-topics/toothbrushes',
+      time: '10 sec',
+      why: 'Replace it every three to four months, or when it frays.',
+    },
+    {
+      evidence: 'comfort',
+      id: 'weekly-care-refill',
+      isCore: false,
+      name: 'Refill what’s running low',
+      time: '5 min',
+      why: 'Running out breaks a routine.',
+    },
+    {
+      evidence: 'comfort',
+      id: 'weekly-care-check-up',
+      isCore: false,
+      name: 'Book a check-up that is due',
+      time: '3 min',
+      why: 'It is easy to put off.',
+    },
+  ],
+  weekdays: [6],
+  why: 'The small things that are easy to forget.',
+};
+
+export const money: LibraryBlock = {
+  care: 'The app never sees your accounts, and gives no financial advice.',
+  from: 12,
+  id: 'money',
+  name: 'Money',
+  need: 'quiet',
+  part: 'weekly',
+  remindAt: { hour: 12, minute: 30 },
+  startsWhen: 'With a coffee, at the end of the week',
+  steps: [
+    {
+      evidence: 'good',
+      id: 'money-balance',
+      isCore: true,
+      name: 'Look at your balance',
+      source:
+        'https://files.consumerfinance.gov/f/documents/cfpb_adult-fin-ed_consumer-guide-to-managing-your-checking-account.pdf',
+      time: '1 min',
+      why: 'Keeping track helps you avoid overspending.',
+    },
+    {
+      evidence: 'comfort',
+      id: 'money-charges',
+      isCore: true,
+      name: 'Check for charges you don’t know',
+      time: '3 min',
+      why: 'You catch mistakes early.',
+    },
+    {
+      evidence: 'good',
+      id: 'money-bills',
+      isCore: false,
+      name: 'Pay or schedule what’s due',
+      source:
+        'https://files.consumerfinance.gov/f/documents/cfpb_ways-to-pay-your-bills_2022-08.pdf',
+      time: '5 min',
+      why: 'Paying on time helps you avoid late fees.',
+    },
+    {
+      evidence: 'early',
+      id: 'money-savings',
+      isCore: false,
+      name: 'Move a little into savings',
+      source:
+        'https://www.nber.org/system/files/working_papers/w16205/w16205.pdf',
+      time: '1 min',
+      why: 'In tests with three banks, reminders raised saving by about 6%. The result is not certain.',
+    },
+  ],
+  weekdays: [4],
+  why: 'Ten minutes, and nothing comes as a surprise.',
+};

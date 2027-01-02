@@ -3,10 +3,10 @@ import { useCallback } from 'react';
 import { describeBlock } from '@/library/texts';
 import { useAppNavigation } from '@/navigation/routes';
 import { getAppDay } from '@/rules/day';
+import { getPace } from '@/rules/pace';
 import {
   canAdd,
   countLately,
-  ENOUGH,
   getNewestBlock,
   isBlockOffered,
 } from '@/rules/ramp';
@@ -14,6 +14,7 @@ import { getReviewWeek } from '@/rules/review';
 import { useDay } from '@/store/store';
 import { count } from '@/ui/format';
 import { Panel } from '@/ui/Panel';
+import { SaveWarning } from './SaveWarning';
 
 /** What else is there today: a week to look at, a new block, or how far it is. */
 export const Notices = ({ now }: { readonly now: number }) => {
@@ -33,10 +34,13 @@ export const Notices = ({ now }: { readonly now: number }) => {
     navigation.navigate('NextBlock');
   }, [navigation]);
 
-  const left = newest ? ENOUGH - countLately(state, newest.id, today) : 0;
+  const left = newest
+    ? getPace(newest.id).enough - countLately(state, newest.id, today)
+    : 0;
 
   return (
     <View gap={10}>
+      <SaveWarning />
       {week === undefined ? null : (
         <Panel
           action="Look at it"
@@ -49,7 +53,7 @@ export const Notices = ({ now }: { readonly now: number }) => {
       {isOffered ? (
         <Panel
           action="Choose one"
-          detail="It starts with one or two steps."
+          detail="It starts with its first few steps."
           onPress={choose}
           title="Ready for one more block?"
           tone="chart3"

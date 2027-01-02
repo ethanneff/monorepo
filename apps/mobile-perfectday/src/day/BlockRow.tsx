@@ -3,11 +3,12 @@ import { useCallback } from 'react';
 import { describeBlock } from '@/library/texts';
 import { useAppNavigation } from '@/navigation/routes';
 import { getBlockDay, getSteps } from '@/rules/blocks';
+import { getWeekdays } from '@/rules/pace';
 import { countLately } from '@/rules/ramp';
 import { useDay } from '@/store/store';
 import { type Block } from '@/types';
 import { Check } from '@/ui/Check';
-import { count } from '@/ui/format';
+import { count, formatWeekdays } from '@/ui/format';
 import { useIsLarge } from '@/ui/useIsLarge';
 import { Words } from '@/ui/Words';
 
@@ -27,10 +28,12 @@ export const BlockRow = ({ block, isDue, today }: Properties) => {
   const isDone = getBlockDay(state, block.id, today)?.isDone === true;
   const steps = count(getSteps(state, block.id).length, 'step');
   const lately = countLately(state, block.id, today);
-  const detail =
+  const weekdays = getWeekdays(block.id);
+  const progress =
     block.state === 'learning' && lately > 0
       ? `${steps}, ${lately} of the last 14 days`
       : steps;
+  const detail = weekdays ? `${steps}, ${formatWeekdays(weekdays)}` : progress;
   const open = useCallback(() => {
     navigation.navigate('Block', { blockId: block.id });
   }, [block.id, navigation]);

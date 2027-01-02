@@ -1,6 +1,6 @@
 import { View } from '@shared/components';
 import { useCallback } from 'react';
-import { type LibraryStep } from '@/library/blocks';
+import { type LibraryStep } from '@/library/types';
 import { BigButton } from '@/ui/BigButton';
 import { Line } from '@/ui/Line';
 import { Words } from '@/ui/Words';

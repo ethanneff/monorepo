@@ -4,11 +4,10 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { describeBlock } from '@/library/texts';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
 import { Pet } from '@/pet/Pet';
-import { ReminderOffer } from '@/reminders/ReminderOffer';
 import { getDoneDays } from '@/rules/blocks';
 import { getAppDay } from '@/rules/day';
-import { getUsualTime } from '@/rules/due';
 import { getLevel } from '@/rules/level';
+import { getWeekdays } from '@/rules/pace';
 import { compareWeeks } from '@/rules/progress';
 import { countLately } from '@/rules/ramp';
 import { ME } from '@/store/state';
@@ -19,6 +18,7 @@ import { count } from '@/ui/format';
 import { celebrate } from '@/ui/haptics';
 import { Page } from '@/ui/Page';
 import { Words } from '@/ui/Words';
+import { DoneOffer } from './DoneOffer';
 import { WeekBox } from './WeekBox';
 
 const PET_SIZE = 168;
@@ -29,6 +29,11 @@ const sayLevel = (left: number | undefined, level: number): string =>
   left === undefined
     ? 'The highest level there is'
     : `${count(left, 'more finished block')} to level ${level + 1}`;
+
+const sayLately = (blockId: string, lately: number): string =>
+  getWeekdays(blockId)
+    ? `That is ${count(lately, 'time')} in the last four weeks.`
+    : `That is ${lately} of the last 14 days.`;
 
 /** A finished block: how the pet grew, and how far the person has come. */
 export const DoneScreen = ({ route }: ScreenProperties<'Done'>) => {
@@ -43,11 +48,6 @@ export const DoneScreen = ({ route }: ScreenProperties<'Done'>) => {
   const profile = state.profiles[ME];
   const weeks = compareWeeks(state, today);
   const { name } = describeBlock(state.blocks[blockId]);
-  // Whoever turned it on here still sees what they picked.
-  const hasTime = useMemo(
-    () => useDay.getState().blocks[blockId].remindAt !== undefined,
-    [blockId],
-  );
 
   useEffect(() => {
     celebrate();
@@ -94,7 +94,7 @@ export const DoneScreen = ({ route }: ScreenProperties<'Done'>) => {
           />
           <Words
             align="center"
-            title={`That is ${countLately(state, blockId, today)} of the last 14 days.`}
+            title={sayLately(blockId, countLately(state, blockId, today))}
           />
         </View>
       }
@@ -137,12 +137,10 @@ export const DoneScreen = ({ route }: ScreenProperties<'Done'>) => {
           />
         </View>
       ) : null}
-      {hasTime || countLately(state, blockId, today) > 1 ? null : (
-        <ReminderOffer
-          blockId={blockId}
-          start={getUsualTime(blockId)}
-        />
-      )}
+      <DoneOffer
+        blockId={blockId}
+        today={today}
+      />
     </Page>
   );
 };

@@ -1,10 +1,6 @@
 import { type Block, type Step } from '@/types';
-import {
-  type Evidence,
-  getLibraryBlock,
-  getLibraryStep,
-  type Need,
-} from './blocks';
+import { getLibraryBlock, getLibraryStep } from './blocks';
+import { type Evidence, type Need } from './types';
 
 /** What a block is called, when it starts, and what the pet needs by then. */
 export const describeBlock = (

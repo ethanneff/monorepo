@@ -101,6 +101,17 @@ describe('the weekly review', () => {
     ]);
   });
 
+  it('counts a weekly block by the week, whichever day it was', () => {
+    get().actions.addLibraryBlock('weekly-home');
+    finishOn([6], 'weekly-home');
+
+    expect(
+      getWeekReview(get(), MONDAY, day(6)).find(
+        ({ block }) => block.id === 'weekly-home',
+      ),
+    ).toMatchObject({ days: 1, done: 1, kind: 'well' });
+  });
+
   it('suggests something for three blocks at most, and hides no weak one', () => {
     for (const name of ['A', 'B', 'C', 'D']) {
       get().actions.addOwnBlock({ name, steps: ['One'] });

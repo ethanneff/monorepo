@@ -15,6 +15,16 @@ describe('the library', () => {
     expect(library.filter((block) => !startsSmall(block))).toStrictEqual([]);
   });
 
+  it('covers a whole day and a week, and warns where a body is at work', () => {
+    expect(library).toHaveLength(19);
+    expect(steps.length).toBeGreaterThan(90);
+    expect(
+      library.filter(({ care }) => care !== undefined).map(({ id }) => id),
+    ).toStrictEqual(
+      expect.arrayContaining(['get-stronger', 'loosen-up', 'weekly-care']),
+    );
+  });
+
   it('names every block and step once, short enough for the database', () => {
     const ids = [...library, ...steps].map(({ id }) => id);
 

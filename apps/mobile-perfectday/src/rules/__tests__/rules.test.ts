@@ -51,12 +51,12 @@ describe('what is due', () => {
     startOver();
   });
 
-  it('is the morning until the afternoon, and the night from 6 pm', () => {
+  it('is the morning until the afternoon, and the night from 8 pm', () => {
     get().actions.addLibraryBlock('night');
 
     const due = (hour: number) => getDueBlock(get(), at(day(1), hour))?.id;
 
-    expect([8, 15, 16, 17, 18, 23].map((hour) => due(hour))).toStrictEqual([
+    expect([8, 15, 16, 19, 20, 23].map((hour) => due(hour))).toStrictEqual([
       'morning',
       'morning',
       undefined,

@@ -1,4 +1,4 @@
-import { type Evidence, type Need } from '@/library/blocks';
+import { type Evidence, type Need } from '@/library/types';
 import { toClock } from '@/rules/day';
 import { type Mood } from '@/rules/mood';
 import { type Clock } from '@/types';
@@ -26,6 +26,20 @@ export const formatDay = (day: string): string =>
 export const formatWeekday = (day: string): string =>
   show(day, { weekday: 'long' });
 
+const weekdayNames = [
+  'Mondays',
+  'Tuesdays',
+  'Wednesdays',
+  'Thursdays',
+  'Fridays',
+  'Saturdays',
+  'Sundays',
+];
+
+/** "Mondays and Thursdays", from days counted from Monday as 0. */
+export const formatWeekdays = (weekdays: number[]): string =>
+  weekdays.map((weekday) => weekdayNames[weekday]).join(' and ');
+
 /** "1 step", "2 steps". */
 export const count = (number: number, word: string): string =>
   `${number} ${word}${number === 1 ? '' : 's'}`;
@@ -38,7 +52,13 @@ export const evidenceTexts: Record<Evidence, string> = {
 };
 
 const needs: Record<Need, string> = {
+  air: 'wants fresh air',
+  food: 'is hungry',
+  friends: 'wants company',
+  home: 'wants a cozy nest',
   play: 'wants to play',
+  quiet: 'wants a quiet minute',
+  rest: 'is getting sleepy',
   wash: 'wants a wash',
   water: 'is thirsty',
 };

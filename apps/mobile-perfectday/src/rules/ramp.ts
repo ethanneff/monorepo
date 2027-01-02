@@ -1,23 +1,22 @@
 import { addDays, getWeekStart } from '@shared/time';
-import { library, type LibraryBlock } from '@/library/blocks';
+import { library } from '@/library/blocks';
+import { type LibraryBlock } from '@/library/types';
 import { type Block, type Rows } from '@/types';
 import { compareDays, getBlocks, getDoneDays } from './blocks';
 import { countDays } from './day';
+import { getPace, getWeekdays } from './pace';
 
-/** A block has settled once it was done on 10 of its last 14 days. */
-export const ENOUGH = 10;
-const WINDOW = 14;
 export const MOST_LEARNING = 3;
 
 type Source = Pick<Rows, 'blocks' | 'steps' | 'ticks'>;
 
-/** On how many of the last 14 days a block was done, today included. */
+/** On how many of the last days that matter a block was done, today included. */
 export const countLately = (
   state: Source,
   blockId: string,
   today: string,
 ): number => {
-  const from = addDays(today, 1 - WINDOW);
+  const from = addDays(today, 1 - getPace(blockId).window);
 
   return getDoneDays(state, blockId).filter(
     (day) => from <= day && day <= today,
@@ -27,21 +26,26 @@ export const countLately = (
 export const countLearning = (state: Pick<Rows, 'blocks'>): number =>
   getBlocks(state).filter(({ state: stage }) => stage === 'learning').length;
 
-/** Whether a block was ever done on 10 of 14 days. It stays learned from then on. */
+/** Whether a block was ever done often enough. It stays learned from then on. */
 export const hasSettled = (state: Source, blockId: string): boolean => {
   const days = getDoneDays(state, blockId);
+  const { enough, window } = getPace(blockId);
 
   return days.some(
     (day, index) =>
-      index >= ENOUGH - 1 && countDays(days[index + 1 - ENOUGH], day) < WINDOW,
+      index >= enough - 1 && countDays(days[index + 1 - enough], day) < window,
   );
 };
 
-/** The block that was started last. The next one waits for it. */
+/**
+The daily block that was started last. The next one waits for it. A weekly one would
+hold everything up for a month.
+*/
 export const getNewestBlock = (
   state: Pick<Rows, 'blocks'>,
 ): Block | undefined =>
   getBlocks(state)
+    .filter(({ id }) => getWeekdays(id) === undefined)
     .sort((a, b) => compareDays(a.startedOn, b.startedOn))
     .at(-1);
 

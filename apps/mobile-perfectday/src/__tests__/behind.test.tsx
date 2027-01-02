@@ -22,10 +22,13 @@ const get = () => useDay.getState();
 
 describe('what runs behind the screens', () => {
   beforeEach(() => {
+    useStatus.setState({ user: null });
     startOver();
   });
 
   it('keeps a tick for the next backup that was made during this one', () => {
+    get().actions.openAccount('ann');
+    get().actions.markSent(get().unsent);
     get().actions.tick('morning-water');
 
     const sent = get().unsent;
@@ -112,5 +115,32 @@ describe('what runs behind the screens', () => {
     expect(
       screen.getByText(/Some changes aren’t in your account yet/u),
     ).toBeOnTheScreen();
+  });
+
+  it('offers to keep the days after the first block, and only now and then', async () => {
+    await openApp();
+    await press('I did all of them');
+    await press('Finish Morning');
+
+    expect(screen.queryByText('Keep Sunny safe')).toBeNull();
+
+    await press('No, thanks');
+
+    expect(screen.getByText('Keep Sunny safe')).toBeOnTheScreen();
+
+    await press('Not now');
+
+    expect(screen.queryByText('Keep Sunny safe')).toBeNull();
+  });
+
+  it('never offers it to someone who is signed in', async () => {
+    get().actions.openAccount('ann', 'ann@example.com');
+    useStatus.setState({ user: { email: 'ann@example.com', id: 'ann' } });
+    await openApp();
+    await press('I did all of them');
+    await press('Finish Morning');
+    await press('No, thanks');
+
+    expect(screen.queryByText('Keep Sunny safe')).toBeNull();
   });
 });

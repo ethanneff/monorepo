@@ -111,10 +111,16 @@ describe('sixty days', () => {
     },
   );
 
-  it('bring someone who keeps going to two full blocks', () => {
+  it('bring someone who keeps going to a few blocks, not to all of them', () => {
     const { levels, steps } = live(0.95);
 
-    expect(steps).toBe(9);
+    expect(steps).toBe(13);
+    expect(getBlocks(get()).map(({ id }) => id)).toStrictEqual([
+      'morning',
+      'eat-well',
+      'night',
+      'wind-down',
+    ]);
     expect(levels.at(-1)).toBeGreaterThanOrEqual(6);
   });
 });

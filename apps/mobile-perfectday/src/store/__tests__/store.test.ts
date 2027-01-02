@@ -95,6 +95,8 @@ describe('changes', () => {
 
   it('always get a later time than before, even if the clock went back', () => {
     const get = start();
+
+    get().actions.openAccount('ann');
     const before = get().blocks.morning.updatedAt;
 
     travel(addDays(MONDAY, -30));
