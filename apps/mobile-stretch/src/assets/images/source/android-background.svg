@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <defs>
-    <linearGradient id="dusk" x1="0" y1="0" x2="0.35" y2="1">
-      <stop offset="0" stop-color="#6b3fa0" />
-      <stop offset="0.52" stop-color="#a8386f" />
-      <stop offset="1" stop-color="#d9552f" />
-    </linearGradient>
-  </defs>
-  <rect width="1024" height="1024" fill="url(#dusk)" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><linearGradient id="dusk" x1="0" x2=".35" y1="0" y2="1"><stop offset="0" stop-color="#6b3fa0"/><stop offset=".52" stop-color="#a8386f"/><stop offset="1" stop-color="#d9552f"/></linearGradient></defs><rect width="1024" height="1024" fill="url(#dusk)"/></svg>
