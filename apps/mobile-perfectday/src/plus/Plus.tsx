@@ -10,7 +10,7 @@ import { Page } from '@/ui/Page';
 import { Panel } from '@/ui/Panel';
 import { Words } from '@/ui/Words';
 import { useIsPlus } from './access';
-import { openPrivacy, openTerms } from './legal';
+import { LegalLinks } from './LegalLinks';
 import { PlanOption } from './PlanOption';
 import { sayPlan } from './sayPlan';
 import { useCheckout } from './useCheckout';
@@ -81,31 +81,14 @@ export const PlusScreen = () => {
               variant="note"
             />
           )}
-          <View
-            flexDirection="row"
-            flexWrap="wrap"
-            justifyContent="center"
-          >
-            <BigButton
-              disabled={isBusy}
-              label="Restore"
-              onPress={bringBack}
-              small
-              tone="quiet"
-            />
-            <BigButton
-              label="Terms"
-              onPress={openTerms}
-              small
-              tone="quiet"
-            />
-            <BigButton
-              label="Privacy"
-              onPress={openPrivacy}
-              small
-              tone="quiet"
-            />
-          </View>
+          <BigButton
+            disabled={isBusy}
+            label="Restore a purchase"
+            onPress={bringBack}
+            small
+            tone="quiet"
+          />
+          <LegalLinks />
         </View>
       }
       header={

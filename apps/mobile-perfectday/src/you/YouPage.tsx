@@ -2,6 +2,7 @@ import { View } from '@shared/components';
 import { useCallback, useState } from 'react';
 import { useAppNavigation } from '@/navigation/routes';
 import { Pet } from '@/pet/Pet';
+import { LegalLinks } from '@/plus/LegalLinks';
 import { PlusLine } from '@/plus/PlusLine';
 import { getBlocks, getDoneDays } from '@/rules/blocks';
 import { countPoints, getLevel } from '@/rules/level';
@@ -121,6 +122,7 @@ export const YouPage = () => {
         small
         tone="danger"
       />
+      <LegalLinks />
     </Page>
   );
 };

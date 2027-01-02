@@ -1,12 +1,30 @@
 import { type PlusAnswer } from '@/rules/access';
 import { type Rows } from '@/types';
 
+export type Draft = {
+  first: string;
+  name: string;
+  second: string;
+  startsWhen: string;
+  why: string;
+};
+
+export const EMPTY_DRAFT: Draft = {
+  first: '',
+  name: '',
+  second: '',
+  startsWhen: '',
+  why: '',
+};
+
 export type Get = () => State;
 
 export type Set = (change: (state: State) => void) => void;
 export type State = Rows & {
   /** The last day a new step joined. Only one may in a week. */
   addedOn?: string;
+  /** What was typed for an own block that hasn't started yet. */
+  draft?: Draft;
   /** The account that this data belongs to. */
   owner?: string;
   ownerEmail?: string;

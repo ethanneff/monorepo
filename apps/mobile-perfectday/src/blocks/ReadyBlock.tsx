@@ -12,6 +12,7 @@ import { BigButton } from '@/ui/BigButton';
 import { count, evidenceTexts, formatWeekdays } from '@/ui/format';
 import { Page } from '@/ui/Page';
 import { Panel } from '@/ui/Panel';
+import { SourceLink } from '@/ui/SourceLink';
 import { Words } from '@/ui/Words';
 import { LaterStep } from './LaterStep';
 
@@ -132,6 +133,12 @@ export const ReadyBlockScreen = ({ route }: ScreenProperties<'ReadyBlock'>) => {
               title={evidenceTexts[step.evidence]}
               variant="note"
             />
+            {step.source === undefined ? null : (
+              <SourceLink
+                name={step.name}
+                source={step.source}
+              />
+            )}
           </View>
         </View>
       ))}

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { makeDisks } from '@shared/storage/testing';
 import { screen } from '@testing-library/react-native';
 import { Share } from 'react-native';
+import { openSaved, toSaved } from '@/store/saved';
 import { createDayStore, useDay } from '@/store/store';
 import { openApp, press } from '@/testing/app';
 import { MONDAY, startOver, travel } from '@/testing/time';
@@ -52,6 +53,26 @@ describe('keeping the days', () => {
     store.getState().actions.begin('Ray');
 
     expect(store.isSaved()).toBe(true);
+  });
+
+  it('keeps what someone typed for a block that has not started', () => {
+    const draft = {
+      first: 'One song',
+      name: 'Guitar',
+      second: '',
+      startsWhen: '',
+      why: '',
+    };
+
+    get().actions.keepDraft(draft);
+
+    expect(
+      openSaved({ state: toSaved(get()), version: 1 }).state.draft,
+    ).toStrictEqual(draft);
+
+    get().actions.forget();
+
+    expect(get().draft).toBeUndefined();
   });
 
   it('gives people a copy of all they wrote and did, in plain words', async () => {

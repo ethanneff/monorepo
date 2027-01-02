@@ -112,7 +112,7 @@ describe('plus', () => {
     await openApp();
     await press(/^You/u);
     await press(/^Free/u);
-    await press('Restore');
+    await press('Restore a purchase');
 
     await expect(
       screen.findByText(/found no earlier purchase/u),

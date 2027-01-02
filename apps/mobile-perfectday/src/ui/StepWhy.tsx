@@ -1,29 +1,14 @@
-import { Touchable, useTheme, View } from '@shared/components';
-import { openBrowserAsync } from 'expo-web-browser';
-import { useCallback } from 'react';
+import { useTheme, View } from '@shared/components';
 import { describeStep } from '@/library/texts';
-import { services } from '@/services';
 import { type Step } from '@/types';
 import { evidenceTexts } from './format';
+import { SourceLink } from './SourceLink';
 import { Words } from './Words';
-
-const open = async (address: string): Promise<void> => {
-  try {
-    await openBrowserAsync(address);
-  } catch (error) {
-    services.errors.capture(error);
-  }
-};
 
 /** Why a step is there, how strong the evidence is, and where it comes from. */
 export const StepWhy = ({ step }: { readonly step: Step }) => {
   const { colors } = useTheme();
   const { evidence, source, why = 'Your own step.' } = describeStep(step);
-  const read = useCallback(() => {
-    if (source !== undefined) {
-      void open(source);
-    }
-  }, [source]);
 
   return (
     <View
@@ -43,20 +28,7 @@ export const StepWhy = ({ step }: { readonly step: Step }) => {
           variant="note"
         />
       )}
-      {source === undefined ? null : (
-        <Touchable
-          accessibilityLabel="Read the source"
-          accessibilityRole="link"
-          onPress={read}
-          style={{ justifyContent: 'center', minHeight: 48 }}
-        >
-          <Words
-            strong
-            title="Read the source"
-            variant="note"
-          />
-        </Touchable>
-      )}
+      {source === undefined ? null : <SourceLink source={source} />}
     </View>
   );
 };

@@ -79,6 +79,14 @@ const shapes = {
   },
 } satisfies Record<string, Shape>;
 
+const isDraft = isShaped({
+  first: isText,
+  name: isText,
+  second: isText,
+  startsWhen: isText,
+  why: isText,
+});
+
 const isPlus = isShaped({
   checkedAt: isTime,
   subscription: isShaped({
@@ -101,6 +109,7 @@ export const toSaved = (state: State): SavedState => ({
   addedOn: state.addedOn,
   blocks: state.blocks,
   choices: state.choices,
+  draft: state.draft,
   owner: state.owner,
   ownerEmail: state.ownerEmail,
   plus: state.plus,
@@ -184,6 +193,7 @@ export const openSaved = ({
     ...(isText(fields.ownerEmail) && {
       ownerEmail: fields.ownerEmail as string,
     }),
+    ...(isDraft(fields.draft) && { draft: fields.draft as State['draft'] }),
     ...(isPlus(fields.plus) && { plus: fields.plus as State['plus'] }),
     blocks,
     choices,

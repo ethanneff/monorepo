@@ -3,26 +3,25 @@ import { useAppNavigation } from '@/navigation/routes';
 import { getIsPlus } from '@/plus/access';
 import { turnOnReminders } from '@/reminders/reminders';
 import { canStartBlock } from '@/rules/access';
+import { EMPTY_DRAFT } from '@/store/state';
 import { useDay } from '@/store/store';
 import { WHY_LENGTH } from '@/store/text';
 import { type Clock } from '@/types';
 import { BigButton } from '@/ui/BigButton';
-import { Field } from '@/ui/Field';
 import { Page } from '@/ui/Page';
 import { TimeField } from '@/ui/TimeField';
 import { Words } from '@/ui/Words';
 import { DayPart } from './DayPart';
+import { DraftField } from './DraftField';
 
 const NOON: Clock = { hour: 12, minute: 0 };
 
 /** Makes a block of the person's own, with one or two steps. */
 export const MakeBlockScreen = () => {
   const navigation = useAppNavigation();
-  const [name, setName] = useState('');
-  const [startsWhen, setStartsWhen] = useState('');
-  const [first, setFirst] = useState('');
-  const [second, setSecond] = useState('');
-  const [why, setWhy] = useState('');
+  const { first, name, second, startsWhen, why } = useDay(
+    ({ draft = EMPTY_DRAFT }) => draft,
+  );
   const [remindAt, setRemindAt] = useState<Clock>();
   const [usualTime, setUsualTime] = useState(NOON);
   const isReady = name.trim() !== '' && (first + second).trim() !== '';
@@ -43,6 +42,7 @@ export const MakeBlockScreen = () => {
       usualTime,
       why,
     });
+    useDay.getState().actions.keepDraft(undefined);
 
     if (remindAt) {
       void turnOnReminders();
@@ -67,30 +67,30 @@ export const MakeBlockScreen = () => {
         />
       }
     >
-      <Field
+      <DraftField
+        field="name"
         hint="Guitar"
         label="Name"
-        onChange={setName}
       />
-      <Field
+      <DraftField
+        field="startsWhen"
         hint="When the coffee is ready"
         label="It starts when"
-        onChange={setStartsWhen}
       />
-      <Field
+      <DraftField
+        field="first"
         hint="Something small enough for a bad day"
         label="First step"
-        onChange={setFirst}
       />
-      <Field
+      <DraftField
+        field="second"
         label="Second step, if you want one"
-        onChange={setSecond}
       />
-      <Field
+      <DraftField
+        field="why"
         hint="What it is good for"
         label="Your why"
         length={WHY_LENGTH}
-        onChange={setWhy}
       />
       <DayPart
         onPick={setUsualTime}

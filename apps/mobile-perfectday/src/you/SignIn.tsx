@@ -2,6 +2,7 @@ import { View } from '@shared/components';
 import { useCallback, useState } from 'react';
 import { sendCode, signIn, tryToSync } from '@/data/account';
 import { useAppNavigation } from '@/navigation/routes';
+import { LegalLinks } from '@/plus/LegalLinks';
 import { ME } from '@/store/state';
 import { useDay } from '@/store/store';
 import { BigButton } from '@/ui/BigButton';
@@ -168,6 +169,7 @@ export const SignInScreen = () => {
         title="What you write is stored with your account, to bring it back on a new phone. It is never sold or used for ads."
         variant="note"
       />
+      <LegalLinks />
     </Page>
   );
 };

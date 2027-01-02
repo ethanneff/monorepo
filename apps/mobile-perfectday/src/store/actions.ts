@@ -3,7 +3,7 @@ import { now } from '@shared/time';
 import { type Profile, type ReviewChoice } from '@/types';
 import { createBlockActions } from './blockActions';
 import { getTime, putLibraryBlock, touch } from './rows';
-import { type Get, ME, type Set } from './state';
+import { type Draft, type Get, ME, type Set } from './state';
 import { createStepActions } from './stepActions';
 import { createSyncActions } from './syncActions';
 import { clean, NAME_LENGTH } from './text';
@@ -95,6 +95,12 @@ export const createActions = (get: Get, set: Set) => {
           week,
         };
         touch(state, 'reviews', week);
+      });
+    },
+    /** Keeps what someone types, until their block starts. */
+    keepDraft: (draft: Draft | undefined): void => {
+      set((state) => {
+        state.draft = draft;
       });
     },
     /** Keeps what the store said about Plus. */
