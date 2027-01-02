@@ -1,5 +1,5 @@
+import { addDays } from '@shared/time';
 import { type Entry } from '@/types';
-import { addDays } from '../rules/days';
 import { getChallenge } from './library';
 import { getOrder, type Input } from './pickOrder';
 import { needsLight } from './pickPool';

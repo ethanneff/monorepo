@@ -1,12 +1,11 @@
 import { type IconName } from '@shared/components';
+import { addDays, getNearWeek, getWeekStart } from '@shared/time';
 import { getChallenge } from '@/challenges/library';
 import { getLongestCategory } from '@/challenges/pickLongest';
 import { type Feature, type Routes } from '@/navigation/routes';
-import { addDays, getWeekStart } from '@/rules/days';
 import { isFinished } from '@/rules/entries';
 import { getFirstFreeDay } from '@/rules/limits';
 import { getRecap } from '@/rules/recap';
-import { getNearWeek } from '@/rules/weeks';
 import { type StretchState } from '@/store/types';
 import { type Category, type Entry } from '@/types';
 import { icons } from '@/ui/icons';

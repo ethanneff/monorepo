@@ -1,9 +1,9 @@
 import { View } from '@shared/components';
+import { addDays } from '@shared/time';
 import { spacing } from '@shared/utils';
 import { useCallback } from 'react';
 import { ERRAND_DAYS } from '@/challenges/pickErrand';
 import { useAppNavigation } from '@/navigation/routes';
-import { addDays } from '@/rules/days';
 import { getEntryText } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';

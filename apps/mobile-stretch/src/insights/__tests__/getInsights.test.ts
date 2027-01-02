@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
+import { addDays } from '@shared/time';
 import { getLongestCategory } from '@/challenges/pickLongest';
-import { addDays } from '@/rules/days';
 import { makeEntry } from '@/rules/testing';
 import { type Category, type Entry, type Rating } from '@/types';
 import { getInsights } from '../getInsights';

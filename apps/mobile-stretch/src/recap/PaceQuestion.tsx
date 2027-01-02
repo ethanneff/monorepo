@@ -1,6 +1,5 @@
+import { getDay, now } from '@shared/time';
 import { useCallback } from 'react';
-import { now } from '@/clock';
-import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { type Rating } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';

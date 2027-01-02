@@ -6,8 +6,8 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { addDays } from '@shared/time';
 import { getJourney } from '@/challenges/journeys';
-import { addDays } from '@/rules/days';
 import { at, makePhone } from '@/store/testing';
 import { getJourneyLine } from '../getJourneyLine';
 import { getLeftOpen } from '../getLeftOpen';

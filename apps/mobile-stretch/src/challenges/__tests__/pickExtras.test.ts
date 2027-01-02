@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
+import { addDays } from '@shared/time';
 import { type Entry } from '@/types';
-import { addDays } from '../../rules/days';
 import { makeEntry } from '../../rules/testing';
 import { type ExtrasInput, offerExtras } from '../pickExtras';
 import { challenges, everything, narrowest } from '../testing';

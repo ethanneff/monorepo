@@ -1,8 +1,7 @@
+import { addDays, getDay, now } from '@shared/time';
 import { randomUUID } from 'expo-crypto';
 import { getJourney } from '@/challenges/journeys';
 import { getChallenge } from '@/challenges/library';
-import { now } from '@/clock';
-import { addDays, getDay } from '@/rules/days';
 import { EXTRAS_A_DAY } from '@/rules/limits';
 import { type Entry } from '@/types';
 import { findDraft, findEntry, getNextTime, hasDraft } from './entries';

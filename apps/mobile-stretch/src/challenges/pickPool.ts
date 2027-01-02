@@ -1,5 +1,5 @@
+import { addDays } from '@shared/time';
 import { type Comfort } from '@/types';
-import { addDays } from '../rules/days';
 import { challenges } from './library';
 import { type Challenge, type Choices, type Need, type Season } from './types';
 import { canDo } from './version';

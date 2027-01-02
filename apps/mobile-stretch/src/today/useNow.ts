@@ -1,6 +1,6 @@
+import { getLocal, now } from '@shared/time';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
-import { getLocal, now } from '@/clock';
 import { useAppNavigation } from '@/navigation/routes';
 
 const MINUTE = 60_000;

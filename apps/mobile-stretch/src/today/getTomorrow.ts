@@ -1,7 +1,7 @@
+import { addDays } from '@shared/time';
 import { getChallenge } from '@/challenges/library';
 import { pickDaily } from '@/challenges/pick';
 import { type Challenge } from '@/challenges/types';
-import { addDays } from '@/rules/days';
 import { getProgress } from '@/store/journey';
 import { type StretchState } from '@/store/types';
 

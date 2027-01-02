@@ -1,8 +1,7 @@
 import { type IconName } from '@shared/components';
 import { type Package } from '@shared/services';
-import { getLocal, getTimeAt } from '@/clock';
+import { addDays, getDay, getLocal, getTimeAt } from '@shared/time';
 import { planTrialReminder } from '@/reminders/plan';
-import { addDays, getDay } from '@/rules/days';
 import { formatDay } from '@/ui/formatDay';
 import { icons } from '@/ui/icons';
 import { getCancelPlace, getCancelTime } from './storeName';

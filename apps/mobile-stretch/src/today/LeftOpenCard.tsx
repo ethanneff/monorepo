@@ -1,8 +1,7 @@
 import { View } from '@shared/components';
+import { getDay, now } from '@shared/time';
 import { spacing } from '@shared/utils';
 import { useCallback } from 'react';
-import { now } from '@/clock';
-import { getDay } from '@/rules/days';
 import { findDraft, getEntryText } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { formatDay } from '@/ui/formatDay';

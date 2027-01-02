@@ -1,7 +1,6 @@
+import { addDays, getDay, getWeekStart, now } from '@shared/time';
 import { refreshAccess } from '@/access';
 import { forgetAge, refreshAge } from '@/age/age';
-import { now } from '@/clock';
-import { addDays, getDay, getWeekStart } from '@/rules/days';
 import { getTimesAt } from '@/store/settings';
 import { useStretch } from '@/store/store';
 import { type StretchState } from '@/store/types';

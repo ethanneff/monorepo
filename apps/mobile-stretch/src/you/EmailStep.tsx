@@ -1,5 +1,5 @@
+import { now } from '@shared/time';
 import { useCallback, useState } from 'react';
-import { now } from '@/clock';
 import { sendCode, type SentCode } from '@/data/account';
 import { useAccount } from '@/data/status';
 import { ActionButton } from '@/ui/ActionButton';

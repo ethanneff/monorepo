@@ -1,5 +1,5 @@
+import { getLocal, now } from '@shared/time';
 import { useCallback } from 'react';
-import { getLocal, now } from '@/clock';
 import { tryToSync } from '@/data/account';
 import { useAccount } from '@/data/status';
 import { formatTime } from '@/reminders/formatTime';

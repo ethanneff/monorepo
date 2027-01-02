@@ -1,5 +1,5 @@
+import { addDays } from '@shared/time';
 import { getChallenge } from '@/challenges/library';
-import { addDays } from '@/rules/days';
 import { isFinished } from '@/rules/entries';
 import { type Category, type Entry, type Rating } from '@/types';
 

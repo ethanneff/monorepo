@@ -1,7 +1,6 @@
+import { getDay, now } from '@shared/time';
 import { getChallenge } from '@/challenges/library';
-import { now } from '@/clock';
 import { config } from '@/config';
-import { getDay } from '@/rules/days';
 import { services } from '@/services';
 import { type Events } from '@/services.types';
 import { useStretch } from '@/store/store';

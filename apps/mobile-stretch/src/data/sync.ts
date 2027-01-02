@@ -1,6 +1,6 @@
 import { addEventListener } from '@react-native-community/netinfo';
+import { now } from '@shared/time';
 import { getAccess } from '@/access';
-import { now } from '@/clock';
 import { services } from '@/services';
 import { selectUnsent } from '@/store/selectors';
 import { getUnsentSettings } from '@/store/settings';

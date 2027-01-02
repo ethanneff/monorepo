@@ -1,6 +1,6 @@
+import { now } from '@shared/time';
 import { useCallback, useState } from 'react';
 import { Linking } from 'react-native';
-import { now } from '@/clock';
 import { usePermission } from '@/permission';
 import { describeFailure } from '@/reminders/describeFailure';
 import { formatTime } from '@/reminders/formatTime';

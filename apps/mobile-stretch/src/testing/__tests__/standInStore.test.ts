@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
-import { now, setClockOffset } from '@/clock';
+import { now, setClockOffset } from '@shared/time';
 import { standInStore } from '../standInStore';
 import { type StandIn } from '../types';
 

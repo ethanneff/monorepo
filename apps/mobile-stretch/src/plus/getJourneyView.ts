@@ -1,4 +1,4 @@
-import { addDays } from '@/rules/days';
+import { addDays } from '@shared/time';
 import { findDraft, hasDraft } from '@/store/entries';
 import {
   getDaysDone,

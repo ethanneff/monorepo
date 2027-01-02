@@ -1,4 +1,4 @@
-import { addDays } from '@/rules/days';
+import { addDays } from '@shared/time';
 import { selectToday } from '@/store/selectors';
 import { type Entry } from '@/types';
 

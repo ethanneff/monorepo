@@ -1,5 +1,5 @@
+import { now, setClockOffset } from '@shared/time';
 import { createMMKV } from 'react-native-mmkv';
-import { now, setClockOffset } from '@/clock';
 import { type Saved } from './standInStore';
 
 // Kept apart from what the app remembers, and through a restart.

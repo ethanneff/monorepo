@@ -6,9 +6,9 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { addDays } from '@shared/time';
 import { journeys } from '@/challenges/journeys';
 import { getChallenge } from '@/challenges/library';
-import { addDays } from '@/rules/days';
 import { makeEntry } from '@/rules/testing';
 import { at, makePhone } from '../testing';
 

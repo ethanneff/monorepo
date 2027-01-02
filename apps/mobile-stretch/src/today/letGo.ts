@@ -1,6 +1,5 @@
+import { getDay, now } from '@shared/time';
 import { AccessibilityInfo } from 'react-native';
-import { now } from '@/clock';
-import { getDay } from '@/rules/days';
 import { hasDraft } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { type StretchState } from '@/store/types';

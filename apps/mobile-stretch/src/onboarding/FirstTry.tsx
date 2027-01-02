@@ -1,9 +1,9 @@
 import { View } from '@shared/components';
+import { now } from '@shared/time';
 import { useCallback, useRef } from 'react';
 import { track } from '@/analytics';
 import { getChallenge } from '@/challenges/library';
 import { getVersion, needsEasier } from '@/challenges/version';
-import { now } from '@/clock';
 import { useStretch } from '@/store/store';
 import { type Entry } from '@/types';
 import { ActionButton } from '@/ui/ActionButton';

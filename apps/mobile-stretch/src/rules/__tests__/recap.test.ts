@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
+import { addDays } from '@shared/time';
 import type { Category, Rating } from '../../types';
-import { addDays } from '../days';
 import { getRecap } from '../recap';
 import { makeEntry } from '../testing';
 

@@ -1,6 +1,6 @@
+import { now } from '@shared/time';
 import { create } from 'zustand';
 import { getAccess } from '@/access';
-import { now } from '@/clock';
 import {
   DAILY,
   getRemindedOn,

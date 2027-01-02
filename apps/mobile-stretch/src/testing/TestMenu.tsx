@@ -1,7 +1,7 @@
 import { Button, ScrollView, Text, View } from '@shared/components';
+import { now } from '@shared/time';
 import { spacing } from '@shared/utils';
 import { useCallback } from 'react';
-import { now } from '@/clock';
 import { useAppNavigation } from '@/navigation/routes';
 import { getSavedStore } from './memory';
 import { ScenarioButton } from './ScenarioButton';

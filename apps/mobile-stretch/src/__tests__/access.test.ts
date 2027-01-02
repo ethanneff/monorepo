@@ -7,9 +7,9 @@ import {
   jest,
 } from '@jest/globals';
 import { OfflineError, type Subscription } from '@shared/services';
+import { now, setClockOffset } from '@shared/time';
 import { act, renderHook } from '@testing-library/react-native';
 import { getAccess, refreshAccess, useAccess } from '../access';
-import { now, setClockOffset } from '../clock';
 import { services } from '../services';
 import { useStretch } from '../store/store';
 import { makePhone } from '../store/testing';

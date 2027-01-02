@@ -6,9 +6,8 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { getDay, now } from '@shared/time';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { now } from '@/clock';
-import { getDay } from '@/rules/days';
 import { services } from '@/services';
 import { useStretch } from '@/store/store';
 import { standIn } from '@/testing/purchases';

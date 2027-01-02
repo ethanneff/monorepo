@@ -1,6 +1,5 @@
+import { getDay, now } from '@shared/time';
 import { Directory, File } from 'expo-file-system';
-import { now } from '@/clock';
-import { getDay } from '@/rules/days';
 import { getExportFolder, getPhotoUri } from '@/store/photos';
 import { useStretch } from '@/store/store';
 import { getExportDays, getTotals, makeData, makePage } from './exportText';

@@ -1,11 +1,11 @@
 import { describe, expect, it } from '@jest/globals';
+import { addDays } from '@shared/time';
 import {
   type Category,
   type Comfort,
   type Entry,
   type Exclusion,
 } from '@/types';
-import { addDays } from '../../rules/days';
 import { makeEntry } from '../../rules/testing';
 import { challenges, getChallenge } from '../library';
 import { pickDaily } from '../pick';

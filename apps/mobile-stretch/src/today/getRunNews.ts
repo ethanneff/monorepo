@@ -1,4 +1,4 @@
-import { addDays } from '@/rules/days';
+import { addDays } from '@shared/time';
 import { isFinished } from '@/rules/entries';
 import { getStreak } from '@/rules/streak';
 import { type Entry } from '@/types';

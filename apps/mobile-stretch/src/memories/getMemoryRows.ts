@@ -1,4 +1,4 @@
-import { getWeekStart } from '@/rules/days';
+import { getWeekStart } from '@shared/time';
 import { getFirstFreeDay } from '@/rules/limits';
 import { type Entry } from '@/types';
 

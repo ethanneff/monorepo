@@ -8,8 +8,8 @@ import {
   jest,
 } from '@jest/globals';
 import { type Subscription } from '@shared/services';
+import { now } from '@shared/time';
 import { cleanup, screen, waitFor } from '@testing-library/react-native';
-import { now } from '@/clock';
 import { sendCode, signIn } from '@/data/account';
 import { useStretch } from '@/store/store';
 import { supabase } from '@/testing/accountServices';

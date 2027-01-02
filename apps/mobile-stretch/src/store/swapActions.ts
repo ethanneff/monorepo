@@ -1,7 +1,6 @@
+import { getDay, getLocal, now } from '@shared/time';
 import { getChallenge } from '@/challenges/library';
 import { isLight, isPossible } from '@/challenges/pickPool';
-import { getLocal, now } from '@/clock';
-import { getDay } from '@/rules/days';
 import { getSwapLimit } from '@/rules/limits';
 import { type Entry } from '@/types';
 import { attempt } from './attempt';

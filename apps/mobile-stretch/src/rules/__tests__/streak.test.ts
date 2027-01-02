@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { addDays } from '../days';
+import { addDays } from '@shared/time';
 import { getRestDays, getStreak } from '../streak';
 import { makeEntry } from '../testing';
 

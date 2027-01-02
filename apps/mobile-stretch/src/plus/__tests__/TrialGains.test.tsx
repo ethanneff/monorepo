@@ -6,10 +6,9 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { getDay, setClockOffset } from '@shared/time';
 import { screen } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
-import { setClockOffset } from '@/clock';
-import { getDay } from '@/rules/days';
 import { services } from '@/services';
 import { useStretch } from '@/store/store';
 import { formatDay } from '@/ui/formatDay';

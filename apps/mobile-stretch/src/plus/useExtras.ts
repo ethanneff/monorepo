@@ -1,8 +1,7 @@
+import { getDay, getLocal, now } from '@shared/time';
 import { useEffect, useMemo } from 'react';
 import { type ExtrasOffer, offerExtras } from '@/challenges/pickExtras';
 import { isLight } from '@/challenges/pickPool';
-import { getLocal, now } from '@/clock';
-import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { type Category } from '@/types';
 

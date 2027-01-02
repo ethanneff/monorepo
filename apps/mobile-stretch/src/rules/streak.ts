@@ -1,5 +1,5 @@
+import { addDays, getWeekStart } from '@shared/time';
 import type { Entry } from '../types';
-import { addDays, getWeekStart } from './days';
 import { isFinished } from './entries';
 
 const RESTS_PER_WEEK = 2;

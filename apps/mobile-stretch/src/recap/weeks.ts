@@ -1,5 +1,4 @@
-import { addDays } from '@/rules/days';
-import { getNearWeek } from '@/rules/weeks';
+import { addDays, getNearWeek } from '@shared/time';
 import { selectRecapDue } from '@/store/selectors';
 import { type Pace, type StretchState } from '@/store/types';
 

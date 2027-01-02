@@ -1,9 +1,8 @@
 import { Row, View } from '@shared/components';
+import { getDay, now } from '@shared/time';
 import { spacing } from '@shared/utils';
 import { useCallback, useMemo } from 'react';
-import { now } from '@/clock';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
-import { getDay } from '@/rules/days';
 import { isFinished } from '@/rules/entries';
 import { findEntry } from '@/store/entries';
 import { selectToday } from '@/store/selectors';

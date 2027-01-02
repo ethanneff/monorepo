@@ -1,8 +1,8 @@
 import { type Package } from '@shared/services';
+import { now } from '@shared/time';
 import { useCallback, useRef, useState } from 'react';
 import { getAccess, refreshAccess } from '@/access';
 import { track } from '@/analytics';
-import { now } from '@/clock';
 import { type Routes } from '@/navigation/routes';
 import { services } from '@/services';
 import { useStretch } from '@/store/store';

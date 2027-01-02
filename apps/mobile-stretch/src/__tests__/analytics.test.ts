@@ -6,11 +6,10 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { addDays, getDay, now, setClockOffset } from '@shared/time';
 import { forgetHeld, startAnalytics, track } from '../analytics';
 import { challenges } from '../challenges/library';
-import { now, setClockOffset } from '../clock';
 import { config } from '../config';
-import { addDays, getDay } from '../rules/days';
 import { services } from '../services';
 import { type Events } from '../services.types';
 import { useStretch } from '../store/store';

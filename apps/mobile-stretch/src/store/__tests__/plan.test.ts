@@ -6,11 +6,11 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { addDays } from '@shared/time';
 import { getJourney, type Journey, journeys } from '@/challenges/journeys';
 import { getChallenge } from '@/challenges/library';
 import { isPossible } from '@/challenges/pickPool';
 import { type Choices } from '@/challenges/types';
-import { addDays } from '@/rules/days';
 import { type Exclusion } from '@/types';
 import { getJourneyPlan } from '../journey';
 import { at, makePhone } from '../testing';

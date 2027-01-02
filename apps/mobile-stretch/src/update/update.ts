@@ -1,8 +1,8 @@
+import { now } from '@shared/time';
 import { nativeApplicationVersion } from 'expo-application';
 import { Platform } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
 import { create } from 'zustand';
-import { now } from '@/clock';
 import { supabase } from '@/data/client';
 import { AccountError } from '@/data/remote';
 import { type Update } from './types';

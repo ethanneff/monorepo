@@ -3,12 +3,11 @@ import {
   type NavigationState,
   type PartialState,
 } from '@react-navigation/native';
+import { getDay, getWeekStart, now } from '@shared/time';
 import { Linking } from 'react-native';
 import { getAccess } from '@/access';
-import { now } from '@/clock';
 import { getStartState, onboardingRoutes } from '@/navigation/getStartState';
 import { type Routes, type TabRoutes } from '@/navigation/routes';
-import { getDay, getWeekStart } from '@/rules/days';
 import { selectDone, selectRecapDue } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { runScenario } from './scenarios';

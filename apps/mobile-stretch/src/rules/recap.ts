@@ -1,5 +1,5 @@
+import { addDays } from '@shared/time';
 import type { Category, Entry, Rating, Recap } from '../types';
-import { addDays } from './days';
 import { isFinished } from './entries';
 import { getPoints } from './points';
 

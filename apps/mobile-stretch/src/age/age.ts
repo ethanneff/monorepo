@@ -1,6 +1,6 @@
+import { now } from '@shared/time';
 import { createMMKV } from 'react-native-mmkv';
 import { create } from 'zustand';
-import { now } from '@/clock';
 import { services } from '@/services';
 import { askStore } from './askStore';
 import { type AgeAnswer } from './types';

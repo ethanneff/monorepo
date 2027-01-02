@@ -1,4 +1,4 @@
-import { getDay } from '@/rules/days';
+import { getDay } from '@shared/time';
 import { isFinished } from '@/rules/entries';
 import { findDraft, hasDraft } from '@/store/entries';
 import { getOpenDrafts } from '@/store/selectors';

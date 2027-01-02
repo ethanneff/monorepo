@@ -1,9 +1,8 @@
+import { getDay, now } from '@shared/time';
 import { useCallback } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { type Journey } from '@/challenges/journeys';
-import { now } from '@/clock';
 import { useAppNavigation } from '@/navigation/routes';
-import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
 import { confirm } from '@/ui/confirm';

@@ -1,7 +1,7 @@
 import { useFocusEffect } from '@react-navigation/native';
+import { now } from '@shared/time';
 import { useCallback, useRef, useState } from 'react';
 import { track } from '@/analytics';
-import { now } from '@/clock';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
 import { selectRecapDue } from '@/store/selectors';
 import { useStretch } from '@/store/store';

@@ -6,7 +6,7 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { setClockOffset } from '@/clock';
+import { setClockOffset } from '@shared/time';
 import { AccountError } from '@/data/remote';
 import {
   forgetUpdate,

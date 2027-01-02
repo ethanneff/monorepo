@@ -1,6 +1,6 @@
+import { addDays, getWeekStart } from '@shared/time';
 import { getChallenge } from '@/challenges/library';
 import { getLongestCategory } from '@/challenges/pickLongest';
-import { addDays, getWeekStart } from '@/rules/days';
 import { type Category, type Entry } from '@/types';
 import { type Comparison, getComparisons } from './getComparisons';
 import { getAverage, isClear } from './isClear';

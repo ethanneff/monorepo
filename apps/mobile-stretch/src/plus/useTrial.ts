@@ -1,7 +1,6 @@
+import { getDay, now } from '@shared/time';
 import { useMemo } from 'react';
 import { useAccess } from '@/access';
-import { now } from '@/clock';
-import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { describeGains, getTrialGains, type TrialGains } from './getTrialGains';
 

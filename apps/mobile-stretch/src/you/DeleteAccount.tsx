@@ -1,8 +1,8 @@
 import { View } from '@shared/components';
+import { now } from '@shared/time';
 import { spacing } from '@shared/utils';
 import { useCallback, useState } from 'react';
 import { useAccess } from '@/access';
-import { now } from '@/clock';
 import { deleteEverything } from '@/data/account';
 import { useAccount } from '@/data/status';
 import { getStartState } from '@/navigation/getStartState';

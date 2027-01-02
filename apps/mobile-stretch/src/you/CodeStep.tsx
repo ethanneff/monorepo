@@ -1,7 +1,7 @@
 import { View } from '@shared/components';
+import { now } from '@shared/time';
 import { spacing } from '@shared/utils';
 import { Fragment, useCallback, useRef, useState } from 'react';
-import { now } from '@/clock';
 import { sendCode, type SentCode, signIn } from '@/data/account';
 import { count } from '@/today/count';
 import { ActionButton } from '@/ui/ActionButton';

@@ -1,8 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
+import { addDays } from '@shared/time';
 import { journeys } from '@/challenges/journeys';
 import { getChallenge } from '@/challenges/library';
 import { type Choices } from '@/challenges/types';
-import { addDays } from '@/rules/days';
 import { makeEntry } from '@/rules/testing';
 import { getJourneyLine } from '@/today/getJourneyLine';
 import { type Entry } from '@/types';

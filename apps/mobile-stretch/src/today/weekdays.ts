@@ -1,4 +1,4 @@
-import { getWeekStart } from '@/rules/days';
+import { getWeekStart } from '@shared/time';
 
 export const weekdays = [
   'Monday',
