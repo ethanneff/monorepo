@@ -1,11 +1,23 @@
 import { getLocal } from '@shared/time';
 import { getLibraryBlock } from '@/library/blocks';
-import { type Block, type Rows } from '@/types';
+import { type Block, type Clock, type Rows } from '@/types';
 import { getBlockDay, getBlocks } from './blocks';
-import { getAppDay, getMinutes } from './day';
+import { getAppDay, getMinutes, toClock } from './day';
 
 const HOUR = 60;
+const HALF_HOUR = 30;
+const NOON: Clock = { hour: 12, minute: 0 };
 const DAY = 24 * HOUR;
+
+/** When a block would remind, for someone who has not picked a time. */
+export const getUsualTime = (id: string): Clock =>
+  getLibraryBlock(id)?.remindAt ?? NOON;
+
+/** What "start earlier" means: half an hour, or a first time to start at. */
+export const getEarlier = ({ id, remindAt }: Block): Clock =>
+  remindAt
+    ? toClock(Math.max(0, getMinutes(remindAt) - HALF_HOUR))
+    : getUsualTime(id);
 
 /** The minutes of the day, since 3 am, that a block is due between. */
 const getHours = (block: Block): { from: number; until: number } => {

@@ -1,13 +1,15 @@
-import { getTimeAt, now } from '@shared/time';
+import { now } from '@shared/time';
 import { getLibraryBlock } from '@/library/blocks';
 import { getSteps, getTickKey } from '@/rules/blocks';
-import { DAY_STARTS, getAppDay, getMinutes } from '@/rules/day';
+import { getAppDay, getMinutes } from '@/rules/day';
+import { getUsualTime } from '@/rules/due';
 import { type Block, type Clock, type Step } from '@/types';
 import { getKey, type State, type Table } from './state';
 
 /** Steps stand this far apart, so one can move without the others. */
 export const GAP = 10;
-export const NOON = getMinutes({ hour: 12, minute: 0 });
+/** The first places where a day begins are this far ahead of UTC. */
+const FIRST_ZONE = 14 * 60 * 60 * 1000;
 
 /** Gives a changed row a later time than it had, even if the clock went back. */
 export const touch = (state: State, table: Table, id: string): void => {
@@ -22,11 +24,8 @@ export const getTime = (state: State, table: Table, id: string): number =>
   Object.hasOwn(state[table], id) ? state[table][id].updatedAt : 0;
 
 /** Blocks stand in the order of the day, so their place is their time. */
-export const getPlace = (id: string, remindAt?: Clock): number => {
-  const time = remindAt ?? getLibraryBlock(id)?.remindAt;
-
-  return time ? getMinutes(time) : NOON;
-};
+export const getPlace = (id: string, remindAt?: Clock): number =>
+  getMinutes(remindAt ?? getUsualTime(id));
 
 export const putStep = (state: State, step: Omit<Step, 'updatedAt'>): void => {
   state.steps[step.id] = {
@@ -91,6 +90,24 @@ export const keepCore = (state: State, blockId: string): void => {
   touch(state, 'steps', steps[0].id);
 };
 
+/**
+Lets today be finished without a step that is no longer needed. What was ticked,
+and every day before, stays as it was.
+*/
+export const releaseToday = (state: State, id: string): void => {
+  const key = getTickKey(getAppDay(now()), id);
+
+  if (
+    !(Object.hasOwn(state.ticks, key) && state.ticks[key].wasCore) ||
+    state.ticks[key].isDone
+  ) {
+    return;
+  }
+
+  state.ticks[key].wasCore = false;
+  touch(state, 'ticks', key);
+};
+
 /** Takes a step out. Its ticks stay, so past days don't change. */
 export const dropStep = (state: State, id: string): void => {
   const step = state.steps[id];
@@ -99,15 +116,16 @@ export const dropStep = (state: State, id: string): void => {
   delete step.why;
   step.state = 'removed';
   touch(state, 'steps', id);
+  releaseToday(state, id);
 };
 
 /**
 Saves a row for each step in use, so later changes don't touch this day. The rows
-have the time the day began: another phone can have a real tick by now, and a step
-that nobody touched here must never win over it.
+have a time before the day began anywhere on Earth: another phone can have a real
+tick by now, and a step that nobody touched here must never win over it.
 */
 export const beginDay = (state: State, blockId: string, day: string): void => {
-  const began = getTimeAt(day, { hour: DAY_STARTS, minute: 0 });
+  const began = Date.parse(day) - FIRST_ZONE;
   const fresh = getSteps(state, blockId).filter(
     ({ id }) => !Object.hasOwn(state.ticks, getTickKey(day, id)),
   );

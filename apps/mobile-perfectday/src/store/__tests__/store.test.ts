@@ -183,7 +183,10 @@ describe('changes', () => {
 
     choose(MONDAY, { blockId: 'morning', choice: 'change_start' });
 
-    expect(get().blocks.morning.remindAt).toStrictEqual({ hour: 7, minute: 0 });
+    expect(get().blocks.morning.remindAt).toStrictEqual({
+      hour: 7,
+      minute: 30,
+    });
 
     get().actions.startStep('morning-teeth');
     choose(MONDAY, { blockId: 'morning', choice: 'core_only' });

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
 import { addDays } from '@shared/time';
-import { screen } from '@testing-library/react-native';
+import { act, screen } from '@testing-library/react-native';
 import { getDoneDays, getSteps } from '@/rules/blocks';
 import { useDay } from '@/store/store';
 import { openApp, press, tick, type } from '@/testing/app';
@@ -45,6 +45,26 @@ describe('the first morning', () => {
     expect(
       screen.getByText('Night bathroom starts around 6 pm.'),
     ).toBeOnTheScreen();
+  });
+
+  it('makes room for a backup that arrives while it is open', async () => {
+    startOver();
+    get().actions.tick('morning-water');
+
+    const { blocks, choices, profiles, reviews, steps, ticks } = get();
+
+    get().actions.forget();
+    await openApp();
+    await act(() => {
+      get().actions.mergeRemote(
+        { blocks, choices, profiles, reviews, steps, ticks },
+        { isLast: true, revision: 1 },
+      );
+    });
+
+    await expect(
+      screen.findByText('Sunny feels better already'),
+    ).resolves.toBeOnTheScreen();
   });
 });
 

@@ -1,14 +1,20 @@
 import { addDays, now } from '@shared/time';
 import { randomUUID } from 'expo-crypto';
 import { getLibraryBlock } from '@/library/blocks';
-import { getAppDay, getMinutes, toClock } from '@/rules/day';
-import { countLately, ENOUGH } from '@/rules/ramp';
+import { getAppDay } from '@/rules/day';
+import { getEarlier } from '@/rules/due';
+import {
+  countLately,
+  countLearning,
+  ENOUGH,
+  hasSettled,
+  MOST_LEARNING,
+} from '@/rules/ramp';
 import { type Block, type Clock } from '@/types';
 import {
   dropStep,
   GAP,
   getPlace,
-  NOON,
   putBlock,
   putLibraryBlock,
   putStep,
@@ -24,7 +30,6 @@ export type Texts = {
   why?: string;
 };
 
-const HALF_HOUR = 30;
 const WEEK = 7;
 const CORE = 2;
 
@@ -45,6 +50,11 @@ export const settle = (get: Get, set: Set, blockId: string): void => {
 export const createBlockActions = (get: Get, set: Set) => {
   const changeBlock = (id: string, change: (block: Block) => void): void => {
     set((state) => {
+      // Another phone can have removed it while its page was open here.
+      if (state.blocks[id].state === 'removed') {
+        return;
+      }
+
       change(state.blocks[id]);
       touch(state, 'blocks', id);
     });
@@ -55,6 +65,7 @@ export const createBlockActions = (get: Get, set: Set) => {
     addLibraryBlock: (id: string): void => {
       set((state) => {
         putLibraryBlock(state, id);
+        state.addedOn = getAppDay(now());
       });
     },
     /** Makes a block of the person's own. Nothing without a name and a step. */
@@ -92,6 +103,8 @@ export const createBlockActions = (get: Get, set: Set) => {
             state: 'active',
           });
         }
+
+        state.addedOn = getAppDay(now());
       });
 
       return id;
@@ -108,12 +121,24 @@ export const createBlockActions = (get: Get, set: Set) => {
         block.position = getPlace(id, texts.remindAt);
       });
     },
-    /** Stops a block for now, or starts it again. */
-    pauseBlock: (id: string, isPaused: boolean): void => {
+    /**
+    Stops a block for now, or starts it again. One that is still being learned stays
+    paused while three others are, and the answer is `full`.
+    */
+    pauseBlock: (id: string, isPaused: boolean): 'done' | 'full' => {
+      const isLearned = hasSettled(get(), id);
+
+      if (!isPaused && !isLearned && countLearning(get()) >= MOST_LEARNING) {
+        return 'full';
+      }
+
       changeBlock(id, (block) => {
-        block.state = isPaused ? 'paused' : 'learning';
+        const running = isLearned ? 'learned' : 'learning';
+
+        block.state = isPaused ? 'paused' : running;
       });
-      settle(get, set, id);
+
+      return 'done';
     },
     /** Takes a block out. Its days stay, and nothing that was written does. */
     removeBlock: (id: string): void => {
@@ -134,12 +159,10 @@ export const createBlockActions = (get: Get, set: Set) => {
         block.state = 'removed';
       });
     },
+    /** Half an hour earlier, or the usual time for a block that had none. */
     startEarlier: (id: string): void => {
       changeBlock(id, (block) => {
-        const time = block.remindAt ?? getLibraryBlock(id)?.remindAt;
-        const minutes = (time ? getMinutes(time) : NOON) - HALF_HOUR;
-
-        block.remindAt = toClock(Math.max(0, minutes));
+        block.remindAt = getEarlier(block);
         block.position = getPlace(id, block.remindAt);
       });
     },

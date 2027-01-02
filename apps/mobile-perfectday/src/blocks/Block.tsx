@@ -10,6 +10,7 @@ import { BigButton } from '@/ui/BigButton';
 import { Page } from '@/ui/Page';
 import { useNow } from '@/ui/useNow';
 import { Words } from '@/ui/Words';
+import { resumeBlock } from './resumeBlock';
 import { Waiting } from './Waiting';
 
 const ignore = (): undefined => undefined;
@@ -33,7 +34,7 @@ export const BlockScreen = ({ route }: ScreenProperties<'Block'>) => {
     navigation.navigate('Done', { blockId });
   }, [blockId, navigation]);
   const resume = useCallback(() => {
-    useDay.getState().actions.pauseBlock(blockId, false);
+    resumeBlock(blockId);
   }, [blockId]);
 
   return (

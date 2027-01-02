@@ -43,11 +43,16 @@ export const createActions = (get: Get, set: Set) => {
     ...createSyncActions(set),
     /** Names the pet and starts the first block. */
     begin: (petName: string, blockId = 'morning'): void => {
+      // A backup can arrive while the first visit is still open.
+      if (Object.hasOwn(get().profiles, ME)) {
+        return;
+      }
+
       set((state) => {
         state.profiles[ME] = {
           hasPet: true,
           petName: clean(petName, NAME_LENGTH) ?? 'Sunny',
-          updatedAt: getTime(state, 'profiles', ME),
+          updatedAt: 0,
         };
         touch(state, 'profiles', ME);
         putLibraryBlock(state, blockId);

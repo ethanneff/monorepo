@@ -1,5 +1,4 @@
 import { addDays, getDay } from '@shared/time';
-import { useEffect, useState } from 'react';
 import { Linking } from 'react-native';
 import { signIn } from '@/data/account';
 import { useDay } from '@/store/store';
@@ -68,30 +67,24 @@ const enter = async (link: string): Promise<void> => {
   await signIn(input.get('email') ?? '', input.get('code') ?? '');
 };
 
-/** Listens for those links. The number changes with each, to draw all anew. */
-export const useTestLinks = (): number => {
-  const [run, setRun] = useState(0);
+/** Listens for those links, and calls `draw` after each to show all anew. */
+export const listen = (draw: () => void): (() => void) => {
+  const answer = async (url: string): Promise<void> => {
+    if (url.startsWith('perfectday://test')) {
+      play(url);
+    } else if (url.startsWith('perfectday://sign-in')) {
+      await enter(url);
+    } else {
+      return;
+    }
 
-  useEffect(() => {
-    const answer = async (url: string): Promise<void> => {
-      if (url.startsWith('perfectday://test')) {
-        play(url);
-      } else if (url.startsWith('perfectday://sign-in')) {
-        await enter(url);
-      } else {
-        return;
-      }
+    draw();
+  };
+  const listener = Linking.addEventListener('url', ({ url }) => {
+    void answer(url);
+  });
 
-      setRun((value) => value + 1);
-    };
-    const listener = Linking.addEventListener('url', ({ url }) => {
-      void answer(url);
-    });
-
-    return () => {
-      listener.remove();
-    };
-  }, []);
-
-  return run;
+  return () => {
+    listener.remove();
+  };
 };

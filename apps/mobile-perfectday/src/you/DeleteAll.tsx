@@ -1,8 +1,8 @@
 import { View } from '@shared/components';
 import { useCallback } from 'react';
-import { deleteEverything, DeletionError } from '@/data/account';
+import { deleteEverything } from '@/data/account';
+import { useAccount } from '@/data/status';
 import { useAppNavigation } from '@/navigation/routes';
-import { useDay } from '@/store/store';
 import { BigButton } from '@/ui/BigButton';
 import { Page } from '@/ui/Page';
 import { Panel } from '@/ui/Panel';
@@ -12,18 +12,12 @@ import { useTask } from './useTask';
 /** Deletes all there is, after saying what that means. */
 export const DeleteAllScreen = () => {
   const navigation = useAppNavigation();
-  const email = useDay((state) => state.ownerEmail);
+  const { email, state } = useAccount();
   const { isBusy, problem, run } = useTask();
 
   const remove = useCallback(() => {
     run(async () => {
-      try {
-        await deleteEverything();
-      } catch (error) {
-        // The reason is what the person can do something about.
-        throw error instanceof DeletionError ? error.cause : error;
-      }
-
+      await deleteEverything();
       navigation.reset({ routes: [{ name: 'FirstVisit' }] });
     });
   }, [navigation, run]);
@@ -57,7 +51,11 @@ export const DeleteAllScreen = () => {
       <Words title="Your pet, blocks, steps and days are deleted from this phone. This can’t be undone." />
       {email === undefined ? null : (
         <Words
-          title={`The backup of ${email} is deleted too, and so is the account unless another of our apps uses it.`}
+          title={
+            state === 'signedIn'
+              ? `The backup of ${email} is deleted too, and so is the account unless another of our apps uses it.`
+              : `The backup of ${email} stays, because this phone is signed out. To delete it too, sign in again first.`
+          }
         />
       )}
       {problem === undefined ? null : (

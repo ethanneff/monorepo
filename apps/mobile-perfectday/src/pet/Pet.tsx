@@ -94,6 +94,8 @@ export const Pet = ({ beat = 0, level, mood, name, size }: Properties) => {
 
     lastRef.current = { beat, mood };
 
+    // A hop is how it answers what it is told, whoever told it.
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-event-handler
     if (isStill || !isNews || mood === 'sad') {
       return;
     }

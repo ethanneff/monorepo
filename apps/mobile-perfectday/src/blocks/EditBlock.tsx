@@ -6,6 +6,7 @@ import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
 import { ReminderBlocked } from '@/reminders/ReminderBlocked';
 import { useReminder } from '@/reminders/useReminder';
 import { getSteps } from '@/rules/blocks';
+import { getUsualTime } from '@/rules/due';
 import { useDay } from '@/store/store';
 import { WHY_LENGTH } from '@/store/text';
 import { BigButton } from '@/ui/BigButton';
@@ -14,9 +15,8 @@ import { Field } from '@/ui/Field';
 import { Page } from '@/ui/Page';
 import { TimeField } from '@/ui/TimeField';
 import { Words } from '@/ui/Words';
+import { resumeBlock } from './resumeBlock';
 import { StepLine } from './StepLine';
-
-const NOON = { hour: 12, minute: 0 };
 
 /** Changes a block: its words, its time, and its steps. */
 export const EditBlockScreen = ({ route }: ScreenProperties<'EditBlock'>) => {
@@ -46,7 +46,12 @@ export const EditBlockScreen = ({ route }: ScreenProperties<'EditBlock'>) => {
     navigation.navigate('EditStep', { blockId });
   }, [blockId, navigation]);
   const pause = useCallback(() => {
-    useDay.getState().actions.pauseBlock(blockId, block.state !== 'paused');
+    if (block.state === 'paused') {
+      resumeBlock(blockId);
+    } else {
+      useDay.getState().actions.pauseBlock(blockId, true);
+    }
+
     navigation.goBack();
   }, [block.state, blockId, navigation]);
   const remove = useCallback(() => {
@@ -116,7 +121,7 @@ export const EditBlockScreen = ({ route }: ScreenProperties<'EditBlock'>) => {
       />
       <TimeField
         onChange={change}
-        start={getLibraryBlock(blockId)?.remindAt ?? NOON}
+        start={getUsualTime(blockId)}
         time={block.remindAt}
       />
       {isBlocked ? <ReminderBlocked /> : null}

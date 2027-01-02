@@ -15,13 +15,7 @@ import { useDay } from '@/store/store';
 import { openServer, server } from '@/testing/account';
 import { pickUp, putAside } from '@/testing/phone';
 import { finishOn, MONDAY, startOver, travel } from '@/testing/time';
-import {
-  deleteEverything,
-  DeletionError,
-  signIn,
-  signOut,
-  tryToSync,
-} from '../account';
+import { deleteEverything, signIn, signOut, tryToSync } from '../account';
 import { OtherAccountError } from '../otherAccountError';
 import { useStatus } from '../status';
 
@@ -210,7 +204,7 @@ describe('the backup', () => {
       .spyOn(services.auth, 'deleteAccount')
       .mockRejectedValue(new Error('no'));
 
-    await expect(deleteEverything()).rejects.toThrow(DeletionError);
+    await expect(deleteEverything()).rejects.toThrow('no');
     expect(Object.keys(get().blocks)).toStrictEqual(['morning']);
   });
 
@@ -228,5 +222,45 @@ describe('the backup', () => {
     );
 
     expect(JSON.stringify(rows)).not.toContain('Marker');
+  });
+
+  it('sends all of it again after another phone deleted the backup', async () => {
+    finishOn([0]);
+    await arrive(ann);
+    await database.ask(ann, "select public.leave_app('perfectday')");
+    await database.ask(ann, "select public.join_app('perfectday')");
+    await arrive(ann);
+
+    const rows = await database.run(
+      'select count(*)::int as count from public.perfectday_steps',
+    );
+
+    expect(rows).toStrictEqual([{ count: 5 }]);
+
+    get().actions.tick('morning-water');
+
+    await expect(tryToSync()).resolves.toBe('done');
+  });
+
+  it('empties a phone whose session ended, and leaves the backup', async () => {
+    await arrive(ann);
+    useStatus.setState({ user: null });
+    await deleteEverything();
+
+    const rows = await database.run('select id from public.perfectday_blocks');
+
+    expect(get().blocks).toStrictEqual({});
+    expect(rows).toStrictEqual([{ id: 'morning' }]);
+  });
+
+  it('empties the phone when only the answer of the server was lost', async () => {
+    await arrive(ann);
+    jest.spyOn(services.auth, 'deleteAccount').mockImplementation(async () => {
+      await database.ask(ann, "select public.leave_app('perfectday')");
+      throw new Error('lost');
+    });
+    await deleteEverything();
+
+    expect(get().blocks).toStrictEqual({});
   });
 });

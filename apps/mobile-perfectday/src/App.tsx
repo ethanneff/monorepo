@@ -1,22 +1,26 @@
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Navigation } from './navigation';
 import { start } from './start';
 
-const useNothing = (): number => 0;
-
 // Metro leaves out a `require` that can never run, so the stores never get it.
-const useRun = __DEV__
+const links = __DEV__
   ? (require('./testing/links') as typeof import('./testing/links'))
-      .useTestLinks
-  : useNothing;
+  : undefined;
 
 export const App = () => {
-  const run = useRun();
+  const [run, setRun] = useState(0);
 
   useEffect(() => start(), []);
+  useEffect(
+    () =>
+      links?.listen(() => {
+        setRun((value) => value + 1);
+      }),
+    [],
+  );
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

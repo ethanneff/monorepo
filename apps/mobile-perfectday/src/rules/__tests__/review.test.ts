@@ -14,6 +14,8 @@ describe('the weekly review', () => {
   });
 
   it('opens on Sunday at 5 pm and waits until Wednesday', () => {
+    finishOn([0]);
+
     const week = (count: number, hour = 8) =>
       getReviewWeek(get(), at(day(count), hour));
 
@@ -33,6 +35,7 @@ describe('the weekly review', () => {
     get().actions.forget();
     travel(day(3));
     get().actions.begin('Sunny');
+    finishOn([3, 7]);
 
     expect(getReviewWeek(get(), at(day(6), 18))).toBeUndefined();
     expect(getReviewWeek(get(), at(day(13), 18))).toBe(day(7));

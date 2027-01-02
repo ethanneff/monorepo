@@ -29,6 +29,14 @@ export type BlockReview = {
 
 type Source = Pick<Rows, 'blocks' | 'reviews' | 'steps' | 'ticks'>;
 
+/** Whether anything was ticked that week. An empty one has nothing to show. */
+const hasBegun = (state: Source, week: string): boolean =>
+  getBlocks(state).some(({ id }) =>
+    listDays(week, addDays(week, SUNDAY)).some(
+      (day) => getDays(state).get(id)?.get(day)?.isStarted === true,
+    ),
+  );
+
 /** The week to look back on now: from Sunday at 5 pm until Wednesday. */
 export const getReviewWeek = (
   state: Source,
@@ -49,7 +57,7 @@ export const getReviewWeek = (
   const first = getFirstDay(state);
   const isWaiting =
     first !== undefined &&
-    getBlocks(state).length > 0 &&
+    hasBegun(state, week) &&
     countDays(first, addDays(week, SUNDAY)) + 1 >= LEAST_DAYS &&
     (!Object.hasOwn(state.reviews, week) ||
       state.reviews[week].finishedAt === undefined);

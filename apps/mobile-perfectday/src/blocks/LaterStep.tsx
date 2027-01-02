@@ -36,7 +36,7 @@ export const LaterStep = ({
         />
       </View>
       <BigButton
-        hint={`I already do this: ${step.name}`}
+        hint={`${isPicked ? 'Added' : 'I already do this'}: ${step.name}`}
         label={isPicked ? 'Added' : 'I do this'}
         onPress={pick}
         small

@@ -1,9 +1,10 @@
 import { View } from '@shared/components';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/data/client';
 import { library, type LibraryBlock } from '@/library/blocks';
 import { useAppNavigation } from '@/navigation/routes';
 import { Pet } from '@/pet/Pet';
+import { ME } from '@/store/state';
 import { useDay } from '@/store/store';
 import { BigButton } from '@/ui/BigButton';
 import { Field } from '@/ui/Field';
@@ -28,10 +29,18 @@ export const FirstVisitScreen = () => {
   const swap = useCallback(() => {
     setBlock((old) => library.find(({ id }) => id !== old.id) ?? old);
   }, []);
+  const hasBegun = useDay((state) => Object.hasOwn(state.profiles, ME));
+
+  // Also when a backup arrives from the account while this page is open.
+  useEffect(() => {
+    if (hasBegun) {
+      navigation.replace('Tabs');
+    }
+  }, [hasBegun, navigation]);
+
   const begin = useCallback(() => {
     useDay.getState().actions.begin(petName, block.id);
-    navigation.replace('Tabs');
-  }, [block.id, navigation, petName]);
+  }, [block.id, petName]);
   const signIn = useCallback(() => {
     navigation.navigate('SignIn');
   }, [navigation]);

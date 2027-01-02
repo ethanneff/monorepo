@@ -1,6 +1,6 @@
 import { View } from '@shared/components';
 import { useCallback, useState } from 'react';
-import { sendCode, signIn } from '@/data/account';
+import { sendCode, signIn, tryToSync } from '@/data/account';
 import { useAppNavigation } from '@/navigation/routes';
 import { ME } from '@/store/state';
 import { useDay } from '@/store/store';
@@ -9,6 +9,7 @@ import { Field } from '@/ui/Field';
 import { Page } from '@/ui/Page';
 import { Panel } from '@/ui/Panel';
 import { Words } from '@/ui/Words';
+import { SignedIn } from './SignedIn';
 import { useTask } from './useTask';
 
 /** Codes have 8 digits. The fixed one that app stores review with has 6. */
@@ -21,7 +22,7 @@ export const SignInScreen = () => {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sentTo, setSentTo] = useState<string>();
-  const [isNew, setIsNew] = useState(false);
+  const [found, setFound] = useState<'empty' | 'waiting'>();
   const { isBusy, problem, run } = useTask();
 
   const ask = useCallback(() => {
@@ -32,18 +33,29 @@ export const SignInScreen = () => {
       setSentTo(address);
     });
   }, [email, run]);
-  const enter = useCallback(() => {
-    run(async () => {
-      await signIn(sentTo ?? '', code.trim());
-
-      // A new account on a new phone has nothing to show yet.
+  const open = useCallback(
+    (result: 'done' | 'waiting') => {
       if (Object.hasOwn(useDay.getState().profiles, ME)) {
         navigation.reset({ routes: [{ name: 'Tabs' }] });
-      } else {
-        setIsNew(true);
+
+        return;
       }
+
+      // Only an account that was read to the end is known to be empty.
+      setFound(result === 'done' ? 'empty' : 'waiting');
+    },
+    [navigation],
+  );
+  const enter = useCallback(() => {
+    run(async () => {
+      open(await signIn(sentTo ?? '', code.trim()));
     });
-  }, [code, navigation, run, sentTo]);
+  }, [code, open, run, sentTo]);
+  const retry = useCallback(() => {
+    run(async () => {
+      open(await tryToSync());
+    });
+  }, [open, run]);
   const startOver = useCallback(() => {
     setSentTo(undefined);
     setCode('');
@@ -52,24 +64,14 @@ export const SignInScreen = () => {
     navigation.reset({ routes: [{ name: 'FirstVisit' }] });
   }, [navigation]);
 
-  if (isNew) {
+  if (found) {
     return (
-      <Page
-        footer={
-          <BigButton
-            label="Meet your new friend"
-            onPress={begin}
-          />
-        }
-        header={
-          <Words
-            title="You’re signed in"
-            variant="hero"
-          />
-        }
-      >
-        <Words title="This account is empty so far. Your days will be saved in it." />
-      </Page>
+      <SignedIn
+        found={found}
+        isBusy={isBusy}
+        onBegin={begin}
+        onRetry={retry}
+      />
     );
   }
 

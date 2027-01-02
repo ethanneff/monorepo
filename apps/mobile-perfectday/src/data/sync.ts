@@ -21,6 +21,11 @@ const pull = async (isStill: IsStill): Promise<void> => {
     revision: pulled.revision,
   });
 
+  // Another phone deleted the backup, and this one signed in again.
+  if (synced.revision === 0 && pulled.revision === 0) {
+    actions.sendAll();
+  }
+
   if (!pulled.is_last) {
     await pull(isStill);
   }

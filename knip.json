@@ -15,6 +15,13 @@
     "apps/*": {
       "entry": ["src/**/*.web.{ts,tsx}", "src/**/__tests__/**"]
     },
+    "apps/mobile-perfectday": {
+      "entry": [
+        "src/testing/links.ts",
+        "src/**/*.web.{ts,tsx}",
+        "src/**/__tests__/**"
+      ]
+    },
     "apps/mobile-stretch": {
       "entry": [
         "hot-updater.config.ts",

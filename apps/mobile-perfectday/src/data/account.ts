@@ -1,20 +1,10 @@
+import { getAccountState } from '@shared/sync';
 import { services } from '@/services';
 import { useDay } from '@/store/store';
 import { OtherAccountError } from './otherAccountError';
 import { hasBackup } from './remote';
 import { useStatus } from './status';
 import { syncNow } from './sync';
-
-/** Deleting failed. `isGone` once the account itself was deleted. */
-export class DeletionError extends Error {
-  public readonly isGone: boolean;
-
-  public constructor(isGone: boolean, cause: unknown) {
-    super('Not everything was deleted', { cause });
-    this.name = 'DeletionError';
-    this.isGone = isGone;
-  }
-}
 
 export const sendCode = (email: string): Promise<void> =>
   services.auth.sendCode(email);
@@ -84,13 +74,23 @@ const isAccountGone = async (): Promise<boolean> => {
   }
 };
 
-/** Deletes the account's data, if there is one, and then the phone's. */
+/** Whether this phone can still reach the account its data belongs to. */
+const isSignedIn = (): boolean =>
+  getAccountState(useDay.getState().owner, useStatus.getState().user) ===
+  'signedIn';
+
+/**
+Deletes the account's data, if this phone is signed in, and then the phone's. With a
+session that ended only the phone is emptied, and the backup stays.
+*/
 export const deleteEverything = async (): Promise<void> => {
-  if (useDay.getState().owner !== undefined) {
+  if (isSignedIn()) {
     try {
       await services.auth.deleteAccount();
     } catch (error) {
-      throw new DeletionError(await isAccountGone(), error);
+      if (!(await isAccountGone())) {
+        throw error;
+      }
     }
   }
 

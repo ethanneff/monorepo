@@ -2,7 +2,7 @@ import { type Fonts } from '@shared/components';
 import { type ColorName, type Theme } from '@shared/utils';
 
 const colors = {
-  accent: '#13806f',
+  accent: '#107565',
   accentForeground: '#ffffff',
   background: '#cde9f8',
   border: '#dbe5ee',

@@ -3,6 +3,7 @@ import { now } from '@shared/time';
 import { useCallback, useMemo, useState } from 'react';
 import { describeBlock, describeStep } from '@/library/texts';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
+import { turnOnReminders } from '@/reminders/reminders';
 import { getAppDay } from '@/rules/day';
 import { type BlockReview, getWeekReview } from '@/rules/review';
 import { useDay } from '@/store/store';
@@ -39,6 +40,11 @@ export const ReviewBlockScreen = ({
         choice: change.choice,
         stepId: change.step?.id,
       });
+
+      if (change.choice === 'change_start') {
+        void turnOnReminders();
+      }
+
       navigation.goBack();
     },
     [blockId, navigation, week],

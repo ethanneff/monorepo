@@ -1,13 +1,13 @@
 import { useTheme, View } from '@shared/components';
 import { now as getNow } from '@shared/time';
 import { useCallback, useEffect, useMemo } from 'react';
-import { getLibraryBlock } from '@/library/blocks';
 import { describeBlock } from '@/library/texts';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
 import { Pet } from '@/pet/Pet';
 import { ReminderOffer } from '@/reminders/ReminderOffer';
 import { getDoneDays } from '@/rules/blocks';
 import { getAppDay } from '@/rules/day';
+import { getUsualTime } from '@/rules/due';
 import { getLevel } from '@/rules/level';
 import { compareWeeks } from '@/rules/progress';
 import { countLately } from '@/rules/ramp';
@@ -140,7 +140,7 @@ export const DoneScreen = ({ route }: ScreenProperties<'Done'>) => {
       {hasTime || countLately(state, blockId, today) > 1 ? null : (
         <ReminderOffer
           blockId={blockId}
-          start={getLibraryBlock(blockId)?.remindAt ?? { hour: 12, minute: 0 }}
+          start={getUsualTime(blockId)}
         />
       )}
     </Page>

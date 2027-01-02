@@ -81,8 +81,12 @@ const live = (effort: number) => {
     const before = countSteps();
 
     review(day);
-    added.push(countSteps() - before);
+
+    const middle = countSteps();
+
     takeNextBlock(day);
+    // A new block brings two steps, and is one new thing.
+    added.push(middle - before + Number(countSteps() > middle));
     levels.push(getLevel(getDoneDays(get()).length).level);
   }
 

@@ -12,6 +12,7 @@ import {
   getLastPlace,
   keepCore,
   putStep,
+  releaseToday,
   touch,
 } from './rows';
 import { type Get, type Set, type State } from './state';
@@ -29,6 +30,11 @@ const setTick = (state: State, key: string, isDone: boolean): void => {
 export const createStepActions = (get: Get, set: Set) => {
   const changeStep = (id: string, change: (step: Step) => void): void => {
     set((state) => {
+      // Another phone can have removed it while its page was open here.
+      if (state.steps[id].state === 'removed') {
+        return;
+      }
+
       change(state.steps[id]);
       touch(state, 'steps', id);
       keepCore(state, state.steps[id].blockId);
@@ -81,6 +87,12 @@ export const createStepActions = (get: Get, set: Set) => {
         step.why = clean(texts.why, WHY_LENGTH);
         step.isCore = texts.isCore;
       });
+
+      if (!get().steps[id].isCore) {
+        set((state) => {
+          releaseToday(state, id);
+        });
+      }
     },
     /** Lets a waiting step join. It uses this week's one addition. */
     joinStep: (id: string): void => {

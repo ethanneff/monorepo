@@ -4,6 +4,7 @@ import { describeBlock } from '@/library/texts';
 import { useAppNavigation } from '@/navigation/routes';
 import { getAppDay } from '@/rules/day';
 import {
+  canAdd,
   countLately,
   ENOUGH,
   getNewestBlock,
@@ -53,6 +54,11 @@ export const Notices = ({ now }: { readonly now: number }) => {
           title="Ready for one more block?"
           tone="chart3"
         />
+      ) : null}
+      {!isOffered &&
+      newest?.state === 'learned' &&
+      !canAdd(state.addedOn, today) ? (
+        <Panel detail="One new thing a week. The next block can open on Monday." />
       ) : null}
       {!isOffered && newest?.state === 'learning' && left > 0 ? (
         <Panel

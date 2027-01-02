@@ -1,23 +1,18 @@
 import { useCallback } from 'react';
-import { getLibraryBlock } from '@/library/blocks';
 import { describeStep } from '@/library/texts';
-import { getMinutes, toClock } from '@/rules/day';
+import { getEarlier } from '@/rules/due';
 import { type BlockReview } from '@/rules/review';
 import { formatClock } from '@/ui/format';
 import { Option } from '@/ui/Option';
 
 type Change = BlockReview['changes'][number];
 
-const NOON = { hour: 12, minute: 0 };
-const HALF_HOUR = 30;
-
 const describe = (
   { choice, step }: Change,
   { block, steps }: BlockReview,
 ): { detail: string; title: string } => {
   const name = step ? describeStep(step).name : '';
-  const time = block.remindAt ?? getLibraryBlock(block.id)?.remindAt ?? NOON;
-  const earlier = toClock(Math.max(0, getMinutes(time) - HALF_HOUR));
+  const time = formatClock(getEarlier(block));
   const core = steps.filter((line) => line.step.isCore).length;
 
   const texts: Record<Change['choice'], { detail: string; title: string }> = {
@@ -26,10 +21,15 @@ const describe = (
         (step && describeStep(step).why) ?? 'The next step for this block.',
       title: `Add “${name}”`,
     },
-    change_start: {
-      detail: `The same steps at ${formatClock(earlier)}, before you’re tired or busy`,
-      title: 'Start 30 minutes earlier',
-    },
+    change_start: block.remindAt
+      ? {
+          detail: `The same steps at ${time}, before you’re tired or busy`,
+          title: 'Start 30 minutes earlier',
+        }
+      : {
+          detail: 'One a day, and none once the block is done',
+          title: `Get a reminder at ${time}`,
+        },
     core_only: {
       detail: 'The others can join again, one at a time',
       title: core === 1 ? 'Only the main step' : `Only the ${core} main steps`,

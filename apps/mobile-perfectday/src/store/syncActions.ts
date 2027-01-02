@@ -24,6 +24,16 @@ const withoutKeys = (
 ): State['unsent'] =>
   Object.fromEntries(Object.entries(unsent).filter(([key]) => !gone.has(key)));
 
+const listAll = (state: State): State['unsent'] =>
+  Object.fromEntries(
+    tables.flatMap((table) =>
+      getRows(state, table).map(([id, { updatedAt }]) => [
+        getKey(table, id),
+        updatedAt,
+      ]),
+    ),
+  );
+
 export const createSyncActions = (set: Set) => ({
   /** Forgets everything on this phone. */
   forget: (): void => {
@@ -78,25 +88,28 @@ export const createSyncActions = (set: Set) => ({
       state.synced = { hasMet: hasMet || isLast, revision };
     });
   },
-  /** Links this phone's data to an account. All of it is then sent there. */
+  /**
+  Links this phone's data to an account, and looks at all the account has again.
+  For a new one, all of this phone's rows are sent there.
+  */
   openAccount: (owner: string, email?: string): void => {
     set((state) => {
       state.ownerEmail = email;
+      state.synced.revision = 0;
 
       if (state.owner === owner) {
         return;
       }
 
       state.owner = owner;
-      state.synced = { hasMet: false, revision: 0 };
-      state.unsent = Object.fromEntries(
-        tables.flatMap((table) =>
-          getRows(state, table).map(([id, { updatedAt }]) => [
-            getKey(table, id),
-            updatedAt,
-          ]),
-        ),
-      );
+      state.synced.hasMet = false;
+      state.unsent = listAll(state);
+    });
+  },
+  /** Sends everything again, for an account that turned out to be empty. */
+  sendAll: (): void => {
+    set((state) => {
+      state.unsent = listAll(state);
     });
   },
 });

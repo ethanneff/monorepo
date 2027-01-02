@@ -12,8 +12,14 @@ import {
   type Save,
   type Shape,
 } from '@shared/storage';
-import { type Tick } from '@/types';
-import { makeState, type State, VERSION } from './state';
+import {
+  type Block,
+  type Review,
+  type ReviewChoice,
+  type Step,
+  type Tick,
+} from '@/types';
+import { getKey, makeState, type State, tables, VERSION } from './state';
 
 export type SavedState = Omit<State, 'ticks'> & { ticks: SavedTick[] };
 
@@ -104,6 +110,12 @@ export const toSaved = (state: State): SavedState => ({
   version: state.version,
 });
 
+const keepRows = <Row>(
+  rows: Record<string, Row>,
+  check: (row: Row) => boolean,
+): Record<string, Row> =>
+  Object.fromEntries(Object.entries(rows).filter(([, row]) => check(row)));
+
 /** Opens what was saved. Parts that are damaged are left out. */
 export const openSaved = ({
   state: saved,
@@ -139,28 +151,37 @@ export const openSaved = ({
   const synced = isShaped({ hasMet: isFlag, revision: isTime })(fields.synced)
     ? (fields.synced as State['synced'])
     : start.synced;
-  const unsent = isFields(fields.unsent)
-    ? (fields.unsent as State['unsent'])
-    : {};
 
-  return {
-    isDamaged: found.isDamaged,
-    state: {
-      ...start,
-      ...(isDay(fields.addedOn) && { addedOn: fields.addedOn as string }),
-      ...(isText(fields.owner) && { owner: fields.owner as string }),
-      ...(isText(fields.ownerEmail) && {
-        ownerEmail: fields.ownerEmail as string,
-      }),
-      blocks: open('blocks'),
-      choices: open('choices'),
-      profiles: open('profiles'),
-      reviews: open('reviews'),
-      steps: open('steps'),
-      // What could not be read comes from the account again.
-      synced: found.isDamaged ? start.synced : synced,
-      ticks: Object.fromEntries(
-        goodTicks.map(([day, stepId, isDone, wasCore, updatedAt]) => [
+  // The database refuses a row whose parent it doesn't know, and one refused row
+  // would stop every backup.
+  const blocks = open<Block>('blocks');
+  const steps = keepRows(open<Step>('steps'), ({ blockId }) =>
+    Object.hasOwn(blocks, blockId),
+  );
+  const reviews = open<Review>('reviews');
+  const choices = keepRows(
+    open<ReviewChoice>('choices'),
+    ({ blockId, stepId, week }) =>
+      Object.hasOwn(blocks, blockId) &&
+      Object.hasOwn(reviews, week) &&
+      (stepId === undefined || Object.hasOwn(steps, stepId)),
+  );
+  const state: State = {
+    ...start,
+    ...(isDay(fields.addedOn) && { addedOn: fields.addedOn as string }),
+    ...(isText(fields.owner) && { owner: fields.owner as string }),
+    ...(isText(fields.ownerEmail) && {
+      ownerEmail: fields.ownerEmail as string,
+    }),
+    blocks,
+    choices,
+    profiles: open('profiles'),
+    reviews,
+    steps,
+    ticks: Object.fromEntries(
+      goodTicks
+        .filter(([, stepId]) => Object.hasOwn(steps, stepId))
+        .map(([day, stepId, isDone, wasCore, updatedAt]) => [
           `${day} ${stepId}`,
           {
             day,
@@ -170,9 +191,27 @@ export const openSaved = ({
             wasCore: wasCore === 1,
           } satisfies Tick,
         ]),
+    ),
+    version: VERSION,
+  };
+  const keys = new Set(
+    tables.flatMap((table) =>
+      Object.keys(state[table]).map((id) => getKey(table, id)),
+    ),
+  );
+
+  return {
+    isDamaged: found.isDamaged,
+    state: {
+      ...state,
+      // What could not be read comes from the account again.
+      synced: found.isDamaged ? start.synced : synced,
+      unsent: Object.fromEntries(
+        Object.entries(isFields(fields.unsent) ? fields.unsent : {}).filter(
+          (item): item is [string, number] =>
+            keys.has(item[0]) && isTime(item[1]),
+        ),
       ),
-      unsent,
-      version: VERSION,
     },
   };
 };
