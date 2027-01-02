@@ -1,4 +1,3 @@
-import { type Ability } from '@/challenges/types';
 import {
   type Check,
   type Fields,
@@ -6,7 +5,8 @@ import {
   isOneOf,
   isText,
   isTime,
-} from './checks';
+} from '@shared/storage';
+import { type Ability } from '@/challenges/types';
 import { omit } from './omit';
 import { getTimesAt } from './settings';
 import { type StretchState } from './types';

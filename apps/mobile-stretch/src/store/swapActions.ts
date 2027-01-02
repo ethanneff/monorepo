@@ -1,9 +1,9 @@
+import { attempt } from '@shared/storage';
 import { getDay, getLocal, now } from '@shared/time';
 import { getChallenge } from '@/challenges/library';
 import { isLight, isPossible } from '@/challenges/pickPool';
 import { getSwapLimit } from '@/rules/limits';
 import { type Entry } from '@/types';
-import { attempt } from './attempt';
 import {
   findDraft,
   findEntry,

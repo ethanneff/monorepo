@@ -1,4 +1,4 @@
-import { attempt } from './attempt';
+import { attempt } from '@shared/storage';
 import { canFinish, findDraft, findEntry } from './entries';
 import {
   createEntryTools,

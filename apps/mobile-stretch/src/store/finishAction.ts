@@ -1,7 +1,7 @@
+import { attempt } from '@shared/storage';
 import { getDay, now } from '@shared/time';
 import { type Ability } from '@/challenges/types';
 import { type Entry } from '@/types';
-import { attempt } from './attempt';
 import {
   canFinish,
   findDraft,

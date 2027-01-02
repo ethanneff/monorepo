@@ -1,3 +1,4 @@
+import { getSum } from '@shared/storage';
 import { getJourney } from '@/challenges/journeys';
 import { challenges, getChallenge } from '@/challenges/library';
 import { isPossible } from '@/challenges/pickPool';
@@ -5,7 +6,6 @@ import { type Challenge } from '@/challenges/types';
 import { type Entry } from '@/types';
 import { getJourneyId } from './getJourneyId';
 import { getRests, type Rest } from './getRests';
-import { getSum } from './getSum';
 import { type StretchState } from './types';
 
 const FREE_DAYS = 3;

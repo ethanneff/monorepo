@@ -6,9 +6,10 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { getReported, secret } from '@shared/storage/testing';
 import { makeEntry } from '@/rules/testing';
 import { selectDone } from '../selectors';
-import { at, getReported, makePhone, secret } from '../testing';
+import { at, makePhone } from '../testing';
 
 jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
 

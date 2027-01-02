@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
+import { secret } from '@shared/storage/testing';
 import { Directory, File, Paths } from 'expo-file-system';
 import { makeEntry } from '@/rules/testing';
 import { getPhotoUri } from '../photos';
 import { selectLapseShown } from '../selectors';
 import { getUnsentSettings } from '../settings';
-import { clearPhotos, makePhone, secret } from '../testing';
+import { clearPhotos, makePhone } from '../testing';
 
 const ended = {
   checkedAt: 20,

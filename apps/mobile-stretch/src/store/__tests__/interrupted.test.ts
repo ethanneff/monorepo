@@ -6,8 +6,9 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { getReported, secret } from '@shared/storage/testing';
 import { makeEntry } from '@/rules/testing';
-import { at, getReported, makePhone, secret } from '../testing';
+import { at, makePhone } from '../testing';
 
 const today = '2026-12-28';
 const files = ['stretch-1/state', 'stretch-2/state'];

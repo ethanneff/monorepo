@@ -1,7 +1,6 @@
 import { attempt } from './attempt';
 import { type Fields, isFields } from './checks';
 import { getSum } from './getSum';
-import { type SavedState, type StretchState } from './types';
 
 export type Save = {
   /** False when the text is not exactly what was written. */
@@ -15,14 +14,8 @@ export type Save = {
 const getNumber = (value: unknown, instead: number): number =>
   typeof value === 'number' && Number.isFinite(value) ? value : instead;
 
-/** What is written of the state. Hidden entries go back among the others. */
-export const toSaved = ({ hidden, ...state }: StretchState): SavedState => ({
-  ...state,
-  entries: { ...hidden, ...state.entries } as StretchState['entries'],
-});
-
 /** Turns a save into text that shows whether all of it was written. */
-export const pack = (state: SavedState, turn: number): string => {
+export const pack = (state: { version: number }, turn: number): string => {
   const body = JSON.stringify({ state, turn, version: state.version });
 
   return `${getSum(body)} ${body}`;

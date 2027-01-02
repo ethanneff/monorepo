@@ -155,9 +155,6 @@ export type ProfileActions = {
 
 export type Reminder = { hour: number; minute: number };
 
-/** Receives an error that never holds anything a person wrote. */
-export type Report = (error: Error) => void;
-
 /** What is written to the phone. */
 export type SavedState = Omit<StretchState, 'hidden'>;
 

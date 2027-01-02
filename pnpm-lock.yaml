@@ -487,6 +487,9 @@ importers:
       '@shared/services':
         specifier: workspace:*
         version: link:../../shared/services
+      '@shared/storage':
+        specifier: workspace:*
+        version: link:../../shared/storage
       '@shared/store':
         specifier: workspace:*
         version: link:../../shared/store
@@ -923,6 +926,37 @@ importers:
       react-native-purchases:
         specifier: 11.1.1
         version: 11.1.1(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+
+  shared/storage:
+    dependencies:
+      '@shared/services':
+        specifier: workspace:*
+        version: link:../services
+      '@shared/time':
+        specifier: workspace:*
+        version: link:../time
+      expo-file-system:
+        specifier: 58.0.18
+        version: 58.0.18(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))
+      react-native-mmkv:
+        specifier: 4.3.2
+        version: 4.3.2(react-native-nitro-modules@0.37.2(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native-community/cli@20.2.0(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      zustand:
+        specifier: 5.1.0
+        version: 5.1.0(@types/react@19.3.4)(immer@11.2.26)(react@19.3.0)(use-sync-external-store@1.7.0(react@19.3.0))
+    devDependencies:
+      '@jest/globals':
+        specifier: 30.5.2
+        version: 30.5.2
+      '@tooling/eslint':
+        specifier: workspace:*
+        version: link:../../tooling/eslint
+      '@tooling/jest':
+        specifier: workspace:*
+        version: link:../../tooling/jest
+      '@tooling/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
 
   shared/store:
     dependencies:
@@ -23738,5 +23772,12 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
       immer: 11.2.16
+      react: 19.3.0
+      use-sync-external-store: 1.7.0(react@19.3.0)
+
+  zustand@5.1.0(@types/react@19.3.4)(immer@11.2.26)(react@19.3.0)(use-sync-external-store@1.7.0(react@19.3.0)):
+    optionalDependencies:
+      '@types/react': 19.3.4
+      immer: 11.2.26
       react: 19.3.0
       use-sync-external-store: 1.7.0(react@19.3.0)

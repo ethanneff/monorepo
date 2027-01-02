@@ -10,9 +10,9 @@ import {
   isText,
   isTexts,
   isTime,
+  type Save,
   type Shape,
-} from './checks';
-import { type Save } from './pack';
+} from '@shared/storage';
 import { type StretchState } from './types';
 import { isFromLater, splitTimes, upgrade } from './upgrade';
 

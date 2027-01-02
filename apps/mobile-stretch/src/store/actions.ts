@@ -1,4 +1,4 @@
-import { attempt } from './attempt';
+import { attempt } from '@shared/storage';
 import { createDraftActions } from './draftActions';
 import { createEntryActions } from './entryActions';
 import { createFinishAction } from './finishAction';
