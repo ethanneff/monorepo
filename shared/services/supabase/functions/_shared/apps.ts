@@ -2,5 +2,6 @@
 export const apps = new Map([
   ['legacy', 'Legacy'],
   ['mindloop', 'MindLoop'],
+  ['perfectday', 'Best Day Yet'],
   ['stretch', 'Oddquest'],
 ]);

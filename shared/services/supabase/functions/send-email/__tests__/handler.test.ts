@@ -41,6 +41,18 @@ describe('handleSendEmail', () => {
     });
   });
 
+  it('makes an address out of a name with spaces', async () => {
+    expect.assertions(1);
+
+    const { handle, send } = setup();
+
+    await handle({ app: 'perfectday', template: 'welcome' }, user);
+
+    expect(JSON.parse(send.mock.lastCall?.[1]?.body as string)).toMatchObject({
+      from: 'Best Day Yet <bestdayyet@apps.example.com>',
+    });
+  });
+
   it('sends each template at most once a day per user and app', async () => {
     expect.assertions(1);
 
