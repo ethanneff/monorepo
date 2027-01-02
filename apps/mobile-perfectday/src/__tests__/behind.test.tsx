@@ -27,6 +27,8 @@ describe('what runs behind the screens', () => {
   });
 
   it('keeps a tick for the next backup that was made during this one', () => {
+    get().actions.openAccount('ann');
+    get().actions.markSent(get().unsent);
     get().actions.tick('morning-water');
 
     const sent = get().unsent;

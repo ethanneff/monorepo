@@ -10,10 +10,12 @@ import { BigButton } from '@/ui/BigButton';
 import { Field } from '@/ui/Field';
 import { count, formatDay } from '@/ui/format';
 import { Page } from '@/ui/Page';
+import { shareText } from '@/ui/share';
 import { Switch } from '@/ui/Switch';
 import { Words } from '@/ui/Words';
 import { Account } from './Account';
 import { ReminderLine } from './ReminderLine';
+import { writeCopy } from './writeCopy';
 
 const PET_SIZE = 130;
 const REVIEWS = 8;
@@ -36,6 +38,9 @@ export const YouPage = () => {
   const toggle = useCallback(() => {
     useDay.getState().actions.editPet({ hasPet: !profile.hasPet });
   }, [profile.hasPet]);
+  const copy = useCallback(() => {
+    shareText(writeCopy(useDay.getState()));
+  }, []);
   const remove = useCallback(() => {
     navigation.navigate('DeleteAll');
   }, [navigation]);
@@ -137,6 +142,12 @@ export const YouPage = () => {
         color="mutedForeground"
         title="What you write stays on this phone, and in your own backup if you sign in. The app counts nothing and sends no reports. It gives no medical advice."
         variant="note"
+      />
+      <BigButton
+        label="Get a copy of my days"
+        onPress={copy}
+        small
+        tone="line"
       />
       <BigButton
         label="Delete everything"

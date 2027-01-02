@@ -11,12 +11,22 @@ export const GAP = 10;
 /** The first places where a day begins are this far ahead of UTC. */
 const FIRST_ZONE = 14 * 60 * 60 * 1000;
 
+/**
+Remembers that the account lacks this change. Without an account there is nothing to
+catch up with: signing in lists everything by itself.
+*/
+const queue = (state: State, key: string, updatedAt: number): void => {
+  if (state.owner !== undefined) {
+    state.unsent[key] = updatedAt;
+  }
+};
+
 /** Gives a changed row a later time than it had, even if the clock went back. */
 export const touch = (state: State, table: Table, id: string): void => {
   const row: { updatedAt: number } = state[table][id];
 
   row.updatedAt = Math.max(now(), row.updatedAt + 1);
-  state.unsent[getKey(table, id)] = row.updatedAt;
+  queue(state, getKey(table, id), row.updatedAt);
 };
 
 /** When a row last changed, or 0 for a new one. */
@@ -140,6 +150,6 @@ export const beginDay = (state: State, blockId: string, day: string): void => {
       updatedAt: began,
       wasCore: isCore,
     };
-    state.unsent[getKey('ticks', key)] = began;
+    queue(state, getKey('ticks', key), began);
   }
 };

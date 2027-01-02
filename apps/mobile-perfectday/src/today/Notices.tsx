@@ -14,6 +14,7 @@ import { getReviewWeek } from '@/rules/review';
 import { useDay } from '@/store/store';
 import { count } from '@/ui/format';
 import { Panel } from '@/ui/Panel';
+import { SaveWarning } from './SaveWarning';
 
 /** What else is there today: a week to look at, a new block, or how far it is. */
 export const Notices = ({ now }: { readonly now: number }) => {
@@ -39,6 +40,7 @@ export const Notices = ({ now }: { readonly now: number }) => {
 
   return (
     <View gap={10}>
+      <SaveWarning />
       {week === undefined ? null : (
         <Panel
           action="Look at it"

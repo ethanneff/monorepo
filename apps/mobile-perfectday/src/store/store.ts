@@ -56,6 +56,8 @@ export const createDayStore = ({
   );
 
   return Object.assign(store, {
+    /** Whether the last change is on the phone. It isn't when the phone is full. */
+    isSaved: (): boolean => storage.isSaved(),
     /** Wipes the files, so nothing can be read in them, and starts empty. */
     wipe: (): void => {
       store.getState().actions.forget();
