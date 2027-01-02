@@ -6,11 +6,10 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { getDay, now, setClockOffset } from '@shared/time';
 import { File } from 'expo-file-system';
 import { getAccess } from '@/access';
 import { getChallenge } from '@/challenges/library';
-import { now, setClockOffset } from '@/clock';
-import { getDay } from '@/rules/days';
 import { getLevel, getPoints } from '@/rules/points';
 import { getPhotoUri } from '@/store/photos';
 import { selectDone, selectStreak, selectToday } from '@/store/selectors';

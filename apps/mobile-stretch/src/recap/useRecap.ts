@@ -1,7 +1,6 @@
+import { getDay, now } from '@shared/time';
 import { useMemo } from 'react';
 import { getChallenge } from '@/challenges/library';
-import { now } from '@/clock';
-import { getDay } from '@/rules/days';
 import { getRecap } from '@/rules/recap';
 import { useStretch } from '@/store/store';
 import { type Pace } from '@/store/types';

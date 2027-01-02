@@ -1,5 +1,5 @@
 import { type Subscription } from '@shared/services';
-import { getDay } from '@/rules/days';
+import { getDay } from '@shared/time';
 
 type Input = {
   now: number;

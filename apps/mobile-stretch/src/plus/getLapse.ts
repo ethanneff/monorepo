@@ -1,4 +1,4 @@
-import { getDay } from '@/rules/days';
+import { getDay } from '@shared/time';
 import { type StretchState } from '@/store/types';
 
 export type Lapse =

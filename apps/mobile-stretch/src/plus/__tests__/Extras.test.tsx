@@ -6,14 +6,13 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { addDays, getDay, getLocal, now } from '@shared/time';
 import { act, screen } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 import { challenges, getChallenge } from '@/challenges/library';
 import * as offers from '@/challenges/pickExtras';
 import { isLight } from '@/challenges/pickPool';
 import { type Ability, type Challenge } from '@/challenges/types';
-import { getLocal, now } from '@/clock';
-import { addDays, getDay } from '@/rules/days';
 import { makeEntry } from '@/rules/testing';
 import { selectExtras, selectToday } from '@/store/selectors';
 import { useStretch } from '@/store/store';

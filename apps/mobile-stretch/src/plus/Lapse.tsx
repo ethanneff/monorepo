@@ -1,10 +1,10 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { View } from '@shared/components';
+import { now } from '@shared/time';
 import { spacing } from '@shared/utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAccess } from '@/access';
 import { track } from '@/analytics';
-import { now } from '@/clock';
 import { useAppNavigation } from '@/navigation/routes';
 import { type LapseReason } from '@/services.types';
 import { selectDone, selectLapseShown } from '@/store/selectors';

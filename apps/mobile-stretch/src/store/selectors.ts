@@ -1,7 +1,6 @@
+import { addDays, getLocal, getWeekStart } from '@shared/time';
 import { getChallenge } from '@/challenges/library';
 import { ERRAND_DAYS } from '@/challenges/pickErrand';
-import { getLocal } from '@/clock';
-import { addDays, getWeekStart } from '@/rules/days';
 import { isFinished } from '@/rules/entries';
 import { getMeter, getNewDays } from '@/rules/meter';
 import { getPoints } from '@/rules/points';

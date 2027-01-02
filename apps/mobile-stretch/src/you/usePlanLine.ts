@@ -1,7 +1,7 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { type Subscription } from '@shared/services';
+import { now } from '@shared/time';
 import { useCallback, useState } from 'react';
-import { now } from '@/clock';
 import { services } from '@/services';
 import { useStretch } from '@/store/store';
 import { describePlan } from './describePlan';

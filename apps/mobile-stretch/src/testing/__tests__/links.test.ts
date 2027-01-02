@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
+import { getWeekStart } from '@shared/time';
 import { onboardingRoutes } from '@/navigation/getStartState';
-import { getWeekStart } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { getLinkState } from '../links';
 

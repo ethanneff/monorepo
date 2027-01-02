@@ -1,5 +1,5 @@
 import { OfflineError, type Subscription } from '@shared/services';
-import { now } from '@/clock';
+import { now } from '@shared/time';
 import {
   type Access,
   end,

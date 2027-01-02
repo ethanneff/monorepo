@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
+import { addDays, getDay } from '@shared/time';
 import { getChallenge } from '@/challenges/library';
-import { addDays, getDay } from '@/rules/days';
 import { openSettings } from '@/store/settings';
 import { useStretch } from '@/store/store';
 import { makeDemo } from '../../scripts/demoDays';

@@ -1,7 +1,7 @@
+import { getDay } from '@shared/time';
 import { useMemo } from 'react';
 import { useAccess } from '@/access';
 import { useLapseQuestion } from '@/plus/useLapseQuestion';
-import { getDay } from '@/rules/days';
 import { selectDone } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { DoneDay } from './DoneDay';

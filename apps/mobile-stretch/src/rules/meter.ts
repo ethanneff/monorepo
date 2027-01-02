@@ -1,5 +1,5 @@
+import { addDays } from '@shared/time';
 import type { Entry } from '../types';
-import { addDays } from './days';
 import { isFinished } from './entries';
 
 const DAYS = 7;

@@ -1,6 +1,6 @@
+import { getWeekStart } from '@shared/time';
 import { getChallenge } from '@/challenges/library';
 import { getVersion } from '@/challenges/version';
-import { getWeekStart } from '@/rules/days';
 import { type Entry } from '@/types';
 import { getAverage, getCertainty, isClear } from './isClear';
 

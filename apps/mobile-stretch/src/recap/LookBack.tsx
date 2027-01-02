@@ -1,16 +1,15 @@
 import { View } from '@shared/components';
+import { getDay, now } from '@shared/time';
 import { spacing } from '@shared/utils';
 import { useCallback } from 'react';
 import { getAccess } from '@/access';
 import { getChallenge } from '@/challenges/library';
-import { now } from '@/clock';
 import { BarRow } from '@/insights/BarRow';
 import { getShare } from '@/insights/words';
 import { MemoryItem } from '@/memories/MemoryItem';
 import { useAppNavigation } from '@/navigation/routes';
 import { canShowOffer } from '@/plus/canShowOffer';
 import { getPayment } from '@/plus/usePayment';
-import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
 import { GradientCard } from '@/ui/GradientCard';

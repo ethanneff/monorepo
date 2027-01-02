@@ -1,5 +1,5 @@
+import { addDays } from '@shared/time';
 import { type Category, type Comfort, type Entry } from '@/types';
-import { addDays } from '../rules/days';
 import { getOrder } from './pickOrder';
 import { getPool, getRestStart, needsLight } from './pickPool';
 import { type Challenge, type Choices } from './types';

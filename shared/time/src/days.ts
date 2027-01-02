@@ -1,4 +1,4 @@
-import { getLocal } from '../clock';
+import { getLocal } from './clock';
 
 const pad = (value: number): string => String(value).padStart(2, '0');
 

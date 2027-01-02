@@ -1,11 +1,10 @@
 import { useTheme, View } from '@shared/components';
+import { getDay, now } from '@shared/time';
 import { FlashList, type ListRenderItem } from '@shopify/flash-list';
 import { useCallback, useMemo } from 'react';
 import { useAccess } from '@/access';
-import { now } from '@/clock';
 import { useAppNavigation } from '@/navigation/routes';
 import { getLatestWeek } from '@/recap/weeks';
-import { getDay } from '@/rules/days';
 import { selectDone, selectRecapDue } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { EmptyState } from '@/ui/EmptyState';

@@ -6,10 +6,10 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { addDays } from '@shared/time';
 import { act, render, screen } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import { App } from '../../App';
-import { addDays } from '../../rules/days';
 import { services } from '../../services';
 import { useStretch } from '../../store/store';
 import { at } from '../../store/testing';

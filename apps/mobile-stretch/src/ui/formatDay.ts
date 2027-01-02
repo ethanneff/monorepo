@@ -1,5 +1,4 @@
-import { now } from '@/clock';
-import { getDay } from '@/rules/days';
+import { getDay, now } from '@shared/time';
 
 /** A day in words, with the parts asked for. */
 export const formatDate = (

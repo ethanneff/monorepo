@@ -7,6 +7,7 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { setClockOffset } from '@shared/time';
 import {
   act,
   fireEvent,
@@ -15,7 +16,6 @@ import {
   waitFor,
 } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
-import { setClockOffset } from '@/clock';
 import { signOut } from '@/data/account';
 import { syncNow } from '@/data/sync';
 import { useStretch } from '@/store/store';

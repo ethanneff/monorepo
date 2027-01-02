@@ -1,8 +1,8 @@
+import { now } from '@shared/time';
 import { getChallenge } from '@/challenges/library';
 import { suitsChoices } from '@/challenges/pickPool';
 import { type Ability, type Choices } from '@/challenges/types';
 import { getVersion, needsEasier } from '@/challenges/version';
-import { now } from '@/clock';
 import { type Entry } from '@/types';
 import { type Draft, type StretchState } from './types';
 

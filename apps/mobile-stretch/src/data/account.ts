@@ -1,10 +1,10 @@
 import { wipe } from '@shared/services';
+import { now } from '@shared/time';
 import { AppState } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
 import { refreshAccess } from '@/access';
 import { forgetAge } from '@/age/age';
 import { forgetHeld } from '@/analytics';
-import { now } from '@/clock';
 import { services } from '@/services';
 import { attempt } from '@/store/attempt';
 import { isBlank } from '@/store/disk';

@@ -1,6 +1,6 @@
+import { getLocal, now } from '@shared/time';
 import { pickDaily } from '@/challenges/pick';
 import { isLight } from '@/challenges/pickPool';
-import { getLocal, now } from '@/clock';
 import { type Entry } from '@/types';
 import { type StretchState } from './types';
 

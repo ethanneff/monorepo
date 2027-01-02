@@ -1,5 +1,4 @@
-import { getLocal, getTimeAt } from '@/clock';
-import { addDays } from '@/rules/days';
+import { addDays, getLocal, getTimeAt } from '@shared/time';
 import { isFinished } from '@/rules/entries';
 import { count } from '@/today/count';
 import { type Entry } from '@/types';

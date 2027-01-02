@@ -1,5 +1,5 @@
+import { now } from '@shared/time';
 import { useEffect, useState } from 'react';
-import { now } from '@/clock';
 
 /** The seconds left of a wait that began at a moment, in milliseconds. */
 export const useCountdown = (start: number, length: number): number => {

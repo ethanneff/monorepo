@@ -6,11 +6,11 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { getDay } from '@shared/time';
 import { render, screen } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import { App } from '@/App';
 import { ERRAND_DAYS } from '@/challenges/pickErrand';
-import { getDay } from '@/rules/days';
 import { selectErrand } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { at } from '@/store/testing';

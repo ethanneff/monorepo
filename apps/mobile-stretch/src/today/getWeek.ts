@@ -1,4 +1,4 @@
-import { addDays, getWeekStart } from '@/rules/days';
+import { addDays, getWeekStart } from '@shared/time';
 import { getLength, isFinished } from '@/rules/entries';
 import { getRestDays } from '@/rules/streak';
 import { type Entry, type Rating } from '@/types';

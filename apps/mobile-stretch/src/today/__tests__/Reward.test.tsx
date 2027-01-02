@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { getDay, now } from '@shared/time';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Fragment } from 'react';
-import { now } from '@/clock';
-import { getDay } from '@/rules/days';
 import { makeEntry } from '@/rules/testing';
 import { selectExtras } from '@/store/selectors';
 import { useStretch } from '@/store/store';

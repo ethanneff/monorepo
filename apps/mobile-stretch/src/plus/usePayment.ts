@@ -1,5 +1,5 @@
+import { now } from '@shared/time';
 import { getAccess, useAccess } from '@/access';
-import { now } from '@/clock';
 import { isWaiting, type Payment } from '@/rules/payment';
 import { useStretch } from '@/store/store';
 

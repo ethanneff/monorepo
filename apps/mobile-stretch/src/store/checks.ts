@@ -1,4 +1,4 @@
-import { addDays } from '@/rules/days';
+import { addDays } from '@shared/time';
 
 export type Check = (value: unknown) => boolean;
 export type Fields = Record<string, unknown>;

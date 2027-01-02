@@ -1,6 +1,6 @@
+import { now } from '@shared/time';
 import { randomUUID } from 'expo-crypto';
 import { createMMKV } from 'react-native-mmkv';
-import { now } from '@/clock';
 import { joinEntries } from '@/data/entries';
 import { isSameRow, type Row as SentRow, toEntry, toRow } from '@/data/rows';
 import { joinSettings } from '@/store/settings';

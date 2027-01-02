@@ -1,12 +1,11 @@
 import { Row, View } from '@shared/components';
 import { type Package } from '@shared/services';
+import { getDay, now } from '@shared/time';
 import { spacing } from '@shared/utils';
 import { Fragment, useCallback, useMemo, useState } from 'react';
-import { now } from '@/clock';
 import { type Routes, useAppNavigation } from '@/navigation/routes';
 import { usePermission } from '@/permission';
 import { usePlanFailed } from '@/reminders';
-import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { ActionButton } from '@/ui/ActionButton';
 import { Page } from '@/ui/Page';

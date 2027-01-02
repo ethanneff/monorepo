@@ -1,8 +1,7 @@
 import { Row, View } from '@shared/components';
+import { getDay, now } from '@shared/time';
 import { spacing } from '@shared/utils';
-import { now } from '@/clock';
 import { BarRow } from '@/insights/BarRow';
-import { getDay } from '@/rules/days';
 import { getLevel } from '@/rules/points';
 import {
   selectCategoryPoints,

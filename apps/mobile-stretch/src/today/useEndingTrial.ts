@@ -1,7 +1,7 @@
+import { getDay } from '@shared/time';
 import { useAccess } from '@/access';
 import { type Trial, useTrial } from '@/plus/useTrial';
 import { getTrialNotice } from '@/reminders/plan';
-import { getDay } from '@/rules/days';
 
 /**
 The free trial from the day of its reminder on. Today shows it whether or not

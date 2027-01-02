@@ -1,5 +1,4 @@
-import { now } from '@/clock';
-import { addDays, getDay } from '@/rules/days';
+import { addDays, getDay, now } from '@shared/time';
 import { changeSettings } from './settings';
 import { type Creator, type ProfileActions } from './types';
 

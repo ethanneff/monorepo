@@ -1,6 +1,5 @@
+import { getDay, now } from '@shared/time';
 import { type Ability } from '@/challenges/types';
-import { now } from '@/clock';
-import { getDay } from '@/rules/days';
 import { type Entry } from '@/types';
 import { attempt } from './attempt';
 import {

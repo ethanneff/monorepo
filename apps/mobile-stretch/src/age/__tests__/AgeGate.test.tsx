@@ -6,9 +6,9 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { setClockOffset } from '@shared/time';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AppState, Linking, Platform } from 'react-native';
-import { setClockOffset } from '@/clock';
 import { services } from '@/services';
 import { Words } from '@/ui/Words';
 import { forgetAge, useAge } from '../age';

@@ -1,11 +1,10 @@
 import { View } from '@shared/components';
+import { getDay, now } from '@shared/time';
 import { spacing } from '@shared/utils';
 import { useCallback, useState } from 'react';
 import { getChallenge } from '@/challenges/library';
-import { now } from '@/clock';
 import { BarRow } from '@/insights/BarRow';
 import { getShare, lengthWords } from '@/insights/words';
-import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { type Entry, type Rating } from '@/types';
 import { categories } from '@/ui/categories';

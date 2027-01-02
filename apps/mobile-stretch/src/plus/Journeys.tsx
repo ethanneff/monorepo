@@ -1,10 +1,9 @@
 import { View } from '@shared/components';
+import { getDay, now } from '@shared/time';
 import { spacing } from '@shared/utils';
 import { Fragment, useCallback, useState } from 'react';
 import { useAccess } from '@/access';
 import { journeys } from '@/challenges/journeys';
-import { now } from '@/clock';
-import { getDay } from '@/rules/days';
 import { useStretch } from '@/store/store';
 import { OptionTile } from '@/ui/OptionTile';
 import { Page } from '@/ui/Page';

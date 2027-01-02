@@ -6,8 +6,8 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { addDays } from '@shared/time';
 import { ERRAND_DAYS } from '@/challenges/pickErrand';
-import { addDays } from '@/rules/days';
 import { getOpenDrafts, selectErrand, selectToday } from '../selectors';
 import { at, makePhone } from '../testing';
 

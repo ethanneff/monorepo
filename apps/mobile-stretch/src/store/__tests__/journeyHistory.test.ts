@@ -1,10 +1,10 @@
 import { describe, expect, it } from '@jest/globals';
+import { addDays } from '@shared/time';
 import { journeys } from '@/challenges/journeys';
 import { challenges, getChallenge } from '@/challenges/library';
 import { pickDaily } from '@/challenges/pick';
 import { offerExtras } from '@/challenges/pickExtras';
 import { type Choices } from '@/challenges/types';
-import { addDays } from '@/rules/days';
 import { makeEntry } from '@/rules/testing';
 import { type Comfort, type Entry } from '@/types';
 import { getJourneyPlan, getProgress } from '../journey';

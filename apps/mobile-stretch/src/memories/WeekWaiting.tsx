@@ -1,9 +1,8 @@
 import { Touchable } from '@shared/components';
+import { getDay, now } from '@shared/time';
 import { useCallback } from 'react';
-import { now } from '@/clock';
 import { useAppNavigation } from '@/navigation/routes';
 import { getQuestion } from '@/recap/weeks';
-import { getDay } from '@/rules/days';
 import { GradientCard } from '@/ui/GradientCard';
 import { Words } from '@/ui/Words';
 

@@ -1,4 +1,4 @@
-import { addDays } from './days';
+import { addDays } from '@shared/time';
 
 /** How many extra challenges someone with Oddquest+ can start in a day. */
 export const EXTRAS_A_DAY = 3;

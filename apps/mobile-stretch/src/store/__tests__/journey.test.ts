@@ -6,7 +6,7 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { addDays } from '@/rules/days';
+import { addDays } from '@shared/time';
 import { at, makePhone } from '../testing';
 
 jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));

@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { addDays } from '../../rules/days';
+import { addDays } from '@shared/time';
 import { makeEntry } from '../../rules/testing';
 import { pickErrand } from '../pickErrand';
 import { challenges, everything } from '../testing';

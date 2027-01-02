@@ -1,9 +1,8 @@
 import { CommonActions } from '@react-navigation/native';
+import { getDay, now } from '@shared/time';
 import { notificationAsync, NotificationFeedbackType } from 'expo-haptics';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { now } from '@/clock';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
-import { getDay } from '@/rules/days';
 import { canFinish, findDraft, findEntry, getEntryText } from '@/store/entries';
 import { useStretch } from '@/store/store';
 import { type Rating } from '@/types';

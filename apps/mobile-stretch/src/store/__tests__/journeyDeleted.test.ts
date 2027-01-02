@@ -6,10 +6,10 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { addDays } from '@shared/time';
 import { journeys } from '@/challenges/journeys';
 import { toEntry, toRow } from '@/data/rows';
 import { getJourneyView } from '@/plus/getJourneyView';
-import { addDays } from '@/rules/days';
 import { at, makePhone } from '../testing';
 
 const today = '2026-12-28';

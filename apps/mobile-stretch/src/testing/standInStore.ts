@@ -4,7 +4,7 @@ import {
   type PurchasesProvider,
   type Subscription,
 } from '@shared/services';
-import { now } from '@/clock';
+import { now } from '@shared/time';
 import { type StandIn } from './types';
 
 export type Saved = {

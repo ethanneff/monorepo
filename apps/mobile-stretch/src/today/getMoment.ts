@@ -1,5 +1,5 @@
+import { addDays } from '@shared/time';
 import { getLongestCategory } from '@/challenges/pickLongest';
-import { addDays } from '@/rules/days';
 import { isFinished } from '@/rules/entries';
 import { type Category, type Entry } from '@/types';
 import { describeTwoWeeks } from './describeTwoWeeks';

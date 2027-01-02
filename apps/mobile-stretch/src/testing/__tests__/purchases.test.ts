@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { type PurchasesProvider } from '@shared/services';
 import { fakeProviders } from '@shared/services/testing';
-import { now } from '@/clock';
+import { now } from '@shared/time';
 import { forgetStore, moveClock, resetClock } from '../memory';
 import { standIn, switchStores } from '../purchases';
 
@@ -66,7 +66,8 @@ describe('memory', () => {
     await jest.isolateModulesAsync(async () => {
       const purchases =
         jest.requireActual<typeof import('../purchases')>('../purchases');
-      const clock = jest.requireActual<typeof import('@/clock')>('@/clock');
+      const clock =
+        jest.requireActual<typeof import('@shared/time')>('@shared/time');
       const [year] = await purchases.standIn.getPackages();
 
       Object.assign(restarted, {

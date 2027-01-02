@@ -1,7 +1,6 @@
+import { getDay, now } from '@shared/time';
 import { Directory, File, Paths } from 'expo-file-system';
 import { challenges } from '@/challenges/library';
-import { now } from '@/clock';
-import { getDay } from '@/rules/days';
 import { type Category, type Entry, type Rating } from '@/types';
 import { pictures } from './pictures';
 

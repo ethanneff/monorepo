@@ -1,5 +1,4 @@
-import { addDays } from '@/rules/days';
-import { getNearWeek } from '@/rules/weeks';
+import { addDays, getNearWeek } from '@shared/time';
 import { formatDate } from '@/ui/formatDay';
 
 /** "This week", "Last week", or "December 7 to 13". The week is its Monday. */

@@ -1,7 +1,7 @@
 import { useTheme, View } from '@shared/components';
 import { type Package } from '@shared/services';
+import { now } from '@shared/time';
 import { spacing } from '@shared/utils';
-import { now } from '@/clock';
 import { Glyph } from '@/ui/Glyph';
 import { SectionTitle } from '@/ui/SectionTitle';
 import { Words } from '@/ui/Words';

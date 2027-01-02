@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { addDays, getDay } from '@/rules/days';
+import { addDays, getDay } from '@shared/time';
 import { at } from '@/store/testing';
 import { type Category, type Entry } from '@/types';
 import { categories } from '@/ui/categories';

@@ -1,10 +1,9 @@
 import { View } from '@shared/components';
+import { getDay, now } from '@shared/time';
 import { spacing } from '@shared/utils';
 import { useCallback, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import { now } from '@/clock';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
-import { getDay } from '@/rules/days';
 import { isFinished } from '@/rules/entries';
 import { findEntry } from '@/store/entries';
 import { findDraftNote } from '@/store/findDraftNote';

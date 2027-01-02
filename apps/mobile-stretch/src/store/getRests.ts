@@ -1,5 +1,5 @@
+import { addDays } from '@shared/time';
 import { getRestStart } from '@/challenges/pickPool';
-import { addDays } from '@/rules/days';
 import { type Entry } from '@/types';
 
 /** What fits a journey may come again after this many days, before it leaves its subject. */

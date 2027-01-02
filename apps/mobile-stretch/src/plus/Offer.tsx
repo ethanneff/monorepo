@@ -1,6 +1,6 @@
+import { now } from '@shared/time';
 import { useEffect, useMemo } from 'react';
 import { getAccess, useAccess } from '@/access';
-import { now } from '@/clock';
 import { type ScreenProperties } from '@/navigation/routes';
 import { useStretch } from '@/store/store';
 import { Page } from '@/ui/Page';

@@ -1,9 +1,8 @@
 import { jest } from '@jest/globals';
+import { getDay, now } from '@shared/time';
 import { act, render, screen } from '@testing-library/react-native';
 import { App } from '@/App';
 import { getChallenge } from '@/challenges/library';
-import { now } from '@/clock';
-import { getDay } from '@/rules/days';
 import { selectToday } from '@/store/selectors';
 import { useStretch } from '@/store/store';
 import { runScenario } from '@/testing/scenarios';
