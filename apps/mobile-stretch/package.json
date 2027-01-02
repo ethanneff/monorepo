@@ -19,6 +19,7 @@
     "@shared/services": "workspace:*",
     "@shared/storage": "workspace:*",
     "@shared/store": "workspace:*",
+    "@shared/sync": "workspace:*",
     "@shared/time": "workspace:*",
     "@shared/utils": "workspace:*",
     "@shopify/flash-list": "2.3.3",
