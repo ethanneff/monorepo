@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 1024 1024">
-  <g fill="none" stroke-width="72" transform="translate(512 512) scale(1.2) translate(-512 -512)">
-    <circle cx="512" cy="512" r="376" stroke="#ffffff" />
-    <circle cx="512" cy="578" r="194" stroke="#ffffff" />
-    <circle cx="512" cy="606" r="86" fill="#ffffff" />
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 1024 1024"><g fill="none" stroke-width="72" transform="translate(512 512) scale(1.2) translate(-512 -512)"><circle cx="512" cy="512" r="376" stroke="#fff"/><circle cx="512" cy="578" r="194" stroke="#fff"/><circle cx="512" cy="606" r="86" fill="#fff"/></g></svg>

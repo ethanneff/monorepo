@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <defs>
-    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3a1d52" />
-      <stop offset="1" stop-color="#1d1024" />
-    </linearGradient>
-  </defs>
-  <rect width="1024" height="1024" fill="url(#night)" />
-  <g fill="none" stroke-width="72">
-    <circle cx="512" cy="512" r="376" stroke="#c2478a" />
-    <circle cx="512" cy="578" r="194" stroke="#ff7a52" />
-    <circle cx="512" cy="606" r="86" fill="#ffd9b0" />
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><linearGradient id="night" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a1d52"/><stop offset="1" stop-color="#1d1024"/></linearGradient></defs><rect width="1024" height="1024" fill="url(#night)"/><g fill="none" stroke-width="72"><circle cx="512" cy="512" r="376" stroke="#c2478a"/><circle cx="512" cy="578" r="194" stroke="#ff7a52"/><circle cx="512" cy="606" r="86" fill="#ffd9b0"/></g></svg>
