@@ -17,9 +17,10 @@ export const getOccasion = (
 
   const days = new Set(done).size;
 
-  if (MILESTONES.has(days)) {
-    return { days, kind: 'milestone' };
+  // Someone who was away needs the welcome more than the number.
+  if (isReturn(state, today)) {
+    return { days, kind: 'return' };
   }
 
-  return isReturn(state, today) ? { days, kind: 'return' } : undefined;
+  return MILESTONES.has(days) ? { days, kind: 'milestone' } : undefined;
 };

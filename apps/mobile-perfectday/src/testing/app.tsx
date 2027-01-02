@@ -11,8 +11,11 @@ export const openApp = async (): Promise<void> => {
 };
 
 /** Presses a button by the words a screen reader says. */
-export const press = async (name: RegExp | string): Promise<void> => {
-  await userEvent.setup().press(screen.getByRole('button', { name }));
+export const press = async (
+  name: RegExp | string,
+  role: 'button' | 'radio' = 'button',
+): Promise<void> => {
+  await userEvent.setup().press(screen.getByRole(role, { name }));
 };
 
 export const tick = async (name: RegExp | string): Promise<void> => {

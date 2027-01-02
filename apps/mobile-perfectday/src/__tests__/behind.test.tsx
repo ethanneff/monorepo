@@ -5,6 +5,7 @@ import { act, screen } from '@testing-library/react-native';
 import { Alert, AppState } from 'react-native';
 import { signOut, tryToSync } from '@/data/account';
 import { useStatus } from '@/data/status';
+import { refreshReminders } from '@/reminders/reminders';
 import { compareWeeks } from '@/rules/progress';
 import { services } from '@/services';
 import { start } from '@/start';
@@ -72,16 +73,46 @@ describe('what runs behind the screens', () => {
     );
   });
 
+  it('takes today’s reminder away with the last tick', async () => {
+    const plan = jest.spyOn(services.reminders, 'plan');
+
+    get().actions.editBlock('morning', { remindAt: { hour: 9, minute: 0 } });
+    await refreshReminders();
+    get().actions.tickAll('morning');
+    await refreshReminders();
+
+    expect(plan).toHaveBeenLastCalledWith(
+      'block:',
+      expect.not.arrayContaining([
+        expect.objectContaining({ id: `block:morning:${MONDAY}` }),
+      ]),
+    );
+  });
+
+  it('never makes the phone ask by itself', async () => {
+    const plan = jest.spyOn(services.reminders, 'plan').mockClear();
+
+    jest
+      .spyOn(services.reminders, 'getPermission')
+      .mockResolvedValue('unasked');
+    get().actions.editBlock('morning', { remindAt: { hour: 9, minute: 0 } });
+    await refreshReminders();
+
+    expect(plan).not.toHaveBeenCalled();
+  });
+
   it('opens Today when a reminder is tapped', async () => {
     const onOpen = jest.spyOn(services.reminders, 'onOpen');
 
+    get().actions.addLibraryBlock('night');
     await openApp();
     await press(/^You/u);
     await act(() => {
-      onOpen.mock.calls[0][0]('block:morning:x');
+      onOpen.mock.calls[0][0](`block:night:${MONDAY}`);
     });
 
-    expect(screen.getByText('Sunny is thirsty')).toBeOnTheScreen();
+    // The reminder's own block, although the morning is still open too.
+    expect(screen.getByText('Sunny wants a wash')).toBeOnTheScreen();
   });
 
   it('compares the first week with the last seven days, and no other day', () => {

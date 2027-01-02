@@ -61,16 +61,6 @@ export const weeklyHome: LibraryBlock = {
       time: '15 min',
       why: 'Weekly is quicker than monthly.',
     },
-    {
-      evidence: 'strong',
-      id: 'weekly-home-alarm',
-      isCore: false,
-      name: 'Test the smoke alarm, once a month',
-      source:
-        'https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/',
-      time: '1 min',
-      why: 'The US Fire Administration says to test it every month.',
-    },
   ],
   weekdays: [5],
   why: 'One round, and the home is good for a week.',

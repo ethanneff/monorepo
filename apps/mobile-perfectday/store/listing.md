@@ -20,11 +20,12 @@ Best Day Yet builds your day from short checklists called blocks. You start with
 WHAT YOU GET
 
 - 19 ready-made blocks, from Morning to Wind-down to Weekly home, or make your own
-- 94 steps, each with a why, how strong the evidence is, and a link to the source
+- 93 steps, each with a why. 61 link to the research or the experts behind them, and the others say that they are for comfort
 - A little sun that grows with every finished block, and never loses a level
 - A good week needs five good days, so you always have two to spare
 - A calendar, and a look at which step you leave out
 - A one-minute review each week, with one change to make it easier
+- Blocks for every day, or only for the days you pick
 - One reminder for each block, and none once it is done
 - A dark look for the evening
 

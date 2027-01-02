@@ -2,6 +2,7 @@ import { Touchable, useTheme, View } from '@shared/components';
 import { useCallback, useState } from 'react';
 import { describeStep } from '@/library/texts';
 import { useDay } from '@/store/store';
+import { radius } from '@/theme';
 import { type Step } from '@/types';
 import { Check } from '@/ui/Check';
 import { tapSoftly } from '@/ui/haptics';
@@ -72,7 +73,7 @@ export const StepRow = ({ isDone, onTick, step }: Properties) => {
             style={{
               alignItems: 'center',
               borderColor: colors.input,
-              borderRadius: 24,
+              borderRadius: radius.round,
               borderWidth: 1.5,
               justifyContent: 'center',
               minHeight: 48,

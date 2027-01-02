@@ -20,8 +20,11 @@ type Vendor = {
   name: string;
 };
 
-/** Apps that count people with their account's ID, and promise to delete that. */
-const askingApps = new Set(['stretch']);
+/** Who knows an account's ID, by app. Each app promises to have it deleted there. */
+const known = new Map([
+  ['perfectday', ['RevenueCat']],
+  ['stretch', ['Google Analytics', 'PostHog', 'RevenueCat']],
+]);
 
 /** The phone signs out by then, so nothing makes the person again. */
 const SIGN_OUT_WAIT = 10_000;
@@ -115,7 +118,8 @@ export const forgetPerson = async ({
   userId,
   wait,
 }: Input): Promise<void> => {
-  if (!askingApps.has(app)) return;
+  const asked = vendors.filter(({ name }) => known.get(app)?.includes(name));
+  if (asked.length === 0) return;
   const appName = apps.get(app) ?? app;
   const read = (name: string) => {
     const value = getSecret(name);
@@ -126,13 +130,13 @@ export const forgetPerson = async ({
   await wait(SIGN_OUT_WAIT);
 
   const results = await Promise.allSettled(
-    vendors.map(({ forget }) =>
+    asked.map(({ forget }) =>
       retry(async () => forget({ app, read, send, userId }), wait),
     ),
   );
   const failures = results.flatMap((result, index) =>
     result.status === 'rejected'
-      ? [{ name: vendors[index].name, reason: describe(result.reason) }]
+      ? [{ name: asked[index].name, reason: describe(result.reason) }]
       : [],
   );
   if (failures.length === 0) return;

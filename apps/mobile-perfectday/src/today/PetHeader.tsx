@@ -6,6 +6,7 @@ import { type Mood } from '@/rules/mood';
 import { ME } from '@/store/state';
 import { useDay } from '@/store/store';
 import { sayMood } from '@/ui/format';
+import { useIsLarge } from '@/ui/useIsLarge';
 import { useIsShort } from '@/ui/useIsShort';
 import { Words } from '@/ui/Words';
 
@@ -35,6 +36,7 @@ export const PetHeader = ({
   size = SIZE,
   title,
 }: Properties) => {
+  const isLarge = useIsLarge();
   const isShort = useIsShort();
   const state = useDay();
   const { hasPet, petName } = Object.hasOwn(state.profiles, ME)
@@ -63,6 +65,8 @@ export const PetHeader = ({
       ) : null}
       <Words
         align={hasPet ? 'center' : 'left'}
+        // Or the checklist would jump when a tick changes how many lines it takes.
+        isLine={!isLarge && title === undefined}
         title={hasPet || mood === 'sad' ? says : fallback}
         variant="hero"
       />

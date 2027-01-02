@@ -12,12 +12,16 @@ const WEEKS = 4;
 const OFTEN = 3;
 
 /** The days of the week a block comes up, or none for every day. */
-export const getWeekdays = (blockId: string): number[] | undefined =>
-  getLibraryBlock(blockId)?.weekdays;
+export const getWeekdays = ({
+  id,
+  weekdays = getLibraryBlock(id)?.weekdays,
+}: Pick<Block, 'id' | 'weekdays'>): number[] | undefined =>
+  // Every day is the same as no choice.
+  weekdays?.length === 7 ? undefined : weekdays;
 
 /** Daily: 10 days of 14. Others: three weeks of four. */
-export const getPace = (blockId: string): Pace => {
-  const weekdays = getWeekdays(blockId);
+export const getPace = (block: Pick<Block, 'id' | 'weekdays'>): Pace => {
+  const weekdays = getWeekdays(block);
 
   return weekdays
     ? { enough: weekdays.length * OFTEN, window: WEEKS * 7 }
@@ -30,10 +34,10 @@ until it is done, so a full Saturday only moves it to Sunday.
 */
 export const isPlanned = (
   state: Pick<Rows, 'steps' | 'ticks'>,
-  { id }: Block,
+  block: Block,
   day: string,
 ): boolean => {
-  const weekdays = getWeekdays(id);
+  const weekdays = getWeekdays(block);
 
   if (!weekdays) {
     return true;
@@ -41,7 +45,7 @@ export const isPlanned = (
 
   const monday = getWeekStart(day);
   const wanted = weekdays.filter((weekday) => weekday <= getWeekday(day));
-  const done = getDoneDays(state, id).filter(
+  const done = getDoneDays(state, block.id).filter(
     (earlier) => monday <= earlier && earlier <= day,
   );
 

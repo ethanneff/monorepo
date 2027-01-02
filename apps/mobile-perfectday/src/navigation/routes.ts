@@ -19,7 +19,8 @@ export type Routes = {
   MakeBlock: undefined;
   NextBlock: undefined;
   PastDay: { day: string };
-  Plus: undefined;
+  /** The block that is about to start, if that is why it opens. */
+  Plus: undefined | { id: string };
   ReadyBlock: { id: string };
   Review: { week: string };
   ReviewBlock: { blockId: string; week: string };
@@ -32,10 +33,11 @@ export type ScreenProperties<Name extends keyof Routes> = StaticScreenProps<
   Routes[Name]
 >;
 
-type TabRoutes = {
+export type TabRoutes = {
   'My day': undefined;
   Progress: undefined;
-  Today: undefined;
+  /** A reminder's block, which is shown first. */
+  Today: undefined | { blockId: string };
   You: undefined;
 };
 

@@ -6,9 +6,10 @@ import { getBlockDay, getSteps } from '@/rules/blocks';
 import { getWeekdays } from '@/rules/pace';
 import { countLately } from '@/rules/ramp';
 import { useDay } from '@/store/store';
+import { radius } from '@/theme';
 import { type Block } from '@/types';
 import { Check } from '@/ui/Check';
-import { count, formatWeekdays } from '@/ui/format';
+import { count, formatMinutes, formatWeekdays } from '@/ui/format';
 import { useIsLarge } from '@/ui/useIsLarge';
 import { Words } from '@/ui/Words';
 
@@ -26,9 +27,10 @@ export const BlockRow = ({ block, isDue, today }: Properties) => {
   const navigation = useAppNavigation();
   const { name } = describeBlock(block);
   const isDone = getBlockDay(state, block.id, today)?.isDone === true;
-  const steps = count(getSteps(state, block.id).length, 'step');
+  const size = count(getSteps(state, block.id).length, 'step');
+  const steps = `Around ${formatMinutes(block.position)}, ${size}`;
   const lately = countLately(state, block.id, today);
-  const weekdays = getWeekdays(block.id);
+  const weekdays = getWeekdays(block);
   const progress =
     block.state === 'learning' && lately > 0
       ? `${steps}, ${lately} of the last 14 days`
@@ -53,7 +55,7 @@ export const BlockRow = ({ block, isDue, today }: Properties) => {
         alignItems: isLarge ? 'flex-start' : 'center',
         backgroundColor: isDue ? colors.primary : colors.card,
         borderColor: isDue ? colors.primary : colors.input,
-        borderRadius: 20,
+        borderRadius: radius.box,
         borderWidth: 1.5,
         flexDirection: isLarge ? 'column' : 'row',
         gap: 14,

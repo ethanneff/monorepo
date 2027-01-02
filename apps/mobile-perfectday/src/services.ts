@@ -2,6 +2,7 @@ import { configure } from '@react-native-community/netinfo';
 import { createServices } from '@shared/services';
 import { expoNotifications } from '@shared/services/expo-notifications';
 import { revenuecat } from '@shared/services/revenuecat';
+import { setOnClock } from '@shared/services/set-on-clock';
 import { supabaseAuth } from '@shared/services/supabase';
 import { config } from '@/config';
 import { supabase } from '@/data/client';
@@ -35,5 +36,5 @@ const APP = 'perfectday';
 export const services = createServices<ServiceNames>({
   auth: supabase && supabaseAuth(supabase, APP),
   purchases: store,
-  reminders: expoNotifications(),
+  reminders: expoNotifications({ setOnClock }),
 });

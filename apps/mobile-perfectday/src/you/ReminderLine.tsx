@@ -15,9 +15,10 @@ export const ReminderLine = ({ blockId }: { readonly blockId: string }) => {
 
   return (
     <Panel
+      action={block.remindAt ? 'Change it' : 'Set one'}
       detail={
         block.remindAt
-          ? `Every day at ${formatClock(block.remindAt)}, until it’s done`
+          ? `At ${formatClock(block.remindAt)}, until it’s done`
           : 'No reminder'
       }
       onPress={open}

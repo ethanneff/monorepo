@@ -57,6 +57,11 @@
     "@tooling/jest": "workspace:*",
     "@tooling/tsconfig": "workspace:*"
   },
+  "expo": {
+    "autolinking": {
+      "nativeModulesDir": "../mobile-stretch/modules"
+    }
+  },
   "main": "index.tsx",
   "name": "@apps/mobile-perfectday",
   "private": true,

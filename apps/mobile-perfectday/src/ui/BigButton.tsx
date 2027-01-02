@@ -1,5 +1,6 @@
 import { Touchable, useTheme } from '@shared/components';
 import { type ColorName } from '@shared/utils';
+import { radius } from '@/theme';
 import { Words } from './Words';
 
 const tones = {
@@ -42,7 +43,7 @@ export const BigButton = ({
         alignItems: 'center',
         backgroundColor: colors[back],
         borderColor: colors[edge],
-        borderRadius: 28,
+        borderRadius: radius.round,
         borderWidth: 1.5,
         justifyContent: 'center',
         minHeight: small ? 48 : 56,

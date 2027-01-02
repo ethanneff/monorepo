@@ -125,4 +125,11 @@ describe('ticking yesterday', () => {
 
     expect(get().ticks).toStrictEqual({});
   });
+
+  it('leaves out a block that started only today', () => {
+    get().actions.addLibraryBlock('night');
+    get().actions.tickOn(MONDAY, 'night-teeth');
+
+    expect(get().ticks).toStrictEqual({});
+  });
 });

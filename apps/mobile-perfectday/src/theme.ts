@@ -72,5 +72,8 @@ export const fonts = {
   headings: { bold: 'Gabarito' },
 } satisfies Fonts;
 
+/** How round things are: what someone types in, a box, and a button. */
+export const radius = { box: 20, field: 14, round: 28 };
+
 /** Room at the sides of every page. */
 export const SIDE = 24;

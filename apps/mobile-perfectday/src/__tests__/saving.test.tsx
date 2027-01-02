@@ -83,14 +83,27 @@ describe('keeping the days', () => {
 
     get().actions.editBlock('morning', { why: 'Calm' });
     get().actions.tick('morning-water');
+    get().actions.editBlock('morning', {
+      remindAt: { hour: 7, minute: 30 },
+      why: 'Calm',
+    });
+    get().actions.choose(MONDAY, { blockId: 'morning', choice: 'keep' });
+    get().actions.finishReview(MONDAY);
     await openApp();
     await press(/^You/u);
     await press('Get a copy of my days');
 
     const { message = '' } = share.mock.calls[0][0] as { message?: string };
 
-    expect(message).toContain('Morning');
-    expect(message).toContain('Your why: Calm');
-    expect(message).toContain(`${MONDAY}: Drink water`);
+    expect(
+      [
+        'Morning',
+        'Your why: Calm',
+        `${MONDAY}: Drink water`,
+        'Brush your teeth (joins later)',
+        'Reminder: 7:30 am',
+        `Week of ${MONDAY}: Kept as it was`,
+      ].filter((text) => !message.includes(text)),
+    ).toStrictEqual([]);
   });
 });

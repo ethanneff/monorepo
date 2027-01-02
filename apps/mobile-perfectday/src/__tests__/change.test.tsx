@@ -35,7 +35,7 @@ describe('changing a block', () => {
     await press('Change this block');
     await press('Change Open the curtains');
     await type('What to do', 'Drink coffee');
-    await press('Save');
+    await press('Done');
 
     expect(describeStep(get().steps['morning-curtains'])).toStrictEqual({
       name: 'Drink coffee',

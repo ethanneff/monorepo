@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import { deleteEverything } from '@/data/account';
 import { useAccount } from '@/data/status';
 import { useAppNavigation } from '@/navigation/routes';
+import { useDay } from '@/store/store';
 import { BigButton } from '@/ui/BigButton';
 import { Page } from '@/ui/Page';
 import { Panel } from '@/ui/Panel';
@@ -14,6 +15,7 @@ export const DeleteAllScreen = () => {
   const navigation = useAppNavigation();
   const { email, state } = useAccount();
   const { isBusy, problem, run } = useTask();
+  const canRenew = useDay(({ plus }) => plus?.subscription.willRenew === true);
 
   const remove = useCallback(() => {
     run(async () => {
@@ -58,6 +60,13 @@ export const DeleteAllScreen = () => {
           }
         />
       )}
+      {canRenew ? (
+        <Panel
+          detail="Deleting doesn’t end your Plus subscription. Cancel it in the store too, or it is paid again."
+          title="Plus goes on"
+          tone="chart3"
+        />
+      ) : null}
       {problem === undefined ? null : (
         <Panel
           detail={problem}

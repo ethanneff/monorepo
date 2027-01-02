@@ -16,7 +16,7 @@ export const countLately = (
   blockId: string,
   today: string,
 ): number => {
-  const from = addDays(today, 1 - getPace(blockId).window);
+  const from = addDays(today, 1 - getPace(state.blocks[blockId]).window);
 
   return getDoneDays(state, blockId).filter(
     (day) => from <= day && day <= today,
@@ -29,7 +29,7 @@ export const countLearning = (state: Pick<Rows, 'blocks'>): number =>
 /** Whether a block was ever done often enough. It stays learned from then on. */
 export const hasSettled = (state: Source, blockId: string): boolean => {
   const days = getDoneDays(state, blockId);
-  const { enough, window } = getPace(blockId);
+  const { enough, window } = getPace(state.blocks[blockId]);
 
   return days.some(
     (day, index) =>
@@ -45,7 +45,7 @@ export const getNewestBlock = (
   state: Pick<Rows, 'blocks'>,
 ): Block | undefined =>
   getBlocks(state)
-    .filter(({ id }) => getWeekdays(id) === undefined)
+    .filter((block) => getWeekdays(block) === undefined)
     .sort((a, b) => compareDays(a.startedOn, b.startedOn))
     .at(-1);
 

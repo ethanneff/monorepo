@@ -1,6 +1,7 @@
+import { type StaticScreenProps } from '@react-navigation/native';
 import { useCallback, useState } from 'react';
 import { describeBlock } from '@/library/texts';
-import { useAppNavigation } from '@/navigation/routes';
+import { type TabRoutes, useAppNavigation } from '@/navigation/routes';
 import { KeepOne } from '@/plus/KeepOne';
 import { mustPick } from '@/rules/access';
 import { getBlockDay, getBlocks } from '@/rules/blocks';
@@ -25,13 +26,17 @@ import { PetHeader } from './PetHeader';
 import { SaveWarning } from './SaveWarning';
 
 /** The block to do now, or what comes next. */
-export const TodayScreen = () => {
+export const TodayScreen = ({
+  route,
+}: StaticScreenProps<TabRoutes['Today']>) => {
   const state = useDay();
   const now = useNow();
   const navigation = useAppNavigation();
   const today = getAppDay(now);
   /** The block being ticked. It stays until the person leaves it. */
-  const [held, setHeld] = useState<{ blockId: string; day: string }>();
+  const [held, setHeld] = useState(
+    route.params && { blockId: route.params.blockId, day: today },
+  );
   const [openedOn, setOpenedOn] = useState<string>();
   const [beat, setBeat] = useState(0);
 
@@ -99,7 +104,7 @@ export const TodayScreen = () => {
 
   return (
     <Page
-      footer={
+      bar={
         isDone ? (
           <BigButton
             label={`Finish ${name}`}

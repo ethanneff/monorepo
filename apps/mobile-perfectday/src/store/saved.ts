@@ -32,6 +32,11 @@ type SavedTick = [
   updatedAt: number,
 ];
 
+const isWeekdays: Check = (value) =>
+  Array.isArray(value) &&
+  value.length > 0 &&
+  value.every((day) => isTime(day) && Number(day) < 7);
+
 const isClock = isShaped({ hour: isTime, minute: isTime });
 
 const shapes = {
@@ -44,6 +49,7 @@ const shapes = {
     startsWhen: isMaybe(isText),
     state: isOneOf('learned', 'learning', 'paused', 'removed'),
     updatedAt: isTime,
+    weekdays: isMaybe(isWeekdays),
     why: isMaybe(isText),
   },
   choices: {

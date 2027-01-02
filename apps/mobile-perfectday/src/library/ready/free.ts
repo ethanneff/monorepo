@@ -71,21 +71,21 @@ export const learn: LibraryBlock = {
   steps: [
     {
       evidence: 'strong',
-      id: 'learn-recall',
-      isCore: true,
-      name: 'Recall last time’s lesson without looking',
-      source: 'https://scholars.duke.edu/publication/954654',
-      time: '2 min',
-      why: 'In a review of ten study methods, testing yourself was one of the two rated highest.',
-    },
-    {
-      evidence: 'strong',
       id: 'learn-learn',
       isCore: true,
       name: 'Learn for 15 minutes',
       source: 'https://scholars.duke.edu/publication/954654',
       time: '15 min',
       why: 'Spreading study over time was one of the two best rated of ten methods in a review.',
+    },
+    {
+      evidence: 'strong',
+      id: 'learn-recall',
+      isCore: false,
+      name: 'Say what you learned without looking',
+      source: 'https://scholars.duke.edu/publication/954654',
+      time: '2 min',
+      why: 'In a review of ten study methods, testing yourself was one of the two rated highest.',
     },
     {
       evidence: 'comfort',

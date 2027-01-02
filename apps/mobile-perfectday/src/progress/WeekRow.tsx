@@ -32,6 +32,8 @@ export const WeekRow = ({
     <View
       flexDirection="row"
       justifyContent="space-between"
+      // Each day is wide enough for a finger on a small phone too.
+      marginHorizontal={-12}
     >
       {getWeek(state, from, today).map(({ day, kind }) => (
         <CalendarDay

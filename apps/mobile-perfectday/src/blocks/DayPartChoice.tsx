@@ -1,5 +1,6 @@
 import { Touchable, useTheme } from '@shared/components';
 import { useCallback } from 'react';
+import { radius } from '@/theme';
 import { type Clock } from '@/types';
 import { Words } from '@/ui/Words';
 
@@ -30,7 +31,7 @@ export const DayPartChoice = ({
         alignItems: 'center',
         backgroundColor: isPicked ? colors.secondary : colors.card,
         borderColor: isPicked ? colors.foreground : colors.input,
-        borderRadius: 24,
+        borderRadius: radius.round,
         borderWidth: isPicked ? 2.5 : 1.5,
         flexGrow: 1,
         justifyContent: 'center',

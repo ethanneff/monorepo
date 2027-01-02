@@ -1,5 +1,6 @@
 import { useTheme, View } from '@shared/components';
 import { type Span } from '@/rules/progress';
+import { radius } from '@/theme';
 import { Words } from '@/ui/Words';
 import { WeekBox } from './WeekBox';
 
@@ -19,7 +20,7 @@ export const ThenAndNow = ({
       />
       <View
         borderColor={colors.border}
-        borderRadius={20}
+        borderRadius={radius.box}
         borderWidth={1.5}
         flexDirection="row"
         flexWrap="wrap"

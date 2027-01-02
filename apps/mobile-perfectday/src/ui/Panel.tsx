@@ -1,6 +1,7 @@
 import { Touchable, useTheme, View } from '@shared/components';
 import { type ColorName } from '@shared/utils';
 import { Fragment, type ReactNode } from 'react';
+import { radius } from '@/theme';
 import { Words } from './Words';
 
 type Properties = {
@@ -24,7 +25,7 @@ export const Panel = ({
   const { colors } = useTheme();
   const style = {
     backgroundColor: colors[tone],
-    borderRadius: 20,
+    borderRadius: radius.box,
     gap: 4,
     paddingHorizontal: 18,
     paddingVertical: 14,

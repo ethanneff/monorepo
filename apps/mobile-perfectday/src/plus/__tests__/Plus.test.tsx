@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { addDays } from '@shared/time';
 import { act, screen } from '@testing-library/react-native';
+import { isBlockOffered } from '@/rules/ramp';
 import { services } from '@/services';
 import { useDay } from '@/store/store';
 import { openApp, press, type } from '@/testing/app';
@@ -42,11 +43,11 @@ describe('plus', () => {
     await openNext();
     await press(/^Night bathroom/u);
 
-    expect(screen.queryByText('Open your whole day')).toBeNull();
+    expect(screen.queryByText('Add Night bathroom')).toBeNull();
 
     await press('Start with 2 steps');
 
-    expect(screen.getByText('Open your whole day')).toBeOnTheScreen();
+    expect(screen.getByText('Add Night bathroom')).toBeOnTheScreen();
 
     await press('Stay free with Morning');
 
@@ -66,7 +67,7 @@ describe('plus', () => {
 
     await press('Start my free month');
 
-    expect(screen.queryByText('Open your whole day')).toBeNull();
+    expect(screen.queryByText('Add Night bathroom')).toBeNull();
 
     await press('Start with 2 steps');
 
@@ -143,5 +144,73 @@ describe('plus', () => {
     stop();
 
     expect(get().plus?.subscription.endsAt).toBeUndefined();
+  });
+
+  it('says from the start that one block is free', async () => {
+    await openApp();
+    await press('I did all of them');
+    await press('Finish Morning');
+    await press('Enjoy your day');
+
+    expect(
+      screen.getByText(/One block is free, more come with Plus/u),
+    ).toBeOnTheScreen();
+  });
+
+  it('rests the offer for a week after someone stays free', async () => {
+    await openNext();
+    await press(/^Night bathroom/u);
+    await press('Start with 2 steps');
+    await press('Stay free with Morning');
+
+    expect(isBlockOffered(get(), addDays(MONDAY, 10))).toBe(false);
+    expect(isBlockOffered(get(), addDays(MONDAY, 16))).toBe(true);
+  });
+
+  it('can be used at once by someone who buys it early', async () => {
+    standIn.set('plus');
+    await refreshPlus();
+    await openApp();
+    await press(/^My day/u);
+    await press('See all ready-made blocks');
+    await press(/^Wind-down/u);
+    await press('Start it now anyway');
+
+    expect(Object.keys(get().blocks)).toContain('wind-down');
+  });
+
+  it('is asked for when a paused block starts again', async () => {
+    get().actions.addLibraryBlock('night');
+    get().actions.pauseBlock('night', true);
+    await openApp();
+    await press(/^My day/u);
+    await press(/^Night bathroom/u);
+    await press('Start it again');
+
+    expect(screen.getByText('Open your whole day')).toBeOnTheScreen();
+    expect(get().blocks.night.state).toBe('paused');
+  });
+
+  it('asks the phone for reminders once a free time starts, and not for a month', async () => {
+    const ask = jest.spyOn(services.reminders, 'plan');
+
+    await openApp();
+    await press(/^You/u);
+    await press(/^Free/u);
+    await press(/^Monthly/u, 'radio');
+    await press('Get Plus for $9.99');
+
+    expect(ask).not.toHaveBeenCalled();
+    expect(get().plus?.subscription.isTrial).toBe(false);
+  });
+
+  it('says that it goes on when someone deletes everything', async () => {
+    standIn.set('plus');
+    await refreshPlus();
+    await openApp();
+    await press(/^You/u);
+    await press('Delete everything');
+
+    expect(screen.getByText('Plus goes on')).toBeOnTheScreen();
   });
 });

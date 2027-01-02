@@ -7,6 +7,7 @@ import { type LibraryBlock } from '@/library/types';
 import { useAppNavigation } from '@/navigation/routes';
 import { Pet } from '@/pet/Pet';
 import { getFirstBlock } from '@/rules/due';
+import { hasStore } from '@/services';
 import { ME } from '@/store/state';
 import { useDay } from '@/store/store';
 import { BigButton } from '@/ui/BigButton';
@@ -120,6 +121,13 @@ export const FirstVisitScreen = () => {
           />
         ))}
       </View>
+      {hasStore ? (
+        <Words
+          color="mutedForeground"
+          title="One block is free for good. More come with Plus, once you want them."
+          variant="note"
+        />
+      ) : null}
     </Page>
   );
 };

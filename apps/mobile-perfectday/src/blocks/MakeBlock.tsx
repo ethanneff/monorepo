@@ -12,6 +12,7 @@ import { Page } from '@/ui/Page';
 import { TimeField } from '@/ui/TimeField';
 import { Words } from '@/ui/Words';
 import { DayPart } from './DayPart';
+import { DaysField } from './DaysField';
 import { DraftField } from './DraftField';
 
 const NOON: Clock = { hour: 12, minute: 0 };
@@ -24,6 +25,7 @@ export const MakeBlockScreen = () => {
   );
   const [remindAt, setRemindAt] = useState<Clock>();
   const [usualTime, setUsualTime] = useState(NOON);
+  const [weekdays, setWeekdays] = useState<number[]>();
   const isReady = name.trim() !== '' && (first + second).trim() !== '';
 
   const save = useCallback(() => {
@@ -40,6 +42,7 @@ export const MakeBlockScreen = () => {
       startsWhen,
       steps: [first, second],
       usualTime,
+      weekdays,
       why,
     });
     useDay.getState().actions.keepDraft(undefined);
@@ -49,7 +52,17 @@ export const MakeBlockScreen = () => {
     }
 
     navigation.popToTop();
-  }, [first, name, navigation, remindAt, second, startsWhen, usualTime, why]);
+  }, [
+    first,
+    name,
+    navigation,
+    remindAt,
+    second,
+    startsWhen,
+    usualTime,
+    weekdays,
+    why,
+  ]);
 
   return (
     <Page
@@ -91,6 +104,10 @@ export const MakeBlockScreen = () => {
         hint="What it is good for"
         label="Your why"
         length={WHY_LENGTH}
+      />
+      <DaysField
+        onChange={setWeekdays}
+        value={weekdays}
       />
       <DayPart
         onPick={setUsualTime}

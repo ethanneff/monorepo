@@ -2,7 +2,7 @@ import { ScrollView, useTheme, View } from '@shared/components';
 import { type ColorName } from '@shared/utils';
 import { type ReactNode } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SIDE } from '@/theme';
+import { radius, SIDE } from '@/theme';
 import { useIsLarge } from './useIsLarge';
 
 type Properties = {
@@ -65,8 +65,8 @@ export const Page = ({
           </View>
           <View
             backgroundColor={colors.card}
-            borderTopLeftRadius={28}
-            borderTopRightRadius={28}
+            borderTopLeftRadius={radius.round}
+            borderTopRightRadius={radius.round}
             flexGrow={1}
             gap={14}
             paddingBottom={(kind === 'tab' || isFixed ? 0 : bottom) + 20}
@@ -93,7 +93,7 @@ export const Page = ({
           borderColor={colors.border}
           borderTopWidth={1}
           gap={4}
-          paddingBottom={bottom + 8}
+          paddingBottom={kind === 'tab' ? 12 : bottom + 8}
           paddingHorizontal={SIDE}
           paddingTop={12}
         >

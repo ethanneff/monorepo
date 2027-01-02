@@ -1,5 +1,5 @@
 import { View } from '@shared/components';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { describeStep } from '@/library/texts';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
 import { getSteps } from '@/rules/blocks';
@@ -25,8 +25,18 @@ export const EditStepScreen = ({ route }: ScreenProperties<'EditStep'>) => {
   const [why, setWhy] = useState(step?.why ?? '');
   const [isCore, setIsCore] = useState(step?.isCore ?? false);
 
-  const save = useCallback(() => {
+  const isNew = stepId === undefined;
+  const isEmpty = isNew && name.trim() === '';
+  const isChanged =
+    name !== (before?.name ?? '') ||
+    why !== (step?.why ?? '') ||
+    isCore !== (step?.isCore ?? false);
+  const keep = useCallback(() => {
     const { actions } = useDay.getState();
+
+    if (!isChanged || name.trim() === '') {
+      return;
+    }
 
     if (stepId !== undefined) {
       actions.editStep(stepId, {
@@ -40,9 +50,17 @@ export const EditStepScreen = ({ route }: ScreenProperties<'EditStep'>) => {
         'One new step a week keeps it light. This one waits for your next review.',
       );
     }
-
+  }, [before, blockId, isChanged, isCore, name, step, stepId, why]);
+  const leave = useCallback(() => {
     navigation.goBack();
-  }, [before, blockId, isCore, name, navigation, step, stepId, why]);
+  }, [navigation]);
+
+  // Every way out keeps what was typed, as on the page before.
+  useEffect(
+    () => navigation.addListener('beforeRemove', keep),
+    [keep, navigation],
+  );
+
   const remove = useCallback(() => {
     if (stepId === undefined) {
       return;
@@ -71,9 +89,9 @@ export const EditStepScreen = ({ route }: ScreenProperties<'EditStep'>) => {
       footer={
         <View gap={8}>
           <BigButton
-            disabled={name.trim() === ''}
-            label={step ? 'Save' : 'Add this step'}
-            onPress={save}
+            disabled={isEmpty}
+            label={isNew ? 'Add this step' : 'Done'}
+            onPress={leave}
           />
           {step && !isOnly ? (
             <BigButton

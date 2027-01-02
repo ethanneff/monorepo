@@ -12,6 +12,7 @@ export const WeekStrip = ({ today }: { readonly today: string }) => (
       flexDirection="row"
       importantForAccessibility="no-hide-descendants"
       justifyContent="space-between"
+      marginHorizontal={-12}
     >
       {DAYS.map((name) => (
         <View

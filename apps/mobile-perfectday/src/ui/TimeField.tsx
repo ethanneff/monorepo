@@ -1,6 +1,7 @@
 import { useTheme, View } from '@shared/components';
 import { useCallback } from 'react';
 import { getMinutes, toClock } from '@/rules/day';
+import { radius } from '@/theme';
 import { type Clock } from '@/types';
 import { BigButton } from './BigButton';
 import { formatClock } from './format';
@@ -52,7 +53,7 @@ export const TimeField = ({ onChange, start, time }: Properties) => {
   return (
     <View
       borderColor={colors.input}
-      borderRadius={18}
+      borderRadius={radius.box}
       borderWidth={1.5}
       gap={10}
       padding={14}

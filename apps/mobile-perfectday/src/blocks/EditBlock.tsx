@@ -6,15 +6,20 @@ import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
 import { ReminderBlocked } from '@/reminders/ReminderBlocked';
 import { useReminder } from '@/reminders/useReminder';
 import { getSteps } from '@/rules/blocks';
+import { toClock } from '@/rules/day';
 import { getUsualTime } from '@/rules/due';
+import { getWeekdays } from '@/rules/pace';
 import { useDay } from '@/store/store';
 import { WHY_LENGTH } from '@/store/text';
+import { type Clock } from '@/types';
 import { BigButton } from '@/ui/BigButton';
 import { confirm } from '@/ui/confirm';
 import { Field } from '@/ui/Field';
 import { Page } from '@/ui/Page';
 import { TimeField } from '@/ui/TimeField';
 import { Words } from '@/ui/Words';
+import { DayPart } from './DayPart';
+import { DaysField } from './DaysField';
 import { resumeBlock } from './resumeBlock';
 import { StepLine } from './StepLine';
 
@@ -59,6 +64,18 @@ export const EditBlockScreen = ({ route }: ScreenProperties<'EditBlock'>) => {
     [navigation, save],
   );
 
+  const pickDays = useCallback(
+    (days: number[] | undefined) => {
+      useDay.getState().actions.setDays(blockId, days);
+    },
+    [blockId],
+  );
+  const pickTime = useCallback(
+    (time: Clock) => {
+      useDay.getState().actions.setUsualTime(blockId, time);
+    },
+    [blockId],
+  );
   const addStep = useCallback(() => {
     navigation.navigate('EditStep', { blockId });
   }, [blockId, navigation]);
@@ -137,6 +154,16 @@ export const EditBlockScreen = ({ route }: ScreenProperties<'EditBlock'>) => {
         onChange={setWhy}
         start={why}
       />
+      <DaysField
+        onChange={pickDays}
+        value={getWeekdays(block)}
+      />
+      {block.remindAt ? null : (
+        <DayPart
+          onPick={pickTime}
+          time={toClock(block.position)}
+        />
+      )}
       <TimeField
         onChange={change}
         start={getUsualTime(blockId)}

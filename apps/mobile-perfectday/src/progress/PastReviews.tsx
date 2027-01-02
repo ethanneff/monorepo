@@ -1,28 +1,10 @@
 import { View } from '@shared/components';
-import { describeStep } from '@/library/texts';
 import { useDay } from '@/store/store';
-import { type Choice, type ReviewChoice, type Rows } from '@/types';
 import { formatDay } from '@/ui/format';
 import { Words } from '@/ui/Words';
+import { sayChoice } from './sayChoice';
 
 const MOST = 8;
-
-const sayChoice = (state: Rows, { choice, stepId }: ReviewChoice): string => {
-  const name =
-    stepId !== undefined && Object.hasOwn(state.steps, stepId)
-      ? `“${describeStep(state.steps[stepId]).name}”`
-      : 'a step';
-  const texts: Record<Choice, string> = {
-    add_step: `Added ${name}`,
-    change_start: 'Another start',
-    core_only: 'Only the main steps',
-    keep: 'Kept as it was',
-    move_step_first: `${name} came first`,
-    remove_step: `Took out ${name}`,
-  };
-
-  return texts[choice];
-};
 
 /** What each weekly review changed, newest first. */
 export const PastReviews = () => {

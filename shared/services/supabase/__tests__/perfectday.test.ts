@@ -50,6 +50,7 @@ const block: Row = {
   starts_when: null,
   state: 'learning',
   updated_at: at(5),
+  weekdays: [0, 3],
   why: 'Calm days',
 };
 const step: Row = {
@@ -132,6 +133,21 @@ describe('the backup of Best Day Yet', () => {
 
   afterAll(async () => {
     await database.close();
+  });
+
+  it('refuses days that no week has, and takes a block without any', async () => {
+    await expect(
+      push({ blocks: [{ ...block, weekdays: [7] }] }),
+    ).rejects.toThrow('weekdays');
+    await expect(
+      push({ blocks: [{ ...block, weekdays: [] }] }),
+    ).rejects.toThrow('weekdays');
+
+    await push({ blocks: [{ ...block, weekdays: null }] });
+
+    await expect(pull()).resolves.toMatchObject({
+      blocks: [{ id: 'morning', weekdays: null }],
+    });
   });
 
   it('gives back everything that was sent', async () => {

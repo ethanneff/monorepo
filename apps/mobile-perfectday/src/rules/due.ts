@@ -2,13 +2,14 @@ import { getLocal } from '@shared/time';
 import { getLibraryBlock, library } from '@/library/blocks';
 import { type LibraryBlock } from '@/library/types';
 import { type Block, type Clock, type Rows } from '@/types';
-import { getBlockDay, getBlocks } from './blocks';
+import { byPosition, getBlockDay, getBlocks } from './blocks';
 import { getAppDay, getMinutes, toClock } from './day';
 import { getFirstDay } from './misses';
 import { isPlanned } from './pace';
 
 const HOUR = 60;
 const HALF_HOUR = 30;
+const RECENT = 3 * HOUR;
 const NOON: Clock = { hour: 12, minute: 0 };
 const DAY = 24 * HOUR;
 
@@ -43,7 +44,10 @@ const getHours = (
   const known = getLibraryBlock(block.id);
   // A block stands at its time of the day, so nobody waits for the one they picked.
   const early = Math.max(0, block.position - HOUR);
-  const usual = known ? getMinutes({ hour: known.from, minute: 0 }) : early;
+  // The library's hours hold as long as the block stands where the library put it.
+  const isMoved = block.position !== getMinutes(getUsualTime(block.id));
+  const usual =
+    known && !isMoved ? getMinutes({ hour: known.from, minute: 0 }) : early;
   const until =
     known?.until === undefined
       ? DAY
@@ -72,26 +76,26 @@ const listHours = (state: Source, day: string) => {
 };
 
 /**
-The block to do now: the one whose time came last, as long as it isn't done. An
-earlier one that was left open waits in My day, so nobody is asked to open the
-curtains at night.
+The block to do now: the first open one in the order of the day, of those whose time
+was in the last three hours or comes up. So teeth come before winding down. What was
+left open for longer waits, and nobody is asked to open the curtains at night.
 */
 export const getDueBlock = (state: Source, now: number): Block | undefined => {
   const day = getAppDay(now);
   const minutes = getMinutes(getLocal(now));
+  const open = listHours(state, day)
+    .filter(
+      ({ block, from, until }) =>
+        from <= minutes &&
+        minutes < until &&
+        block.startedOn <= day &&
+        getBlockDay(state, block.id, day)?.isDone !== true,
+    )
+    .map(({ block }) => block)
+    .sort(byPosition);
 
   return (
-    listHours(state, day)
-      .filter(
-        ({ block, from, until }) =>
-          from <= minutes &&
-          minutes < until &&
-          block.startedOn <= day &&
-          getBlockDay(state, block.id, day)?.isDone !== true,
-      )
-      // Sorting keeps the order of the day among those that came together.
-      .sort((a, b) => b.from - a.from)
-      .at(0)?.block
+    open.find(({ position }) => minutes < position + RECENT) ?? open.at(-1)
   );
 };
 

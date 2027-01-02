@@ -110,6 +110,13 @@ export const SignInScreen = () => {
               onPress={enterCode}
             />
             <BigButton
+              disabled={isBusy}
+              label="Send a new code"
+              onPress={ask}
+              small
+              tone="quiet"
+            />
+            <BigButton
               label="Use another address"
               onPress={startOver}
               small

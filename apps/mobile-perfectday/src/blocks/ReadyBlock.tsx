@@ -6,9 +6,10 @@ import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
 import { getIsPlus } from '@/plus/access';
 import { canStartBlock } from '@/rules/access';
 import { getAppDay } from '@/rules/day';
-import { isBlockOffered } from '@/rules/ramp';
+import { countLearning, isBlockOffered, MOST_LEARNING } from '@/rules/ramp';
 import { useDay } from '@/store/store';
 import { BigButton } from '@/ui/BigButton';
+import { tell } from '@/ui/confirm';
 import { count, evidenceTexts, formatWeekdays } from '@/ui/format';
 import { Page } from '@/ui/Page';
 import { Panel } from '@/ui/Panel';
@@ -37,7 +38,16 @@ export const ReadyBlockScreen = ({ route }: ScreenProperties<'ReadyBlock'>) => {
     const { actions } = state;
 
     if (!canStartBlock(state, getIsPlus())) {
-      navigation.navigate('Plus');
+      navigation.navigate('Plus', { id });
+
+      return;
+    }
+
+    if (countLearning(state) >= MOST_LEARNING) {
+      tell(
+        'Three new blocks at a time',
+        'This one can start once one of them runs well.',
+      );
 
       return;
     }
@@ -60,14 +70,24 @@ export const ReadyBlockScreen = ({ route }: ScreenProperties<'ReadyBlock'>) => {
   return (
     <Page
       bar={
-        isOpen ? (
+        <View gap={6}>
+          {isOpen ? null : (
+            <Words
+              color="mutedForeground"
+              title="One new thing a week is what people keep up. It is yours to decide."
+              variant="note"
+            />
+          )}
           <BigButton
-            label={`Start with ${count(first.length + known.length, 'step')}`}
+            label={
+              isOpen
+                ? `Start with ${count(first.length + known.length, 'step')}`
+                : 'Start it now anyway'
+            }
             onPress={start}
+            tone={isOpen ? 'yellow' : 'line'}
           />
-        ) : (
-          <Panel detail="One new thing at a time. You can start this block once your newest one runs well, or from Monday if you added something this week." />
-        )
+        </View>
       }
       header={
         <View gap={4}>

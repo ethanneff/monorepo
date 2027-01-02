@@ -1,6 +1,8 @@
 import { describeBlock, describeStep } from '@/library/texts';
+import { sayChoice } from '@/progress/sayChoice';
 import { byPosition, compareDays, getSteps } from '@/rules/blocks';
 import { type Rows } from '@/types';
+import { formatClock } from '@/ui/format';
 
 const writeBlocks = (state: Rows): string[] =>
   Object.values(state.blocks)
@@ -14,8 +16,13 @@ const writeBlocks = (state: Rows): string[] =>
         name,
         ...(startsWhen === undefined ? [] : [`Starts: ${startsWhen}`]),
         ...(block.why === undefined ? [] : [`Your why: ${block.why}`]),
-        ...getSteps(state, block.id).map((step) => {
-          const { name: text } = describeStep(step);
+        ...(block.remindAt ? [`Reminder: ${formatClock(block.remindAt)}`] : []),
+        ...[
+          ...getSteps(state, block.id),
+          ...getSteps(state, block.id, 'waiting'),
+        ].map((step) => {
+          const later = step.state === 'waiting' ? ' (joins later)' : '';
+          const text = `${describeStep(step).name}${later}`;
 
           return step.why === undefined
             ? `- ${text}`
@@ -43,6 +50,17 @@ const writeDays = (state: Rows): string[] => {
     .map(([day, names]) => `${day}: ${names.join(', ')}`);
 };
 
+const writeReviews = (state: Rows): string[] =>
+  Object.values(state.reviews)
+    .filter(({ finishedAt }) => finishedAt !== undefined)
+    .map(({ week }) => {
+      const changes = Object.values(state.choices)
+        .filter((choice) => choice.week === week)
+        .map((choice) => sayChoice(state, choice));
+
+      return `Week of ${week}: ${changes.length === 0 ? 'kept as it was' : changes.join(', ')}`;
+    });
+
 /** Everything someone wrote and did, as text that any app can open. */
 export const writeCopy = (state: Rows): string =>
   [
@@ -51,4 +69,7 @@ export const writeCopy = (state: Rows): string =>
     '',
     'What I did, newest day first',
     ...writeDays(state),
+    '',
+    'Weekly reviews',
+    ...writeReviews(state),
   ].join('\n');

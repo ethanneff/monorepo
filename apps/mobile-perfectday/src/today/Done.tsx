@@ -14,6 +14,7 @@ import { compareWeeks } from '@/rules/progress';
 import { countLately } from '@/rules/ramp';
 import { ME } from '@/store/state';
 import { type Store, useDay } from '@/store/store';
+import { type Block } from '@/types';
 import { Bar } from '@/ui/Bar';
 import { BigButton } from '@/ui/BigButton';
 import { count, formatDay } from '@/ui/format';
@@ -27,8 +28,8 @@ const PET_SIZE = 168;
 /** The light circle behind it, or a yellow pet would vanish on yellow. */
 const DISC = 236;
 
-const sayLately = (blockId: string, lately: number): string =>
-  getWeekdays(blockId)
+const sayLately = (block: Block, lately: number): string =>
+  getWeekdays(block)
     ? `That is ${count(lately, 'time')} in the last four weeks.`
     : `That is ${lately} of the last 14 days.`;
 
@@ -53,7 +54,10 @@ const say = (
         title: 'Good to have you back',
       }
     : {
-        note: sayLately(blockId, countLately(state, blockId, today)),
+        note: sayLately(
+          state.blocks[blockId],
+          countLately(state, blockId, today),
+        ),
         title: `${describeBlock(state.blocks[blockId]).name} is done`,
       };
 };

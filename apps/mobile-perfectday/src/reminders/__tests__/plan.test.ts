@@ -29,6 +29,7 @@ describe('reminders', () => {
     expect(plan[0]).toStrictEqual({
       at: at(MONDAY, 9),
       body: 'Morning: 2 small steps.',
+      clock: { day: MONDAY, hour: 9, minute: 0 },
       id: `block:morning:${MONDAY}`,
       title: expect.stringContaining('Sunny'),
     });
@@ -86,6 +87,7 @@ describe('reminders', () => {
     const plan = (change: Partial<typeof subscription>) =>
       planTrialEnd(
         {
+          ...get(),
           plus: { checkedAt: 0, subscription: { ...subscription, ...change } },
         },
         at(MONDAY),

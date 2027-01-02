@@ -1,11 +1,13 @@
 import { View } from '@shared/components';
 import { Fragment, useCallback, useEffect, useState } from 'react';
+import { getLibraryBlock } from '@/library/blocks';
 import { describeBlock } from '@/library/texts';
-import { useAppNavigation } from '@/navigation/routes';
-import { getBlocks } from '@/rules/blocks';
+import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
+import { getBlocks, getDoneDays } from '@/rules/blocks';
 import { useDay } from '@/store/store';
 import { PetHeader } from '@/today/PetHeader';
 import { BigButton } from '@/ui/BigButton';
+import { count } from '@/ui/format';
 import { Page } from '@/ui/Page';
 import { Panel } from '@/ui/Panel';
 import { Words } from '@/ui/Words';
@@ -17,14 +19,17 @@ import { useCheckout } from './useCheckout';
 import { usePlans } from './usePlans';
 
 const PET_SIZE = 100;
+const TITLE = 'Open your whole day';
 const points = [
-  '✓ Any of the 19 blocks, and your own',
+  '✓ Any of the 19 blocks, and your own, when you want them',
   '✓ A reminder and history for each one',
   '✓ The weekly review of your whole day',
 ];
 
 /** What Plus opens and costs. Staying with one free block is always there too. */
-export const PlusScreen = () => {
+export const PlusScreen = ({ route }: ScreenProperties<'Plus'>) => {
+  const wanted = getLibraryBlock(route.params?.id ?? '')?.name;
+  const good = useDay((state) => new Set(getDoneDays(state)).size);
   const navigation = useAppNavigation();
   const isPlus = useIsPlus();
   const first = useDay((state) => getBlocks(state).at(0));
@@ -34,6 +39,8 @@ export const PlusScreen = () => {
   const picked = plans.find(({ id }) => id === pickedId) ?? plans.at(0);
 
   const leave = useCallback(() => {
+    // It was answered, so the offer of a new block rests for a week.
+    useDay.getState().actions.waitWithBlock();
     navigation.goBack();
   }, [navigation]);
   const pay = useCallback(() => {
@@ -81,7 +88,7 @@ export const PlusScreen = () => {
             <Words
               align="center"
               color="mutedForeground"
-              title="We can remind you two days before the free time ends. Cancel any time in the store."
+              title="We can remind you two days before the free time ends. Cancel in the store at least a day before it ends, and you pay nothing."
               variant="note"
             />
           )}
@@ -99,9 +106,13 @@ export const PlusScreen = () => {
         <PetHeader
           fallback="Your whole day"
           mood="happy"
-          note="One block is free for as long as you like. Plus opens the rest of your day."
+          note={
+            good === 0
+              ? 'One block is free for as long as you like. Plus opens the rest of your day.'
+              : `${count(good, 'good day')} so far. One block stays free, and Plus opens the rest of your day.`
+          }
           size={PET_SIZE}
-          title="Open your whole day"
+          title={wanted === undefined ? TITLE : `Add ${wanted}`}
         />
       }
     >

@@ -1,5 +1,6 @@
 import { useTheme, View } from '@shared/components';
 import { describeStep } from '@/library/texts';
+import { radius } from '@/theme';
 import { type Step } from '@/types';
 import { evidenceTexts } from './format';
 import { SourceLink } from './SourceLink';
@@ -13,7 +14,7 @@ export const StepWhy = ({ step }: { readonly step: Step }) => {
   return (
     <View
       backgroundColor={colors.secondary}
-      borderRadius={16}
+      borderRadius={radius.box}
       gap={4}
       marginBottom={8}
       paddingHorizontal={16}

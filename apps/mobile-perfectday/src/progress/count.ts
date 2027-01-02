@@ -28,7 +28,7 @@ export const countBlock = (
   today: string,
 ): { done: number; of: number } => {
   const days = listSpan(state, block, today);
-  const weekdays = getWeekdays(block.id);
+  const weekdays = getWeekdays(block);
   const of = weekdays
     ? Math.round((days.length * weekdays.length) / 7)
     : days.length;

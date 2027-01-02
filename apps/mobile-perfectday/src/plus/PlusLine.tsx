@@ -2,13 +2,17 @@ import { type Subscription } from '@shared/services';
 import { getDay } from '@shared/time';
 import { useCallback } from 'react';
 import { useAppNavigation } from '@/navigation/routes';
+import { countTrial } from '@/rules/trial';
 import { hasStore, services } from '@/services';
 import { useDay } from '@/store/store';
-import { formatDay } from '@/ui/format';
+import { count, formatDay } from '@/ui/format';
 import { Panel } from '@/ui/Panel';
 import { reportStore, useIsPlus } from './access';
 
-const say = ({ endsAt, isTrial, willRenew }: Subscription): string => {
+const say = (
+  { endsAt, isTrial, willRenew }: Subscription,
+  done: number,
+): string => {
   if (endsAt === undefined) {
     return 'Yours for good. Thank you.';
   }
@@ -16,9 +20,11 @@ const say = ({ endsAt, isTrial, willRenew }: Subscription): string => {
   const day = formatDay(getDay(endsAt));
 
   if (isTrial) {
+    const won = `${count(done, 'finished block')} so far.`;
+
     return willRenew
-      ? `Free until ${day}. Then it is paid, unless you cancel before.`
-      : `Free until ${day}. It ends then, and nothing is paid.`;
+      ? `${won} Free until ${day}, then paid. Cancel at least a day before to pay nothing.`
+      : `${won} Free until ${day}. It ends then, and nothing is paid.`;
   }
 
   return willRenew ? `Renews on ${day}.` : `On until ${day}, and not renewed.`;
@@ -37,6 +43,7 @@ export const PlusLine = () => {
   const navigation = useAppNavigation();
   const isPlus = useIsPlus();
   const answer = useDay((state) => state.plus);
+  const done = useDay((state) => countTrial(state));
   const canChange = answer?.subscription.endsAt !== undefined;
   const open = useCallback(() => {
     navigation.navigate('Plus');
@@ -52,7 +59,7 @@ export const PlusLine = () => {
   return isPlus && answer ? (
     <Panel
       action={canChange ? 'Change or cancel' : undefined}
-      detail={say(answer.subscription)}
+      detail={say(answer.subscription, done)}
       onPress={canChange ? change : undefined}
       title="Plus"
     />

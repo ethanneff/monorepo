@@ -22,6 +22,8 @@ type Properties = {
   /** Keeps its size in a place that can't grow, such as a day in a calendar. */
   readonly fits?: boolean;
   readonly grow?: boolean;
+  /** Stays on one line, in smaller letters if it has to. */
+  readonly isLine?: boolean;
   readonly strong?: boolean;
   readonly title: string;
   readonly variant?: keyof typeof styles;
@@ -33,6 +35,7 @@ export const Words = ({
   color,
   fits = false,
   grow = false,
+  isLine = false,
   strong = false,
   title,
   variant = 'body',
@@ -45,8 +48,10 @@ export const Words = ({
   return (
     <Text
       accessibilityRole={isHeading ? 'header' : undefined}
+      adjustsFontSizeToFit={isLine}
       color={color}
       maxFontSizeMultiplier={fits ? MOST_FIT : most}
+      numberOfLines={isLine ? 1 : undefined}
       style={{
         ...styles[variant],
         fontFamily: isHeading ? fonts.headings.bold : fonts.body.regular,
