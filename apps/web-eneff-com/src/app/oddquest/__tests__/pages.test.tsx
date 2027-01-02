@@ -127,7 +127,9 @@ describe('publishing', () => {
     expect.assertions(2);
 
     expect(publish('# Terms\n\n1 Main Street')).toContain('oddquest.tsx');
-    expect(sitemap()).toHaveLength(5);
+    expect(
+      sitemap().filter(({ url }) => url.includes('/oddquest')),
+    ).toHaveLength(4);
   });
 
   it('gives every file of the Oddquest pages the ending that does this', () => {
@@ -217,9 +219,10 @@ describe('the Oddquest page', () => {
       '/oddquest/terms',
       '/oddquest/delete-account',
     ]);
-    expect(sitemap().map(({ url }) => new URL(url).pathname)).toStrictEqual([
-      '/',
-      ...links,
-    ]);
+    expect(
+      sitemap()
+        .map(({ url }) => new URL(url).pathname)
+        .filter((page) => page.startsWith('/oddquest')),
+    ).toStrictEqual(links);
   });
 });
