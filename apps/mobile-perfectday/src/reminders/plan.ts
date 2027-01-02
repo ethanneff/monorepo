@@ -1,0 +1,66 @@
+import { type OneTimeReminder } from '@shared/services';
+import { addDays, getTimeAt } from '@shared/time';
+import { getLibraryBlock } from '@/library/blocks';
+import { describeBlock } from '@/library/texts';
+import { getBlockDay, getBlocks, getSteps } from '@/rules/blocks';
+import { DAY_STARTS, getAppDay } from '@/rules/day';
+import { ME, type State } from '@/store/state';
+import { type Block, type Clock } from '@/types';
+import { count, sayMood } from '@/ui/format';
+
+/** Every reminder's ID starts with this. */
+export const PREFIX = 'block:';
+
+/** An iPhone keeps 64 at most, for the whole app. */
+const MOST = 60;
+/** After this many days without opening the app, it stays quiet. */
+const DAYS = 14;
+
+/** What someone wrote never stands on a locked screen, so own blocks stay unnamed. */
+const getText = (
+  state: State,
+  block: Block,
+): Pick<OneTimeReminder, 'body' | 'title'> => {
+  const known = getLibraryBlock(block.id);
+  const steps = count(getSteps(state, block.id).length, 'small step');
+  const profile = Object.hasOwn(state.profiles, ME)
+    ? state.profiles[ME]
+    : undefined;
+  const name = known?.name ?? 'Your block';
+
+  return profile?.hasPet
+    ? {
+        body: `${name}: ${steps}.`,
+        title: sayMood(profile.petName, 'need', describeBlock(block).need),
+      }
+    : { body: `${steps}.`, title: `Time for ${known?.name ?? 'your block'}` };
+};
+
+/** One reminder a day for each block with a time, and none once it is done. */
+export const planReminders = (state: State, now: number): OneTimeReminder[] => {
+  const today = getAppDay(now);
+  const blocks = getBlocks(state)
+    .map((block) => ({ block, time: block.remindAt }))
+    .filter(
+      (item): item is { block: Block; time: Clock } => item.time !== undefined,
+    );
+  const days = Math.min(DAYS, Math.floor(MOST / Math.max(1, blocks.length)));
+
+  return blocks.flatMap(({ block, time }) =>
+    Array.from({ length: days }, (_, index) => addDays(today, index))
+      .map((day) => ({
+        // At 1 am the clock already shows the next date.
+        at: getTimeAt(time.hour < DAY_STARTS ? addDays(day, 1) : day, time),
+        day,
+      }))
+      .filter(
+        ({ at, day }) =>
+          at > now && getBlockDay(state, block.id, day)?.isDone !== true,
+      )
+      .map(({ at, day }) => ({
+        at,
+        id: `${PREFIX}${block.id}:${day}`,
+        ...getText(state, block),
+      })),
+  );
+};

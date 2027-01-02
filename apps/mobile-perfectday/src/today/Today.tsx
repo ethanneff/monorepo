@@ -1,0 +1,119 @@
+import { useCallback, useState } from 'react';
+import { describeBlock } from '@/library/texts';
+import { useAppNavigation } from '@/navigation/routes';
+import { getBlockDay, getBlocks } from '@/rules/blocks';
+import { getAppDay } from '@/rules/day';
+import { getDueBlock } from '@/rules/due';
+import { isComingBack } from '@/rules/misses';
+import { getMood } from '@/rules/mood';
+import { useDay } from '@/store/store';
+import { BigButton } from '@/ui/BigButton';
+import { formatWeekday } from '@/ui/format';
+import { Page } from '@/ui/Page';
+import { useNow } from '@/ui/useNow';
+import { Words } from '@/ui/Words';
+import { Checklist } from './Checklist';
+import { ComeBack } from './ComeBack';
+import { Idle } from './Idle';
+import { Notices } from './Notices';
+import { PetHeader } from './PetHeader';
+
+/** The block to do now, or what comes next. */
+export const TodayScreen = () => {
+  const state = useDay();
+  const now = useNow();
+  const navigation = useAppNavigation();
+  const today = getAppDay(now);
+  /** The block being ticked. It stays until the person leaves it. */
+  const [held, setHeld] = useState<{ blockId: string; day: string }>();
+  const [openedOn, setOpenedOn] = useState<string>();
+  const [beat, setBeat] = useState(0);
+
+  const isHeld =
+    held?.day === today &&
+    getBlocks(state).some(({ id }) => id === held.blockId);
+  const block = isHeld ? state.blocks[held.blockId] : getDueBlock(state, now);
+  const blockId = block?.id;
+
+  const hold = useCallback(
+    (id: string) => {
+      setHeld({ blockId: id, day: today });
+      setBeat((count) => count + 1);
+    },
+    [today],
+  );
+  const handleTick = useCallback(() => {
+    if (blockId !== undefined) {
+      hold(blockId);
+    }
+  }, [blockId, hold]);
+  const openAll = useCallback(() => {
+    setOpenedOn(today);
+  }, [today]);
+  const finish = useCallback(() => {
+    if (blockId === undefined) {
+      return;
+    }
+
+    setHeld(undefined);
+    navigation.navigate('Done', { blockId });
+  }, [blockId, navigation]);
+
+  if (openedOn !== today && isComingBack(state, now)) {
+    return (
+      <ComeBack
+        now={now}
+        onOpen={openAll}
+        onTick={hold}
+      />
+    );
+  }
+
+  if (!block) {
+    return <Idle now={now} />;
+  }
+
+  const { name, need, startsWhen } = describeBlock(block);
+  const isDone = getBlockDay(state, block.id, today)?.isDone === true;
+  const mood = isDone ? 'happy' : getMood(state, now);
+
+  return (
+    <Page
+      footer={
+        isDone ? (
+          <BigButton
+            label={`Finish ${name}`}
+            onPress={finish}
+          />
+        ) : undefined
+      }
+      header={
+        <PetHeader
+          beat={beat}
+          fallback={formatWeekday(today)}
+          // Someone who opened the whole block after a miss has begun again.
+          mood={mood === 'sad' ? 'need' : mood}
+          need={need}
+        />
+      }
+    >
+      <Words
+        title={name}
+        variant="section"
+      />
+      {startsWhen === undefined ? null : (
+        <Words
+          color="mutedForeground"
+          title={startsWhen}
+          variant="note"
+        />
+      )}
+      <Checklist
+        blockId={block.id}
+        onTick={handleTick}
+        today={today}
+      />
+      {isDone ? null : <Notices now={now} />}
+    </Page>
+  );
+};

@@ -1,0 +1,154 @@
+import { View } from '@shared/components';
+import { useCallback, useState } from 'react';
+import { sendCode, signIn } from '@/data/account';
+import { useAppNavigation } from '@/navigation/routes';
+import { ME } from '@/store/state';
+import { useDay } from '@/store/store';
+import { BigButton } from '@/ui/BigButton';
+import { Field } from '@/ui/Field';
+import { Page } from '@/ui/Page';
+import { Panel } from '@/ui/Panel';
+import { Words } from '@/ui/Words';
+import { useTask } from './useTask';
+
+const CODE_LENGTH = 6;
+
+/** Signs in with a code by email. There is no password. */
+export const SignInScreen = () => {
+  const navigation = useAppNavigation();
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [sentTo, setSentTo] = useState<string>();
+  const [isNew, setIsNew] = useState(false);
+  const { isBusy, problem, run } = useTask();
+
+  const ask = useCallback(() => {
+    run(async () => {
+      const address = email.trim();
+
+      await sendCode(address);
+      setSentTo(address);
+    });
+  }, [email, run]);
+  const enter = useCallback(() => {
+    run(async () => {
+      await signIn(sentTo ?? '', code.trim());
+
+      // A new account on a new phone has nothing to show yet.
+      if (Object.hasOwn(useDay.getState().profiles, ME)) {
+        navigation.reset({ routes: [{ name: 'Tabs' }] });
+      } else {
+        setIsNew(true);
+      }
+    });
+  }, [code, navigation, run, sentTo]);
+  const startOver = useCallback(() => {
+    setSentTo(undefined);
+    setCode('');
+  }, []);
+  const begin = useCallback(() => {
+    navigation.reset({ routes: [{ name: 'FirstVisit' }] });
+  }, [navigation]);
+
+  if (isNew) {
+    return (
+      <Page
+        footer={
+          <BigButton
+            label="Meet your new friend"
+            onPress={begin}
+          />
+        }
+        header={
+          <Words
+            title="You’re signed in"
+            variant="hero"
+          />
+        }
+        isPushed
+      >
+        <Words title="This account is empty so far. Your days will be saved in it." />
+      </Page>
+    );
+  }
+
+  return (
+    <Page
+      footer={
+        sentTo === undefined ? (
+          <BigButton
+            disabled={isBusy || !email.includes('@')}
+            label={isBusy ? 'Sending…' : 'Email me a code'}
+            onPress={ask}
+          />
+        ) : (
+          <View gap={4}>
+            <BigButton
+              disabled={isBusy || code.trim().length < CODE_LENGTH}
+              label={isBusy ? 'Signing in…' : 'Sign in'}
+              onPress={enter}
+            />
+            <BigButton
+              label="Use another address"
+              onPress={startOver}
+              small
+              tone="quiet"
+            />
+          </View>
+        )
+      }
+      header={
+        <View gap={4}>
+          <Words
+            title="Back up your days"
+            variant="hero"
+          />
+          <Words
+            title={
+              sentTo === undefined
+                ? 'Sign in with your email. Your blocks and days follow you to a new phone.'
+                : `We sent a code to ${sentTo}.`
+            }
+          />
+        </View>
+      }
+      isPushed
+    >
+      {sentTo === undefined ? (
+        <Field
+          complete="email"
+          hint="you@example.com"
+          key="email"
+          keyboard="email-address"
+          label="Email"
+          length={254}
+          onChange={setEmail}
+          onSubmit={ask}
+          start={email}
+        />
+      ) : (
+        <Field
+          complete="one-time-code"
+          hint="123456"
+          key="code"
+          keyboard="number-pad"
+          label="Code from the email"
+          length={CODE_LENGTH}
+          onChange={setCode}
+          onSubmit={enter}
+        />
+      )}
+      {problem === undefined ? null : (
+        <Panel
+          detail={problem}
+          tone="chart3"
+        />
+      )}
+      <Words
+        color="mutedForeground"
+        title="Only you can read what you back up. It is never used for ads."
+        variant="note"
+      />
+    </Page>
+  );
+};

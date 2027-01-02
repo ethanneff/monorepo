@@ -1,0 +1,84 @@
+import { ScrollView, useTheme, View } from '@shared/components';
+import { type ColorName } from '@shared/utils';
+import { type ReactNode } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SIDE } from '@/theme';
+
+type Properties = {
+  readonly children: ReactNode;
+  /** Stays at the end of the page. */
+  readonly footer?: ReactNode;
+  /** What stands on the colored part above the white sheet. */
+  readonly header: ReactNode;
+  /** Whether a bar with a back button is above the page. */
+  readonly isPushed?: boolean;
+  readonly tint?: ColorName;
+};
+
+/** A colored top with a white sheet under it. All of it scrolls. */
+export const Page = ({
+  children,
+  footer,
+  header,
+  isPushed = false,
+  tint = 'background',
+}: Properties) => {
+  const { colors } = useTheme();
+  const { bottom, top } = useSafeAreaInsets();
+
+  return (
+    <View
+      backgroundColor={colors[tint]}
+      flex={1}
+    >
+      {/* Pulling past the end shows the sheet, not the color behind it. */}
+      <View
+        backgroundColor={colors.card}
+        bottom={0}
+        height="40%"
+        left={0}
+        position="absolute"
+        right={0}
+      />
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View
+          backgroundColor={colors[tint]}
+          flexGrow={1}
+        >
+          <View
+            gap={8}
+            paddingBottom={18}
+            paddingHorizontal={SIDE}
+            paddingTop={isPushed ? 4 : top + 12}
+          >
+            {header}
+          </View>
+          <View
+            backgroundColor={colors.card}
+            borderTopLeftRadius={28}
+            borderTopRightRadius={28}
+            flexGrow={1}
+            gap={14}
+            paddingBottom={(isPushed ? bottom : 0) + 20}
+            paddingHorizontal={SIDE}
+            paddingTop={22}
+          >
+            {children}
+            {footer === undefined ? null : (
+              <View
+                gap={8}
+                marginTop="auto"
+                paddingTop={8}
+              >
+                {footer}
+              </View>
+            )}
+          </View>
+        </View>
+      </ScrollView>
+    </View>
+  );
+};

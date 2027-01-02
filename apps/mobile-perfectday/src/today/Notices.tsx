@@ -1,0 +1,64 @@
+import { View } from '@shared/components';
+import { useCallback } from 'react';
+import { describeBlock } from '@/library/texts';
+import { useAppNavigation } from '@/navigation/routes';
+import { getAppDay } from '@/rules/day';
+import {
+  countLately,
+  ENOUGH,
+  getNewestBlock,
+  isBlockOffered,
+} from '@/rules/ramp';
+import { getReviewWeek } from '@/rules/review';
+import { useDay } from '@/store/store';
+import { count } from '@/ui/format';
+import { Panel } from '@/ui/Panel';
+
+/** What else is there today: a week to look at, a new block, or how far it is. */
+export const Notices = ({ now }: { readonly now: number }) => {
+  const state = useDay();
+  const navigation = useAppNavigation();
+  const today = getAppDay(now);
+  const week = getReviewWeek(state, now);
+  const newest = getNewestBlock(state);
+  const isOffered = isBlockOffered(state, today);
+
+  const review = useCallback(() => {
+    if (week !== undefined) {
+      navigation.navigate('Review', { week });
+    }
+  }, [navigation, week]);
+  const choose = useCallback(() => {
+    navigation.navigate('NextBlock');
+  }, [navigation]);
+
+  const left = newest ? ENOUGH - countLately(state, newest.id, today) : 0;
+
+  return (
+    <View gap={10}>
+      {week === undefined ? null : (
+        <Panel
+          action="Look at it"
+          detail="About a minute. Keep what works, and change one thing."
+          onPress={review}
+          title="Your week is ready"
+          tone="chart3"
+        />
+      )}
+      {isOffered ? (
+        <Panel
+          action="Choose one"
+          detail="It starts with one or two steps."
+          onPress={choose}
+          title="Ready for one more block?"
+          tone="chart3"
+        />
+      ) : null}
+      {!isOffered && newest?.state === 'learning' && left > 0 ? (
+        <Panel
+          detail={`${count(left, 'more good day')} with ${describeBlock(newest).name} ${left === 1 ? 'opens' : 'open'} the next block.`}
+        />
+      ) : null}
+    </View>
+  );
+};

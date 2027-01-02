@@ -1,0 +1,88 @@
+import { addDays, getWeekStart } from '@shared/time';
+import { type Rows } from '@/types';
+import { compareDays, getBlocks, getDoneDays } from './blocks';
+import { countDays, getAppDay, listDays } from './day';
+
+const SKIPS = 2;
+/** After this many days away, one step is offered whatever was skipped. */
+const AWAY = 3;
+
+type Source = Pick<Rows, 'blocks' | 'steps' | 'ticks'>;
+
+/** The first day of all, or nothing before the first visit. */
+export const getFirstDay = ({
+  blocks,
+}: Pick<Rows, 'blocks'>): string | undefined =>
+  Object.values(blocks)
+    .map(({ startedOn }) => startedOn)
+    .sort(compareDays)
+    .at(0);
+
+/**
+How a day went. The first two empty days of a week are free, and used without
+asking. `open` is a day that isn't over, or that nothing was planned for.
+*/
+export const getDayKind = (
+  state: Source,
+  day: string,
+  today: string,
+): 'done' | 'missed' | 'open' | 'skipped' => {
+  const done = new Set(getDoneDays(state));
+
+  if (done.has(day)) {
+    return 'done';
+  }
+
+  const first = getFirstDay(state);
+
+  if (
+    first === undefined ||
+    day < first ||
+    day >= today ||
+    getBlocks(state).length === 0
+  ) {
+    return 'open';
+  }
+
+  const monday = getWeekStart(day);
+  const empty = listDays(first > monday ? first : monday, day).filter(
+    (earlier) => !done.has(earlier),
+  );
+
+  return empty.length <= SKIPS ? 'skipped' : 'missed';
+};
+
+/** How many free days are left in the week of today. */
+export const countSkipsLeft = (state: Source, today: string): number => {
+  const monday = getWeekStart(today);
+  const used = listDays(monday, addDays(today, -1)).filter((day) =>
+    ['missed', 'skipped'].includes(getDayKind(state, day, today)),
+  ).length;
+
+  return Math.max(0, SKIPS - used);
+};
+
+/** Whether to offer one step only: after a missed day, or some days away. */
+export const isComingBack = (state: Source, now: number): boolean => {
+  const today = getAppDay(now);
+  const first = getFirstDay(state);
+
+  if (first === undefined || first >= today || getBlocks(state).length === 0) {
+    return false;
+  }
+
+  const hasBegun = Object.values(state.ticks).some(
+    ({ day, isDone }) => day === today && isDone,
+  );
+
+  if (hasBegun) {
+    return false;
+  }
+
+  const last = getDoneDays(state).at(-1) ?? first;
+
+  return (
+    getDayKind(state, addDays(today, -1), today) === 'missed' ||
+    countDays(last, today) > AWAY
+  );
+};
