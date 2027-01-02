@@ -29,7 +29,7 @@ export const openDisk: OpenDisk = (id) => {
       wipe(file);
 
       if (!isBlank(id)) {
-        throw new Error('Oddquest could not wipe a file');
+        throw new Error('The app could not wipe a file');
       }
     },
     getString: (key) => file.getString(key),

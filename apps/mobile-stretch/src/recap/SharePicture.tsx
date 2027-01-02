@@ -1,4 +1,5 @@
 import { View } from '@shared/components';
+import { attempt } from '@shared/storage';
 import { spacing } from '@shared/utils';
 import { shareAsync } from 'expo-sharing';
 import { useCallback, useRef, useState } from 'react';
@@ -14,7 +15,6 @@ import { captureRef } from 'react-native-view-shot';
 import { track } from '@/analytics';
 import { getChallenge } from '@/challenges/library';
 import { getMemoryText } from '@/memories/getMemoryText';
-import { attempt } from '@/store/attempt';
 import { clearCopies, getPhotoUri, holdShared } from '@/store/photos';
 import { ActionButton } from '@/ui/ActionButton';
 import { icons } from '@/ui/icons';

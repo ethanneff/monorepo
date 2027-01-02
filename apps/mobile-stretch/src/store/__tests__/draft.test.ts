@@ -6,10 +6,11 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { secret } from '@shared/storage/testing';
 import { Directory, File, Paths } from 'expo-file-system';
 import { getPhotoUri } from '../photos';
 import { selectUnsent } from '../selectors';
-import { at, clearPhotos, makePhone, secret } from '../testing';
+import { at, clearPhotos, makePhone } from '../testing';
 
 jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
 

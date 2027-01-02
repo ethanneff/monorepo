@@ -1,10 +1,15 @@
+import {
+  attempt,
+  type Disk,
+  isTexts,
+  type OpenDisk,
+  pack,
+  unpack,
+} from '@shared/storage';
 import { isFinished } from '@/rules/entries';
-import { attempt } from './attempt';
-import { isTexts } from './checks';
 import { openSaved } from './migrate';
-import { pack, toSaved, unpack } from './pack';
 import { getPhotoNames } from './photos';
-import { type Disk, type OpenDisk } from './storage';
+import { toSaved } from './toSaved';
 import { type StretchState } from './types';
 
 export type Shelf = {

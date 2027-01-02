@@ -1,17 +1,21 @@
+import {
+  attempt,
+  createStorage,
+  type OpenDisk,
+  openDisk as openRealDisk,
+  type Report,
+  report as reportLater,
+} from '@shared/storage';
 import { randomUUID } from 'expo-crypto';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 import { createActions } from './actions';
-import { attempt } from './attempt';
-import { openDisk as openRealDisk } from './disk';
-import { VERSION } from './migrate';
-import { toSaved } from './pack';
+import { openSaved, VERSION } from './migrate';
 import { clearCopies, getPhotoNames, sweepPhotos } from './photos';
-import { report as reportLater } from './reporter';
 import { createShelf } from './shelf';
-import { createStorage, type OpenDisk } from './storage';
-import { type Report, type StretchState, type StretchStore } from './types';
+import { toSaved } from './toSaved';
+import { type SavedState, type StretchState, type StretchStore } from './types';
 
 const NAME = 'stretch';
 
@@ -37,7 +41,13 @@ export const createStretch = ({
   openDisk: OpenDisk;
   report: Report;
 }) => {
-  const storage = createStorage({ makeState, name: NAME, openDisk, report });
+  const storage = createStorage<SavedState>({
+    appName: 'Oddquest',
+    name: NAME,
+    open: (save) => openSaved(save, makeState()),
+    openDisk,
+    report,
+  });
 
   const shelf = createShelf(openDisk, `${NAME}-kept`, makeState);
 

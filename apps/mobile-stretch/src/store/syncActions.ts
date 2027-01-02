@@ -1,7 +1,7 @@
+import { attempt, type Report } from '@shared/storage';
 import { mergeEntries } from '@/data/entries';
 import { isSameRow } from '@/data/rows';
 import { type Entry } from '@/types';
-import { attempt } from './attempt';
 import { findEntry, hasDraft } from './entries';
 import { meetDraft } from './meetDraft';
 import { getPhotoNames, removePhoto } from './photos';
@@ -14,7 +14,6 @@ import {
 import { isSameEmail, type Shelf } from './shelf';
 import {
   type Creator,
-  type Report,
   type Settings,
   type StretchState,
   type SyncActions,

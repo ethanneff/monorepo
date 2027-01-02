@@ -17,6 +17,7 @@
     "@shared/components": "workspace:*",
     "@shared/features": "workspace:*",
     "@shared/services": "workspace:*",
+    "@shared/storage": "workspace:*",
     "@shared/store": "workspace:*",
     "@shared/time": "workspace:*",
     "@shared/utils": "workspace:*",

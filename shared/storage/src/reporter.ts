@@ -1,4 +1,5 @@
-import { type Report } from './types';
+/** Receives an error that never holds anything a person wrote. */
+export type Report = (error: Error) => void;
 
 const target: { send?: Report } = {};
 const waiting: Error[] = [];

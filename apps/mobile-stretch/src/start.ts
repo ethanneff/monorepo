@@ -1,10 +1,10 @@
+import { sendReportsTo } from '@shared/storage';
 import { AppState } from 'react-native';
 import { refreshAccess } from '@/access';
 import { syncNow } from '@/data/sync';
 import { recoverPhoto } from '@/memories/pickPhoto';
 import { refreshReminders } from '@/reminders';
 import { services } from '@/services';
-import { sendReportsTo } from '@/store/reporter';
 import { refreshUpdate } from '@/update/update';
 
 const run = async (task: () => Promise<void>): Promise<void> => {

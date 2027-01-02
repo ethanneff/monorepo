@@ -1,8 +1,7 @@
 import { type PersistStorage } from 'zustand/middleware';
 import { attempt } from './attempt';
-import { openSaved } from './migrate';
 import { pack, type Save, unpack } from './pack';
-import { type Report, type SavedState, type StretchState } from './types';
+import { type Report } from './reporter';
 
 /** The part of an MMKV file that the store uses. */
 export type Disk = {
@@ -15,14 +14,24 @@ export type Disk = {
 /** Opens a file by its name. */
 export type OpenDisk = (id: string) => Disk;
 
-type Input = {
-  makeState: () => StretchState;
+type Input<State> = {
+  /** Names the app in reports. */
+  appName: string;
+  /** Names the files. It can't change once people have the app. */
   name: string;
+  /**
+  Turns what was saved into a state this version of the app can use. Damaged parts
+  start at their defaults.
+  */
+  open: (save: Pick<Save, 'state' | 'version'>) => {
+    isDamaged: boolean;
+    state: State;
+  };
   openDisk: OpenDisk;
   report: Report;
 };
 
-type Storage = PersistStorage<SavedState, void> & {
+type Storage<State> = PersistStorage<State, void> & {
   /** Whether everything that was ever saved could be read. */
   isComplete: () => boolean;
   /** Whether the last change is on the phone. */
@@ -31,10 +40,6 @@ type Storage = PersistStorage<SavedState, void> & {
 
 const KEY = 'state';
 const MOVED = 'moved';
-
-const UNREAD = 'Oddquest could not read its saved data';
-const LOST = 'A save in Oddquest was cut short or lost';
-const DAMAGED = 'Some of the saved data in Oddquest was damaged';
 
 const encoder = new TextEncoder();
 
@@ -51,13 +56,17 @@ const compareBest = (a: Save, b: Save): number =>
 // The main file held the first format. Now it says when both files should have
 // data, and keeps text that can't be fully read as `<name>-damaged-1`, `-2`,
 // and so on.
-export const createStorage = ({
-  makeState,
+export const createStorage = <State extends { version: number }>({
+  appName,
   name,
+  open,
   openDisk,
   report,
-}: Input): Storage => {
+}: Input<State>): Storage<State> => {
   type Side = 0 | 1;
+  const unread = `${appName} could not read its saved data`;
+  const lost = `A save in ${appName} was cut short or lost`;
+  const damaged = `Some of the saved data in ${appName} was damaged`;
   const main = openDisk(name);
   const files = [openDisk(`${name}-1`), openDisk(`${name}-2`)] as const;
   const status = {
@@ -103,7 +112,7 @@ export const createStorage = ({
       const result = attempt(read);
 
       if (result.hasFailed) {
-        problems.add(UNREAD);
+        problems.add(unread);
         keepLater(read);
 
         return;
@@ -133,11 +142,11 @@ export const createStorage = ({
       keepLater(() => text);
     };
 
-    look(() => files[0].getString(KEY), 1, LOST);
-    look(() => files[1].getString(KEY), 0, LOST);
+    look(() => files[0].getString(KEY), 1, lost);
+    look(() => files[1].getString(KEY), 0, lost);
 
     if (!status.isMoved && found.every(({ isWhole }) => !isWhole)) {
-      look(readMain, 0, DAMAGED);
+      look(readMain, 0, damaged);
     }
 
     return { best: found.sort(compareBest).at(0), problems };
@@ -157,7 +166,7 @@ export const createStorage = ({
     return text + ' '.repeat(sizes[side] - size);
   };
 
-  const write = (state: SavedState): void => {
+  const write = (state: State): void => {
     const { next, turn } = status;
 
     files[next].set(KEY, fill(next, pack(state, turn + 1)));
@@ -176,7 +185,7 @@ export const createStorage = ({
       // When all of it is lost, what was chosen is lost too.
       const save =
         best ?? (problems.size > 0 ? { state: {}, version: 1 } : undefined);
-      const opened = save && openSaved(save, makeState());
+      const opened = save && open(save);
 
       if (best) {
         status.next = best.next;
@@ -187,7 +196,7 @@ export const createStorage = ({
       }
 
       if (opened?.isDamaged) {
-        problems.add(DAMAGED);
+        problems.add(damaged);
 
         if (best?.isWhole) {
           keepLater(() => best.text);
@@ -223,7 +232,7 @@ export const createStorage = ({
       status.rescues = [];
 
       if (results.some(({ hasFailed }) => hasFailed)) {
-        throw new Error('Oddquest could not clear its files');
+        throw new Error(`${appName} could not clear its files`);
       }
     },
     setItem: (_, { state }) => {
@@ -237,7 +246,7 @@ export const createStorage = ({
       });
 
       if (hasFailed && status.isSaved) {
-        report(new Error('Oddquest could not save its data'));
+        report(new Error(`${appName} could not save its data`));
       }
 
       status.isSaved = !hasFailed;

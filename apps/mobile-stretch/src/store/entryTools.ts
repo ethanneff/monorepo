@@ -1,12 +1,11 @@
+import { attempt, type Report } from '@shared/storage';
 import { type StoreApi } from 'zustand';
 import { type Entry } from '@/types';
-import { attempt } from './attempt';
 import { getNextTime } from './entries';
 import { clearShown, removePhoto, removePicked } from './photos';
 import {
   type Creator,
   type Draft,
-  type Report,
   type StretchState,
   type StretchStore,
 } from './types';

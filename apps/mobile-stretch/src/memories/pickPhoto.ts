@@ -1,3 +1,4 @@
+import { attempt } from '@shared/storage';
 import { isDevice } from 'expo-device';
 import {
   UIImagePickerPreferredAssetRepresentationMode as Format,
@@ -8,7 +9,6 @@ import {
   requestCameraPermissionsAsync,
 } from 'expo-image-picker';
 import { Platform } from 'react-native';
-import { attempt } from '@/store/attempt';
 import { findEntry } from '@/store/entries';
 import { clearCopies } from '@/store/photos';
 import { useStretch } from '@/store/store';

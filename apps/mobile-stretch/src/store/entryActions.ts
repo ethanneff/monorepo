@@ -1,6 +1,6 @@
+import { attempt } from '@shared/storage';
 import { now } from '@shared/time';
 import { type Entry } from '@/types';
-import { attempt } from './attempt';
 import { findDraft, findEntry, getNextTime } from './entries';
 import {
   createEntryTools,

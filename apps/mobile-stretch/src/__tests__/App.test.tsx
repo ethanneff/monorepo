@@ -6,13 +6,13 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { report } from '@shared/storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { hide } from 'expo-splash-screen';
 import { AppState, Linking } from 'react-native';
 import { getAccess } from '../access';
 import { App } from '../App';
 import { services } from '../services';
-import { report } from '../store/reporter';
 import { useStretch } from '../store/store';
 import { standIn } from '../testing/purchases';
 

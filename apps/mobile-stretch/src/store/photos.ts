@@ -1,7 +1,7 @@
+import { isFields } from '@shared/storage';
 import { randomUUID } from 'expo-crypto';
 import { Directory, File, Paths } from 'expo-file-system';
 import { Image } from 'expo-image';
-import { isFields } from './checks';
 import { type StretchState } from './types';
 
 /** Where the phone's photo picker puts its own copy of a photo. */
