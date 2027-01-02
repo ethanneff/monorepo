@@ -18,27 +18,30 @@ const names = ['privacy', 'terms'] as const;
 const isPublishing = () =>
   process.env.NODE_ENV === 'production' && process.env.VERCEL_ENV !== 'preview';
 
-const readMarkdown = (name: Name): string =>
+/** The folder of Oddquest, the first app with such texts. */
+const ODDQUEST = 'mobile-stretch';
+
+const readMarkdown = (name: Name, app: string): string =>
   readFileSync(
-    path.join(process.cwd(), '../mobile-stretch/legal', `${name}.md`),
+    path.join(process.cwd(), '..', app, 'legal', `${name}.md`),
     'utf8',
   ).trim();
 
 /**
 The legal texts with a `[TO FILL IN]` blank, which must not be published. While
-there is one, the site goes out without the Oddquest pages. A preview and
+there is one, the site goes out without the pages of that app. A preview and
 development show them, blank and all, so there this finds nothing.
 */
-export const findBlanks = (): string[] =>
+export const findBlanks = (app = ODDQUEST): string[] =>
   isPublishing()
     ? names
-        .filter((name) => readMarkdown(name).includes('[TO FILL IN'))
-        .map((name) => `apps/mobile-stretch/legal/${name}.md`)
+        .filter((name) => readMarkdown(name, app).includes('[TO FILL IN'))
+        .map((name) => `apps/${app}/legal/${name}.md`)
     : [];
 
-/** The same file the Oddquest app shows. */
-export const readLegal = (name: Name): LegalText => {
-  const markdown = readMarkdown(name);
+/** The same file the app shows. */
+export const readLegal = (name: Name, app = ODDQUEST): LegalText => {
+  const markdown = readMarkdown(name, app);
 
   const [head, ...sections] = markdown.split('\n\n## ');
   const [title, updated] = head.split('\n\n', 2);
@@ -60,8 +63,8 @@ export const readLegal = (name: Name): LegalText => {
 };
 
 /** A list from the policy, for pages that say the same. */
-export const getPolicyPoints = (title: string): string[] => {
-  const section = readLegal('privacy').sections.find(
+export const getPolicyPoints = (title: string, app = ODDQUEST): string[] => {
+  const section = readLegal('privacy', app).sections.find(
     (candidate) => candidate.title === title,
   );
   const points = section?.blocks.find((block) => typeof block !== 'string');

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from '@jest/globals';
 import { addDays } from '@shared/time';
 import { act, screen } from '@testing-library/react-native';
 import { getDoneDays, getSteps } from '@/rules/blocks';
+import { openSaved, toSaved } from '@/store/saved';
 import { useDay } from '@/store/store';
 import { openApp, press, tick, type } from '@/testing/app';
 import { finishOn, MONDAY, startOver, travel } from '@/testing/time';
@@ -45,6 +46,16 @@ describe('the first morning', () => {
     expect(
       screen.getByRole('checkbox', { name: /Brush your teeth/u }),
     ).toBeOnTheScreen();
+  });
+
+  it('keeps the name and the block when the app closes before the start', async () => {
+    await openApp();
+    await type('Your friend’s name', 'Ray');
+    await press('Start with Night bathroom instead');
+
+    const { state } = openSaved({ state: toSaved(get()), version: 1 });
+
+    expect(state.arrival).toStrictEqual({ blockId: 'night', petName: 'Ray' });
   });
 
   it('proposes the evening to someone who begins after work', async () => {
@@ -139,7 +150,9 @@ describe('every other day', () => {
 
     await tick('Open the curtains');
 
-    expect(screen.getByText('Sunny feels better')).toBeOnTheScreen();
+    // The one step is the whole of today, as the page says.
+    expect(screen.getByText('Sunny feels great')).toBeOnTheScreen();
+    expect(getDoneDays(get())).toStrictEqual([MONDAY, day(21)]);
   });
 
   it('shows one step at a time once a block has six', async () => {

@@ -1,20 +1,26 @@
 import { View } from '@shared/components';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { getLibraryBlock } from '@/library/blocks';
 import { describeBlock } from '@/library/texts';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
 import { ReminderBlocked } from '@/reminders/ReminderBlocked';
 import { useReminder } from '@/reminders/useReminder';
 import { getSteps } from '@/rules/blocks';
+import { toClock } from '@/rules/day';
 import { getUsualTime } from '@/rules/due';
+import { getWeekdays } from '@/rules/pace';
 import { useDay } from '@/store/store';
 import { WHY_LENGTH } from '@/store/text';
+import { type Clock } from '@/types';
 import { BigButton } from '@/ui/BigButton';
 import { confirm } from '@/ui/confirm';
 import { Field } from '@/ui/Field';
 import { Page } from '@/ui/Page';
 import { TimeField } from '@/ui/TimeField';
+import { useKeep } from '@/ui/useKeep';
 import { Words } from '@/ui/Words';
+import { DayPart } from './DayPart';
+import { DaysField } from './DaysField';
 import { resumeBlock } from './resumeBlock';
 import { StepLine } from './StepLine';
 
@@ -54,22 +60,33 @@ export const EditBlockScreen = ({ route }: ScreenProperties<'EditBlock'>) => {
   }, [navigation]);
 
   // Every way out keeps what was typed, as the time and the order already do.
-  useEffect(
-    () => navigation.addListener('beforeRemove', save),
-    [navigation, save],
-  );
+  useKeep(save);
 
+  const pickDays = useCallback(
+    (days: number[] | undefined) => {
+      useDay.getState().actions.setDays(blockId, days);
+    },
+    [blockId],
+  );
+  const pickTime = useCallback(
+    (time: Clock) => {
+      useDay.getState().actions.setUsualTime(blockId, time);
+    },
+    [blockId],
+  );
   const addStep = useCallback(() => {
     navigation.navigate('EditStep', { blockId });
   }, [blockId, navigation]);
   const pause = useCallback(() => {
+    navigation.goBack();
+
     if (block.state === 'paused') {
-      resumeBlock(blockId);
+      resumeBlock(blockId, () => {
+        navigation.navigate('Plus');
+      });
     } else {
       useDay.getState().actions.pauseBlock(blockId, true);
     }
-
-    navigation.goBack();
   }, [block.state, blockId, navigation]);
   const remove = useCallback(() => {
     confirm({
@@ -135,6 +152,16 @@ export const EditBlockScreen = ({ route }: ScreenProperties<'EditBlock'>) => {
         onChange={setWhy}
         start={why}
       />
+      <DaysField
+        onChange={pickDays}
+        value={getWeekdays(block)}
+      />
+      {block.remindAt ? null : (
+        <DayPart
+          onPick={pickTime}
+          time={toClock(block.position)}
+        />
+      )}
       <TimeField
         onChange={change}
         start={getUsualTime(blockId)}

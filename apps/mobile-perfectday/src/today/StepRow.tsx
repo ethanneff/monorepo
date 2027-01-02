@@ -2,6 +2,7 @@ import { Touchable, useTheme, View } from '@shared/components';
 import { useCallback, useState } from 'react';
 import { describeStep } from '@/library/texts';
 import { useDay } from '@/store/store';
+import { radius } from '@/theme';
 import { type Step } from '@/types';
 import { Check } from '@/ui/Check';
 import { tapSoftly } from '@/ui/haptics';
@@ -11,21 +12,35 @@ import { Words } from '@/ui/Words';
 
 type Properties = {
   readonly isDone: boolean;
+  /** The only step asked for today, after some days away. */
+  readonly isOnly?: boolean;
   readonly onTick: (isDone: boolean) => void;
   readonly step: Step;
 };
 
 /** A step to tick. All of the row ticks it, and "Why" opens its reason. */
-export const StepRow = ({ isDone, onTick, step }: Properties) => {
+export const StepRow = ({
+  isDone,
+  isOnly = false,
+  onTick,
+  step,
+}: Properties) => {
   const { colors } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const { name, time, why } = describeStep(step);
 
   const tick = useCallback(() => {
     tapSoftly();
-    useDay.getState().actions.tick(step.id);
+    const { actions } = useDay.getState();
+
+    if (isOnly) {
+      actions.tickFirst(step.id);
+    } else {
+      actions.tick(step.id);
+    }
+
     onTick(!isDone);
-  }, [isDone, onTick, step.id]);
+  }, [isDone, isOnly, onTick, step.id]);
   const toggle = useCallback(() => {
     setIsOpen((value) => !value);
   }, []);
@@ -72,7 +87,7 @@ export const StepRow = ({ isDone, onTick, step }: Properties) => {
             style={{
               alignItems: 'center',
               borderColor: colors.input,
-              borderRadius: 24,
+              borderRadius: radius.round,
               borderWidth: 1.5,
               justifyContent: 'center',
               minHeight: 48,

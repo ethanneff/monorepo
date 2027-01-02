@@ -59,11 +59,13 @@ export const Input = ({
   autoCapitalize,
   autoComplete,
   autoCorrect,
+  cursorColor,
   defaultValue,
   editable,
   error = '',
   keyboardType,
   label,
+  maxFontSizeMultiplier,
   maxLength,
   onChangeText,
   onSubmitEditing,
@@ -79,6 +81,7 @@ export const Input = ({
   const [value, setValue] = useState(defaultValue);
   const [isSecureTextEntry, setIsSecureTextEntry] = useState(secureTextEntry);
   const { colors, spacing } = useTheme();
+  const cursor = cursorColor ?? colors.primary;
 
   const handleChangeText = useCallback(
     (text: string) => {
@@ -126,6 +129,7 @@ export const Input = ({
           withoutFeedback
         >
           <Text
+            maxFontSizeMultiplier={maxFontSizeMultiplier}
             title={label}
             variant="small"
           />
@@ -137,9 +141,10 @@ export const Input = ({
           autoCapitalize={autoCapitalize}
           autoComplete={autoComplete}
           autoCorrect={autoCorrect}
-          cursorColor={colors.primary}
+          cursorColor={cursor}
           editable={editable}
           keyboardType={keyboardType}
+          maxFontSizeMultiplier={maxFontSizeMultiplier}
           maxLength={maxLength}
           onChangeText={handleChangeText}
           onSubmitEditing={onSubmitEditing}
@@ -148,7 +153,7 @@ export const Input = ({
           ref={handleReference}
           returnKeyType={returnKeyType}
           secureTextEntry={isSecureTextEntry}
-          selectionColor={colors.primary}
+          selectionColor={cursor}
           style={[
             {
               ...getFont('body', 'regular'),

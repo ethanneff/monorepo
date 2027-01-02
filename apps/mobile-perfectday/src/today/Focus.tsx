@@ -2,6 +2,7 @@ import { useTheme, View } from '@shared/components';
 import { useCallback } from 'react';
 import { describeStep } from '@/library/texts';
 import { useDay } from '@/store/store';
+import { radius } from '@/theme';
 import { type Step } from '@/types';
 import { BigButton } from '@/ui/BigButton';
 import { tapSoftly } from '@/ui/haptics';
@@ -26,7 +27,7 @@ export const Focus = ({ onTick, step }: Properties) => {
   return (
     <View
       borderColor={colors.foreground}
-      borderRadius={22}
+      borderRadius={radius.box}
       borderWidth={2.5}
       gap={10}
       marginVertical={6}

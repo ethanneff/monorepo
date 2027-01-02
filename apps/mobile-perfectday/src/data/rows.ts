@@ -41,6 +41,8 @@ type BlockRow = {
   starts_when: null | string;
   state: Block['state'];
   updated_at: string;
+  /** Missing from a server that doesn't know it yet. */
+  weekdays?: null | number[];
   why: null | string;
 };
 
@@ -103,6 +105,7 @@ const senders: {
       starts_when: row.startsWhen ?? null,
       state: row.state,
       updated_at: toText(row.updatedAt),
+      weekdays: row.weekdays ?? null,
       why: row.why ?? null,
     }) satisfies BlockRow,
   choices: (row) =>
@@ -170,6 +173,7 @@ const toBlock = (row: BlockRow): Block => {
     ...(row.starts_when !== null && { startsWhen: row.starts_when }),
     state: row.state,
     updatedAt: Date.parse(row.updated_at),
+    ...(row.weekdays && { weekdays: row.weekdays }),
     ...(row.why !== null && { why: row.why }),
   };
 };

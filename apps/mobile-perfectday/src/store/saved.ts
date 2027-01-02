@@ -32,6 +32,11 @@ type SavedTick = [
   updatedAt: number,
 ];
 
+const isWeekdays: Check = (value) =>
+  Array.isArray(value) &&
+  value.length > 0 &&
+  value.every((day) => isTime(day) && Number(day) < 7);
+
 const isClock = isShaped({ hour: isTime, minute: isTime });
 
 const shapes = {
@@ -44,6 +49,7 @@ const shapes = {
     startsWhen: isMaybe(isText),
     state: isOneOf('learned', 'learning', 'paused', 'removed'),
     updatedAt: isTime,
+    weekdays: isMaybe(isWeekdays),
     why: isMaybe(isText),
   },
   choices: {
@@ -79,6 +85,33 @@ const shapes = {
   },
 } satisfies Record<string, Shape>;
 
+const isArrival = isShaped({
+  blockId: isMaybe(isText),
+  petName: isMaybe(isText),
+});
+
+const isDraft = isShaped({
+  first: isText,
+  name: isText,
+  remindAt: isMaybe(isClock),
+  second: isText,
+  startsWhen: isText,
+  usualTime: isMaybe(isClock),
+  weekdays: isMaybe(isWeekdays),
+  why: isText,
+});
+
+const isPlus = isShaped({
+  checkedAt: isTime,
+  subscription: isShaped({
+    endsAt: isMaybe(isTime),
+    isActive: isFlag,
+    isTrial: isFlag,
+    willRenew: isFlag,
+  }),
+  trialSince: isMaybe(isDay),
+});
+
 const isTick: Check = (value) =>
   Array.isArray(value) &&
   value.length === 5 &&
@@ -89,10 +122,13 @@ const isTick: Check = (value) =>
 /** What goes into the phone's files. Only known fields, and never a function. */
 export const toSaved = (state: State): SavedState => ({
   addedOn: state.addedOn,
+  arrival: state.arrival,
   blocks: state.blocks,
   choices: state.choices,
+  draft: state.draft,
   owner: state.owner,
   ownerEmail: state.ownerEmail,
+  plus: state.plus,
   profiles: state.profiles,
   reviews: state.reviews,
   steps: state.steps,
@@ -173,6 +209,11 @@ export const openSaved = ({
     ...(isText(fields.ownerEmail) && {
       ownerEmail: fields.ownerEmail as string,
     }),
+    ...(isArrival(fields.arrival) && {
+      arrival: fields.arrival as State['arrival'],
+    }),
+    ...(isDraft(fields.draft) && { draft: fields.draft as State['draft'] }),
+    ...(isPlus(fields.plus) && { plus: fields.plus as State['plus'] }),
     blocks,
     choices,
     profiles: open('profiles'),

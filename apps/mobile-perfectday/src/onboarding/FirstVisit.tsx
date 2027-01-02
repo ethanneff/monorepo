@@ -1,20 +1,23 @@
 import { View } from '@shared/components';
 import { now } from '@shared/time';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { supabase } from '@/data/client';
-import { library } from '@/library/blocks';
+import { getLibraryBlock, library } from '@/library/blocks';
 import { type LibraryBlock } from '@/library/types';
 import { useAppNavigation } from '@/navigation/routes';
 import { Pet } from '@/pet/Pet';
 import { getFirstBlock } from '@/rules/due';
+import { hasStore } from '@/services';
 import { ME } from '@/store/state';
 import { useDay } from '@/store/store';
 import { BigButton } from '@/ui/BigButton';
 import { Field } from '@/ui/Field';
 import { Page } from '@/ui/Page';
+import { useIsShort } from '@/ui/useIsShort';
 import { Words } from '@/ui/Words';
 
 const PET_SIZE = 150;
+const SMALL_PET = 96;
 const NAME = 'Sunny';
 
 const sayStart = ({ startsWhen }: LibraryBlock): string =>
@@ -22,13 +25,21 @@ const sayStart = ({ startsWhen }: LibraryBlock): string =>
 
 export const FirstVisitScreen = () => {
   const navigation = useAppNavigation();
-  const [block, setBlock] = useState(() => getFirstBlock(now()));
-  const [petName, setPetName] = useState(NAME);
+  const isShort = useIsShort();
+  const arrival = useDay((state) => state.arrival);
+  // What was picked stays when the app closes before the start.
+  const usual = useMemo(() => getFirstBlock(now()), []);
+  const block = getLibraryBlock(arrival?.blockId ?? '') ?? usual;
+  const petName = arrival?.petName ?? NAME;
   const other = library.find((known) => known.id !== block.id);
   const first = block.steps.filter(({ isCore }) => isCore);
 
+  const otherId = other?.id;
   const swap = useCallback(() => {
-    setBlock((old) => library.find(({ id }) => id !== old.id) ?? old);
+    useDay.getState().actions.keepArrival({ blockId: otherId });
+  }, [otherId]);
+  const rename = useCallback((name: string) => {
+    useDay.getState().actions.keepArrival({ petName: name });
   }, []);
   const hasBegun = useDay((state) => Object.hasOwn(state.profiles, ME));
 
@@ -48,12 +59,14 @@ export const FirstVisitScreen = () => {
 
   return (
     <Page
+      bar={
+        <BigButton
+          label={`Start with ${block.name}`}
+          onPress={begin}
+        />
+      }
       footer={
         <View gap={4}>
-          <BigButton
-            label={`Start with ${block.name}`}
-            onPress={begin}
-          />
           {other ? (
             <BigButton
               label={`Start with ${other.name} instead`}
@@ -62,6 +75,10 @@ export const FirstVisitScreen = () => {
               tone="quiet"
             />
           ) : null}
+        </View>
+      }
+      header={
+        <View gap={10}>
           {supabase ? (
             <BigButton
               label="I already have an account"
@@ -70,15 +87,11 @@ export const FirstVisitScreen = () => {
               tone="quiet"
             />
           ) : null}
-        </View>
-      }
-      header={
-        <View gap={10}>
           <Pet
             level={1}
             mood="calm"
             name="Your new friend"
-            size={PET_SIZE}
+            size={isShort ? SMALL_PET : PET_SIZE}
           />
           <Words
             align="center"
@@ -91,8 +104,8 @@ export const FirstVisitScreen = () => {
           />
           <Field
             label="Your friend’s name"
-            onChange={setPetName}
-            start={NAME}
+            onChange={rename}
+            start={petName}
           />
         </View>
       }
@@ -117,6 +130,13 @@ export const FirstVisitScreen = () => {
           />
         ))}
       </View>
+      {hasStore ? (
+        <Words
+          color="mutedForeground"
+          title="One block is free for good. More come with Plus, once you want them."
+          variant="note"
+        />
+      ) : null}
     </Page>
   );
 };

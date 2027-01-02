@@ -14,11 +14,16 @@ const styles = {
 /** Headings are large already. More would break their words apart. */
 const MOST_HEADING = 1.5;
 const MOST_TEXT = 2.2;
+const MOST_FIT = 1.3;
 
 type Properties = {
   readonly align?: TextStyle['textAlign'];
   readonly color?: ColorName;
+  /** Keeps its size in a place that can't grow, such as a day in a calendar. */
+  readonly fits?: boolean;
   readonly grow?: boolean;
+  /** Stays on one line, in smaller letters if it has to. */
+  readonly isLine?: boolean;
   readonly strong?: boolean;
   readonly title: string;
   readonly variant?: keyof typeof styles;
@@ -28,20 +33,25 @@ type Properties = {
 export const Words = ({
   align,
   color,
+  fits = false,
   grow = false,
+  isLine = false,
   strong = false,
   title,
   variant = 'body',
 }: Properties) => {
   const isHeading = variant === 'hero' || variant === 'section';
 
+  const most = isHeading ? MOST_HEADING : MOST_TEXT;
   const weight = strong ? '600' : '400';
 
   return (
     <Text
       accessibilityRole={isHeading ? 'header' : undefined}
+      adjustsFontSizeToFit={isLine}
       color={color}
-      maxFontSizeMultiplier={isHeading ? MOST_HEADING : MOST_TEXT}
+      maxFontSizeMultiplier={fits ? MOST_FIT : most}
+      numberOfLines={isLine ? 1 : undefined}
       style={{
         ...styles[variant],
         fontFamily: isHeading ? fonts.headings.bold : fonts.body.regular,

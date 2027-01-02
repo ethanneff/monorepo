@@ -11,6 +11,8 @@ export type Block = {
   /** `learned` once it was done on 10 of 14 days, and from then on. */
   state: 'learned' | 'learning' | 'paused' | 'removed';
   updatedAt: number;
+  /** The days it comes up, with Monday as 0. Without them, as the library says. */
+  weekdays?: number[];
   /** Why the person does it, in their words. */
   why?: string;
 };

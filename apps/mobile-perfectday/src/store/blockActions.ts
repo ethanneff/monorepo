@@ -1,6 +1,7 @@
 import { addDays, now } from '@shared/time';
 import { randomUUID } from 'expo-crypto';
 import { getLibraryBlock } from '@/library/blocks';
+import { getBlocks } from '@/rules/blocks';
 import { getAppDay, getMinutes } from '@/rules/day';
 import { getEarlier } from '@/rules/due';
 import { getPace } from '@/rules/pace';
@@ -37,7 +38,8 @@ const CORE = 2;
 export const settle = (get: Get, set: Set, blockId: string): void => {
   const isReady =
     get().blocks[blockId].state === 'learning' &&
-    countLately(get(), blockId, getAppDay(now())) >= getPace(blockId).enough;
+    countLately(get(), blockId, getAppDay(now())) >=
+      getPace(get().blocks[blockId]).enough;
 
   if (isReady) {
     set((state) => {
@@ -75,8 +77,13 @@ export const createBlockActions = (get: Get, set: Set) => {
     addOwnBlock: ({
       steps,
       usualTime,
+      weekdays,
       ...texts
-    }: Texts & { steps: string[]; usualTime?: Clock }): string | undefined => {
+    }: Texts & {
+      steps: string[];
+      usualTime?: Clock;
+      weekdays?: number[];
+    }): string | undefined => {
       const name = clean(texts.name, NAME_LENGTH);
       const names = steps
         .map((step) => clean(step, NAME_LENGTH))
@@ -94,6 +101,7 @@ export const createBlockActions = (get: Get, set: Set) => {
           name,
           remindAt: texts.remindAt,
           startsWhen: clean(texts.startsWhen, NAME_LENGTH),
+          weekdays,
           why: clean(texts.why, WHY_LENGTH),
         });
 
@@ -132,6 +140,16 @@ export const createBlockActions = (get: Get, set: Set) => {
           : block.position;
       });
     },
+    /** Pauses every other block, once Plus has ended. Their days stay. */
+    keepOnly: (id: string): void => {
+      const others = getBlocks(get()).filter((block) => block.id !== id);
+
+      for (const other of others) {
+        changeBlock(other.id, (block) => {
+          block.state = 'paused';
+        });
+      }
+    },
     /**
     Stops a block for now, or starts it again. One that is still being learned stays
     paused while three others are, and the answer is `full`.
@@ -168,6 +186,19 @@ export const createBlockActions = (get: Get, set: Set) => {
         delete block.startsWhen;
         delete block.why;
         block.state = 'removed';
+      });
+    },
+    /** The days of the week a block comes up. None means every day. */
+    setDays: (id: string, weekdays: number[] | undefined): void => {
+      changeBlock(id, (block) => {
+        // Said out loud, or the library's own days would apply again.
+        block.weekdays = weekdays ?? [0, 1, 2, 3, 4, 5, 6];
+      });
+    },
+    /** Moves a block without a reminder to another time of the day. */
+    setUsualTime: (id: string, time: Clock): void => {
+      changeBlock(id, (block) => {
+        block.position = getMinutes(time);
       });
     },
     /** Half an hour earlier, or the usual time for a block that had none. */

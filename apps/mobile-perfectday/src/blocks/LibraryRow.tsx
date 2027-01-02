@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import { type LibraryBlock } from '@/library/types';
 import { useAppNavigation } from '@/navigation/routes';
 import { useDay } from '@/store/store';
+import { radius } from '@/theme';
 import { count } from '@/ui/format';
 import { Words } from '@/ui/Words';
 
@@ -31,7 +32,7 @@ export const LibraryRow = ({ block }: { readonly block: LibraryBlock }) => {
       style={{
         alignItems: 'center',
         borderColor: colors.input,
-        borderRadius: 20,
+        borderRadius: radius.box,
         borderWidth: 1.5,
         flexDirection: 'row',
         gap: 12,

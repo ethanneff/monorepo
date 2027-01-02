@@ -12,7 +12,7 @@ type Source = Pick<Rows, 'blocks' | 'steps' | 'ticks'>;
 
 /** Whether there is anything for every day. Without it, no day can be missed. */
 const hasDaily = (state: Pick<Rows, 'blocks'>): boolean =>
-  getBlocks(state).some(({ id }) => getWeekdays(id) === undefined);
+  getBlocks(state).some((block) => getWeekdays(block) === undefined);
 
 /** The first day of all, or nothing before the first visit. */
 export const getFirstDay = ({

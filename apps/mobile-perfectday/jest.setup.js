@@ -3,6 +3,7 @@ jest.mock('@/services', () => {
   const { createServices } = jest.requireActual('@shared/services');
   const answer = (value) => jest.fn(() => Promise.resolve(value));
   return {
+    hasStore: false,
     services: createServices({
       reminders: {
         cancel: answer(),
@@ -39,9 +40,12 @@ jest.mock('expo-haptics', () => ({
 // The stand-in for MMKV keeps nothing in files.
 jest.mock('expo-file-system', () => ({
   File: class {
+    create = jest.fn();
     exists = false;
+    uri = 'file:///phone/file';
+    write = jest.fn();
   },
-  Paths: { document: 'file:///phone' },
+  Paths: { cache: 'file:///cache', document: 'file:///phone' },
 }));
 jest.mock('expo', () => ({ requireOptionalNativeModule: () => null }));
 jest.mock('expo-web-browser', () => ({
@@ -52,3 +56,6 @@ jest.mock('@/data/client', () => ({ supabase: undefined }));
 jest.mock('@react-navigation/core', () =>
   jest.requireActual('@react-navigation/core'),
 );
+jest.mock('expo-sharing', () => ({
+  shareAsync: jest.fn(() => Promise.resolve()),
+}));

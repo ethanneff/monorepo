@@ -4,36 +4,63 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { describeBlock } from '@/library/texts';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
 import { Pet } from '@/pet/Pet';
-import { getDoneDays } from '@/rules/blocks';
+import { ThenAndNow } from '@/progress/ThenAndNow';
 import { getAppDay } from '@/rules/day';
-import { getLevel } from '@/rules/level';
+import { countPoints, getLevel } from '@/rules/level';
+import { getFirstDay } from '@/rules/misses';
+import { getOccasion } from '@/rules/occasion';
 import { getWeekdays } from '@/rules/pace';
 import { compareWeeks } from '@/rules/progress';
 import { countLately } from '@/rules/ramp';
 import { ME } from '@/store/state';
-import { useDay } from '@/store/store';
+import { type Store, useDay } from '@/store/store';
+import { type Block } from '@/types';
 import { Bar } from '@/ui/Bar';
 import { BigButton } from '@/ui/BigButton';
-import { count } from '@/ui/format';
+import { count, formatDay } from '@/ui/format';
 import { celebrate } from '@/ui/haptics';
 import { Page } from '@/ui/Page';
+import { Panel } from '@/ui/Panel';
 import { Words } from '@/ui/Words';
 import { DoneOffer } from './DoneOffer';
-import { WeekBox } from './WeekBox';
 
 const PET_SIZE = 168;
 /** The light circle behind it, or a yellow pet would vanish on yellow. */
 const DISC = 236;
 
-const sayLevel = (left: number | undefined, level: number): string =>
-  left === undefined
-    ? 'The highest level there is'
-    : `${count(left, 'more finished block')} to level ${level + 1}`;
-
-const sayLately = (blockId: string, lately: number): string =>
-  getWeekdays(blockId)
+const sayLately = (block: Block, lately: number): string =>
+  getWeekdays(block)
     ? `That is ${count(lately, 'time')} in the last four weeks.`
     : `That is ${lately} of the last 14 days.`;
+
+/** The title and the line under it, which say more on the days that are special. */
+const say = (
+  state: Store,
+  blockId: string,
+  today: string,
+): { note: string; title: string } => {
+  const occasion = getOccasion(state, today);
+
+  if (occasion?.kind === 'milestone') {
+    return {
+      note: `You began on ${formatDay(getFirstDay(state) ?? today)}, and you kept going.`,
+      title: `${occasion.days} good days`,
+    };
+  }
+
+  return occasion
+    ? {
+        note: 'Your first day back counts twice.',
+        title: 'Good to have you back',
+      }
+    : {
+        note: sayLately(
+          state.blocks[blockId],
+          countLately(state, blockId, today),
+        ),
+        title: `${describeBlock(state.blocks[blockId]).name} is done`,
+      };
+};
 
 /** A finished block: how the pet grew, and how far the person has come. */
 export const DoneScreen = ({ route }: ScreenProperties<'Done'>) => {
@@ -42,12 +69,14 @@ export const DoneScreen = ({ route }: ScreenProperties<'Done'>) => {
   const { colors } = useTheme();
   const navigation = useAppNavigation();
   const today = useMemo(() => getAppDay(getNow()), []);
-  const done = getDoneDays(state).length;
-  const { level, next, share } = getLevel(done);
-  const isNewLevel = level > getLevel(done - 1).level;
+  const occasion = getOccasion(state, today)?.kind;
+  const points = countPoints(state);
+  const { level, next, share } = getLevel(points);
+  const earned = occasion === 'return' ? 2 : 1;
+  const isNewLevel = level > getLevel(points - earned).level;
+  const { note, title } = say(state, blockId, today);
   const profile = state.profiles[ME];
   const weeks = compareWeeks(state, today);
-  const { name } = describeBlock(state.blocks[blockId]);
 
   useEffect(() => {
     celebrate();
@@ -59,7 +88,7 @@ export const DoneScreen = ({ route }: ScreenProperties<'Done'>) => {
 
   return (
     <Page
-      footer={
+      bar={
         <BigButton
           label="Enjoy your day"
           onPress={leave}
@@ -79,7 +108,7 @@ export const DoneScreen = ({ route }: ScreenProperties<'Done'>) => {
               width={DISC}
             >
               <Pet
-                beat={done}
+                beat={points}
                 level={level}
                 mood="happy"
                 name={profile.petName}
@@ -89,12 +118,12 @@ export const DoneScreen = ({ route }: ScreenProperties<'Done'>) => {
           ) : null}
           <Words
             align="center"
-            title={`${name} is done`}
+            title={title}
             variant="hero"
           />
           <Words
             align="center"
-            title={sayLately(blockId, countLately(state, blockId, today))}
+            title={note}
           />
         </View>
       }
@@ -113,30 +142,17 @@ export const DoneScreen = ({ route }: ScreenProperties<'Done'>) => {
         <Bar share={share} />
         <Words
           color="mutedForeground"
-          title={sayLevel(next, level)}
+          title={`${count(next, 'more finished block')} to level ${level + 1}`}
           variant="note"
         />
       </View>
-      {weeks ? (
-        <View
-          borderColor={colors.border}
-          borderRadius={20}
-          borderWidth={1.5}
-          flexDirection="row"
-          flexWrap="wrap"
-          gap={16}
-          padding={16}
-        >
-          <WeekBox
-            span={weeks.first}
-            title="First week"
-          />
-          <WeekBox
-            span={weeks.now}
-            title="Last 7 days"
-          />
-        </View>
+      {occasion === 'return' ? (
+        <Panel
+          detail="Your level stayed, and every good day still counts."
+          title="Nothing was lost"
+        />
       ) : null}
+      {occasion === 'milestone' && weeks ? <ThenAndNow weeks={weeks} /> : null}
       <DoneOffer
         blockId={blockId}
         today={today}

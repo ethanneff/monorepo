@@ -1,8 +1,10 @@
+import { type Subscription } from '@shared/services';
 import { now } from '@shared/time';
+import { getAppDay } from '@/rules/day';
 import { type Profile, type ReviewChoice } from '@/types';
 import { createBlockActions } from './blockActions';
 import { getTime, putLibraryBlock, touch } from './rows';
-import { type Get, ME, type Set } from './state';
+import { type Draft, type Get, ME, type Set, type State } from './state';
 import { createStepActions } from './stepActions';
 import { createSyncActions } from './syncActions';
 import { clean, NAME_LENGTH } from './text';
@@ -49,6 +51,7 @@ export const createActions = (get: Get, set: Set) => {
       }
 
       set((state) => {
+        state.arrival = undefined;
         state.profiles[ME] = {
           hasPet: true,
           petName: clean(petName, NAME_LENGTH) ?? 'Sunny',
@@ -94,6 +97,30 @@ export const createActions = (get: Get, set: Set) => {
           week,
         };
         touch(state, 'reviews', week);
+      });
+    },
+    /** Keeps what someone picks on the first page, until they start. */
+    keepArrival: (arrival: State['arrival']): void => {
+      set((state) => {
+        state.arrival = { ...state.arrival, ...arrival };
+      });
+    },
+    /** Keeps what someone types, until their block starts. */
+    keepDraft: (draft: Draft | undefined): void => {
+      set((state) => {
+        state.draft = draft;
+      });
+    },
+    /** Keeps what the store said about Plus. */
+    rememberPlus: (subscription: Subscription, checkedAt: number): void => {
+      set((state) => {
+        const since = state.plus?.trialSince ?? getAppDay(checkedAt);
+
+        state.plus = {
+          checkedAt,
+          subscription,
+          ...(subscription.isTrial && { trialSince: since }),
+        };
       });
     },
   };

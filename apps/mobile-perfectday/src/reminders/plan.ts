@@ -1,17 +1,19 @@
 import { type OneTimeReminder } from '@shared/services';
-import { addDays, getTimeAt } from '@shared/time';
+import { addDays, getDay, getLocal, getTimeAt } from '@shared/time';
 import { getLibraryBlock } from '@/library/blocks';
 import { describeBlock } from '@/library/texts';
 import { getBlockDay, getBlocks, getSteps } from '@/rules/blocks';
 import { DAY_STARTS, getAppDay, getWeekday } from '@/rules/day';
 import { getWeekdays } from '@/rules/pace';
+import { countTrial } from '@/rules/trial';
 import { ME, type State } from '@/store/state';
 import { type Block, type Clock } from '@/types';
-import { count } from '@/ui/format';
+import { count, formatClock, formatWeekday } from '@/ui/format';
 import { sayReminder } from './texts';
 
 /** Every reminder's ID starts with this. */
 export const PREFIX = 'block:';
+export const TRIAL = 'trial:';
 
 /** An iPhone keeps 64 at most, for the whole app. */
 const MOST = 60;
@@ -42,6 +44,43 @@ const getText = (
   };
 };
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The day before the last one, at ten, so there is time to decide. */
+const TRIAL_NOTICE = 2;
+const TEN: Clock = { hour: 10, minute: 0 };
+
+/** One reminder before a free time ends and is paid for. */
+export const planTrialEnd = (
+  state: Pick<State, 'blocks' | 'plus' | 'steps' | 'ticks'>,
+  now: number,
+): OneTimeReminder[] => {
+  const { endsAt, isTrial, willRenew } = state.plus?.subscription ?? {};
+
+  if (!isTrial || !willRenew || endsAt === undefined) {
+    return [];
+  }
+
+  const day = addDays(getDay(endsAt), -TRIAL_NOTICE);
+  const at = getTimeAt(day, TEN);
+  const done = countTrial(state);
+  const won =
+    done === 0 ? '' : `You finished what Plus opened ${count(done, 'time')}. `;
+  // Apple asks for a full day.
+  const last = getLocal(endsAt - DAY_MS);
+
+  return at > now
+    ? [
+        {
+          at,
+          body: `${won}To stop it, cancel in the store before ${formatWeekday(last.day)}, ${formatClock(last)}.`,
+          id: `${TRIAL}end`,
+          title: 'Your free month ends soon, and Plus is paid',
+        },
+      ]
+    : [];
+};
+
 /** One reminder a day for each block with a time, and none once it is done. */
 export const planReminders = (state: State, now: number): OneTimeReminder[] => {
   const today = getAppDay(now);
@@ -56,17 +95,24 @@ export const planReminders = (state: State, now: number): OneTimeReminder[] => {
     Array.from({ length: days }, (_, index) => addDays(today, index))
       .map((day) => ({
         // At 1 am the clock already shows the next date.
-        at: getTimeAt(time.hour < DAY_STARTS ? addDays(day, 1) : day, time),
+        clock: { day: time.hour < DAY_STARTS ? addDays(day, 1) : day, ...time },
+        day,
+      }))
+      .map(({ clock, day }) => ({
+        at: getTimeAt(clock.day, clock),
+        clock,
         day,
       }))
       .filter(
         ({ at, day }) =>
           at > now &&
-          (getWeekdays(block.id)?.includes(getWeekday(day)) ?? true) &&
+          (getWeekdays(block)?.includes(getWeekday(day)) ?? true) &&
           getBlockDay(state, block.id, day)?.isDone !== true,
       )
-      .map(({ at, day }) => ({
+      .map(({ at, clock, day }) => ({
         at,
+        // After a flight it still comes when clocks there show this.
+        clock,
         id: `${PREFIX}${block.id}:${day}`,
         ...getText(state, block, day),
       })),

@@ -1,5 +1,6 @@
 import { View } from '@shared/components';
 import { type Clock } from '@/types';
+import { formatClock } from '@/ui/format';
 import { Words } from '@/ui/Words';
 import { DayPartChoice, type Part } from './DayPartChoice';
 
@@ -19,7 +20,7 @@ export const DayPart = ({
 }) => (
   <View gap={6}>
     <Words
-      title="Time of day"
+      title={`Time of day, around ${formatClock(time)}`}
       variant="note"
     />
     <View

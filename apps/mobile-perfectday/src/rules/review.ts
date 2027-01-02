@@ -102,7 +102,7 @@ const look = (state: Source, block: Block, week: string): BlockReview => {
     .map((day) => all?.get(day))
     .filter((day) => day?.isStarted === true);
   const done = began.filter((day) => day?.isDone === true).length;
-  const weekdays = getWeekdays(block.id);
+  const weekdays = getWeekdays(block);
   // One that is for certain days may be done on any other, so only the number counts.
   const wanted = weekdays
     ? days.filter((day) => weekdays.includes(getWeekday(day))).length

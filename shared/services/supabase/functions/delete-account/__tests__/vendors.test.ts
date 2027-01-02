@@ -20,6 +20,7 @@ const secrets = new Map([
       private_key: privateKey,
     }),
   ],
+  ['PERFECTDAY_REVENUECAT_SECRET', 'sk_2'],
   ['POSTHOG_DELETION_KEY', 'phx_1'],
   ['POSTHOG_PROJECT_ID', '42'],
   ['RESEND_API_KEY', 're_1'],
@@ -82,6 +83,22 @@ describe('forgetPerson', () => {
     expect(call[0]).toBe('https://api.revenuecat.com/v1/subscribers/user%201');
     expect(call[1].method).toBe('DELETE');
     expect(call[1].headers).toMatchObject({ Authorization: 'Bearer sk_1' });
+  });
+
+  it('asks only the vendors an app uses, with that app’s key', async () => {
+    expect.assertions(3);
+
+    const { forget, getCalls, send } = setup();
+    await forget('perfectday');
+
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(getCalls('api.revenuecat.com')[0][1].headers).toMatchObject({
+      Authorization: 'Bearer sk_2',
+    });
+
+    await forget('mindloop');
+
+    expect(send).toHaveBeenCalledTimes(1);
   });
 
   it('asks Google with a token signed by the service account', async () => {

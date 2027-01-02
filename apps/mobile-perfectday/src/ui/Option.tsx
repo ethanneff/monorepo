@@ -1,4 +1,5 @@
 import { Touchable, useTheme, View } from '@shared/components';
+import { radius } from '@/theme';
 import { Words } from './Words';
 
 type Properties = {
@@ -30,7 +31,7 @@ export const Option = ({
       style={{
         alignItems: 'center',
         borderColor: isPicked ? colors.foreground : colors.input,
-        borderRadius: 18,
+        borderRadius: radius.box,
         borderWidth: isPicked ? 2.5 : 1.5,
         flexDirection: 'row',
         gap: 14,

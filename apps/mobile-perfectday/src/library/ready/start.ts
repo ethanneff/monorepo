@@ -74,7 +74,7 @@ export const night: LibraryBlock = {
       isCore: true,
       name: 'Brush your teeth',
       source:
-        'https://www.ada.org/resources/ada-library/oral-health-topics/home-care',
+        'https://www.nhs.uk/live-well/healthy-teeth-and-gums/how-to-keep-your-teeth-clean/',
       time: '2 min',
       why: 'Fluoride protects your teeth from decay. Spit, but don’t rinse.',
     },

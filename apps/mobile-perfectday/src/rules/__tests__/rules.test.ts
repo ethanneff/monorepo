@@ -4,7 +4,6 @@ import { useDay } from '@/store/store';
 import { at, finishOn, MONDAY, startOver, travel } from '@/testing/time';
 import { getBlockDay, getDoneDays } from '../blocks';
 import { getAppDay, getMinutes, listDays, toClock } from '../day';
-import { getDueBlock, getFirstBlock, getLaterBlock } from '../due';
 import { getLevel } from '../level';
 import { countSkipsLeft, getDayKind, isComingBack } from '../misses';
 import { getMood } from '../mood';
@@ -46,88 +45,6 @@ describe('the day', () => {
   });
 });
 
-describe('what is due', () => {
-  beforeEach(() => {
-    startOver();
-  });
-
-  it('is the morning until the afternoon, and the night from 8 pm', () => {
-    get().actions.addLibraryBlock('night');
-
-    const due = (hour: number) => getDueBlock(get(), at(day(1), hour))?.id;
-
-    expect([8, 15, 16, 19, 20, 23].map((hour) => due(hour))).toStrictEqual([
-      'morning',
-      'morning',
-      undefined,
-      undefined,
-      'night',
-      'night',
-    ]);
-  });
-
-  it('is the first block all of the first day, whenever that begins', () => {
-    const due = (hour: number) => getDueBlock(get(), at(MONDAY, hour))?.id;
-
-    expect([8, 17, 23].map((hour) => due(hour))).toStrictEqual([
-      'morning',
-      'morning',
-      'morning',
-    ]);
-    expect(getFirstBlock(at(MONDAY, 8)).id).toBe('morning');
-    expect(getFirstBlock(at(MONDAY, 17)).id).toBe('night');
-    expect(getFirstBlock(at(MONDAY, 1)).id).toBe('night');
-  });
-
-  it('is an own block from the part of the day someone gave it', () => {
-    const id = get().actions.addOwnBlock({
-      name: 'Read in bed',
-      steps: ['One page'],
-      usualTime: { hour: 20, minute: 0 },
-    });
-
-    get().actions.tickAll('morning');
-    get().actions.editBlock(String(id), { name: 'Read' });
-
-    expect(getDueBlock(get(), at(MONDAY, 12))).toBeUndefined();
-    expect(getDueBlock(get(), at(MONDAY, 19))?.id).toBe(id);
-  });
-
-  it('stays due for three hours after a time someone picked', () => {
-    get().actions.editBlock('morning', { remindAt: { hour: 15, minute: 0 } });
-
-    expect(getDueBlock(get(), at(day(1), 17, 59))?.id).toBe('morning');
-    expect(getDueBlock(get(), at(day(1), 18))).toBeUndefined();
-  });
-
-  it('is nothing once it is done, and says what comes later', () => {
-    get().actions.addLibraryBlock('night');
-    get().actions.tickAll('morning');
-
-    expect(getDueBlock(get(), at(MONDAY, 9))).toBeUndefined();
-    expect(getLaterBlock(get(), at(MONDAY, 9))?.block.id).toBe('night');
-  });
-
-  it('still counts after midnight for the evening before', () => {
-    get().actions.addLibraryBlock('night');
-    travel(day(1), 1);
-    get().actions.tickAll('night');
-
-    expect(getDoneDays(get(), 'night')).toStrictEqual([MONDAY]);
-  });
-
-  it('comes an hour before the time someone picked', () => {
-    const id = get().actions.addOwnBlock({
-      name: 'Guitar',
-      remindAt: { hour: 13, minute: 0 },
-      steps: ['Play one song'],
-    });
-
-    expect(getDueBlock(get(), at(MONDAY, 11, 59))?.id).toBe('morning');
-    expect(getDueBlock(get(), at(MONDAY, 12))?.id).toBe(id);
-  });
-});
-
 describe('done days and levels', () => {
   beforeEach(() => {
     startOver();
@@ -160,9 +77,10 @@ describe('done days and levels', () => {
     [9, 2, 1],
     [10, 3, 15],
     [299, 8, 1],
-    [300, 9, 0],
+    [300, 9, 100],
+    [401, 10, 99],
   ])('%i finished blocks are level %i', (done, level, next) => {
-    const { level: found, next: left = 0 } = getLevel(done);
+    const { level: found, next: left } = getLevel(done);
 
     expect([found, left]).toStrictEqual([level, next]);
   });

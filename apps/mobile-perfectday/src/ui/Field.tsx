@@ -1,6 +1,7 @@
 import { Input, useTheme } from '@shared/components';
 import { type TextInputProps } from 'react-native';
 import { NAME_LENGTH } from '@/store/text';
+import { radius } from '@/theme';
 
 type Properties = {
   readonly complete?: 'email' | 'off' | 'one-time-code';
@@ -13,6 +14,9 @@ type Properties = {
   readonly onSubmit?: () => void;
   readonly start?: string;
 };
+
+/** A line holds more of what someone typed when its letters stop growing. */
+const MOST = 1.6;
 
 const ignore = (): undefined => undefined;
 
@@ -36,11 +40,13 @@ export const Field = ({
       autoCapitalize={isPlain ? 'none' : 'sentences'}
       autoComplete={complete}
       autoCorrect={!isPlain}
+      cursorColor={colors.foreground}
       defaultValue={start}
       editable
       error={error}
       keyboardType={keyboard}
       label={label}
+      maxFontSizeMultiplier={MOST}
       maxLength={length}
       onChangeText={onChange}
       onSubmitEditing={onSubmit}
@@ -49,7 +55,7 @@ export const Field = ({
       style={{
         backgroundColor: colors.card,
         borderColor: error === undefined ? colors.input : colors.destructive,
-        borderRadius: 14,
+        borderRadius: radius.field,
         borderWidth: 1.5,
         fontSize: 17,
         minHeight: 50,

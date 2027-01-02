@@ -7,10 +7,10 @@ import { hotUpdater } from '@shared/services/hot-updater';
 import { posthog } from '@shared/services/posthog';
 import { revenuecat } from '@shared/services/revenuecat';
 import { sentry } from '@shared/services/sentry';
+import { setOnClock } from '@shared/services/set-on-clock';
 import { supabaseAuth, supabaseEmail } from '@shared/services/supabase';
 import { config } from '@/config';
 import { supabase } from '@/data/client';
-import { setOnClock } from '@/reminders/setOnClock';
 import { type ServiceNames } from '@/services.types';
 
 const {

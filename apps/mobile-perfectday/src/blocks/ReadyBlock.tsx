@@ -3,13 +3,17 @@ import { now } from '@shared/time';
 import { useCallback, useState } from 'react';
 import { getLibraryBlock } from '@/library/blocks';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
+import { getIsPlus } from '@/plus/access';
+import { canStartBlock } from '@/rules/access';
 import { getAppDay } from '@/rules/day';
-import { isBlockOffered } from '@/rules/ramp';
+import { countLearning, isBlockOffered, MOST_LEARNING } from '@/rules/ramp';
 import { useDay } from '@/store/store';
 import { BigButton } from '@/ui/BigButton';
+import { tell } from '@/ui/confirm';
 import { count, evidenceTexts, formatWeekdays } from '@/ui/format';
 import { Page } from '@/ui/Page';
 import { Panel } from '@/ui/Panel';
+import { SourceLink } from '@/ui/SourceLink';
 import { Words } from '@/ui/Words';
 import { LaterStep } from './LaterStep';
 
@@ -30,7 +34,23 @@ export const ReadyBlockScreen = ({ route }: ScreenProperties<'ReadyBlock'>) => {
   }, []);
   const isOpen = useDay((state) => isBlockOffered(state, getAppDay(now())));
   const start = useCallback(() => {
-    const { actions } = useDay.getState();
+    const state = useDay.getState();
+    const { actions } = state;
+
+    if (!canStartBlock(state, getIsPlus())) {
+      navigation.navigate('Plus', { id });
+
+      return;
+    }
+
+    if (countLearning(state) >= MOST_LEARNING) {
+      tell(
+        'Three new blocks at a time',
+        'This one can start once one of them runs well.',
+      );
+
+      return;
+    }
 
     actions.addLibraryBlock(id);
 
@@ -49,15 +69,25 @@ export const ReadyBlockScreen = ({ route }: ScreenProperties<'ReadyBlock'>) => {
 
   return (
     <Page
-      footer={
-        isOpen ? (
+      bar={
+        <View gap={6}>
+          {isOpen ? null : (
+            <Words
+              color="mutedForeground"
+              title="One new thing a week is what people keep up. It is yours to decide."
+              variant="note"
+            />
+          )}
           <BigButton
-            label={`Start with ${count(first.length + known.length, 'step')}`}
+            label={
+              isOpen
+                ? `Start with ${count(first.length + known.length, 'step')}`
+                : 'Start it now anyway'
+            }
             onPress={start}
+            tone={isOpen ? 'yellow' : 'line'}
           />
-        ) : (
-          <Panel detail="One new thing at a time. You can start this block once your newest one runs well, or from Monday if you added something this week." />
-        )
+        </View>
       }
       header={
         <View gap={4}>
@@ -123,6 +153,12 @@ export const ReadyBlockScreen = ({ route }: ScreenProperties<'ReadyBlock'>) => {
               title={evidenceTexts[step.evidence]}
               variant="note"
             />
+            {step.source === undefined ? null : (
+              <SourceLink
+                name={step.name}
+                source={step.source}
+              />
+            )}
           </View>
         </View>
       ))}

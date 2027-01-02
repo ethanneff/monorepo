@@ -42,6 +42,8 @@ export const createSyncActions = (set: Set) => ({
       // would stay.
       Object.assign(state, makeState(), {
         addedOn: undefined,
+        arrival: undefined,
+        draft: undefined,
         owner: undefined,
         ownerEmail: undefined,
       });

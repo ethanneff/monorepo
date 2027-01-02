@@ -14,9 +14,13 @@ export type Routes = {
   /** Without a step it makes a new one. */
   EditStep: { blockId: string; stepId?: string };
   FirstVisit: undefined;
+  History: { blockId: string };
   Library: undefined;
   MakeBlock: undefined;
   NextBlock: undefined;
+  PastDay: { day: string };
+  /** The block that is about to start, if that is why it opens. */
+  Plus: undefined | { id: string };
   ReadyBlock: { id: string };
   Review: { week: string };
   ReviewBlock: { blockId: string; week: string };
@@ -29,7 +33,13 @@ export type ScreenProperties<Name extends keyof Routes> = StaticScreenProps<
   Routes[Name]
 >;
 
-type TabRoutes = { 'My day': undefined; Today: undefined; You: undefined };
+export type TabRoutes = {
+  'My day': undefined;
+  Progress: undefined;
+  /** A reminder's block, which is shown first. */
+  Today: undefined | { blockId: string };
+  You: undefined;
+};
 
 export const useAppNavigation = () =>
   useNavigation<NativeStackNavigationProp<Routes>>();

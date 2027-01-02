@@ -14,6 +14,8 @@ import { type Variant } from './utilities';
 type Properties = {
   readonly accessibilityRole?: TextProps['accessibilityRole'];
   readonly accessible?: boolean;
+  /** Makes the text smaller when it doesn't fit its lines. */
+  readonly adjustsFontSizeToFit?: boolean;
   readonly color?: ColorName;
   readonly ellipsizeMode?: TextProps['ellipsizeMode'];
   /** How much larger than usual the phone's text size may make it. */
@@ -35,6 +37,7 @@ type Properties = {
 export const Text = ({
   accessibilityRole,
   accessible,
+  adjustsFontSizeToFit,
   color = 'foreground',
   ellipsizeMode,
   maxFontSizeMultiplier,
@@ -58,6 +61,7 @@ export const Text = ({
     <RNText
       accessibilityRole={accessibilityRole}
       accessible={accessible}
+      adjustsFontSizeToFit={adjustsFontSizeToFit}
       ellipsizeMode={ellipsizeMode}
       maxFontSizeMultiplier={maxFontSizeMultiplier}
       numberOfLines={numberOfLines}

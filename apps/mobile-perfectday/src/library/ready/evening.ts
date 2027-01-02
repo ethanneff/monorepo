@@ -12,15 +12,6 @@ export const windDown: LibraryBlock = {
   steps: [
     {
       evidence: 'good',
-      id: 'wind-down-phone',
-      isCore: true,
-      name: 'Charge your phone in another room',
-      source: 'https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/',
-      time: '30 sec',
-      why: 'Sleep doctors say to turn off screens at least 30 minutes before bed. This makes it easier.',
-    },
-    {
-      evidence: 'good',
       id: 'wind-down-lights',
       isCore: true,
       name: 'Dim the lights',
@@ -31,7 +22,7 @@ export const windDown: LibraryBlock = {
     {
       evidence: 'early',
       id: 'wind-down-tasks',
-      isCore: false,
+      isCore: true,
       name: 'Write tomorrow’s tasks',
       source: 'https://pubmed.ncbi.nlm.nih.gov/29058942/',
       time: '5 min',
@@ -61,6 +52,15 @@ export const windDown: LibraryBlock = {
       name: 'Read something calm',
       time: '10 min',
       why: 'A page or two is a softer ending than a feed.',
+    },
+    {
+      evidence: 'good',
+      id: 'wind-down-phone',
+      isCore: false,
+      name: 'Charge your phone in another room',
+      source: 'https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/',
+      time: '30 sec',
+      why: 'Sleep doctors say to turn off screens at least 30 minutes before bed. This makes it easier.',
     },
     {
       evidence: 'good',

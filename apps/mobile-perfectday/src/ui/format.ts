@@ -36,9 +36,22 @@ const weekdayNames = [
   'Sundays',
 ];
 
-/** "Mondays and Thursdays", from days counted from Monday as 0. */
-export const formatWeekdays = (weekdays: number[]): string =>
-  weekdays.map((weekday) => weekdayNames[weekday]).join(' and ');
+const LIST = 3;
+
+/** "Mondays and Thursdays", or "Monday to Friday", from days counted from 0. */
+export const formatWeekdays = (weekdays: number[]): string => {
+  const names = weekdays.map((weekday) => weekdayNames[weekday]);
+  const last = String(names.at(-1));
+  const isRow = weekdays.every((day, index) => day === weekdays[0] + index);
+
+  if (isRow && names.length >= LIST) {
+    return `${names[0].slice(0, -1)} to ${last.slice(0, -1)}`;
+  }
+
+  return names.length < LIST
+    ? names.join(' and ')
+    : `${names.slice(0, -1).join(', ')} and ${last}`;
+};
 
 /** "1 step", "2 steps". */
 export const count = (number: number, word: string): string =>
@@ -55,9 +68,9 @@ const needs: Record<Need, string> = {
   air: 'wants fresh air',
   food: 'is hungry',
   friends: 'wants company',
-  home: 'wants a cozy nest',
+  home: 'wants to tidy up',
   play: 'wants to play',
-  quiet: 'wants a quiet minute',
+  quiet: 'wants some quiet',
   rest: 'is getting sleepy',
   wash: 'wants a wash',
   water: 'is thirsty',
