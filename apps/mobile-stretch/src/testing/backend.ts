@@ -13,7 +13,7 @@ type Person = {
   codeSentAt?: number;
   id: string;
   isMember: boolean;
-  profile?: { profile: Settings };
+  profile?: Settings;
   rows: Record<string, Row>;
 };
 
@@ -118,9 +118,7 @@ const save = (person: Person, { entries, profile }: Body): void => {
   }
 
   if (profile) {
-    person.profile = {
-      profile: joinSettings(person.profile?.profile ?? {}, profile as Settings),
-    };
+    person.profile = joinSettings(person.profile ?? {}, profile as Settings);
   }
 };
 
@@ -163,6 +161,9 @@ const askDatabase = (email: string, path: string, body: Body): Response =>
       case '/rest/v1/rpc/stretch_pull': {
         return answer(pull(person, body));
       }
+      case '/rest/v1/rpc/stretch_pull_settings': {
+        return answer(person.profile ?? null);
+      }
       case '/rest/v1/rpc/stretch_push': {
         if (!person.isMember) {
           return refuse(400, 'P0001');
@@ -171,9 +172,6 @@ const askDatabase = (email: string, path: string, body: Body): Response =>
         save(person, body);
 
         return answer(null);
-      }
-      case '/rest/v1/stretch_profiles': {
-        return answer(person.profile ? [person.profile] : []);
       }
       default: {
         return answer(null);

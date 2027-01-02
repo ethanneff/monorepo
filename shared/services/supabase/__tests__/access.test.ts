@@ -19,7 +19,11 @@ const entry = {
   status: 'done',
   updated_at: 5,
 };
-const settings = { seed: { at: 5, value: 'private seed' } };
+const settings = {
+  'interests.social': { at: 5, value: true },
+  'paces.2026-12-28': { at: 5, value: 3 },
+  seed: { at: 5, value: 'private seed' },
+};
 const PUSH = 'select public.stretch_push($1, $2)';
 
 describe('who can reach what in the database', () => {
@@ -92,8 +96,8 @@ describe('who can reach what in the database', () => {
       database.ask(ann, 'select user_id, note from public.stretch_entries'),
     ).resolves.toStrictEqual([{ note: 'private words', user_id: ann }]);
     await expect(
-      database.ask(ann, 'select user_id, profile from public.stretch_profiles'),
-    ).resolves.toStrictEqual([{ profile: settings, user_id: ann }]);
+      database.ask(ann, 'select public.stretch_pull_settings() as settings'),
+    ).resolves.toStrictEqual([{ settings }]);
     await expect(
       database.ask(
         ann,
@@ -110,8 +114,8 @@ describe('who can reach what in the database', () => {
       database.ask(asker, "select * from public.stretch_pull('-infinity', '')"),
     ).resolves.toStrictEqual([]);
     await expect(
-      database.ask(asker, 'select * from public.stretch_profiles'),
-    ).resolves.toStrictEqual([]);
+      database.ask(asker, 'select public.stretch_pull_settings() as settings'),
+    ).resolves.toStrictEqual([{ settings: null }]);
     await expect(
       database.ask(asker, PUSH, [[entry], settings]),
     ).rejects.toThrow('No access to this app');
@@ -121,8 +125,13 @@ describe('who can reach what in the database', () => {
     "insert into public.stretch_entries (user_id, id, challenge_id, day, source, status, updated_at, saved_at) values (auth.uid(), 'x', 'c', '2026-12-28', 'daily', 'done', 1, now())",
     "update public.stretch_entries set note = 'forged'",
     'delete from public.stretch_entries',
-    "update public.stretch_profiles set profile = '{}'",
+    'update public.stretch_profiles set comfort = 1',
     'delete from public.stretch_profiles',
+    'update public.stretch_choices set is_chosen = false',
+    'delete from public.stretch_choices',
+    'update public.stretch_paces set pace = 1',
+    'delete from public.stretch_paces',
+    "select public.stretch_save_settings(auth.uid(), '{}')",
     'select public.stretch_join(e, e) from public.stretch_entries as e',
     "select public.stretch_join_settings('{}', '{}')",
   ])('lets nobody go around the functions: %s', async (sql) => {
@@ -139,6 +148,7 @@ describe('who can reach what in the database', () => {
     "select public.leave_app('stretch')",
     "select public.stretch_push('[]')",
     "select * from public.stretch_pull('-infinity', '')",
+    'select public.stretch_pull_settings()',
     "select public.save_push_token('t', 'stretch')",
     "select public.remove_push_token('t')",
   ])('refuses who is not signed in: %s', async (sql) => {
@@ -194,7 +204,9 @@ describe('who can reach what in the database', () => {
     for (const table of [
       'app_access',
       'push_tokens',
+      'stretch_choices',
       'stretch_entries',
+      'stretch_paces',
       'stretch_profiles',
     ]) {
       const rows = await database.run<{ user_id: string }>(
