@@ -1,0 +1,120 @@
+import { View } from '@shared/components';
+import { useCallback, useEffect, useState } from 'react';
+import { supabase } from '@/data/client';
+import { library, type LibraryBlock } from '@/library/blocks';
+import { useAppNavigation } from '@/navigation/routes';
+import { Pet } from '@/pet/Pet';
+import { ME } from '@/store/state';
+import { useDay } from '@/store/store';
+import { BigButton } from '@/ui/BigButton';
+import { Field } from '@/ui/Field';
+import { Page } from '@/ui/Page';
+import { Panel } from '@/ui/Panel';
+import { Words } from '@/ui/Words';
+
+const PET_SIZE = 180;
+const NAME = 'Sunny';
+
+const sayStart = ({ startsWhen }: LibraryBlock): string =>
+  `Two small steps ${startsWhen.charAt(0).toLowerCase()}${startsWhen.slice(1)}. Finish them and your friend grows.`;
+
+export const FirstVisitScreen = () => {
+  const navigation = useAppNavigation();
+  const [block, setBlock] = useState(library[0]);
+  const [petName, setPetName] = useState(NAME);
+  const other = library.find((known) => known.id !== block.id);
+  const first = block.steps.filter(({ isCore }) => isCore);
+  const later = block.steps.filter(({ isCore }) => !isCore);
+
+  const swap = useCallback(() => {
+    setBlock((old) => library.find(({ id }) => id !== old.id) ?? old);
+  }, []);
+  const hasBegun = useDay((state) => Object.hasOwn(state.profiles, ME));
+
+  // Also when a backup arrives from the account while this page is open.
+  useEffect(() => {
+    if (hasBegun) {
+      navigation.replace('Tabs');
+    }
+  }, [hasBegun, navigation]);
+
+  const begin = useCallback(() => {
+    useDay.getState().actions.begin(petName, block.id);
+  }, [block.id, petName]);
+  const signIn = useCallback(() => {
+    navigation.navigate('SignIn');
+  }, [navigation]);
+
+  return (
+    <Page
+      footer={
+        <View gap={4}>
+          <BigButton
+            label={`Start with ${block.name}`}
+            onPress={begin}
+          />
+          {other ? (
+            <BigButton
+              label={`Start with ${other.name} instead`}
+              onPress={swap}
+              small
+              tone="quiet"
+            />
+          ) : null}
+          {supabase ? (
+            <BigButton
+              label="I already have an account"
+              onPress={signIn}
+              small
+              tone="quiet"
+            />
+          ) : null}
+        </View>
+      }
+      header={
+        <View gap={10}>
+          <Pet
+            level={1}
+            mood="calm"
+            name="Your new friend"
+            size={PET_SIZE}
+          />
+          <Words
+            align="center"
+            title="Meet your new friend"
+            variant="hero"
+          />
+          <Field
+            label="Its name"
+            onChange={setPetName}
+            start={NAME}
+          />
+        </View>
+      }
+      kind="full"
+    >
+      <View gap={4}>
+        <Words
+          title={`Your first block: ${block.name}`}
+          variant="section"
+        />
+        <Words
+          color="mutedForeground"
+          title={sayStart(block)}
+        />
+      </View>
+      <View gap={6}>
+        {first.map((step, index) => (
+          <Words
+            key={step.id}
+            strong
+            title={`${index + 1}. ${step.name}`}
+          />
+        ))}
+      </View>
+      <Panel
+        detail={`${later.length} more steps can join later, one at a time.`}
+      />
+    </Page>
+  );
+};

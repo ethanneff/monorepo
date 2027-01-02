@@ -15,6 +15,8 @@ type Properties = {
   readonly accessible?: boolean;
   readonly color?: ColorName;
   readonly ellipsizeMode?: TextProps['ellipsizeMode'];
+  /** How much larger than usual the phone's text size may make it. */
+  readonly maxFontSizeMultiplier?: TextProps['maxFontSizeMultiplier'];
   readonly numberOfLines?: TextProps['numberOfLines'];
   readonly onLayout?: TextProps['onLayout'];
   readonly ref?: Ref<HostInstance>;
@@ -33,6 +35,7 @@ export const Text = ({
   accessible,
   color = 'foreground',
   ellipsizeMode,
+  maxFontSizeMultiplier,
   numberOfLines,
   onLayout,
   ref,
@@ -53,6 +56,7 @@ export const Text = ({
     <RNText
       accessible={accessible}
       ellipsizeMode={ellipsizeMode}
+      maxFontSizeMultiplier={maxFontSizeMultiplier}
       numberOfLines={numberOfLines}
       onLayout={onLayout}
       ref={ref}

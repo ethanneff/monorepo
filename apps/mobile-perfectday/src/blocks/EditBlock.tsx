@@ -1,0 +1,150 @@
+import { View } from '@shared/components';
+import { useCallback, useState } from 'react';
+import { getLibraryBlock } from '@/library/blocks';
+import { describeBlock } from '@/library/texts';
+import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
+import { ReminderBlocked } from '@/reminders/ReminderBlocked';
+import { useReminder } from '@/reminders/useReminder';
+import { getSteps } from '@/rules/blocks';
+import { getUsualTime } from '@/rules/due';
+import { useDay } from '@/store/store';
+import { WHY_LENGTH } from '@/store/text';
+import { BigButton } from '@/ui/BigButton';
+import { confirm } from '@/ui/confirm';
+import { Field } from '@/ui/Field';
+import { Page } from '@/ui/Page';
+import { TimeField } from '@/ui/TimeField';
+import { Words } from '@/ui/Words';
+import { resumeBlock } from './resumeBlock';
+import { StepLine } from './StepLine';
+
+/** Changes a block: its words, its time, and its steps. */
+export const EditBlockScreen = ({ route }: ScreenProperties<'EditBlock'>) => {
+  const { blockId } = route.params;
+  const navigation = useAppNavigation();
+  const state = useDay();
+  const block = state.blocks[blockId];
+  const before = describeBlock(block);
+  const [name, setName] = useState(before.name);
+  const [startsWhen, setStartsWhen] = useState(before.startsWhen ?? '');
+  const [why, setWhy] = useState(block.why ?? '');
+  const { change, isBlocked } = useReminder(blockId);
+  const steps = getSteps(state, blockId);
+
+  const save = useCallback(() => {
+    const known = getLibraryBlock(blockId);
+
+    useDay.getState().actions.editBlock(blockId, {
+      name: name === known?.name ? undefined : name,
+      remindAt: block.remindAt,
+      startsWhen: startsWhen === known?.startsWhen ? undefined : startsWhen,
+      why,
+    });
+    navigation.goBack();
+  }, [block.remindAt, blockId, name, navigation, startsWhen, why]);
+  const addStep = useCallback(() => {
+    navigation.navigate('EditStep', { blockId });
+  }, [blockId, navigation]);
+  const pause = useCallback(() => {
+    if (block.state === 'paused') {
+      resumeBlock(blockId);
+    } else {
+      useDay.getState().actions.pauseBlock(blockId, true);
+    }
+
+    navigation.goBack();
+  }, [block.state, blockId, navigation]);
+  const remove = useCallback(() => {
+    confirm({
+      no: 'Keep it',
+      text: 'The days you did it still count. Its texts are deleted.',
+      title: `Remove ${name}?`,
+      yes: {
+        isDangerous: true,
+        label: 'Remove',
+        onPress: () => {
+          navigation.popToTop();
+          useDay.getState().actions.removeBlock(blockId);
+        },
+      },
+    });
+  }, [blockId, name, navigation]);
+
+  return (
+    <Page
+      footer={
+        <View gap={8}>
+          <BigButton
+            disabled={name.trim() === ''}
+            label="Save"
+            onPress={save}
+          />
+          <BigButton
+            label={
+              block.state === 'paused' ? 'Start it again' : 'Pause this block'
+            }
+            onPress={pause}
+            small
+            tone="line"
+          />
+          <BigButton
+            label="Remove this block"
+            onPress={remove}
+            small
+            tone="danger"
+          />
+        </View>
+      }
+      header={
+        <Words
+          title="Change this block"
+          variant="hero"
+        />
+      }
+    >
+      <Field
+        label="Name"
+        onChange={setName}
+        start={name}
+      />
+      <Field
+        label="It starts when"
+        onChange={setStartsWhen}
+        start={startsWhen}
+      />
+      <Field
+        hint="What it is good for"
+        label="Your why"
+        length={WHY_LENGTH}
+        onChange={setWhy}
+        start={why}
+      />
+      <TimeField
+        onChange={change}
+        start={getUsualTime(blockId)}
+        time={block.remindAt}
+      />
+      {isBlocked ? <ReminderBlocked /> : null}
+      <View>
+        <Words
+          title="Steps"
+          variant="section"
+        />
+        {steps.map((step, index) => (
+          <StepLine
+            isFirst={index === 0}
+            isLast={index === steps.length - 1}
+            key={step.id}
+            step={step}
+          />
+        ))}
+      </View>
+      <BigButton
+        label="Add my own step"
+        onPress={addStep}
+        small
+        tone="line"
+      />
+    </Page>
+  );
+};

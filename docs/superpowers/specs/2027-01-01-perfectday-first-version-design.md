@@ -70,7 +70,7 @@ People know what they want to do each day and still skip it. Long lists make it 
 3. **"I do this"** on a waiting step adds it right away, at any time. It isn't a new habit.
 4. **The next block** is offered when the newest block has 10 done days in its last 14. "Not yet" asks again a week later _(call)_.
 5. **At most three blocks are being learned at once.** A block is learned once it has 10 done days in 14, and stays learned.
-6. **Your own steps and blocks.** A person can add a step to any block, or make a block: a name, when it starts, and one or two steps. The first two steps are core. An own block follows rules 4 and 5 like ours. An own step joins right away and uses that week's new step _(call)_. They can write their own why, or leave it empty.
+6. **Your own steps and blocks.** A person can add a step to any block, or make a block: a name, when it starts, and one or two steps. The first two steps are core. An own block follows rules 4 and 5 like ours. An own step joins right away and uses that week's new step; once it is used, the next one waits for a review _(call)_. They can write their own why, or leave it empty.
 
 Steps and blocks can be renamed, reordered, paused or removed at any time. Removing never changes past days.
 
@@ -99,13 +99,15 @@ It is ready on Sunday evening and waits until Wednesday. The first one comes aft
 
 It offers up to three changes, chosen in this order:
 
-| What happened                     | What it offers                                                |
-| --------------------------------- | ------------------------------------------------------------- |
-| The block runs well               | Add the next waiting step                                     |
-| The person stops at the same step | Start 30 minutes earlier, put that step first, or take it out |
-| The block was often not started   | A new start time, or only its core steps for a week           |
+| What happened                     | What it offers                                                                    |
+| --------------------------------- | --------------------------------------------------------------------------------- |
+| The block runs well               | Add the next waiting step                                                         |
+| The person stops at the same step | Start 30 minutes earlier, put that step first, or take it out                     |
+| The block was often not started   | Start 30 minutes earlier, or only its core steps. The others can join again later |
 
-Across all blocks, one change that adds something is allowed each week. Changes that make a block smaller are always allowed.
+A block without a reminder is offered one at its usual time, in place of an earlier start. A week in which nothing was ticked gets no review.
+
+Across all blocks, one change that adds something is allowed each week, and a new block counts as one. Changes that make a block smaller are always allowed.
 
 ### Reminders
 
@@ -131,7 +133,7 @@ The approved drawings are on a private canvas. Their numbers are examples.
 
 "Next block" shows only blocks that exist, so this version shows one ready-made block, not the three in the drawing.
 
-On short blocks, tapping a step's name shows its why. Every text has a contrast of at least 4.5 to 1, every button is at least 44 points high, and every screen works with a screen reader and the largest text size. The app supports iPhone and Android phones, in English, in light colors only _(call)_.
+On short blocks, a button beside each step shows its why. Tapping the step ticks it. Every text has a contrast of at least 4.5 to 1, every button is at least 44 points high, and every screen works with a screen reader and the largest text size. The app supports iPhone and Android phones, in English, in light colors only _(call)_.
 
 ## Approaches
 

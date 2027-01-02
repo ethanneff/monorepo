@@ -1,0 +1,79 @@
+import { Touchable, useTheme, View } from '@shared/components';
+import { useCallback } from 'react';
+import { describeBlock } from '@/library/texts';
+import { useAppNavigation } from '@/navigation/routes';
+import { getBlockDay, getSteps } from '@/rules/blocks';
+import { countLately } from '@/rules/ramp';
+import { useDay } from '@/store/store';
+import { type Block } from '@/types';
+import { Check } from '@/ui/Check';
+import { count } from '@/ui/format';
+import { useIsLarge } from '@/ui/useIsLarge';
+import { Words } from '@/ui/Words';
+
+type Properties = {
+  readonly block: Block;
+  readonly isDue: boolean;
+  readonly today: string;
+};
+
+/** A block in the list of the day. */
+export const BlockRow = ({ block, isDue, today }: Properties) => {
+  const state = useDay();
+  const { colors } = useTheme();
+  const isLarge = useIsLarge();
+  const navigation = useAppNavigation();
+  const { name } = describeBlock(block);
+  const isDone = getBlockDay(state, block.id, today)?.isDone === true;
+  const steps = count(getSteps(state, block.id).length, 'step');
+  const lately = countLately(state, block.id, today);
+  const detail =
+    block.state === 'learning' && lately > 0
+      ? `${steps}, ${lately} of the last 14 days`
+      : steps;
+  const open = useCallback(() => {
+    navigation.navigate('Block', { blockId: block.id });
+  }, [block.id, navigation]);
+
+  return (
+    <Touchable
+      accessibilityLabel={`${name}. ${detail}${isDone ? '. Done today' : ''}`}
+      accessibilityRole="button"
+      onPress={open}
+      style={{
+        alignItems: isLarge ? 'flex-start' : 'center',
+        backgroundColor: isDue ? colors.primary : colors.card,
+        borderColor: isDue ? colors.primary : colors.border,
+        borderRadius: 20,
+        borderWidth: 1.5,
+        flexDirection: isLarge ? 'column' : 'row',
+        gap: 14,
+        minHeight: 64,
+        paddingHorizontal: 16,
+        paddingVertical: 10,
+      }}
+    >
+      <Check isDone={isDone} />
+      <View
+        flexGrow={1}
+        flexShrink={1}
+      >
+        <Words
+          strong
+          title={name}
+          variant="label"
+        />
+        <Words
+          title={detail}
+          variant="note"
+        />
+      </View>
+      {isDue ? (
+        <Words
+          strong
+          title="Start"
+        />
+      ) : null}
+    </Touchable>
+  );
+};

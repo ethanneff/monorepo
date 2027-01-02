@@ -64,6 +64,7 @@ export const Input = ({
   error = '',
   keyboardType,
   label,
+  maxLength,
   onChangeText,
   onSubmitEditing,
   placeholder,
@@ -132,12 +133,14 @@ export const Input = ({
       ) : null}
       <View>
         <TextInput
+          accessibilityLabel={label}
           autoCapitalize={autoCapitalize}
           autoComplete={autoComplete}
           autoCorrect={autoCorrect}
           cursorColor={colors.primary}
           editable={editable}
           keyboardType={keyboardType}
+          maxLength={maxLength}
           onChangeText={handleChangeText}
           onSubmitEditing={onSubmitEditing}
           placeholder={placeholder}
