@@ -1,0 +1,23 @@
+{
+  "dependencies": {
+    "@react-native-community/netinfo": "12.0.1",
+    "@shared/services": "workspace:*",
+    "@shared/time": "workspace:*",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@jest/globals": "30.5.2",
+    "@tooling/eslint": "workspace:*",
+    "@tooling/jest": "workspace:*",
+    "@tooling/tsconfig": "workspace:*"
+  },
+  "main": "src/index.ts",
+  "module": "src/index.ts",
+  "name": "@shared/sync",
+  "private": true,
+  "scripts": {
+    "lint": "./../../tooling/scripts/lint.sh",
+    "test": "./../../tooling/scripts/test.sh"
+  },
+  "version": "0.0.0"
+}

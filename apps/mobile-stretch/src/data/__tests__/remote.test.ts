@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { AccountError } from '@shared/sync';
 import { makeEntry } from '@/rules/testing';
-import { AccountError, fetchEntries, fetchSettings, push } from '../remote';
+import { fetchEntries, fetchSettings, push } from '../remote';
 
 const NOTE = 'marker-word';
 

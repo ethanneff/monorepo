@@ -1,3 +1,4 @@
+import { AccountError, readAnswer } from '@shared/sync';
 import { type Settings, type Synced } from '@/store/types';
 import { type Entry } from '@/types';
 import { supabase } from './client';
@@ -16,23 +17,6 @@ type Changes = {
 
 type Cursor = NonNullable<Synced['after']>;
 
-type Result = {
-  data: unknown;
-  error: null | { code?: string };
-  status: number;
-};
-
-/** Says only what kind of failure it was. The database's own words can quote a note. */
-export class AccountError extends Error {
-  public readonly isOffline: boolean;
-
-  public constructor(status: number, code = '') {
-    super(`The account did not answer: ${status} ${code}`.trim());
-    this.name = 'AccountError';
-    this.isOffline = status === 0;
-  }
-}
-
 const getClient = (): NonNullable<typeof supabase> => {
   if (!supabase) {
     throw new AccountError(503);
@@ -41,19 +25,11 @@ const getClient = (): NonNullable<typeof supabase> => {
   return supabase;
 };
 
-const open = ({ data, error, status }: Result): unknown => {
-  if (error) {
-    throw new AccountError(status, error.code);
-  }
-
-  return data;
-};
-
 /** What arrived in the account since the last look, by the server's clock. */
 export const fetchEntries = async (
   after: Cursor | undefined,
 ): Promise<Changes> => {
-  const rows = open(
+  const rows = readAnswer(
     await getClient().rpc('stretch_pull', {
       after_id: after?.id ?? '',
       after_time: after?.time ?? '-infinity',
@@ -70,7 +46,7 @@ export const fetchEntries = async (
 
 /** What the account keeps of the person's settings, if anything. */
 export const fetchSettings = async (): Promise<Settings | undefined> => {
-  const row = open(
+  const row = readAnswer(
     await getClient()
       .from('stretch_profiles')
       .select('profile')
@@ -87,13 +63,14 @@ Whether the account still holds a backup. Leaving Oddquest deletes all of it at
 once, together with the access that this asks about.
 */
 export const hasBackup = async (): Promise<boolean> =>
-  open(await getClient().rpc('has_app_access', { app_id: 'stretch' })) === true;
+  readAnswer(await getClient().rpc('has_app_access', { app_id: 'stretch' })) ===
+  true;
 
 export const push = async (
   entries: Entry[],
   settings: Settings = {},
 ): Promise<void> => {
-  open(
+  readAnswer(
     await getClient().rpc('stretch_push', {
       entries: entries.map((entry) => toRow(entry)),
       ...(Object.keys(settings).length > 0 && { profile: settings }),

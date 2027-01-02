@@ -1,5 +1,5 @@
+import { getProblem } from '@shared/sync';
 import { CODE_LASTS_MS, DeletionError, type SentCode } from '@/data/account';
-import { getProblem } from '@/data/problem';
 import { contact } from '@/legal/contact';
 
 export const CODE_LENGTH = 6;

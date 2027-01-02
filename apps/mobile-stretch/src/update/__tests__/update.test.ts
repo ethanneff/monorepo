@@ -6,8 +6,8 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { AccountError } from '@shared/sync';
 import { setClockOffset } from '@shared/time';
-import { AccountError } from '@/data/remote';
 import {
   forgetUpdate,
   isTooOld,
