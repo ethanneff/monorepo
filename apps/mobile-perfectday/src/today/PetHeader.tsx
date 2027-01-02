@@ -1,5 +1,5 @@
 import { View } from '@shared/components';
-import { type Need } from '@/library/blocks';
+import { type Need } from '@/library/types';
 import { Pet } from '@/pet/Pet';
 import { getDoneDays } from '@/rules/blocks';
 import { getLevel } from '@/rules/level';

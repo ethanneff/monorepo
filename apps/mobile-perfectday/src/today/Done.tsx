@@ -9,6 +9,7 @@ import { getDoneDays } from '@/rules/blocks';
 import { getAppDay } from '@/rules/day';
 import { getUsualTime } from '@/rules/due';
 import { getLevel } from '@/rules/level';
+import { getWeekdays } from '@/rules/pace';
 import { compareWeeks } from '@/rules/progress';
 import { countLately } from '@/rules/ramp';
 import { ME } from '@/store/state';
@@ -29,6 +30,11 @@ const sayLevel = (left: number | undefined, level: number): string =>
   left === undefined
     ? 'The highest level there is'
     : `${count(left, 'more finished block')} to level ${level + 1}`;
+
+const sayLately = (blockId: string, lately: number): string =>
+  getWeekdays(blockId)
+    ? `That is ${count(lately, 'time')} in the last four weeks.`
+    : `That is ${lately} of the last 14 days.`;
 
 /** A finished block: how the pet grew, and how far the person has come. */
 export const DoneScreen = ({ route }: ScreenProperties<'Done'>) => {
@@ -94,7 +100,7 @@ export const DoneScreen = ({ route }: ScreenProperties<'Done'>) => {
           />
           <Words
             align="center"
-            title={`That is ${countLately(state, blockId, today)} of the last 14 days.`}
+            title={sayLately(blockId, countLately(state, blockId, today))}
           />
         </View>
       }

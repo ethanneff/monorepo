@@ -1,11 +1,15 @@
 import { useTheme, View } from '@shared/components';
+import { now } from '@shared/time';
 import { useCallback, useState } from 'react';
 import { getLibraryBlock } from '@/library/blocks';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
+import { getAppDay } from '@/rules/day';
+import { isBlockOffered } from '@/rules/ramp';
 import { useDay } from '@/store/store';
 import { BigButton } from '@/ui/BigButton';
-import { evidenceTexts } from '@/ui/format';
+import { count, evidenceTexts, formatWeekdays } from '@/ui/format';
 import { Page } from '@/ui/Page';
+import { Panel } from '@/ui/Panel';
 import { Words } from '@/ui/Words';
 import { LaterStep } from './LaterStep';
 
@@ -24,6 +28,7 @@ export const ReadyBlockScreen = ({ route }: ScreenProperties<'ReadyBlock'>) => {
         : [...ids, stepId],
     );
   }, []);
+  const isOpen = useDay((state) => isBlockOffered(state, getAppDay(now())));
   const start = useCallback(() => {
     const { actions } = useDay.getState();
 
@@ -45,10 +50,14 @@ export const ReadyBlockScreen = ({ route }: ScreenProperties<'ReadyBlock'>) => {
   return (
     <Page
       footer={
-        <BigButton
-          label={`Start with ${first.length + known.length} steps`}
-          onPress={start}
-        />
+        isOpen ? (
+          <BigButton
+            label={`Start with ${count(first.length + known.length, 'step')}`}
+            onPress={start}
+          />
+        ) : (
+          <Panel detail="One new thing at a time. You can start this block once your newest one runs well, or from Monday if you added something this week." />
+        )
       }
       header={
         <View gap={4}>
@@ -56,10 +65,22 @@ export const ReadyBlockScreen = ({ route }: ScreenProperties<'ReadyBlock'>) => {
             title={block.name}
             variant="hero"
           />
-          <Words title="You start small. The rest joins one at a time, when you’re ready." />
+          <Words
+            title={
+              block.weekdays
+                ? `${block.startsWhen}. Best on ${formatWeekdays(block.weekdays)}.`
+                : `${block.startsWhen}.`
+            }
+          />
         </View>
       }
     >
+      {block.care === undefined ? null : (
+        <Panel
+          detail={block.care}
+          tone="chart3"
+        />
+      )}
       <Words
         title="Start with"
         variant="section"

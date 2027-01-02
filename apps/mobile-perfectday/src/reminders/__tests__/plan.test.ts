@@ -65,6 +65,17 @@ describe('reminders', () => {
     expect(plan.length).toBeLessThanOrEqual(64);
   });
 
+  it('come for a weekly block on its own days only', () => {
+    get().actions.addLibraryBlock('get-stronger');
+    get().actions.editBlock('get-stronger', {
+      remindAt: { hour: 18, minute: 0 },
+    });
+
+    expect(planReminders(get(), at(MONDAY)).map((one) => one.at)).toStrictEqual(
+      [0, 3, 7, 10].map((count) => at(addDays(MONDAY, count), 18)),
+    );
+  });
+
   it('after midnight belong to the evening before', () => {
     get().actions.addLibraryBlock('night');
     get().actions.editBlock('night', { remindAt: { hour: 1, minute: 0 } });

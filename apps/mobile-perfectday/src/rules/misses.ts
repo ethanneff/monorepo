@@ -2,12 +2,17 @@ import { addDays, getWeekStart } from '@shared/time';
 import { type Rows } from '@/types';
 import { compareDays, getBlocks, getDoneDays } from './blocks';
 import { countDays, getAppDay, listDays } from './day';
+import { getWeekdays } from './pace';
 
 const SKIPS = 2;
 /** After this many days away, one step is offered whatever was skipped. */
 const AWAY = 3;
 
 type Source = Pick<Rows, 'blocks' | 'steps' | 'ticks'>;
+
+/** Whether there is anything for every day. Without it, no day can be missed. */
+const hasDaily = (state: Pick<Rows, 'blocks'>): boolean =>
+  getBlocks(state).some(({ id }) => getWeekdays(id) === undefined);
 
 /** The first day of all, or nothing before the first visit. */
 export const getFirstDay = ({
@@ -35,12 +40,7 @@ export const getDayKind = (
 
   const first = getFirstDay(state);
 
-  if (
-    first === undefined ||
-    day < first ||
-    day >= today ||
-    getBlocks(state).length === 0
-  ) {
+  if (first === undefined || day < first || day >= today || !hasDaily(state)) {
     return 'open';
   }
 
@@ -67,7 +67,7 @@ export const isComingBack = (state: Source, now: number): boolean => {
   const today = getAppDay(now);
   const first = getFirstDay(state);
 
-  if (first === undefined || first >= today || getBlocks(state).length === 0) {
+  if (first === undefined || first >= today || !hasDaily(state)) {
     return false;
   }
 

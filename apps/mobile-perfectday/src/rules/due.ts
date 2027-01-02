@@ -1,9 +1,11 @@
 import { getLocal } from '@shared/time';
-import { getLibraryBlock, library, type LibraryBlock } from '@/library/blocks';
+import { getLibraryBlock, library } from '@/library/blocks';
+import { type LibraryBlock } from '@/library/types';
 import { type Block, type Clock, type Rows } from '@/types';
 import { getBlockDay, getBlocks } from './blocks';
 import { getAppDay, getMinutes, toClock } from './day';
 import { getFirstDay } from './misses';
+import { isPlanned } from './pace';
 
 const HOUR = 60;
 const HALF_HOUR = 30;
@@ -61,10 +63,12 @@ type Source = Pick<Rows, 'blocks' | 'steps' | 'ticks'>;
 const listHours = (state: Source, day: string) => {
   const first = getFirstDay(state);
 
-  return getBlocks(state).map((block, index) => ({
-    block,
-    ...getHours(block, index === 0 && first === day),
-  }));
+  return getBlocks(state)
+    .filter((block) => isPlanned(state, block, day))
+    .map((block, index) => ({
+      block,
+      ...getHours(block, index === 0 && first === day),
+    }));
 };
 
 /**

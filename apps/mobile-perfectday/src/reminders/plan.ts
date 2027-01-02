@@ -3,7 +3,8 @@ import { addDays, getTimeAt } from '@shared/time';
 import { getLibraryBlock } from '@/library/blocks';
 import { describeBlock } from '@/library/texts';
 import { getBlockDay, getBlocks, getSteps } from '@/rules/blocks';
-import { DAY_STARTS, getAppDay } from '@/rules/day';
+import { DAY_STARTS, getAppDay, getWeekday } from '@/rules/day';
+import { getWeekdays } from '@/rules/pace';
 import { ME, type State } from '@/store/state';
 import { type Block, type Clock } from '@/types';
 import { count } from '@/ui/format';
@@ -60,7 +61,9 @@ export const planReminders = (state: State, now: number): OneTimeReminder[] => {
       }))
       .filter(
         ({ at, day }) =>
-          at > now && getBlockDay(state, block.id, day)?.isDone !== true,
+          at > now &&
+          (getWeekdays(block.id)?.includes(getWeekday(day)) ?? true) &&
+          getBlockDay(state, block.id, day)?.isDone !== true,
       )
       .map(({ at, day }) => ({
         at,

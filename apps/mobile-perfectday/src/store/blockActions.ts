@@ -3,10 +3,10 @@ import { randomUUID } from 'expo-crypto';
 import { getLibraryBlock } from '@/library/blocks';
 import { getAppDay, getMinutes } from '@/rules/day';
 import { getEarlier } from '@/rules/due';
+import { getPace } from '@/rules/pace';
 import {
   countLately,
   countLearning,
-  ENOUGH,
   hasSettled,
   MOST_LEARNING,
 } from '@/rules/ramp';
@@ -37,7 +37,7 @@ const CORE = 2;
 export const settle = (get: Get, set: Set, blockId: string): void => {
   const isReady =
     get().blocks[blockId].state === 'learning' &&
-    countLately(get(), blockId, getAppDay(now())) >= ENOUGH;
+    countLately(get(), blockId, getAppDay(now())) >= getPace(blockId).enough;
 
   if (isReady) {
     set((state) => {

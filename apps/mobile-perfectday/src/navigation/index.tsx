@@ -10,6 +10,7 @@ import { useEffect, useMemo } from 'react';
 import { BlockScreen } from '@/blocks/Block';
 import { EditBlockScreen } from '@/blocks/EditBlock';
 import { EditStepScreen } from '@/blocks/EditStep';
+import { LibraryScreen } from '@/blocks/Library';
 import { MakeBlockScreen } from '@/blocks/MakeBlock';
 import { NextBlockScreen } from '@/blocks/NextBlock';
 import { ReadyBlockScreen } from '@/blocks/ReadyBlock';
@@ -45,6 +46,7 @@ const Stack = createNativeStackNavigator({
     EditBlock: EditBlockScreen,
     EditStep: EditStepScreen,
     FirstVisit: { options: isBare, screen: FirstVisitScreen },
+    Library: LibraryScreen,
     MakeBlock: MakeBlockScreen,
     NextBlock: NextBlockScreen,
     ReadyBlock: ReadyBlockScreen,

@@ -1,4 +1,4 @@
-import { type LibraryBlock, type LibraryStep } from '@/library/blocks';
+import { type LibraryBlock, type LibraryStep } from '@/library/types';
 
 /** Whether a step says why, and where that comes from unless it is comfort. */
 export const isProven = ({ evidence, source, why }: LibraryStep): boolean =>

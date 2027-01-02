@@ -1,0 +1,148 @@
+import { type LibraryBlock } from '../types';
+
+export const plan: LibraryBlock = {
+  from: 7,
+  id: 'plan',
+  name: 'Plan the day',
+  need: 'quiet',
+  part: 'morning',
+  remindAt: { hour: 8, minute: 30 },
+  startsWhen: 'When you sit down with your morning drink',
+  steps: [
+    {
+      evidence: 'comfort',
+      id: 'plan-calendar',
+      isCore: true,
+      name: 'Look at today’s calendar',
+      time: '1 min',
+      why: 'You plan around what is already fixed.',
+    },
+    {
+      evidence: 'comfort',
+      id: 'plan-three',
+      isCore: true,
+      name: 'Choose up to three tasks',
+      time: '1 min',
+      why: 'A short list is one you can finish.',
+    },
+    {
+      evidence: 'strong',
+      id: 'plan-when',
+      isCore: true,
+      name: 'Say when and where you’ll do the first',
+      source:
+        'https://cancercontrol.cancer.gov/brp/research/constructs/implementation-intentions',
+      time: '30 sec',
+      why: 'People who decide this are more likely to do it, across 94 tests.',
+    },
+    {
+      evidence: 'good',
+      id: 'plan-obstacle',
+      isCore: false,
+      name: 'Name what could get in the way',
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8149892',
+      time: '30 sec',
+      why: 'Having an answer ready helps a little.',
+    },
+    {
+      evidence: 'comfort',
+      id: 'plan-leave-out',
+      isCore: false,
+      name: 'Pick one thing to leave out',
+      time: '15 sec',
+      why: 'It makes room for the three.',
+    },
+  ],
+  until: 13,
+  why: 'A short plan that fits the day you really have.',
+};
+
+export const going: LibraryBlock = {
+  from: 6,
+  id: 'get-going',
+  name: 'Get going',
+  need: 'air',
+  part: 'morning',
+  remindAt: { hour: 8, minute: 0 },
+  startsWhen: 'When you leave the bathroom',
+  steps: [
+    {
+      evidence: 'comfort',
+      id: 'get-going-bed',
+      isCore: true,
+      name: 'Pull the bed together',
+      time: '90 sec',
+      why: 'One thing is done before breakfast.',
+    },
+    {
+      evidence: 'good',
+      id: 'get-going-light',
+      isCore: true,
+      name: 'Get outdoor light',
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6814154/',
+      time: '10 min',
+      why: 'In studies, bright morning light went with an earlier bedtime. Never look at the sun.',
+    },
+    {
+      evidence: 'strong',
+      id: 'get-going-coffee',
+      isCore: false,
+      name: 'Choose your last coffee time',
+      source: 'https://pubmed.ncbi.nlm.nih.gov/36870101/',
+      time: '15 sec',
+      why: 'A review found that a cup of coffee can cost sleep up to about nine hours later.',
+    },
+  ],
+  until: 12,
+  why: 'Light and a little order, before the day takes over.',
+};
+
+export const shower: LibraryBlock = {
+  care: 'If your skin reacts easily, try a new product on a small spot first.',
+  from: 6,
+  id: 'shower',
+  name: 'After the shower',
+  need: 'wash',
+  part: 'morning',
+  remindAt: { hour: 8, minute: 0 },
+  startsWhen: 'When the water turns off',
+  steps: [
+    {
+      evidence: 'good',
+      id: 'shower-pat',
+      isCore: true,
+      name: 'Pat your skin, and leave it damp',
+      source:
+        'https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin',
+      time: '30 sec',
+      why: 'Skin doctors say to put moisturizer on while your skin is still damp.',
+    },
+    {
+      evidence: 'good',
+      id: 'shower-lotion',
+      isCore: true,
+      name: 'Moisturize arms and legs',
+      source:
+        'https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin',
+      time: '90 sec',
+      why: 'Skin doctors say to do it right away. Creams and ointments work better than lotions.',
+    },
+    {
+      evidence: 'comfort',
+      id: 'shower-hands',
+      isCore: false,
+      name: 'Moisturize hands and feet',
+      time: '30 sec',
+      why: 'They dry out first.',
+    },
+    {
+      evidence: 'comfort',
+      id: 'shower-towel',
+      isCore: false,
+      name: 'Hang up your towel',
+      time: '15 sec',
+      why: 'It dries, and stays fresh longer.',
+    },
+  ],
+  why: 'Damp skin holds lotion best.',
+};

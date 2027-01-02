@@ -1,9 +1,37 @@
-import { type Need } from '@/library/blocks';
+import { type Need } from '@/library/types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** What the pet says in a reminder. None of them blames anyone. */
 const needs: Record<Need, readonly string[]> = {
+  air: [
+    'wants fresh air',
+    'is looking out of the window',
+    'has been still for a while',
+    'could use a short walk',
+    'sees some light outside',
+  ],
+  food: [
+    'is hungry',
+    'smells something good',
+    'wonders what’s cooking',
+    'would love something green',
+    'is at the table already',
+  ],
+  friends: [
+    'wants company',
+    'is thinking of someone',
+    'would love to hear a voice',
+    'has time for a hello',
+    'is waiting by the door',
+  ],
+  home: [
+    'wants a cozy nest',
+    'is ready to tidy a little',
+    'found a few crumbs',
+    'likes a clear table',
+    'wants to make it nice',
+  ],
   play: [
     'wants to play',
     'has a spare minute for you',
@@ -11,9 +39,23 @@ const needs: Record<Need, readonly string[]> = {
     'saved you a spot',
     'is up for something small',
   ],
+  quiet: [
+    'wants a quiet minute',
+    'is ready to think',
+    'likes one thing at a time',
+    'has a clear head',
+    'is sitting down with you',
+  ],
+  rest: [
+    'is getting sleepy',
+    'dimmed the lights',
+    'had a full day',
+    'is ready for a calm end',
+    'is yawning',
+  ],
   wash: [
     'wants a wash',
-    'is getting sleepy',
+    'feels a little sticky',
     'had a long day too',
     'is waiting by the sink',
     'is ready to wind down',

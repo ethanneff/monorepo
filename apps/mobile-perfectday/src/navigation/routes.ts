@@ -14,6 +14,7 @@ export type Routes = {
   /** Without a step it makes a new one. */
   EditStep: { blockId: string; stepId?: string };
   FirstVisit: undefined;
+  Library: undefined;
   MakeBlock: undefined;
   NextBlock: undefined;
   ReadyBlock: { id: string };

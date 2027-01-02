@@ -3,6 +3,7 @@ import { type Block, type Choice, type Rows, type Step } from '@/types';
 import { getBlocks, getDays, getSteps } from './blocks';
 import { countDays, getAppDay, getWeekday, listDays } from './day';
 import { getFirstDay } from './misses';
+import { getWeekdays } from './pace';
 import { canAdd } from './ramp';
 
 const OPENS_AT = 17;
@@ -101,6 +102,11 @@ const look = (state: Source, block: Block, week: string): BlockReview => {
     .map((day) => all?.get(day))
     .filter((day) => day?.isStarted === true);
   const done = began.filter((day) => day?.isDone === true).length;
+  const weekdays = getWeekdays(block.id);
+  // One that is for certain days may be done on any other, so only the number counts.
+  const wanted = weekdays
+    ? days.filter((day) => weekdays.includes(getWeekday(day))).length
+    : days.length;
   const counts = getSteps(state, block.id).map((step) => {
     const rows = began.flatMap(
       (day) => day?.ticks.filter(({ stepId }) => stepId === step.id) ?? [],
@@ -113,7 +119,7 @@ const look = (state: Source, block: Block, week: string): BlockReview => {
     };
   });
   const stop = counts.find(({ missed }) => missed >= OFTEN)?.step;
-  const isRare = done < days.length - SPARE;
+  const isRare = weekdays ? wanted > 0 && done === 0 : done < wanted - SPARE;
 
   return {
     block,
@@ -122,8 +128,8 @@ const look = (state: Source, block: Block, week: string): BlockReview => {
       isRare,
       stop,
     }),
-    days: days.length,
-    done,
+    days: wanted,
+    done: Math.min(done, wanted),
     kind: (stop ?? isRare) ? 'look' : 'well',
     steps: counts.map(({ count, step }) => ({ count, step })),
     stop,
@@ -140,7 +146,8 @@ export const getWeekReview = (
 ): BlockReview[] => {
   const all = getBlocks(state)
     .filter(({ startedOn }) => startedOn <= addDays(week, SUNDAY - 1))
-    .map((block) => look(state, block, week));
+    .map((block) => look(state, block, week))
+    .filter(({ days }) => days > 0);
   const weakest = new Set(
     all
       .filter(({ kind }) => kind === 'look')

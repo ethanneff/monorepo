@@ -11,12 +11,14 @@ import { Words } from '@/ui/Words';
 import { BlockChoice } from './BlockChoice';
 
 const PET_SIZE = 120;
+/** More than a few to choose from makes people choose none. */
+const MOST = 3;
 
 /** Picks one more block: a ready-made one, or the person's own. */
 export const NextBlockScreen = () => {
   const state = useDay();
   const navigation = useAppNavigation();
-  const left = getBlocksLeft(state);
+  const left = getBlocksLeft(state).slice(0, MOST);
   const newest = getNewestBlock(state);
   const [picked, setPicked] = useState(left.at(0)?.id);
 
@@ -27,6 +29,9 @@ export const NextBlockScreen = () => {
   }, [navigation, picked]);
   const make = useCallback(() => {
     navigation.navigate('MakeBlock');
+  }, [navigation]);
+  const seeAll = useCallback(() => {
+    navigation.navigate('Library');
   }, [navigation]);
   const wait = useCallback(() => {
     useDay.getState().actions.waitWithBlock();
@@ -58,7 +63,7 @@ export const NextBlockScreen = () => {
         <PetHeader
           fallback="One more block"
           mood="happy"
-          note="A new block starts with one or two steps."
+          note="A new block starts with its first few steps."
           size={PET_SIZE}
           title={
             newest
@@ -73,7 +78,7 @@ export const NextBlockScreen = () => {
       ) : (
         <View gap={10}>
           <Words
-            title="Ready-made"
+            title="Good next blocks"
             variant="section"
           />
           {left.map((block) => (
@@ -96,6 +101,11 @@ export const NextBlockScreen = () => {
           ))}
         </View>
       )}
+      <BigButton
+        label="See all blocks"
+        onPress={seeAll}
+        tone="line"
+      />
       <BigButton
         label="Make my own block"
         onPress={make}
