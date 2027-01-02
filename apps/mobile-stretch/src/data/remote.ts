@@ -46,16 +46,11 @@ export const fetchEntries = async (
 
 /** What the account keeps of the person's settings, if anything. */
 export const fetchSettings = async (): Promise<Settings | undefined> => {
-  const row = readAnswer(
-    await getClient()
-      .from('stretch_profiles')
-      .select('profile')
-      // Sync tries again by itself, and says at once when the phone is offline.
-      .retry(false)
-      .maybeSingle(),
-  ) as null | { profile: Settings };
+  const settings = readAnswer(
+    await getClient().rpc('stretch_pull_settings'),
+  ) as null | Settings;
 
-  return row?.profile;
+  return settings ?? undefined;
 };
 
 /**

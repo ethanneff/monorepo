@@ -33,8 +33,11 @@ const copy = <Row>(rows: Row[]) =>
 The apps' real database with all of its migrations, inside the test. It needs no
 Docker and no network. A test file that uses it starts with
 `@jest-environment @shared/services/testing/database-environment`.
+
+To test what a migration does with data that is there, give its name: the
+database then opens without it and later ones, until `migrate()`.
 */
-export const openDatabase = async () => {
+export const openDatabase = async (before?: string) => {
   const { openEngine } = globalThis as {
     openEngine?: () => Promise<PGlite>;
   };
@@ -42,12 +45,17 @@ export const openDatabase = async () => {
   const database = await openEngine();
   await database.exec(SUPABASE);
 
-  await database.exec(
-    readdirSync(folder)
-      .sort((a, b) => a.localeCompare(b))
-      .map((file) => readFileSync(path.join(folder, file), 'utf8'))
-      .join('\n'),
-  );
+  const files = readdirSync(folder).sort((a, b) => a.localeCompare(b));
+  const split = before === undefined ? files.length : files.indexOf(before);
+  if (split === -1) throw new Error(`There is no migration ${before}`);
+
+  const apply = (names: string[]) =>
+    database.exec(
+      names
+        .map((name) => readFileSync(path.join(folder, name), 'utf8'))
+        .join('\n'),
+    );
+  await apply(files.slice(0, split));
 
   return {
     /** Runs one statement as a user, or as nobody, like the app's requests. */
@@ -68,6 +76,8 @@ export const openDatabase = async () => {
         return copy(rows);
       }),
     close: () => database.close(),
+    /** Applies the migrations it was opened without. */
+    migrate: () => apply(files.slice(split)),
     /** Runs one statement as the owner of the database. */
     run: async <Row = Record<string, unknown>>(
       sql: string,

@@ -19,14 +19,7 @@ jest.mock('../client', () => {
       status: 400,
     });
 
-  return {
-    supabase: {
-      from: () => ({
-        select: () => ({ retry: () => ({ maybeSingle: answer }) }),
-      }),
-      rpc: answer,
-    },
-  };
+  return { supabase: { rpc: answer } };
 });
 
 const readAll = (error: unknown): string =>

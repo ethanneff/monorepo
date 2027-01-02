@@ -23,6 +23,22 @@ const day: Row = {
   updated_at: 1,
 };
 
+/** Each kind of setting that the app has. */
+const everySetting: Row = {
+  comfort: { at: 1, value: 2 },
+  'exclusions.goingOut': { at: 2, value: true },
+  finishedAt: { at: 3, value: 1_798_482_000_000 },
+  'hard.walking': { at: 4, value: false },
+  hasJob: { at: 5, value: true },
+  'interests.social': { at: 6, value: true },
+  isEarly: { at: 7, value: false },
+  journey: { at: 8, value: { id: 'courage', startedOn: '2026-12-28' } },
+  'paces.2026-12-28': { at: 9, value: 3 },
+  'paces.start': { at: 10, value: { day: '2026-12-21', pace: 4 } },
+  reminder: { at: 11, value: { hour: 0, minute: 5 } },
+  seed: { at: 0, value: 'abc' },
+};
+
 // The app's `database.test.ts` tries every order of every kind of copy, and
 // compares the answers with the app's own. These say what the rules are.
 describe('backing up a day', () => {
@@ -42,6 +58,15 @@ describe('backing up a day', () => {
     );
 
     return row;
+  };
+
+  const readSettings = async () => {
+    const [row] = await database.ask(
+      ann,
+      'select public.stretch_pull_settings() as settings',
+    );
+
+    return row.settings;
   };
 
   beforeAll(async () => {
@@ -151,31 +176,71 @@ describe('backing up a day', () => {
     expect((await read()).saved_at).not.toBe(first);
   });
 
-  it('joins settings one by one, and keeps those it does not know', async () => {
+  it('gives back every setting as it was sent, also those without a value', async () => {
+    await push([], everySetting);
+
+    await expect(readSettings()).resolves.toStrictEqual(everySetting);
+
+    const emptied = Object.fromEntries(
+      Object.keys(everySetting).map((key) => [
+        key,
+        {
+          at: 20,
+          value: /^(exclusions|hard|interests)\./u.test(key) ? false : null,
+        },
+      ]),
+    );
+
+    await push([], emptied);
+
+    await expect(readSettings()).resolves.toStrictEqual(emptied);
+  });
+
+  it('knows nothing of someone who sent no settings', async () => {
+    await push([day]);
+
+    await expect(readSettings()).resolves.toBeNull();
+  });
+
+  it('joins settings one by one', async () => {
     await push([], {
       comfort: { at: 5, value: 2 },
-      future: { at: 1, value: ['x'] },
-      journey: { at: 9, value: { id: 'courage' } },
+      'interests.social': { at: 5, value: true },
+      journey: { at: 9, value: { id: 'courage', startedOn: '2026-12-28' } },
     });
     await push([], {
       comfort: { at: 4, value: 3 },
+      'interests.social': { at: 6, value: false },
       journey: { at: 10, value: null },
       reminder: { at: 1, value: { hour: 9, minute: 0 } },
     });
 
-    await expect(
-      database.ask(ann, 'select profile from public.stretch_profiles'),
-    ).resolves.toStrictEqual([
-      {
-        profile: {
-          comfort: { at: 5, value: 2 },
-          future: { at: 1, value: ['x'] },
-          journey: { at: 10, value: null },
-          reminder: { at: 1, value: { hour: 9, minute: 0 } },
-        },
-      },
-    ]);
+    await expect(readSettings()).resolves.toStrictEqual({
+      comfort: { at: 5, value: 2 },
+      'interests.social': { at: 6, value: false },
+      journey: { at: 10, value: null },
+      reminder: { at: 1, value: { hour: 9, minute: 0 } },
+    });
   });
+
+  it.each<[string, Row]>([
+    ['a setting it does not know', { mood: { at: 20, value: 'x' } }],
+    ['a comfort that does not exist', { comfort: { at: 20, value: 4 } }],
+    ['a value without a time', { comfort: { value: 2 } }],
+    ['half a time of day', { reminder: { at: 20, value: { hour: 9 } } }],
+  ])('refuses %s, and keeps what it had', async (_what, settings) => {
+    await push([], everySetting);
+
+    await expect(push([], settings)).rejects.toThrow();
+    await expect(readSettings()).resolves.toStrictEqual(everySetting);
+  });
+
+  it.each([{ status: 'lost' }, { source: 'mail' }])(
+    'refuses a day that is %j',
+    async (change) => {
+      await expect(push([{ ...day, ...change }])).rejects.toThrow('known_');
+    },
+  );
 
   it('gives 500 days at a time, and the rest after the last one', async () => {
     await push(
@@ -199,5 +264,41 @@ describe('backing up a day', () => {
 
     expect(first).toHaveLength(500);
     expect(rest).toStrictEqual([{ id: 'e500' }]);
+  });
+});
+
+describe('moving the settings out of one column', () => {
+  it('keeps every setting of everyone', async () => {
+    const database = await openDatabase('20270101000001_stretch_settings.sql');
+    const people = [ann, '00000000-0000-4000-8000-00000000000b'];
+    const saved = [everySetting, { seed: { at: 2, value: 'other' } }];
+
+    await database.run('insert into auth.users select unnest($1::uuid[])', [
+      people,
+    ]);
+
+    for (const [index, person] of people.entries()) {
+      await database.ask(person, "select public.join_app('stretch')");
+      await database.ask(person, 'select public.stretch_push($1, $2)', [
+        [day],
+        saved[index],
+      ]);
+    }
+
+    await database.migrate();
+
+    for (const [index, person] of people.entries()) {
+      await expect(
+        database.ask(
+          person,
+          'select public.stretch_pull_settings() as settings',
+        ),
+      ).resolves.toStrictEqual([{ settings: saved[index] }]);
+      await expect(
+        database.ask(person, 'select id from public.stretch_entries'),
+      ).resolves.toStrictEqual([{ id: 'one' }]);
+    }
+
+    await database.close();
   });
 });
