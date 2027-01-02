@@ -97,7 +97,7 @@ export const ReadyBlockScreen = ({ route }: ScreenProperties<'ReadyBlock'>) => {
               variant="note"
             />
             <Words
-              color="accent"
+              color={step.evidence === 'early' ? 'mutedForeground' : 'accent'}
               strong
               title={evidenceTexts[step.evidence]}
               variant="note"

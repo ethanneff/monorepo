@@ -8,10 +8,20 @@ import { TimeField } from '@/ui/TimeField';
 import { ReminderBlocked } from './ReminderBlocked';
 import { useReminder } from './useReminder';
 
-type Properties = { readonly blockId: string; readonly start: Clock };
+type Properties = {
+  readonly blockId: string;
+  readonly detail?: string;
+  readonly start: Clock;
+  readonly title?: string;
+};
 
-/** After the first finished block: a reminder for it, or not. */
-export const ReminderOffer = ({ blockId, start }: Properties) => {
+/** A reminder for a block, or not. It says why before the phone asks. */
+export const ReminderOffer = ({
+  blockId,
+  detail = 'One a day at a time you pick, and none once the block is done.',
+  start,
+  title = 'Want a reminder tomorrow?',
+}: Properties) => {
   const [isGone, setIsGone] = useState(false);
   const time = useDay((state) => state.blocks[blockId].remindAt);
   const { change, isBlocked } = useReminder(blockId);
@@ -27,8 +37,8 @@ export const ReminderOffer = ({ blockId, start }: Properties) => {
     <View gap={10}>
       {time ? null : (
         <Panel
-          detail="One a day at a time you pick, and none once the block is done."
-          title="Want a reminder tomorrow?"
+          detail={detail}
+          title={title}
         />
       )}
       <TimeField

@@ -1,4 +1,4 @@
-import { Touchable, useTheme, View } from '@shared/components';
+import { Icon, Touchable, useTheme, View } from '@shared/components';
 import { useCallback } from 'react';
 import { describeBlock } from '@/library/texts';
 import { useAppNavigation } from '@/navigation/routes';
@@ -37,13 +37,18 @@ export const BlockRow = ({ block, isDue, today }: Properties) => {
 
   return (
     <Touchable
-      accessibilityLabel={`${name}. ${detail}${isDone ? '. Done today' : ''}`}
+      accessibilityLabel={[
+        name,
+        detail,
+        ...(isDone ? ['Done today'] : []),
+        ...(isDue ? ['Due now'] : []),
+      ].join('. ')}
       accessibilityRole="button"
       onPress={open}
       style={{
         alignItems: isLarge ? 'flex-start' : 'center',
         backgroundColor: isDue ? colors.primary : colors.card,
-        borderColor: isDue ? colors.primary : colors.border,
+        borderColor: isDue ? colors.primary : colors.input,
         borderRadius: 20,
         borderWidth: 1.5,
         flexDirection: isLarge ? 'column' : 'row',
@@ -53,7 +58,7 @@ export const BlockRow = ({ block, isDue, today }: Properties) => {
         paddingVertical: 10,
       }}
     >
-      <Check isDone={isDone} />
+      {isDone ? <Check isDone /> : null}
       <View
         flexGrow={1}
         flexShrink={1}
@@ -73,7 +78,13 @@ export const BlockRow = ({ block, isDue, today }: Properties) => {
           strong
           title="Start"
         />
-      ) : null}
+      ) : (
+        <Icon
+          color={colors.mutedForeground}
+          name="chevron-right"
+          size={22}
+        />
+      )}
     </Touchable>
   );
 };

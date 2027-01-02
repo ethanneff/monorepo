@@ -1,7 +1,7 @@
 import { View } from '@shared/components';
 import { addDays } from '@shared/time';
 import { useCallback } from 'react';
-import { describeBlock, describeStep } from '@/library/texts';
+import { describeBlock } from '@/library/texts';
 import { getBlocks, getDoneDays, getSteps } from '@/rules/blocks';
 import { getAppDay } from '@/rules/day';
 import { getDueBlock } from '@/rules/due';
@@ -13,6 +13,7 @@ import { Fact } from '@/ui/Fact';
 import { count } from '@/ui/format';
 import { Page } from '@/ui/Page';
 import { PetHeader } from './PetHeader';
+import { StepRow } from './StepRow';
 
 type Properties = {
   readonly now: number;
@@ -32,31 +33,27 @@ export const ComeBack = ({ now, onOpen, onTick }: Properties) => {
 
   const skips = countSkipsLeft(state, today);
 
-  const tick = useCallback(() => {
-    if (!step) {
-      return;
-    }
-
-    useDay.getState().actions.tick(step.id);
+  const handleTick = useCallback(() => {
     onTick(block.id);
-  }, [block.id, onTick, step]);
+  }, [block.id, onTick]);
 
   return (
     <Page
       header={
         <PetHeader
-          fallback="One step is enough"
+          fallback="Welcome back"
           mood="sad"
-          note="A small start is a good start."
+          note="One small step is enough today."
         />
       }
       kind="tab"
       tint="muted"
     >
       {step ? (
-        <BigButton
-          label={describeStep(step).name}
-          onPress={tick}
+        <StepRow
+          isDone={false}
+          onTick={handleTick}
+          step={step}
         />
       ) : null}
       <BigButton

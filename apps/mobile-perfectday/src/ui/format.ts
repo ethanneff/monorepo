@@ -32,6 +32,7 @@ export const count = (number: number, word: string): string =>
 
 export const evidenceTexts: Record<Evidence, string> = {
   comfort: 'Comfort',
+  early: 'Early evidence',
   good: 'Good evidence',
   strong: 'Strong evidence',
 };
@@ -45,10 +46,10 @@ const needs: Record<Need, string> = {
 /** What the pet says by its mood, such as "Sunny is thirsty". */
 export const sayMood = (name: string, mood: Mood, need: Need): string => {
   const texts: Record<Mood, string> = {
-    calm: `${name} feels better already`,
+    calm: `${name} feels better`,
     happy: `${name} feels great`,
     need: `${name} ${needs[need]}`,
-    sad: 'One step is enough',
+    sad: 'Welcome back',
   };
 
   return texts[mood];

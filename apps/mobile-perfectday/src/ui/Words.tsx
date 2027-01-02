@@ -8,7 +8,7 @@ const styles = {
   hero: { fontSize: 30, lineHeight: 34 },
   label: { fontSize: 18, lineHeight: 24 },
   note: { fontSize: 15, lineHeight: 21 },
-  section: { fontSize: 20, lineHeight: 26 },
+  section: { fontSize: 22, lineHeight: 28 },
 } satisfies Record<string, TextStyle>;
 
 /** Headings are large already. More would break their words apart. */
@@ -39,6 +39,7 @@ export const Words = ({
 
   return (
     <Text
+      accessibilityRole={isHeading ? 'header' : undefined}
       color={color}
       maxFontSizeMultiplier={isHeading ? MOST_HEADING : MOST_TEXT}
       style={{

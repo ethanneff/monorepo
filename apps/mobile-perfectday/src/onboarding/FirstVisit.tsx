@@ -1,30 +1,30 @@
 import { View } from '@shared/components';
+import { now } from '@shared/time';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/data/client';
 import { library, type LibraryBlock } from '@/library/blocks';
 import { useAppNavigation } from '@/navigation/routes';
 import { Pet } from '@/pet/Pet';
+import { getFirstBlock } from '@/rules/due';
 import { ME } from '@/store/state';
 import { useDay } from '@/store/store';
 import { BigButton } from '@/ui/BigButton';
 import { Field } from '@/ui/Field';
 import { Page } from '@/ui/Page';
-import { Panel } from '@/ui/Panel';
 import { Words } from '@/ui/Words';
 
-const PET_SIZE = 180;
+const PET_SIZE = 150;
 const NAME = 'Sunny';
 
 const sayStart = ({ startsWhen }: LibraryBlock): string =>
-  `Two small steps ${startsWhen.charAt(0).toLowerCase()}${startsWhen.slice(1)}. Finish them and your friend grows.`;
+  `It starts ${startsWhen.charAt(0).toLowerCase()}${startsWhen.slice(1)}. Today you can do it right away.`;
 
 export const FirstVisitScreen = () => {
   const navigation = useAppNavigation();
-  const [block, setBlock] = useState(library[0]);
+  const [block, setBlock] = useState(() => getFirstBlock(now()));
   const [petName, setPetName] = useState(NAME);
   const other = library.find((known) => known.id !== block.id);
   const first = block.steps.filter(({ isCore }) => isCore);
-  const later = block.steps.filter(({ isCore }) => !isCore);
 
   const swap = useCallback(() => {
     setBlock((old) => library.find(({ id }) => id !== old.id) ?? old);
@@ -81,11 +81,15 @@ export const FirstVisitScreen = () => {
           />
           <Words
             align="center"
-            title="Meet your new friend"
+            title="A good day starts small"
             variant="hero"
           />
+          <Words
+            align="center"
+            title="Tick two small steps, and your new friend grows. More steps join when you’re ready, until the whole day runs well."
+          />
           <Field
-            label="Its name"
+            label="Your friend’s name"
             onChange={setPetName}
             start={NAME}
           />
@@ -112,9 +116,6 @@ export const FirstVisitScreen = () => {
           />
         ))}
       </View>
-      <Panel
-        detail={`${later.length} more steps can join later, one at a time.`}
-      />
     </Page>
   );
 };

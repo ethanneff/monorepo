@@ -1,13 +1,22 @@
 import { getLocal } from '@shared/time';
-import { getLibraryBlock } from '@/library/blocks';
+import { getLibraryBlock, library, type LibraryBlock } from '@/library/blocks';
 import { type Block, type Clock, type Rows } from '@/types';
 import { getBlockDay, getBlocks } from './blocks';
 import { getAppDay, getMinutes, toClock } from './day';
+import { getFirstDay } from './misses';
 
 const HOUR = 60;
 const HALF_HOUR = 30;
 const NOON: Clock = { hour: 12, minute: 0 };
 const DAY = 24 * HOUR;
+
+/** The block to begin with at this time of the day. */
+export const getFirstBlock = (now: number): LibraryBlock =>
+  library.find(
+    ({ until }) =>
+      until === undefined ||
+      getMinutes(getLocal(now)) < getMinutes({ hour: until, minute: 0 }),
+  ) ?? library[0];
 
 /** When a block would remind, for someone who has not picked a time. */
 export const getUsualTime = (id: string): Clock =>
@@ -20,20 +29,26 @@ export const getEarlier = ({ id, remindAt }: Block): Clock =>
     : getUsualTime(id);
 
 /** The minutes of the day, since 3 am, that a block is due between. */
-const getHours = (block: Block): { from: number; until: number } => {
+const getHours = (
+  block: Block,
+  isFirstDay: boolean,
+): { from: number; until: number } => {
+  // Whoever has just begun gets what they chose, at any time of the day.
+  if (isFirstDay) {
+    return { from: 0, until: DAY };
+  }
+
   const known = getLibraryBlock(block.id);
-  const usual = getMinutes({ hour: known?.from ?? 3, minute: 0 });
-  // Nobody has to wait for the time they picked themselves.
-  const early = block.remindAt
-    ? Math.max(0, getMinutes(block.remindAt) - HOUR)
-    : usual;
+  // A block stands at its time of the day, so nobody waits for the one they picked.
+  const early = Math.max(0, block.position - HOUR);
+  const usual = known ? getMinutes({ hour: known.from, minute: 0 }) : early;
   const until =
     known?.until === undefined
       ? DAY
       : getMinutes({ hour: known.until, minute: 0 });
 
   return {
-    from: known ? Math.min(usual, early) : early,
+    from: block.remindAt ? Math.min(usual, early) : usual,
     until: Math.max(
       until,
       block.remindAt ? getMinutes(block.remindAt) + 3 * HOUR : 0,
@@ -41,21 +56,28 @@ const getHours = (block: Block): { from: number; until: number } => {
   };
 };
 
+type Source = Pick<Rows, 'blocks' | 'steps' | 'ticks'>;
+
+const listHours = (state: Source, day: string) => {
+  const first = getFirstDay(state);
+
+  return getBlocks(state).map((block, index) => ({
+    block,
+    ...getHours(block, index === 0 && first === day),
+  }));
+};
+
 /**
 The block to do now: the one whose time came last, as long as it isn't done. An
 earlier one that was left open waits in My day, so nobody is asked to open the
 curtains at night.
 */
-export const getDueBlock = (
-  state: Pick<Rows, 'blocks' | 'steps' | 'ticks'>,
-  now: number,
-): Block | undefined => {
+export const getDueBlock = (state: Source, now: number): Block | undefined => {
   const day = getAppDay(now);
   const minutes = getMinutes(getLocal(now));
 
   return (
-    getBlocks(state)
-      .map((block) => ({ block, ...getHours(block) }))
+    listHours(state, day)
       .filter(
         ({ block, from, until }) =>
           from <= minutes &&
@@ -71,14 +93,13 @@ export const getDueBlock = (
 
 /** The next block whose time has yet to come today. */
 export const getLaterBlock = (
-  state: Pick<Rows, 'blocks' | 'steps' | 'ticks'>,
+  state: Source,
   now: number,
 ): undefined | { block: Block; from: number } => {
   const day = getAppDay(now);
   const minutes = getMinutes(getLocal(now));
 
-  return getBlocks(state)
-    .map((block) => ({ block, from: getHours(block).from }))
+  return listHours(state, day)
     .filter(
       ({ block, from }) =>
         from > minutes && getBlockDay(state, block.id, day)?.isDone !== true,

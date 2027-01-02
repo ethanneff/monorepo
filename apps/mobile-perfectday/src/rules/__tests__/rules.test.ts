@@ -4,7 +4,7 @@ import { useDay } from '@/store/store';
 import { at, finishOn, MONDAY, startOver, travel } from '@/testing/time';
 import { getBlockDay, getDoneDays } from '../blocks';
 import { getAppDay, getMinutes, listDays, toClock } from '../day';
-import { getDueBlock, getLaterBlock } from '../due';
+import { getDueBlock, getFirstBlock, getLaterBlock } from '../due';
 import { getLevel } from '../level';
 import { countSkipsLeft, getDayKind, isComingBack } from '../misses';
 import { getMood } from '../mood';
@@ -54,7 +54,7 @@ describe('what is due', () => {
   it('is the morning until the afternoon, and the night from 6 pm', () => {
     get().actions.addLibraryBlock('night');
 
-    const due = (hour: number) => getDueBlock(get(), at(MONDAY, hour))?.id;
+    const due = (hour: number) => getDueBlock(get(), at(day(1), hour))?.id;
 
     expect([8, 15, 16, 17, 18, 23].map((hour) => due(hour))).toStrictEqual([
       'morning',
@@ -64,6 +64,40 @@ describe('what is due', () => {
       'night',
       'night',
     ]);
+  });
+
+  it('is the first block all of the first day, whenever that begins', () => {
+    const due = (hour: number) => getDueBlock(get(), at(MONDAY, hour))?.id;
+
+    expect([8, 17, 23].map((hour) => due(hour))).toStrictEqual([
+      'morning',
+      'morning',
+      'morning',
+    ]);
+    expect(getFirstBlock(at(MONDAY, 8)).id).toBe('morning');
+    expect(getFirstBlock(at(MONDAY, 17)).id).toBe('night');
+    expect(getFirstBlock(at(MONDAY, 1)).id).toBe('night');
+  });
+
+  it('is an own block from the part of the day someone gave it', () => {
+    const id = get().actions.addOwnBlock({
+      name: 'Read in bed',
+      steps: ['One page'],
+      usualTime: { hour: 20, minute: 0 },
+    });
+
+    get().actions.tickAll('morning');
+    get().actions.editBlock(String(id), { name: 'Read' });
+
+    expect(getDueBlock(get(), at(MONDAY, 12))).toBeUndefined();
+    expect(getDueBlock(get(), at(MONDAY, 19))?.id).toBe(id);
+  });
+
+  it('stays due for three hours after a time someone picked', () => {
+    get().actions.editBlock('morning', { remindAt: { hour: 15, minute: 0 } });
+
+    expect(getDueBlock(get(), at(day(1), 17, 59))?.id).toBe('morning');
+    expect(getDueBlock(get(), at(day(1), 18))).toBeUndefined();
   });
 
   it('is nothing once it is done, and says what comes later', () => {
@@ -179,6 +213,15 @@ describe('a missed day', () => {
     get().actions.tick('morning-water');
 
     expect(getMood(get(), at(day(4)))).toBe('calm');
+  });
+
+  it('is over after one step, also the next morning', () => {
+    finishOn([0]);
+    travel(day(4));
+    get().actions.tick('morning-water');
+
+    expect(isComingBack(get(), at(day(5)))).toBe(false);
+    expect(isComingBack(get(), at(day(9)))).toBe(true);
   });
 
   it('is treated the same after three weeks away, on any day of the week', () => {

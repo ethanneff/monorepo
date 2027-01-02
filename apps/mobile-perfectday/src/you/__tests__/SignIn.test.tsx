@@ -17,12 +17,13 @@ const enter = async (): Promise<void> => {
   await press('I already have an account');
   await type('Email', 'ann@example.com');
   await press('Email me a code');
-  await type('Code from the email', '12345678');
-  await press('Sign in');
+  // The sixth digit signs in by itself.
+  await type('Code from the email', '123456');
 };
 
 describe('signing in on a new phone', () => {
   beforeEach(() => {
+    jest.mocked(signIn).mockReset();
     useDay.getState().actions.forget();
     travel(MONDAY);
   });
@@ -34,7 +35,7 @@ describe('signing in on a new phone', () => {
     await expect(
       screen.findByText('Your days aren’t here yet'),
     ).resolves.toBeVisible();
-    expect(screen.queryByText('Meet your new friend')).toBeNull();
+    expect(screen.queryByText('A good day starts small')).toBeNull();
     expect(sendCode).toHaveBeenCalledWith('ann@example.com');
   });
 
@@ -56,7 +57,9 @@ describe('signing in on a new phone', () => {
     await enter();
     await press('Meet your new friend');
 
-    await expect(screen.findByLabelText('Its name')).resolves.toBeVisible();
+    await expect(
+      screen.findByLabelText('Your friend’s name'),
+    ).resolves.toBeVisible();
   });
 
   it('says what is wrong with a code', async () => {
@@ -72,5 +75,6 @@ describe('signing in on a new phone', () => {
         'This code is wrong or too old. Check it, or ask for a new one.',
       ),
     ).resolves.toBeVisible();
+    expect(signIn).toHaveBeenCalledTimes(1);
   });
 });

@@ -58,6 +58,7 @@ export const Panel = ({
     <Touchable
       accessibilityLabel={[title, detail, action]
         .filter((text) => text !== undefined)
+        .map((text) => text.replace(/[!.?]$/u, ''))
         .join('. ')}
       accessibilityRole="button"
       onPress={onPress}

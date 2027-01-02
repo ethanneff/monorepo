@@ -12,9 +12,7 @@ import { Words } from '@/ui/Words';
 import { SignedIn } from './SignedIn';
 import { useTask } from './useTask';
 
-/** Codes have 8 digits. The fixed one that app stores review with has 6. */
-const SHORTEST = 6;
-const LONGEST = 10;
+const CODE_LENGTH = 6;
 
 /** Signs in with a code by email. There is no password. */
 export const SignInScreen = () => {
@@ -46,11 +44,30 @@ export const SignInScreen = () => {
     },
     [navigation],
   );
-  const enter = useCallback(() => {
-    run(async () => {
-      open(await signIn(sentTo ?? '', code.trim()));
-    });
-  }, [code, open, run, sentTo]);
+  const enter = useCallback(
+    (text: string) => {
+      run(async () => {
+        open(await signIn(sentTo ?? '', text));
+      });
+    },
+    [open, run, sentTo],
+  );
+  const enterCode = useCallback(() => {
+    enter(code);
+  }, [code, enter]);
+  // A number pad has no key to finish with, so the last digit does.
+  const typeCode = useCallback(
+    (text: string) => {
+      const digits = text.trim();
+
+      setCode(digits);
+
+      if (digits.length === CODE_LENGTH) {
+        enter(digits);
+      }
+    },
+    [enter],
+  );
   const retry = useCallback(() => {
     run(async () => {
       open(await tryToSync());
@@ -87,9 +104,9 @@ export const SignInScreen = () => {
         ) : (
           <View gap={4}>
             <BigButton
-              disabled={isBusy || code.trim().length < SHORTEST}
+              disabled={isBusy || code.length < CODE_LENGTH}
               label={isBusy ? 'Signing in…' : 'Sign in'}
-              onPress={enter}
+              onPress={enterCode}
             />
             <BigButton
               label="Use another address"
@@ -131,13 +148,13 @@ export const SignInScreen = () => {
       ) : (
         <Field
           complete="one-time-code"
-          hint="12345678"
+          hint="123456"
           key="code"
           keyboard="number-pad"
           label="Code from the email"
-          length={LONGEST}
-          onChange={setCode}
-          onSubmit={enter}
+          length={CODE_LENGTH}
+          onChange={typeCode}
+          onSubmit={enterCode}
         />
       )}
       {problem === undefined ? null : (
@@ -148,7 +165,7 @@ export const SignInScreen = () => {
       )}
       <Words
         color="mutedForeground"
-        title="Only you can read what you back up. It is never used for ads."
+        title="What you write is stored with your account, to bring it back on a new phone. It is never sold or used for ads."
         variant="note"
       />
     </Page>

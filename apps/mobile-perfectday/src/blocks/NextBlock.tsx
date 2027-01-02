@@ -73,8 +73,8 @@ export const NextBlockScreen = () => {
       ) : (
         <View gap={10}>
           <Words
-            strong
             title="Ready-made"
+            variant="section"
           />
           {left.map((block) => (
             <BlockChoice

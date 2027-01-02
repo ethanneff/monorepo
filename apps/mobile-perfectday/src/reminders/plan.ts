@@ -6,7 +6,8 @@ import { getBlockDay, getBlocks, getSteps } from '@/rules/blocks';
 import { DAY_STARTS, getAppDay } from '@/rules/day';
 import { ME, type State } from '@/store/state';
 import { type Block, type Clock } from '@/types';
-import { count, sayMood } from '@/ui/format';
+import { count } from '@/ui/format';
+import { sayReminder } from './texts';
 
 /** Every reminder's ID starts with this. */
 export const PREFIX = 'block:';
@@ -20,20 +21,24 @@ const DAYS = 14;
 const getText = (
   state: State,
   block: Block,
+  day: string,
 ): Pick<OneTimeReminder, 'body' | 'title'> => {
   const known = getLibraryBlock(block.id);
   const steps = count(getSteps(state, block.id).length, 'small step');
   const profile = Object.hasOwn(state.profiles, ME)
     ? state.profiles[ME]
     : undefined;
-  const name = known?.name ?? 'Your block';
+  const hasPet = profile?.hasPet === true;
 
-  return profile?.hasPet
-    ? {
-        body: `${name}: ${steps}.`,
-        title: sayMood(profile.petName, 'need', describeBlock(block).need),
-      }
-    : { body: `${steps}.`, title: `Time for ${known?.name ?? 'your block'}` };
+  return {
+    body: hasPet ? `${known?.name ?? 'Your block'}: ${steps}.` : `${steps}.`,
+    title: sayReminder({
+      block: known?.name ?? 'your block',
+      day,
+      need: describeBlock(block).need,
+      petName: hasPet ? profile.petName : undefined,
+    }),
+  };
 };
 
 /** One reminder a day for each block with a time, and none once it is done. */
@@ -60,7 +65,7 @@ export const planReminders = (state: State, now: number): OneTimeReminder[] => {
       .map(({ at, day }) => ({
         at,
         id: `${PREFIX}${block.id}:${day}`,
-        ...getText(state, block),
+        ...getText(state, block, day),
       })),
   );
 };

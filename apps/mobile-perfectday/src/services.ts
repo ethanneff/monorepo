@@ -1,7 +1,7 @@
 import { configure } from '@react-native-community/netinfo';
 import { createServices } from '@shared/services';
 import { expoNotifications } from '@shared/services/expo-notifications';
-import { supabaseAuth, supabaseEmail } from '@shared/services/supabase';
+import { supabaseAuth } from '@shared/services/supabase';
 import { supabase } from '@/data/client';
 import { type ServiceNames } from '@/services.types';
 
@@ -15,6 +15,5 @@ const APP = 'perfectday';
 /** The only place this app names its vendors. It counts nothing and reports nothing. */
 export const services = createServices<ServiceNames>({
   auth: supabase && supabaseAuth(supabase, APP),
-  email: supabase && supabaseEmail(supabase, APP),
   reminders: expoNotifications(),
 });

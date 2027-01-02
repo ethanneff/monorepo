@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { announce } from '@/ui/announce';
 import { explain } from './problems';
 
 /** Runs one thing at a time, and says what went wrong. */
@@ -18,7 +19,10 @@ export const useTask = (): {
       try {
         await task();
       } catch (error) {
-        setProblem(explain(error));
+        const text = explain(error);
+
+        setProblem(text);
+        announce(text);
       } finally {
         setIsBusy(false);
       }
