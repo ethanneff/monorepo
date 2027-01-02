@@ -12,9 +12,11 @@ import { useDay } from '@/store/store';
 import { BigButton } from '@/ui/BigButton';
 import { Field } from '@/ui/Field';
 import { Page } from '@/ui/Page';
+import { useIsShort } from '@/ui/useIsShort';
 import { Words } from '@/ui/Words';
 
 const PET_SIZE = 150;
+const SMALL_PET = 96;
 const NAME = 'Sunny';
 
 const sayStart = ({ startsWhen }: LibraryBlock): string =>
@@ -22,6 +24,7 @@ const sayStart = ({ startsWhen }: LibraryBlock): string =>
 
 export const FirstVisitScreen = () => {
   const navigation = useAppNavigation();
+  const isShort = useIsShort();
   const [block, setBlock] = useState(() => getFirstBlock(now()));
   const [petName, setPetName] = useState(NAME);
   const other = library.find((known) => known.id !== block.id);
@@ -78,7 +81,7 @@ export const FirstVisitScreen = () => {
             level={1}
             mood="calm"
             name="Your new friend"
-            size={PET_SIZE}
+            size={isShort ? SMALL_PET : PET_SIZE}
           />
           <Words
             align="center"

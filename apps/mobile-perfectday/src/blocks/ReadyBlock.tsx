@@ -59,7 +59,7 @@ export const ReadyBlockScreen = ({ route }: ScreenProperties<'ReadyBlock'>) => {
 
   return (
     <Page
-      footer={
+      bar={
         isOpen ? (
           <BigButton
             label={`Start with ${count(first.length + known.length, 'step')}`}

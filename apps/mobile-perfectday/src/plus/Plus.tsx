@@ -1,5 +1,5 @@
 import { View } from '@shared/components';
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { describeBlock } from '@/library/texts';
 import { useAppNavigation } from '@/navigation/routes';
 import { getBlocks } from '@/rules/blocks';
@@ -54,8 +54,8 @@ export const PlusScreen = () => {
 
   return (
     <Page
-      footer={
-        <View gap={4}>
+      bar={
+        <Fragment>
           {picked ? (
             <BigButton
               disabled={isBusy}
@@ -73,6 +73,10 @@ export const PlusScreen = () => {
             small
             tone="quiet"
           />
+        </Fragment>
+      }
+      footer={
+        <View gap={4}>
           {picked?.trialDays === undefined ? null : (
             <Words
               align="center"

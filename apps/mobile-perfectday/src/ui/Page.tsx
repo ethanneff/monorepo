@@ -3,8 +3,11 @@ import { type ColorName } from '@shared/utils';
 import { type ReactNode } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SIDE } from '@/theme';
+import { useIsLarge } from './useIsLarge';
 
 type Properties = {
+  /** The main action of a long page. It stays in view while the page scrolls. */
+  readonly bar?: ReactNode;
   readonly children: ReactNode;
   /** Stays at the end of the page. */
   readonly footer?: ReactNode;
@@ -17,6 +20,7 @@ type Properties = {
 
 /** A colored top with a white sheet under it. All of it scrolls. */
 export const Page = ({
+  bar,
   children,
   footer,
   header,
@@ -25,6 +29,9 @@ export const Page = ({
 }: Properties) => {
   const { colors } = useTheme();
   const { bottom, top } = useSafeAreaInsets();
+  // Large words need the whole screen, so there it scrolls along.
+  const isLarge = useIsLarge();
+  const isFixed = bar !== undefined && !isLarge;
 
   return (
     <View
@@ -62,11 +69,12 @@ export const Page = ({
             borderTopRightRadius={28}
             flexGrow={1}
             gap={14}
-            paddingBottom={(kind === 'tab' ? 0 : bottom) + 20}
+            paddingBottom={(kind === 'tab' || isFixed ? 0 : bottom) + 20}
             paddingHorizontal={SIDE}
             paddingTop={22}
           >
             {children}
+            {isLarge ? bar : null}
             {footer === undefined ? null : (
               <View
                 gap={8}
@@ -79,6 +87,19 @@ export const Page = ({
           </View>
         </View>
       </ScrollView>
+      {isFixed ? (
+        <View
+          backgroundColor={colors.card}
+          borderColor={colors.border}
+          borderTopWidth={1}
+          gap={4}
+          paddingBottom={bottom + 8}
+          paddingHorizontal={SIDE}
+          paddingTop={12}
+        >
+          {bar}
+        </View>
+      ) : null}
     </View>
   );
 };

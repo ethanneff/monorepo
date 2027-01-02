@@ -6,6 +6,7 @@ import { type Mood } from '@/rules/mood';
 import { ME } from '@/store/state';
 import { useDay } from '@/store/store';
 import { sayMood } from '@/ui/format';
+import { useIsShort } from '@/ui/useIsShort';
 import { Words } from '@/ui/Words';
 
 type Properties = {
@@ -21,6 +22,8 @@ type Properties = {
 };
 
 const SIZE = 190;
+/** How much smaller it is on a small phone. */
+const SMALL = 0.68;
 
 /** The pet with what it needs, or only words for someone who hid it. */
 export const PetHeader = ({
@@ -32,6 +35,7 @@ export const PetHeader = ({
   size = SIZE,
   title,
 }: Properties) => {
+  const isShort = useIsShort();
   const state = useDay();
   const { hasPet, petName } = Object.hasOwn(state.profiles, ME)
     ? state.profiles[ME]
@@ -53,7 +57,7 @@ export const PetHeader = ({
             level={level}
             mood={mood}
             name={petName}
-            size={size}
+            size={isShort ? size * SMALL : size}
           />
         </View>
       ) : null}
