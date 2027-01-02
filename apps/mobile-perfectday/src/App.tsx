@@ -1,3 +1,4 @@
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -20,6 +21,8 @@ export const App = () => {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <KeyboardProvider preload={false}>
+        {/* eslint-disable-next-line react/style-prop-object -- its own kind of style */}
+        <StatusBar style="dark" />
         <Navigation key={run} />
       </KeyboardProvider>
     </GestureHandlerRootView>

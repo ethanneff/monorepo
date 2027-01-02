@@ -1,5 +1,6 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Icon, type IconName } from '@shared/components';
+import { Platform } from 'react-native';
 import { MyDayScreen } from '@/day/MyDay';
 import { palette } from '@/theme';
 import { TodayScreen } from '@/today/Today';
@@ -26,13 +27,17 @@ const makeIcon = (name: IconName) => {
 };
 
 export const Tabs = createBottomTabNavigator({
-  screenOptions: {
+  screenOptions: ({ route }) => ({
     headerShown: false,
+    // An iPhone names its tabs by itself. Android would read out the icon.
+    ...(Platform.OS === 'android' && {
+      tabBarAccessibilityLabel: route.name,
+    }),
     tabBarActiveTintColor: foreground,
     tabBarInactiveTintColor: mutedForeground,
     tabBarLabelStyle: { fontFamily: 'Figtree', fontSize: 12 },
     tabBarStyle: { backgroundColor: card },
-  },
+  }),
   screens: {
     Today: {
       options: { tabBarIcon: makeIcon('white-balance-sunny') },

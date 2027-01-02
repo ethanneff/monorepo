@@ -5,6 +5,7 @@ import { useDay } from '@/store/store';
 import { type Step } from '@/types';
 import { Check } from '@/ui/Check';
 import { tapSoftly } from '@/ui/haptics';
+import { Line } from '@/ui/Line';
 import { StepWhy } from '@/ui/StepWhy';
 import { Words } from '@/ui/Words';
 
@@ -31,11 +32,7 @@ export const StepRow = ({ isDone, onTick, step }: Properties) => {
 
   return (
     <View>
-      <View
-        alignItems="center"
-        flexDirection="row"
-        gap={8}
-      >
+      <Line gap={8}>
         <Touchable
           accessibilityLabel={time === undefined ? name : `${name}, ${time}`}
           accessibilityRole="checkbox"
@@ -43,8 +40,9 @@ export const StepRow = ({ isDone, onTick, step }: Properties) => {
           onPress={tick}
           style={{
             alignItems: 'center',
-            flex: 1,
             flexDirection: 'row',
+            flexGrow: 1,
+            flexShrink: 1,
             gap: 14,
             minHeight: 52,
           }}
@@ -87,7 +85,7 @@ export const StepRow = ({ isDone, onTick, step }: Properties) => {
             />
           </Touchable>
         )}
-      </View>
+      </Line>
       {isOpen ? <StepWhy step={step} /> : null}
     </View>
   );

@@ -4,6 +4,7 @@ import { describeStep } from '@/library/texts';
 import { useDay } from '@/store/store';
 import { type Step } from '@/types';
 import { BigButton } from '@/ui/BigButton';
+import { Line } from '@/ui/Line';
 import { Words } from '@/ui/Words';
 
 /** A step that joins later, or right away for someone who does it already. */
@@ -14,12 +15,11 @@ export const Waiting = ({ step }: { readonly step: Step }) => {
   }, [step.id]);
 
   return (
-    <View
-      alignItems="center"
-      flexDirection="row"
-      gap={12}
-    >
-      <View flex={1}>
+    <Line>
+      <View
+        flexGrow={1}
+        flexShrink={1}
+      >
         <Words
           strong
           title={name}
@@ -39,6 +39,6 @@ export const Waiting = ({ step }: { readonly step: Step }) => {
         small
         tone="line"
       />
-    </View>
+    </Line>
   );
 };

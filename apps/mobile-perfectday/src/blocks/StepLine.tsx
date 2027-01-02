@@ -36,13 +36,19 @@ export const StepLine = ({
       borderBottomWidth={1}
       borderColor={colors.border}
       flexDirection="row"
+      flexWrap="wrap"
       gap={4}
     >
       <Touchable
         accessibilityLabel={`Change ${name}`}
         accessibilityRole="button"
         onPress={edit}
-        style={{ flex: 1, justifyContent: 'center', minHeight: 56 }}
+        style={{
+          flexGrow: 1,
+          flexShrink: 1,
+          justifyContent: 'center',
+          minHeight: 56,
+        }}
       >
         <Words
           strong

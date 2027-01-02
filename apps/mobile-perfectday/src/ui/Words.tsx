@@ -11,6 +11,10 @@ const styles = {
   section: { fontSize: 20, lineHeight: 26 },
 } satisfies Record<string, TextStyle>;
 
+/** Headings are large already. More would break their words apart. */
+const MOST_HEADING = 1.5;
+const MOST_TEXT = 2.2;
+
 type Properties = {
   readonly align?: TextStyle['textAlign'];
   readonly color?: ColorName;
@@ -36,6 +40,7 @@ export const Words = ({
   return (
     <Text
       color={color}
+      maxFontSizeMultiplier={isHeading ? MOST_HEADING : MOST_TEXT}
       style={{
         ...styles[variant],
         fontFamily: isHeading ? fonts.headings.bold : fonts.body.regular,
