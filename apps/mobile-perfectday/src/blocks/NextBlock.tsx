@@ -58,7 +58,7 @@ export const NextBlockScreen = () => {
         <PetHeader
           fallback="One more block"
           mood="happy"
-          note="It starts with one or two steps."
+          note="A new block starts with one or two steps."
           size={PET_SIZE}
           title={
             newest
@@ -67,7 +67,6 @@ export const NextBlockScreen = () => {
           }
         />
       }
-      isPushed
     >
       {left.length === 0 ? (
         <Words title="You use every ready-made block there is so far." />
@@ -86,7 +85,11 @@ export const NextBlockScreen = () => {
               onPick={setPicked}
               steps={block.steps
                 .filter(({ isCore }) => isCore)
-                .map(({ name }) => name)
+                .map(({ name }, index) =>
+                  index === 0
+                    ? name
+                    : name.charAt(0).toLowerCase() + name.slice(1),
+                )
                 .join(', then ')}
               why={block.why}
             />

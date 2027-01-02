@@ -21,7 +21,9 @@ import { Page } from '@/ui/Page';
 import { Words } from '@/ui/Words';
 import { WeekBox } from './WeekBox';
 
-const PET_SIZE = 190;
+const PET_SIZE = 168;
+/** The light circle behind it, or a yellow pet would vanish on yellow. */
+const DISC = 236;
 
 const sayLevel = (left: number | undefined, level: number): string =>
   left === undefined
@@ -67,13 +69,23 @@ export const DoneScreen = ({ route }: ScreenProperties<'Done'>) => {
       header={
         <View gap={8}>
           {profile.hasPet ? (
-            <Pet
-              beat={done}
-              level={level}
-              mood="happy"
-              name={profile.petName}
-              size={PET_SIZE}
-            />
+            <View
+              alignItems="center"
+              alignSelf="center"
+              backgroundColor={colors.chart3}
+              borderRadius={DISC}
+              height={DISC}
+              justifyContent="center"
+              width={DISC}
+            >
+              <Pet
+                beat={done}
+                level={level}
+                mood="happy"
+                name={profile.petName}
+                size={PET_SIZE}
+              />
+            </View>
           ) : null}
           <Words
             align="center"
@@ -86,7 +98,7 @@ export const DoneScreen = ({ route }: ScreenProperties<'Done'>) => {
           />
         </View>
       }
-      isPushed
+      kind="full"
       tint="chart2"
     >
       <View gap={8}>

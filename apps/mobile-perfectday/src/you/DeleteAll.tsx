@@ -53,7 +53,6 @@ export const DeleteAllScreen = () => {
           variant="hero"
         />
       }
-      isPushed
     >
       <Words title="Your pet, blocks, steps and days are deleted from this phone. This can’t be undone." />
       {email === undefined ? null : (

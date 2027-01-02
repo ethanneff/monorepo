@@ -65,7 +65,6 @@ export const BlockScreen = ({ route }: ScreenProperties<'Block'>) => {
           )}
         </View>
       }
-      isPushed
     >
       {isPaused ? (
         <BigButton

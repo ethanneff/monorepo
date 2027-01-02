@@ -13,7 +13,7 @@ const sayDetail = ({ changes, days, done, stop }: BlockReview): string => {
   }
 
   return stop
-    ? `You often stop before "${describeStep(stop).name}"`
+    ? `You often stop before “${describeStep(stop).name}”`
     : `Done on ${done} of ${count(days, 'day')}`;
 };
 

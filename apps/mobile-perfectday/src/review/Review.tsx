@@ -64,7 +64,6 @@ export const ReviewScreen = ({ route }: ScreenProperties<'Review'>) => {
           <Words title={`Week of ${formatDay(week)}`} />
         </View>
       }
-      isPushed
     >
       {open.map((review) => (
         <ReviewLine

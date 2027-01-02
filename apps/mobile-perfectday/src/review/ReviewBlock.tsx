@@ -60,8 +60,9 @@ export const ReviewBlockScreen = ({
   }
 
   const { block, changes, days, stop } = review;
+  const isAddition = changes[0].choice === 'add_step';
   const title = stop
-    ? `You often stop before "${describeStep(stop).name}"`
+    ? `You often stop before “${describeStep(stop).name}”`
     : 'How it went';
 
   return (
@@ -69,11 +70,11 @@ export const ReviewBlockScreen = ({
       footer={
         <View gap={4}>
           <BigButton
-            label="Use this change"
+            label={isAddition ? 'Add this step' : 'Use this change'}
             onPress={apply}
           />
           <BigButton
-            label="Keep it as it is"
+            label={isAddition ? 'Not this week' : 'Keep it as it is'}
             onPress={keep}
             small
             tone="quiet"
@@ -99,7 +100,6 @@ export const ReviewBlockScreen = ({
           )}
         </View>
       }
-      isPushed
     >
       <Words
         title={title}
@@ -135,7 +135,11 @@ export const ReviewBlockScreen = ({
       </View>
       <Words
         strong
-        title="Pick one change for next week"
+        title={
+          isAddition
+            ? 'Ready for one more step?'
+            : 'Pick one change for next week'
+        }
       />
       {changes.map((change, index) => (
         <ChangeOption

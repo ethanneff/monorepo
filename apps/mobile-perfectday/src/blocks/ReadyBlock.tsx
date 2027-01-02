@@ -59,7 +59,6 @@ export const ReadyBlockScreen = ({ route }: ScreenProperties<'ReadyBlock'>) => {
           <Words title="You start small. The rest joins one at a time, when you’re ready." />
         </View>
       }
-      isPushed
     >
       <Words
         title="Start with"

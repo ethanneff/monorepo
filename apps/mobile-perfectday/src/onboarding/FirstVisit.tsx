@@ -15,7 +15,7 @@ const PET_SIZE = 180;
 const NAME = 'Sunny';
 
 const sayStart = ({ startsWhen }: LibraryBlock): string =>
-  `Two small steps, ${startsWhen.charAt(0).toLowerCase()}${startsWhen.slice(1)}. Finish them and your friend grows.`;
+  `Two small steps ${startsWhen.charAt(0).toLowerCase()}${startsWhen.slice(1)}. Finish them and your friend grows.`;
 
 export const FirstVisitScreen = () => {
   const navigation = useAppNavigation();
@@ -82,7 +82,7 @@ export const FirstVisitScreen = () => {
           />
         </View>
       }
-      isPushed={false}
+      kind="full"
     >
       <View gap={4}>
         <Words

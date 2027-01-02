@@ -41,6 +41,7 @@ export const MyDayScreen = () => {
           />
         </View>
       }
+      kind="tab"
     >
       {blocks.map((block) => (
         <BlockRow

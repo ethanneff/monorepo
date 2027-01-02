@@ -8,7 +8,7 @@ const HOUR = 60;
 const DAY = 24 * HOUR;
 
 /** The minutes of the day, since 3 am, that a block is due between. */
-export const getHours = (block: Block): { from: number; until: number } => {
+const getHours = (block: Block): { from: number; until: number } => {
   const known = getLibraryBlock(block.id);
   const usual = getMinutes({ hour: known?.from ?? 3, minute: 0 });
   // Nobody has to wait for the time they picked themselves.

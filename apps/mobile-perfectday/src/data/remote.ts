@@ -4,7 +4,7 @@ import { supabase } from './client';
 import { names, type Pulled, toRow } from './rows';
 
 /** How many rows go up in one request. */
-export const BATCH = 500;
+const BATCH = 500;
 
 const getClient = (): NonNullable<typeof supabase> => {
   if (!supabase) {

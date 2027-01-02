@@ -1,7 +1,7 @@
-import { now } from '@shared/time';
+import { getTimeAt, now } from '@shared/time';
 import { getLibraryBlock } from '@/library/blocks';
 import { getSteps, getTickKey } from '@/rules/blocks';
-import { getAppDay, getMinutes } from '@/rules/day';
+import { DAY_STARTS, getAppDay, getMinutes } from '@/rules/day';
 import { type Block, type Clock, type Step } from '@/types';
 import { getKey, type State, type Table } from './state';
 
@@ -101,8 +101,13 @@ export const dropStep = (state: State, id: string): void => {
   touch(state, 'steps', id);
 };
 
-/** Saves a row for each step in use, so later changes don't touch this day. */
+/**
+Saves a row for each step in use, so later changes don't touch this day. The rows
+have the time the day began: another phone can have a real tick by now, and a step
+that nobody touched here must never win over it.
+*/
 export const beginDay = (state: State, blockId: string, day: string): void => {
+  const began = getTimeAt(day, { hour: DAY_STARTS, minute: 0 });
   const fresh = getSteps(state, blockId).filter(
     ({ id }) => !Object.hasOwn(state.ticks, getTickKey(day, id)),
   );
@@ -114,9 +119,9 @@ export const beginDay = (state: State, blockId: string, day: string): void => {
       day,
       isDone: false,
       stepId: id,
-      updatedAt: 0,
+      updatedAt: began,
       wasCore: isCore,
     };
-    touch(state, 'ticks', key);
+    state.unsent[getKey('ticks', key)] = began;
   }
 };

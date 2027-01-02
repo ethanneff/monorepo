@@ -1,4 +1,4 @@
-import { Toggle, View } from '@shared/components';
+import { View } from '@shared/components';
 import { useCallback, useState } from 'react';
 import { describeStep } from '@/library/texts';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
@@ -9,6 +9,7 @@ import { BigButton } from '@/ui/BigButton';
 import { tell } from '@/ui/confirm';
 import { Field } from '@/ui/Field';
 import { Page } from '@/ui/Page';
+import { Switch } from '@/ui/Switch';
 import { Words } from '@/ui/Words';
 
 /** Changes a step, or adds one of the person's own. */
@@ -79,7 +80,6 @@ export const EditStepScreen = ({ route }: ScreenProperties<'EditStep'>) => {
           variant="hero"
         />
       }
-      isPushed
     >
       <Field
         label="What to do"
@@ -94,29 +94,12 @@ export const EditStepScreen = ({ route }: ScreenProperties<'EditStep'>) => {
         start={why}
       />
       {step ? (
-        <View
-          alignItems="center"
-          flexDirection="row"
-          gap={12}
-        >
-          <View flex={1}>
-            <Words
-              strong
-              title="The block needs it to count"
-            />
-            <Words
-              color="mutedForeground"
-              title="Keep this to the one to three steps that matter most."
-              variant="note"
-            />
-          </View>
-          <Toggle
-            accessibilityLabel="The block needs it to count"
-            checked={isCore}
-            onPress={toggle}
-            size={24}
-          />
-        </View>
+        <Switch
+          detail="Keep this to the one to three steps that matter most."
+          isOn={isCore}
+          label="The block needs it to count"
+          onPress={toggle}
+        />
       ) : null}
     </Page>
   );

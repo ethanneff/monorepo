@@ -20,7 +20,6 @@ describe('the first morning', () => {
     await type('Its name', 'Ray');
     await press('Start with Morning');
 
-    expect(screen.getByText('Ray is thirsty')).toBeOnTheScreen();
     expect(screen.getAllByRole('checkbox')).toHaveLength(2);
 
     await tick('Open the curtains');
@@ -174,10 +173,25 @@ describe('building up', () => {
     await openApp();
     await press(/Your week is ready/u);
     await press(/Ready for one more step: Brush your teeth/u);
-    await press('Use this change');
+    await press('Add this step');
     await press('Finish this week');
 
     expect(getSteps(get(), 'morning')).toHaveLength(3);
     expect(get().reviews[MONDAY].finishedAt).toBeDefined();
+  });
+});
+
+describe('deleting everything', () => {
+  it('ends at the first visit, with nothing left', async () => {
+    startOver();
+    await openApp();
+    await press(/^You/u);
+    await press('Delete everything');
+    await press('Delete everything');
+
+    await expect(
+      screen.findByText('Meet your new friend'),
+    ).resolves.toBeOnTheScreen();
+    expect(get().blocks).toStrictEqual({});
   });
 });

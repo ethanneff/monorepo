@@ -11,7 +11,9 @@ import { Panel } from '@/ui/Panel';
 import { Words } from '@/ui/Words';
 import { useTask } from './useTask';
 
-const CODE_LENGTH = 6;
+/** Codes have 8 digits. The fixed one that app stores review with has 6. */
+const SHORTEST = 6;
+const LONGEST = 10;
 
 /** Signs in with a code by email. There is no password. */
 export const SignInScreen = () => {
@@ -65,7 +67,6 @@ export const SignInScreen = () => {
             variant="hero"
           />
         }
-        isPushed
       >
         <Words title="This account is empty so far. Your days will be saved in it." />
       </Page>
@@ -84,7 +85,7 @@ export const SignInScreen = () => {
         ) : (
           <View gap={4}>
             <BigButton
-              disabled={isBusy || code.trim().length < CODE_LENGTH}
+              disabled={isBusy || code.trim().length < SHORTEST}
               label={isBusy ? 'Signing in…' : 'Sign in'}
               onPress={enter}
             />
@@ -112,7 +113,6 @@ export const SignInScreen = () => {
           />
         </View>
       }
-      isPushed
     >
       {sentTo === undefined ? (
         <Field
@@ -129,11 +129,11 @@ export const SignInScreen = () => {
       ) : (
         <Field
           complete="one-time-code"
-          hint="123456"
+          hint="12345678"
           key="code"
           keyboard="number-pad"
           label="Code from the email"
-          length={CODE_LENGTH}
+          length={LONGEST}
           onChange={setCode}
           onSubmit={enter}
         />

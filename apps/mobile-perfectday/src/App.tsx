@@ -4,13 +4,23 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Navigation } from './navigation';
 import { start } from './start';
 
+const useNothing = (): number => 0;
+
+// Metro leaves out a `require` that can never run, so the stores never get it.
+const useRun = __DEV__
+  ? (require('./testing/links') as typeof import('./testing/links'))
+      .useTestLinks
+  : useNothing;
+
 export const App = () => {
+  const run = useRun();
+
   useEffect(() => start(), []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <KeyboardProvider preload={false}>
-        <Navigation />
+        <Navigation key={run} />
       </KeyboardProvider>
     </GestureHandlerRootView>
   );

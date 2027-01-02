@@ -49,6 +49,7 @@ export const Idle = ({ now }: { readonly now: number }) => {
           title={hasDone ? undefined : 'Nothing to do now'}
         />
       }
+      kind="tab"
     >
       <Words
         title={sayLater(getLaterBlock(state, now), getBlocks(state).length > 0)}

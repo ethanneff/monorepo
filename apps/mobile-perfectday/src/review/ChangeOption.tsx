@@ -24,7 +24,7 @@ const describe = (
     add_step: {
       detail:
         (step && describeStep(step).why) ?? 'The next step for this block.',
-      title: `Add "${name}"`,
+      title: `Add “${name}”`,
     },
     change_start: {
       detail: `The same steps at ${formatClock(earlier)}, before you’re tired or busy`,
@@ -37,11 +37,11 @@ const describe = (
     keep: { detail: '', title: 'Keep it as it is' },
     move_step_first: {
       detail: 'The step you drop comes first',
-      title: `Start with "${name}"`,
+      title: `Start with “${name}”`,
     },
     remove_step: {
       detail: 'A shorter block that you finish',
-      title: `Take out "${name}"`,
+      title: `Take out “${name}”`,
     },
   };
 

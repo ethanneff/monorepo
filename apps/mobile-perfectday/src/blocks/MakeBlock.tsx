@@ -54,7 +54,6 @@ export const MakeBlockScreen = () => {
           variant="hero"
         />
       }
-      isPushed
     >
       <Field
         hint="Guitar"

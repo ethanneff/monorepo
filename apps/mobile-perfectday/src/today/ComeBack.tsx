@@ -30,6 +30,8 @@ export const ComeBack = ({ now, onOpen, onTick }: Properties) => {
   const done = getDoneDays(state);
   const lately = new Set(done.filter((day) => day > addDays(today, -14))).size;
 
+  const skips = countSkipsLeft(state, today);
+
   const tick = useCallback(() => {
     if (!step) {
       return;
@@ -48,6 +50,7 @@ export const ComeBack = ({ now, onOpen, onTick }: Properties) => {
           note="A small start is a good start."
         />
       }
+      kind="tab"
       tint="muted"
     >
       {step ? (
@@ -74,10 +77,12 @@ export const ComeBack = ({ now, onOpen, onTick }: Properties) => {
           label="Last 14 days"
           value={count(lately, 'good day')}
         />
-        <Fact
-          label="Free skips left this week"
-          value={`${countSkipsLeft(state, today)} of 2`}
-        />
+        {skips === 0 ? null : (
+          <Fact
+            label="Free skips left this week"
+            value={`${skips} of 2`}
+          />
+        )}
       </View>
     </Page>
   );

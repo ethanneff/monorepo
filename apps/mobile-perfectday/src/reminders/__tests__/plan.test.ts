@@ -1,0 +1,67 @@
+import { beforeEach, describe, expect, it } from '@jest/globals';
+import { addDays } from '@shared/time';
+import { useDay } from '@/store/store';
+import { at, MONDAY, startOver } from '@/testing/time';
+import { planReminders } from '../plan';
+
+const get = () => useDay.getState();
+
+describe('reminders', () => {
+  beforeEach(() => {
+    startOver();
+  });
+
+  it('come once a day for 14 days, and say what the pet needs', () => {
+    get().actions.editBlock('morning', { remindAt: { hour: 9, minute: 0 } });
+
+    const plan = planReminders(get(), at(MONDAY));
+
+    expect(plan).toHaveLength(14);
+    expect(plan[0]).toStrictEqual({
+      at: at(MONDAY, 9),
+      body: 'Morning: 2 small steps.',
+      id: `block:morning:${MONDAY}`,
+      title: 'Sunny is thirsty',
+    });
+  });
+
+  it('don’t come for a block that is done, without a time, or paused', () => {
+    expect(planReminders(get(), at(MONDAY))).toStrictEqual([]);
+
+    get().actions.editBlock('morning', { remindAt: { hour: 9, minute: 0 } });
+    get().actions.tickAll('morning');
+
+    expect(planReminders(get(), at(MONDAY))[0].at).toBe(
+      at(addDays(MONDAY, 1), 9),
+    );
+
+    get().actions.pauseBlock('morning', true);
+
+    expect(planReminders(get(), at(MONDAY))).toStrictEqual([]);
+  });
+
+  it('never show what someone wrote, and fit on an iPhone', () => {
+    for (const name of ['Marker A', 'Marker B', 'Marker C', 'Marker D', 'E']) {
+      get().actions.addOwnBlock({
+        name,
+        remindAt: { hour: 9, minute: 0 },
+        steps: ['Marker'],
+        why: 'Marker',
+      });
+    }
+
+    const plan = planReminders(get(), at(MONDAY));
+
+    expect(JSON.stringify(plan)).not.toContain('Marker');
+    expect(plan.length).toBeLessThanOrEqual(64);
+  });
+
+  it('after midnight belong to the evening before', () => {
+    get().actions.addLibraryBlock('night');
+    get().actions.editBlock('night', { remindAt: { hour: 1, minute: 0 } });
+
+    expect(planReminders(get(), at(MONDAY))[0].at).toBe(
+      at(addDays(MONDAY, 1), 1),
+    );
+  });
+});

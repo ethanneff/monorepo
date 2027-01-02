@@ -45,7 +45,7 @@ export const Words = ({
       }}
       textAlign={align}
       title={title}
-      variant={isHeading ? 'h2' : 'p'}
+      variant={isHeading ? 'h3' : 'p'}
     />
   );
 };

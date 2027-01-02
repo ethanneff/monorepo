@@ -96,7 +96,6 @@ export const EditBlockScreen = ({ route }: ScreenProperties<'EditBlock'>) => {
           variant="hero"
         />
       }
-      isPushed
     >
       <Field
         label="Name"

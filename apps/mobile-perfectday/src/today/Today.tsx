@@ -96,6 +96,7 @@ export const TodayScreen = () => {
           need={need}
         />
       }
+      kind="tab"
     >
       <Words
         title={name}

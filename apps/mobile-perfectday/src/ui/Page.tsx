@@ -10,8 +10,8 @@ type Properties = {
   readonly footer?: ReactNode;
   /** What stands on the colored part above the white sheet. */
   readonly header: ReactNode;
-  /** Whether a bar with a back button is above the page. */
-  readonly isPushed?: boolean;
+  /** What the phone shows around it: nothing, a bar with a back button, or tabs. */
+  readonly kind?: 'full' | 'pushed' | 'tab';
   readonly tint?: ColorName;
 };
 
@@ -20,7 +20,7 @@ export const Page = ({
   children,
   footer,
   header,
-  isPushed = false,
+  kind = 'pushed',
   tint = 'background',
 }: Properties) => {
   const { colors } = useTheme();
@@ -52,7 +52,7 @@ export const Page = ({
             gap={8}
             paddingBottom={18}
             paddingHorizontal={SIDE}
-            paddingTop={isPushed ? 4 : top + 12}
+            paddingTop={kind === 'pushed' ? 4 : top + 12}
           >
             {header}
           </View>
@@ -62,7 +62,7 @@ export const Page = ({
             borderTopRightRadius={28}
             flexGrow={1}
             gap={14}
-            paddingBottom={(isPushed ? bottom : 0) + 20}
+            paddingBottom={(kind === 'tab' ? 0 : bottom) + 20}
             paddingHorizontal={SIDE}
             paddingTop={22}
           >
