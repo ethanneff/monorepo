@@ -4,7 +4,7 @@
 
 **Goal:** A signed-in person's blocks, days and settings are backed up and come back the same on every phone.
 
-**Architecture:** One table of records in the shared Supabase project. Each field of a record carries the time it was changed, and the newest wins. Phones write through `perfectday_push` and read through `perfectday_pull`, and `@shared/sync` runs both.
+**Architecture:** Six normalized tables in the shared Supabase project. Each row carries the time it was changed, and the newest wins. Phones write through `perfectday_push` and read through `perfectday_pull`, and `@shared/sync` runs both.
 
 **Tech stack:** Postgres (Supabase), PGlite inside Jest, Supabase Edge Functions.
 
@@ -15,19 +15,19 @@
 - The live project also serves Oddquest. This plan only adds: no change to an existing table or database function.
 - Nothing goes live from this plan. Applying the migration and deploying the functions needs Ethan's yes.
 - The app's ID is `perfectday`. The name in emails is `Best Day Yet`.
-- At most 500 records a push or a page, 32 KB a record.
+- At most 500 rows a push. A page holds whole pushes, until there are 500 rows.
 
 ## Review focus
 
 1. Two phones tick different steps of one block while offline: both ticks stay.
 2. An old change arrives late: it doesn't undo a newer one.
 3. The same push is sent twice because its answer got lost: nothing changes, and no phone fetches it again.
-4. A phone is behind by more than one page: it gets every record once.
+4. A phone is behind by more than one page: it gets every row once, and no step before its block.
 5. Someone uses Oddquest too and deletes Best Day Yet: Oddquest keeps its rows and its login.
 
 Task 1 tests all five.
 
-## Task 1: Records
+## Task 1: Tables and sync
 
 **Files:**
 
@@ -36,20 +36,21 @@ Task 1 tests all five.
 
 **Produces:**
 
-- `perfectday_push(records jsonb) returns void`, where `records` is `[{"id": "block:morning", "fields": {"name": {"at": 5, "value": "Morning"}}}]`
-- `perfectday_pull(after_time timestamptz, after_id text)`, which returns `id`, `fields` and `saved_at`, oldest first
+- The six tables in the spec
+- `perfectday_push(changes jsonb) returns void`, where `changes` has rows by table: `{"blocks": [...], "steps": [...], "ticks": [...]}`, and also `profiles`, `reviews` and `review_choices`
+- `perfectday_pull(after_revision bigint) returns jsonb`: the same six lists, `revision` to ask from next, and `is_last`
 
 Rules the tests pin:
 
-- A field changes only when the sent `at` is later than the saved one. On a tie the saved value stays, and a phone takes the account's.
-- `saved_at` changes only when a field did, and always moves forward, even if the server's clock steps back.
-- An ID is a lowercase word, a colon, and 1 to 100 characters. Every field is `{"at": whole number, "value": anything}`.
+- A row changes only when the sent `updated_at` is later than the saved one. On a tie the saved row stays, and a phone takes the account's.
+- A push gives one number, its revision, to each row it changed. A row that stayed the same keeps its old one.
 - Three phones that push and pull in any order end up the same as the account.
-- Nobody reads another person's records, writes past the functions, or gets in without `has_app_access('perfectday')`.
+- The database refuses unknown tables and states, children without a parent, texts that are too long, and a removed block that still says something. A refused push saves nothing.
+- Nobody reads another person's rows, writes past the functions, or gets in without `has_app_access('perfectday')`.
 
-- [ ] Write the tests, run `pnpm --filter @shared/services test perfectday`, and see them fail because the function doesn't exist
-- [ ] Write the migration, and see them pass
-- [ ] Commit
+- [x] Write the tests, run `pnpm --filter @shared/services test perfectday`, and see them fail because the function doesn't exist
+- [x] Write the migration, and see them pass
+- [x] Commit
 
 ## Task 2: The app's name in the server functions
 
@@ -60,12 +61,12 @@ Rules the tests pin:
 
 The sender's address is made from the app's name, so a name with spaces makes an address that email servers refuse.
 
-- [ ] Test that `{ app: 'perfectday', template: 'welcome' }` is sent from `Best Day Yet <bestdayyet@apps.example.com>`, and that the app list equals the `apps` table. See both fail
-- [ ] Add the app, and take the spaces out of the address. See them pass
-- [ ] Commit
+- [x] Test that `{ app: 'perfectday', template: 'welcome' }` is sent from `Best Day Yet <bestdayyet@apps.example.com>`, and that the app list equals the `apps` table. See both fail
+- [x] Add the app, and take the spaces out of the address. See them pass
+- [x] Commit
 
 ## Task 3: Hand over
 
-- [ ] Describe record tables in `shared/services/README.md`
-- [ ] Run all tests, lint, types and format for the repo
+- [x] Describe the tables in `shared/services/README.md`
+- [x] Run all tests, lint, types and format for the repo
 - [ ] Open a pull request. Ask Ethan before merging, and again before anything goes live

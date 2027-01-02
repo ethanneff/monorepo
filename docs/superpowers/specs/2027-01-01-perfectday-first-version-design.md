@@ -159,18 +159,26 @@ What people write in their blocks can be private. It never goes into a log, a no
 The phone works without an account and without a connection. Someone who signs in with a code by email gets a backup that follows them to another phone.
 
 - **The same Supabase project, login and sync engine as Oddquest.** The new app joins as `perfectday` in `app_access`, so leaving it deletes its rows and nothing else.
-- **One table, `perfectday_records`.** A record is a block, a block on one day, a day, a review, or the settings. Its ID says which, such as `block:morning` or `run:2027-01-04:morning`.
-- **Every field has its own time.** A record's fields look like `{"name": {"at": 1798800000000, "value": "Morning"}}`, and the newest change of each field wins. Two phones that tick different steps of one block keep both ticks. On a tie, the account's value stays.
-- **New fields need no server change.** That suits a version that will change a lot before anyone else uses it.
-- **Two functions:** `perfectday_push` joins changes into the account, and `perfectday_pull` gives what arrived since the last look, 500 at a time. Nobody can write to the table any other way.
-- **Removing** a block empties its name, start and why, on the phone and in the account. Its ID and days stay, so past days don't change.
-- **Limits:** 500 records a push, 32 KB a record.
+- **Normalized tables** in the same Postgres database. Each fact is in one place, and the database checks types, lengths, allowed values and links between rows.
+- **Nothing that can be counted is saved:** done days, levels, free skips, the pet's mood and what needs a look all come from the ticks.
+- **The newest change of a row wins.** Every tick is a row of its own, so two phones that tick different steps of one block keep both ticks. If two phones change the same block while offline, the later change replaces the whole block. On a tie, the account's row stays.
+- **Two functions:** `perfectday_push` saves changed rows, parents before children, and `perfectday_pull` gives what changed since the last look. Nobody can write to the tables any other way.
+- **Removing** a block or step empties everything the person wrote in it. Its ID and ticks stay, so past days don't change.
 
-| Way                                                 | Good                                                        | Bad                                                        |
-| --------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------- |
-| **One table of records with timed fields (_call_)** | One join rule for everything, and the app can change freely | The database can't check what a field means                |
-| A table for each thing, like Oddquest's             | The database checks every column                            | Each change to the app needs a change to the live database |
-| A copy of the whole state as one file               | Least work                                                  | Two phones overwrite each other                            |
+| Table                       | One row is                                                                     |
+| --------------------------- | ------------------------------------------------------------------------------ |
+| `perfectday_profiles`       | A person: the pet's name, whether it is shown, when to offer a new block again |
+| `perfectday_blocks`         | A block: name, start, why, reminder, order, state                              |
+| `perfectday_steps`          | A step of a block: name, why, order, core or not, state                        |
+| `perfectday_ticks`          | A step on a day its block was started: ticked or not, core that day or not     |
+| `perfectday_reviews`        | A week someone reviewed                                                        |
+| `perfectday_review_choices` | What they picked for one block in that review                                  |
+
+| Way                                           | Good                                                         | Bad                                               |
+| --------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------- |
+| **Normalized tables (chosen by Ethan)**       | The database refuses wrong data, and questions are plain SQL | A new kind of data needs a migration              |
+| One table of records, with the fields as JSON | No migrations while the app changes                          | The database can't check or explain what is in it |
+| A copy of the whole state as one file         | Least work                                                   | Two phones overwrite each other                   |
 
 Shared links between people come later.
 

@@ -17,38 +17,93 @@ const guest = '00000000-0000-4000-8000-00000000000c';
 /** Was a member once. */
 const blocked = '00000000-0000-4000-8000-00000000000d';
 
-type Cursor = { id: string; time: string };
-type Fields = Record<string, { at: number; value: unknown }>;
-type Item = { fields: Fields; id: string };
+type Part =
+  'blocks' | 'profiles' | 'review_choices' | 'reviews' | 'steps' | 'ticks';
+type Pulled = Record<Part, Row[]> & { is_last: boolean; revision: number };
+type Row = Record<string, unknown>;
 
-const PUSH = 'select public.perfectday_push($1)';
-const PULL =
-  'select id, fields, saved_at from public.perfectday_pull($1::timestamptz, $2)';
+const tables = [
+  'perfectday_blocks',
+  'perfectday_profiles',
+  'perfectday_review_choices',
+  'perfectday_reviews',
+  'perfectday_steps',
+  'perfectday_ticks',
+];
 
-const block: Item = {
-  fields: { name: { at: 5, value: 'Morning' } },
-  id: 'block:morning',
+/** A moment on a phone, as the database writes it. */
+const at = (second: number) =>
+  `2027-01-04T07:00:${String(second).padStart(2, '0')}+00:00`;
+
+const profile: Row = {
+  has_pet: true,
+  next_block_from: null,
+  pet_name: 'Sunny',
+  updated_at: at(5),
+};
+const block: Row = {
+  id: 'morning',
+  name: null,
+  position: 0,
+  remind_at: '07:00:00',
+  started_on: '2027-01-04',
+  starts_when: null,
+  state: 'learning',
+  updated_at: at(5),
+  why: 'Calm days',
+};
+const step: Row = {
+  block_id: 'morning',
+  id: 'morning-water',
+  is_core: true,
+  name: null,
+  position: 0,
+  state: 'active',
+  updated_at: at(5),
+  why: null,
+};
+const tick: Row = {
+  day: '2027-01-04',
+  is_done: true,
+  step_id: 'morning-water',
+  updated_at: at(5),
+  was_core: true,
+};
+const review: Row = {
+  finished_at: null,
+  updated_at: at(5),
+  week: '2027-01-04',
+};
+const choice: Row = {
+  block_id: 'morning',
+  choice: 'remove_step',
+  step_id: 'morning-water',
+  updated_at: at(5),
+  week: '2027-01-04',
+};
+const everything = {
+  blocks: [block],
+  profiles: [profile],
+  review_choices: [choice],
+  reviews: [review],
+  steps: [step],
+  ticks: [tick],
 };
 
 describe('the backup of Best Day Yet', () => {
   let database: Database;
 
-  const push = async (items: unknown, who: string = ann) =>
-    database.ask(who, PUSH, [items]);
+  const push = async (changes: unknown, who: string = ann) =>
+    database.ask(who, 'select public.perfectday_push($1)', [changes]);
 
-  const pull = async (
-    after: Cursor = { id: '', time: '-infinity' },
-    who: string | undefined = ann,
-  ) =>
-    database.ask<Item & { saved_at: string }>(who, PULL, [
-      after.time,
-      after.id,
-    ]);
+  const pull = async (after = 0, who: string = ann): Promise<Pulled> => {
+    const [row] = await database.ask<{ pulled: Pulled }>(
+      who,
+      'select public.perfectday_pull($1) as pulled',
+      [after],
+    );
 
-  const read = async () => {
-    const rows = await pull();
-
-    return rows.map(({ fields, id }) => ({ fields, id }));
+    return row.pulled;
   };
 
   beforeAll(async () => {
@@ -68,7 +123,7 @@ describe('the backup of Best Day Yet', () => {
       await database.ask(person, "select public.join_app('perfectday')");
     }
 
-    await push([block], blocked);
+    await push(everything, blocked);
     await database.run(
       'update public.app_access set revoked_at = now() where user_id = $1',
       [blocked],
@@ -79,130 +134,147 @@ describe('the backup of Best Day Yet', () => {
     await database.close();
   });
 
+  it('gives back everything that was sent', async () => {
+    await push(everything);
+
+    await expect(pull()).resolves.toStrictEqual({
+      ...everything,
+      is_last: true,
+      revision: expect.any(Number),
+    });
+  });
+
   describe('joining what two phones changed', () => {
     it('keeps the ticks of both', async () => {
-      const id = 'run:2027-01-04:morning';
+      const other = { ...step, id: 'morning-curtains' };
 
-      await push([{ fields: { curtains: { at: 1, value: true } }, id }]);
-      await push([{ fields: { water: { at: 2, value: true } }, id }]);
+      await push({ blocks: [block], steps: [step, other] });
+      await push({ ticks: [tick] });
+      await push({ ticks: [{ ...tick, step_id: 'morning-curtains' }] });
 
-      await expect(read()).resolves.toStrictEqual([
-        {
-          fields: {
-            curtains: { at: 1, value: true },
-            water: { at: 2, value: true },
-          },
-          id,
-        },
+      const { ticks } = await pull();
+
+      expect(ticks.map((row) => row.step_id)).toStrictEqual([
+        'morning-curtains',
+        'morning-water',
       ]);
     });
 
-    it('keeps the newest change of a field, whenever it arrives', async () => {
-      await push([block]);
-      await push([{ ...block, fields: { name: { at: 9, value: 'Start' } } }]);
-      await push([{ ...block, fields: { name: { at: 7, value: 'Late' } } }]);
+    it.each([
+      ['profiles', { pet_name: 'Ray' }],
+      ['blocks', { why: 'Energy' }],
+      ['steps', { is_core: false }],
+      ['ticks', { is_done: false }],
+      ['reviews', { finished_at: at(9) }],
+      ['review_choices', { choice: 'keep', step_id: null }],
+    ] as const)(
+      'keeps the newest change in %s, whenever it arrives',
+      async (part, change) => {
+        const [first] = everything[part];
+        const newest = { ...first, ...change, updated_at: at(9) };
 
-      await expect(read()).resolves.toStrictEqual([
-        { ...block, fields: { name: { at: 9, value: 'Start' } } },
-      ]);
-    });
+        await push(everything);
+        await push({ [part]: [newest] });
+        await push({ [part]: [{ ...first, updated_at: at(7) }] });
+
+        await expect(pull()).resolves.toMatchObject({ [part]: [newest] });
+      },
+    );
 
     it('keeps what it has when both changed at the same moment', async () => {
-      await push([block]);
-      await push([{ ...block, fields: { name: { at: 5, value: 'Zed' } } }]);
+      await push({ blocks: [block] });
+      await push({ blocks: [{ ...block, why: 'Zeal' }] });
 
-      await expect(read()).resolves.toStrictEqual([block]);
+      await expect(pull()).resolves.toMatchObject({ blocks: [block] });
     });
 
-    it('joins a record that is twice in one push', async () => {
-      await push([
-        block,
-        { ...block, fields: { why: { at: 6, value: 'Calm' } } },
-      ]);
+    it('takes the newest of a row that is twice in one push', async () => {
+      const newest = { ...block, updated_at: at(8), why: 'Energy' };
 
-      await expect(read()).resolves.toStrictEqual([
-        {
-          ...block,
-          fields: { ...block.fields, why: { at: 6, value: 'Calm' } },
-        },
-      ]);
+      await push({ blocks: [newest, block] });
+
+      await expect(pull()).resolves.toMatchObject({ blocks: [newest] });
     });
 
-    it('can empty a field, so nothing is left of a removed block', async () => {
-      await push([block]);
-      await push([{ ...block, fields: { name: { at: 6, value: null } } }]);
+    it('keeps the days of a removed block, and nothing the person wrote', async () => {
+      await push(everything);
+      await push({
+        blocks: [
+          {
+            ...block,
+            remind_at: null,
+            state: 'removed',
+            updated_at: at(9),
+            why: null,
+          },
+        ],
+      });
 
       const rows = await database.run(
-        'select fields::text as said from public.perfectday_records where user_id = $1',
+        'select * from public.perfectday_blocks where user_id = $1',
         [ann],
       );
 
-      expect(JSON.stringify(rows)).not.toContain('Morning');
+      expect(JSON.stringify(rows)).not.toContain('Calm days');
+      await expect(pull()).resolves.toMatchObject({ ticks: [tick] });
     });
   });
 
   describe('what a phone fetches', () => {
     it('leaves out a push that changed nothing', async () => {
-      await push([block]);
+      await push(everything);
 
-      const [first] = await pull();
+      const { revision } = await pull();
 
-      await push([block]);
-      await push([{ ...block, fields: { name: { at: 1, value: 'Old' } } }]);
+      await push(everything);
+      await push({ blocks: [{ ...block, updated_at: at(1), why: 'Old' }] });
 
-      await expect(
-        pull({ id: first.id, time: first.saved_at }),
-      ).resolves.toStrictEqual([]);
-    });
-
-    it('brings back a record that changed', async () => {
-      await push([block, { ...block, id: 'block:night' }]);
-
-      const last = (await pull()).at(-1);
-
-      await push([{ ...block, fields: { name: { at: 6, value: 'New' } } }]);
-
-      const rows = await pull({
-        id: last?.id ?? '',
-        time: last?.saved_at ?? '',
+      await expect(pull(revision)).resolves.toStrictEqual({
+        blocks: [],
+        is_last: true,
+        profiles: [],
+        review_choices: [],
+        reviews: [],
+        revision,
+        steps: [],
+        ticks: [],
       });
-
-      expect(rows.map(({ id }) => id)).toStrictEqual(['block:morning']);
     });
 
-    it('moves forward when the server’s clock steps back', async () => {
-      await push([block]);
-      await database.run(
-        "update public.perfectday_records set saved_at = now() + interval '1 hour' where user_id = $1",
-        [ann],
-      );
+    it('brings only what changed since the last look', async () => {
+      await push(everything);
 
-      const [first] = await pull();
+      const { revision } = await pull();
+      const newest = { ...tick, is_done: false, updated_at: at(9) };
 
-      await push([{ ...block, id: 'block:night' }]);
+      await push({ ticks: [newest] });
 
-      const rows = await pull({ id: first.id, time: first.saved_at });
-
-      expect(rows.map(({ id }) => id)).toStrictEqual(['block:night']);
+      await expect(pull(revision)).resolves.toMatchObject({
+        blocks: [],
+        steps: [],
+        ticks: [newest],
+      });
     });
 
-    it('gives every record once, 500 at a time', async () => {
-      const ids = Array.from({ length: 501 }, (_, index) => `run:${index}`);
+    it('gives every row once, and never a part of a push', async () => {
+      const getTicks = (from: number, count: number) =>
+        Array.from({ length: count }, (_, index) => ({
+          ...tick,
+          day: new Date(Date.UTC(2020, 0, from + index))
+            .toISOString()
+            .slice(0, 10),
+        }));
 
-      await push(ids.slice(0, 500).map((id) => ({ ...block, id })));
-      await push([{ ...block, id: ids[500] }]);
+      await push({ blocks: [block], steps: [step] });
+      await push({ ticks: getTicks(1, 400) });
+      await push({ ticks: getTicks(401, 400) });
+      await push({ ticks: getTicks(801, 1) });
 
       const first = await pull();
-      const last = first.at(-1);
-      const second = await pull({
-        id: last?.id ?? '',
-        time: last?.saved_at ?? '',
-      });
+      const second = await pull(first.revision);
 
-      expect(first).toHaveLength(500);
-      expect([...first, ...second].map(({ id }) => id).sort()).toStrictEqual(
-        [...ids].sort(),
-      );
+      expect([first.ticks.length, first.is_last]).toStrictEqual([800, false]);
+      expect([second.ticks.length, second.is_last]).toStrictEqual([1, true]);
     });
   });
 
@@ -214,24 +286,31 @@ describe('the backup of Best Day Yet', () => {
 
       return seed % count;
     };
-    const phones = Array.from({ length: 3 }, () => ({
-      after: undefined as Cursor | undefined,
-      fields: {} as Fields,
-      unsent: {} as Fields,
-    }));
-    const sync = async (phone: (typeof phones)[number]) => {
-      for (const row of await pull(phone.after)) {
-        phone.after = { id: row.id, time: row.saved_at };
+    const ids = ['a', 'b', 'c', 'd'];
 
-        for (const [key, field] of Object.entries(row.fields)) {
-          // On a tie the phone takes the account's, which never gives way.
-          if (field.at >= (phone.fields[key]?.at ?? 0)) {
-            phone.fields[key] = field;
-          }
+    await push({ blocks: [block], steps: ids.map((id) => ({ ...step, id })) });
+
+    const phones = Array.from({ length: 3 }, () => ({
+      revision: 0,
+      ticks: {} as Record<string, Row>,
+      unsent: {} as Record<string, Row>,
+    }));
+    const getTime = (row?: Row) => String(row?.updated_at ?? '');
+    const sync = async (phone: (typeof phones)[number]) => {
+      const { revision, ticks } = await pull(phone.revision);
+
+      phone.revision = revision;
+
+      for (const row of ticks) {
+        const id = String(row.step_id);
+
+        // On a tie the phone takes the account's, which never gives way.
+        if (getTime(row) >= getTime(phone.ticks[id])) {
+          phone.ticks[id] = row;
         }
       }
 
-      await push([{ fields: phone.unsent, id: 'block:morning' }]);
+      await push({ ticks: Object.values(phone.unsent) });
       phone.unsent = {};
     };
 
@@ -241,16 +320,20 @@ describe('the backup of Best Day Yet', () => {
       if (pick(3) === 0) {
         await sync(phone);
       } else {
-        const key = `step${pick(4)}`;
+        const id = ids[pick(4)];
+        const last = Number(getTime(phone.ticks[id]).slice(17, 19));
         // Clocks that differ, and never go back on one phone.
-        const at = Math.max(
-          Math.floor(round / 10) + pick(3),
-          (phone.fields[key]?.at ?? 0) + 1,
-        );
-        const field = { at, value: pick(1000) };
+        const time = Math.max(Math.floor(round / 10) + pick(3), last + 1);
+        const row = {
+          ...tick,
+          is_done: pick(2) === 0,
+          step_id: id,
+          updated_at: at(time),
+          was_core: pick(2) === 0,
+        };
 
-        phone.fields[key] = field;
-        phone.unsent[key] = field;
+        phone.ticks[id] = row;
+        phone.unsent[id] = row;
       }
     }
 
@@ -258,80 +341,106 @@ describe('the backup of Best Day Yet', () => {
       await sync(phone);
     }
 
-    const [saved] = await read();
+    const { ticks } = await pull();
 
-    expect(Object.keys(saved.fields)).toHaveLength(4);
+    expect(ticks).toHaveLength(4);
 
     for (const phone of phones) {
-      expect(phone.fields).toStrictEqual(saved.fields);
+      expect(ids.map((id) => phone.ticks[id])).toStrictEqual(ticks);
     }
   });
 
   describe('what it refuses', () => {
-    it.each([
-      ['no list', { ...block }],
-      ['no fields', [{ id: 'block:morning' }]],
-      ['no ID', [{ fields: {} }]],
-      ['an ID without a kind', [{ ...block, id: 'morning' }]],
-      ['an ID that is too long', [{ ...block, id: `run:${'x'.repeat(101)}` }]],
-      ['fields in a list', [{ ...block, fields: [] }]],
-      ['a field without a time', [{ ...block, fields: { a: { value: 1 } } }]],
-      ['a field without a value', [{ ...block, fields: { a: { at: 1 } } }]],
+    it.each<[string, unknown]>([
+      ['a list', [block]],
+      ['a table it does not know', { moods: [] }],
+      ['a row that is not in a list', { blocks: block }],
+      ['a block without a time', { blocks: [{ ...block, updated_at: null }] }],
+      ['a state it does not know', { blocks: [{ ...block, state: 'lost' }] }],
       [
-        'a time that is text',
-        [{ ...block, fields: { a: { at: '1', value: 1 } } }],
+        'a removed block that still says something',
+        { blocks: [{ ...block, state: 'removed' }] },
       ],
-      ['a time in parts', [{ ...block, fields: { a: { at: 1.5, value: 1 } } }]],
-      ['a plain value', [{ ...block, fields: { a: 1 } }]],
       [
-        'a record that is too big',
-        [
-          {
+        'a text that is too long',
+        { blocks: [{ ...block, why: 'x'.repeat(1001) }] },
+      ],
+      ['an empty name', { blocks: [{ ...block, name: '' }] }],
+      ['a step of no block', { steps: [step] }],
+      [
+        'a tick of no step',
+        { blocks: [block], ticks: [{ ...tick, step_id: 'nothing' }] },
+      ],
+      [
+        'a week that starts on a Tuesday',
+        { reviews: [{ ...review, week: '2027-01-05' }] },
+      ],
+      [
+        'a choice about a step that names none',
+        { ...everything, review_choices: [{ ...choice, step_id: null }] },
+      ],
+      [
+        'too many rows',
+        {
+          blocks: Array.from({ length: 501 }, (_, index) => ({
             ...block,
-            fields: { why: { at: 1, value: 'x'.repeat(33_000) } },
-          },
-        ],
+            id: `own-${index}`,
+          })),
+        },
       ],
-      [
-        'too many records',
-        Array.from({ length: 501 }, (_, index) => ({
-          ...block,
-          id: `run:${index}`,
-        })),
-      ],
-    ])('%s, and saves nothing', async (_what, items) => {
-      await expect(push(items)).rejects.toThrow();
-      await expect(read()).resolves.toStrictEqual([]);
+    ])('%s, and saves nothing', async (_what, changes) => {
+      await expect(push(changes)).rejects.toThrow();
+      await expect(pull()).resolves.toMatchObject({
+        blocks: [],
+        reviews: [],
+        steps: [],
+      });
     });
   });
 
   describe('who can reach it', () => {
-    it('gives each person their own records only', async () => {
-      await push([block]);
-      await push([{ ...block, id: 'block:night' }], bob);
+    it('gives each person their own rows only', async () => {
+      await push(everything);
+      await push({ ...everything, profiles: [] }, bob);
+      await push({ profiles: [{ ...profile, user_id: ann }] }, bob);
 
-      await expect(
-        database.ask(ann, 'select user_id, id from public.perfectday_records'),
-      ).resolves.toStrictEqual([{ id: 'block:morning', user_id: ann }]);
-      await expect(read()).resolves.toStrictEqual([block]);
+      for (const table of tables) {
+        const rows = await database.ask(
+          ann,
+          `select user_id from public.${table}`,
+        );
+
+        expect({ rows, table }).toStrictEqual({
+          rows: [{ user_id: ann }],
+          table,
+        });
+      }
+
+      await expect(pull()).resolves.toMatchObject(everything);
     });
 
     it.each([
       { asker: guest, who: 'someone who never joined' },
       { asker: blocked, who: 'someone who was blocked' },
     ])('gives nothing to $who', async ({ asker }) => {
-      await expect(pull(undefined, asker)).resolves.toStrictEqual([]);
-      await expect(push([block], asker)).rejects.toThrow(
+      await expect(pull(0, asker)).resolves.toMatchObject({
+        blocks: [],
+        profiles: [],
+        revision: 0,
+        ticks: [],
+      });
+      await expect(push(everything, asker)).rejects.toThrow(
         'No access to this app',
       );
     });
 
     it.each([
-      "insert into public.perfectday_records (user_id, id, fields, saved_at) values (auth.uid(), 'block:x', '{}', now())",
-      "update public.perfectday_records set fields = '{}'",
-      'delete from public.perfectday_records',
-      "select public.perfectday_join('{}', '{}')",
-      "select public.perfectday_is_fields('{}')",
+      ...tables.flatMap((table) => [
+        `insert into public.${table} default values`,
+        `update public.${table} set updated_at = now()`,
+        `delete from public.${table}`,
+      ]),
+      "select nextval('public.perfectday_revisions')",
     ])('lets nobody go around the functions: %s', async (sql) => {
       for (const asker of [undefined, ann, blocked]) {
         await expect(database.ask(asker, sql)).rejects.toThrow(
@@ -341,9 +450,9 @@ describe('the backup of Best Day Yet', () => {
     });
 
     it.each([
-      "select public.perfectday_push('[]')",
-      "select * from public.perfectday_pull('-infinity', '')",
-      'select * from public.perfectday_records',
+      "select public.perfectday_push('{}')",
+      'select public.perfectday_pull(0)',
+      ...tables.map((table) => `select * from public.${table}`),
     ])('refuses who is not signed in: %s', async (sql) => {
       await expect(database.ask(undefined, sql)).rejects.toThrow(
         'permission denied',
@@ -356,8 +465,8 @@ describe('the backup of Best Day Yet', () => {
         [],
         { seed: { at: 1, value: 'x' } },
       ]);
-      await push([block]);
-      await push([block], bob);
+      await push(everything);
+      await push(everything, bob);
 
       await expect(
         database.ask(
@@ -366,14 +475,25 @@ describe('the backup of Best Day Yet', () => {
         ),
       ).resolves.toStrictEqual([{ is_login_needed: true }]);
 
+      for (const table of tables) {
+        const rows = await database.run(
+          `select user_id from public.${table} order by user_id`,
+        );
+
+        expect({ rows, table }).toStrictEqual({
+          rows: [{ user_id: bob }, { user_id: blocked }],
+          table,
+        });
+      }
+
+      await expect(
+        database.ask(ann, "select public.has_app_access('stretch') as is_in"),
+      ).resolves.toStrictEqual([{ is_in: true }]);
       await expect(
         database.run(
-          'select user_id from public.perfectday_records order by user_id',
+          'select count(*)::int as count from public.stretch_profiles',
         ),
-      ).resolves.toStrictEqual([{ user_id: bob }, { user_id: blocked }]);
-      await expect(
-        database.run('select user_id from public.stretch_profiles'),
-      ).resolves.toStrictEqual([{ user_id: ann }]);
+      ).resolves.toStrictEqual([{ count: 1 }]);
     });
   });
 
