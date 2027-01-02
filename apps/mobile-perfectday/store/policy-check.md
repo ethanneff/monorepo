@@ -1,6 +1,6 @@
 # Checked against the stores' rules
 
-Against Apple's App Review Guidelines and Google Play's policies, as read on January 2, 2027. Go through it again before each submission.
+Compared on January 2, 2027 with [Apple's App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) and Google Play's pages on [deleting accounts](https://support.google.com/googleplay/android-developer/answer/13327111) and [health apps](https://support.google.com/googleplay/android-developer/answer/14738291). Apple's rules from 3.1.1 on were read through a summary, so read those again before each submission.
 
 | Rule                                                   | Holds   | Why                                                                                                      |
 | ------------------------------------------------------ | ------- | -------------------------------------------------------------------------------------------------------- |
@@ -13,7 +13,7 @@ Against Apple's App Review Guidelines and Google Play's policies, as read on Jan
 | Apple 5.1.1 (i) Privacy policy in the app and listing  | Waiting | Linked from You, Plus and signing in. Its page goes live with the address in the terms                   |
 | Apple 5.1.1 (v) No forced account, deletion in the app | Yes     | The app works without an account. You, then Delete everything                                            |
 | Apple 5.1.3 Health data                                | Yes     | Not used for ads, not shared, not stored in iCloud by the app                                            |
-| Google: Health apps declaration                        | Waiting | To fill in at Google Play: health and fitness, sleep, no medical device                                  |
+| Google: Health apps declaration                        | Waiting | Every app fills it in. Sleep Management, Activity and Fitness, and skin care. No medical device          |
 | Google: Account deletion, in the app and on the web    | Waiting | The page is eneff.com/bestdayyet/delete-account, live with the address in the terms                      |
 | Google: Data safety                                    | Yes     | The answers are in `privacy-labels.md`                                                                   |
 | Google: Subscriptions                                  | Yes     | As for Apple                                                                                             |

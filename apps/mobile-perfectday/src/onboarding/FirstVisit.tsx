@@ -52,12 +52,14 @@ export const FirstVisitScreen = () => {
 
   return (
     <Page
+      bar={
+        <BigButton
+          label={`Start with ${block.name}`}
+          onPress={begin}
+        />
+      }
       footer={
         <View gap={4}>
-          <BigButton
-            label={`Start with ${block.name}`}
-            onPress={begin}
-          />
           {other ? (
             <BigButton
               label={`Start with ${other.name} instead`}

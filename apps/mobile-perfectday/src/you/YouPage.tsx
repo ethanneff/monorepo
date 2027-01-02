@@ -107,7 +107,7 @@ export const YouPage = () => {
       />
       <Words
         color="mutedForeground"
-        title="What you write stays on this phone, and in your own backup if you sign in. The app counts nothing and sends no reports. It gives no medical advice."
+        title="What you write stays on this phone, and in your own backup if you sign in. The app counts nothing and sends no reports. It gives no medical advice. Ask a doctor about your health."
         variant="note"
       />
       <BigButton
