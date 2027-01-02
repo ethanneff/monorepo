@@ -79,6 +79,16 @@ const shapes = {
   },
 } satisfies Record<string, Shape>;
 
+const isPlus = isShaped({
+  checkedAt: isTime,
+  subscription: isShaped({
+    endsAt: isMaybe(isTime),
+    isActive: isFlag,
+    isTrial: isFlag,
+    willRenew: isFlag,
+  }),
+});
+
 const isTick: Check = (value) =>
   Array.isArray(value) &&
   value.length === 5 &&
@@ -93,6 +103,7 @@ export const toSaved = (state: State): SavedState => ({
   choices: state.choices,
   owner: state.owner,
   ownerEmail: state.ownerEmail,
+  plus: state.plus,
   profiles: state.profiles,
   reviews: state.reviews,
   steps: state.steps,
@@ -173,6 +184,7 @@ export const openSaved = ({
     ...(isText(fields.ownerEmail) && {
       ownerEmail: fields.ownerEmail as string,
     }),
+    ...(isPlus(fields.plus) && { plus: fields.plus as State['plus'] }),
     blocks,
     choices,
     profiles: open('profiles'),

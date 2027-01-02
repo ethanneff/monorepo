@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from '@jest/globals';
 import { addDays } from '@shared/time';
 import { useDay } from '@/store/store';
 import { at, MONDAY, startOver } from '@/testing/time';
-import { planReminders } from '../plan';
+import { planReminders, planTrialEnd } from '../plan';
 
 const get = () => useDay.getState();
 
@@ -74,6 +74,26 @@ describe('reminders', () => {
     expect(planReminders(get(), at(MONDAY)).map((one) => one.at)).toStrictEqual(
       [0, 3, 7, 10].map((count) => at(addDays(MONDAY, count), 18)),
     );
+  });
+
+  it('come once before a free time is paid for, and not once it was cancelled', () => {
+    const subscription = {
+      endsAt: at(addDays(MONDAY, 28)),
+      isActive: true,
+      isTrial: true,
+      willRenew: true,
+    };
+    const plan = (change: Partial<typeof subscription>) =>
+      planTrialEnd(
+        {
+          plus: { checkedAt: 0, subscription: { ...subscription, ...change } },
+        },
+        at(MONDAY),
+      ).map((one) => one.at);
+
+    expect(plan({})).toStrictEqual([at(addDays(MONDAY, 26), 10)]);
+    expect(plan({ willRenew: false })).toStrictEqual([]);
+    expect(plan({ isTrial: false })).toStrictEqual([]);
   });
 
   it('after midnight belong to the evening before', () => {

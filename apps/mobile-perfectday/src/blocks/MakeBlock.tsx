@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react';
 import { useAppNavigation } from '@/navigation/routes';
+import { getIsPlus } from '@/plus/access';
 import { turnOnReminders } from '@/reminders/reminders';
+import { canStartBlock } from '@/rules/access';
 import { useDay } from '@/store/store';
 import { WHY_LENGTH } from '@/store/text';
 import { type Clock } from '@/types';
@@ -26,6 +28,13 @@ export const MakeBlockScreen = () => {
   const isReady = name.trim() !== '' && (first + second).trim() !== '';
 
   const save = useCallback(() => {
+    // What was typed is still here when Plus closes.
+    if (!canStartBlock(useDay.getState(), getIsPlus())) {
+      navigation.navigate('Plus');
+
+      return;
+    }
+
     useDay.getState().actions.addOwnBlock({
       name,
       remindAt,

@@ -1,11 +1,14 @@
 import { useCallback, useState } from 'react';
 import { describeBlock } from '@/library/texts';
 import { useAppNavigation } from '@/navigation/routes';
+import { KeepOne } from '@/plus/KeepOne';
+import { mustPick } from '@/rules/access';
 import { getBlockDay, getBlocks } from '@/rules/blocks';
 import { getAppDay } from '@/rules/day';
 import { getDueBlock } from '@/rules/due';
 import { getFirstDay, isComingBack } from '@/rules/misses';
 import { getMood } from '@/rules/mood';
+import { hasStore } from '@/services';
 import { useDay } from '@/store/store';
 import { announce } from '@/ui/announce';
 import { BigButton } from '@/ui/BigButton';
@@ -69,6 +72,10 @@ export const TodayScreen = () => {
     setHeld(undefined);
     navigation.navigate('Done', { blockId });
   }, [blockId, navigation]);
+
+  if (hasStore && mustPick(state, now)) {
+    return <KeepOne />;
+  }
 
   if (openedOn !== today && isComingBack(state, now)) {
     return (

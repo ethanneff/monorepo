@@ -1,6 +1,7 @@
 import { addDays, now } from '@shared/time';
 import { randomUUID } from 'expo-crypto';
 import { getLibraryBlock } from '@/library/blocks';
+import { getBlocks } from '@/rules/blocks';
 import { getAppDay, getMinutes } from '@/rules/day';
 import { getEarlier } from '@/rules/due';
 import { getPace } from '@/rules/pace';
@@ -131,6 +132,16 @@ export const createBlockActions = (get: Get, set: Set) => {
           ? getPlace(id, texts.remindAt)
           : block.position;
       });
+    },
+    /** Pauses every other block, once Plus has ended. Their days stay. */
+    keepOnly: (id: string): void => {
+      const others = getBlocks(get()).filter((block) => block.id !== id);
+
+      for (const other of others) {
+        changeBlock(other.id, (block) => {
+          block.state = 'paused';
+        });
+      }
     },
     /**
     Stops a block for now, or starts it again. One that is still being learned stays

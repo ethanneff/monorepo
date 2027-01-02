@@ -1,8 +1,15 @@
 import { addDays, getDay } from '@shared/time';
 import { Linking } from 'react-native';
 import { signIn } from '@/data/account';
+import { refreshPlus } from '@/plus/access';
 import { useDay } from '@/store/store';
+import { standIn } from './standInStore';
 import { travel } from './time';
+
+const setStore = async (state: string): Promise<void> => {
+  standIn.set(state as Parameters<typeof standIn.set>[0]);
+  await refreshPlus();
+};
 
 const readNumber = (input: URLSearchParams, name: string): number =>
   Number(input.get(name) ?? 0);
@@ -10,7 +17,7 @@ const readNumber = (input: URLSearchParams, name: string): number =>
 /**
 Makes up a person, for a development build only. `perfectday://test?days=12&hour=8`
 is someone who did every block for 12 days, at 8 in the morning. `skip=3` leaves
-out the last three days, and `night=9` adds Night bathroom on the ninth.
+out the last three days, `plus=trial` or `ended` says what the store knows, and `night=9` adds Night bathroom on the ninth.
 */
 const play = (link: string): void => {
   const input = new URLSearchParams(link.split('?', 2)[1]);
@@ -58,6 +65,7 @@ const play = (link: string): void => {
   }
 
   travel(today, readNumber(input, 'hour'));
+  void setStore(input.get('plus') ?? 'free');
 };
 
 /** Signs in with a code that came without an email: `perfectday://sign-in?email=a@b.c&code=1`. */

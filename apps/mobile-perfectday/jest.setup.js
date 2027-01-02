@@ -3,6 +3,7 @@ jest.mock('@/services', () => {
   const { createServices } = jest.requireActual('@shared/services');
   const answer = (value) => jest.fn(() => Promise.resolve(value));
   return {
+    hasStore: false,
     services: createServices({
       reminders: {
         cancel: answer(),

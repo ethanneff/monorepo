@@ -2,9 +2,9 @@ import { View } from '@shared/components';
 import { Words } from '@/ui/Words';
 import { WeekRow } from './WeekRow';
 
-const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-/** This week, with the days' letters above it. */
+/** This week, with the names of its days above it. */
 export const WeekStrip = ({ today }: { readonly today: string }) => (
   <View>
     <View
@@ -13,17 +13,16 @@ export const WeekStrip = ({ today }: { readonly today: string }) => (
       importantForAccessibility="no-hide-descendants"
       justifyContent="space-between"
     >
-      {LETTERS.map((letter, index) => (
+      {DAYS.map((name) => (
         <View
           alignItems="center"
-          // eslint-disable-next-line react/no-array-index-key -- two days share a letter
-          key={index}
+          key={name}
           width={`${100 / 7}%`}
         >
           <Words
             color="mutedForeground"
             fits
-            title={letter}
+            title={name}
             variant="note"
           />
         </View>

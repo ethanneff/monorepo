@@ -19,6 +19,7 @@ export type Routes = {
   MakeBlock: undefined;
   NextBlock: undefined;
   PastDay: { day: string };
+  Plus: undefined;
   ReadyBlock: { id: string };
   Review: { week: string };
   ReviewBlock: { blockId: string; week: string };

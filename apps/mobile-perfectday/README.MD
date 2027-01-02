@@ -21,6 +21,8 @@ A checklist app for building a good day, one small block at a time. A little sun
 | `src/data`        | The backup: rows for the database, sync, signing in and out, deleting   |
 | `src/reminders`   | Planned notifications                                                   |
 | `src/pet`         | The little sun, drawn in code                                           |
+| `src/progress`    | The calendar, a past day, and how often each step was done              |
+| `src/plus`        | What is paid: the offer, buying, and what happens when it ends          |
 | the other folders | Screens, and `src/ui` for what they share                               |
 
 ## Rules to keep
@@ -40,6 +42,7 @@ A development build opens links that make up a person:
 - `&skip=6` left out the last six days
 - `&night=3` added Night bathroom on the third day, and `&weak=1` never flosses
 - `&day=2027-01-17` says which day it is
+- `&plus=trial`, `plus`, `lifetime`, `ended` or `offline` says what the made-up store knows
 - `perfectday://test?new=1&hour=8` is someone new
 
 Builds for the stores leave all of this out.

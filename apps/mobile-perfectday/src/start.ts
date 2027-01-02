@@ -1,10 +1,12 @@
 import { sendReportsTo } from '@shared/storage';
 import { AppState } from 'react-native';
 import { tryToSync } from '@/data/account';
+import { refreshPlus } from '@/plus/access';
 import { refreshReminders } from '@/reminders/reminders';
 import { services } from '@/services';
 
 const refresh = (): void => {
+  void refreshPlus();
   void refreshReminders();
   void tryToSync();
 };
@@ -22,7 +24,13 @@ export const start = (): (() => void) => {
     }
   });
 
+  // A purchase can also come from another phone, or from a parent who said yes.
+  const stop = services.purchases.onChange(() => {
+    void refreshPlus();
+  });
+
   return () => {
+    stop();
     front.remove();
   };
 };

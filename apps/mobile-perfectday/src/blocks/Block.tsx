@@ -34,8 +34,10 @@ export const BlockScreen = ({ route }: ScreenProperties<'Block'>) => {
     navigation.navigate('Done', { blockId });
   }, [blockId, navigation]);
   const resume = useCallback(() => {
-    resumeBlock(blockId);
-  }, [blockId]);
+    resumeBlock(blockId, () => {
+      navigation.navigate('Plus');
+    });
+  }, [blockId, navigation]);
 
   return (
     <Page

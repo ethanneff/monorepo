@@ -1,3 +1,4 @@
+import { type PlusAnswer } from '@/rules/access';
 import { type Rows } from '@/types';
 
 export type Get = () => State;
@@ -9,6 +10,8 @@ export type State = Rows & {
   /** The account that this data belongs to. */
   owner?: string;
   ownerEmail?: string;
+  /** What the store said last about Plus. It stays on this phone. */
+  plus?: PlusAnswer;
   synced: {
     /** Whether this phone has seen all the account had when it signed in. */
     hasMet: boolean;

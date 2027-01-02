@@ -3,6 +3,8 @@ import { now } from '@shared/time';
 import { useCallback, useState } from 'react';
 import { getLibraryBlock } from '@/library/blocks';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
+import { getIsPlus } from '@/plus/access';
+import { canStartBlock } from '@/rules/access';
 import { getAppDay } from '@/rules/day';
 import { isBlockOffered } from '@/rules/ramp';
 import { useDay } from '@/store/store';
@@ -30,7 +32,14 @@ export const ReadyBlockScreen = ({ route }: ScreenProperties<'ReadyBlock'>) => {
   }, []);
   const isOpen = useDay((state) => isBlockOffered(state, getAppDay(now())));
   const start = useCallback(() => {
-    const { actions } = useDay.getState();
+    const state = useDay.getState();
+    const { actions } = state;
+
+    if (!canStartBlock(state, getIsPlus())) {
+      navigation.navigate('Plus');
+
+      return;
+    }
 
     actions.addLibraryBlock(id);
 

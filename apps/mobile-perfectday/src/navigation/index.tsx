@@ -16,6 +16,7 @@ import { MakeBlockScreen } from '@/blocks/MakeBlock';
 import { NextBlockScreen } from '@/blocks/NextBlock';
 import { ReadyBlockScreen } from '@/blocks/ReadyBlock';
 import { FirstVisitScreen } from '@/onboarding/FirstVisit';
+import { PlusScreen } from '@/plus/Plus';
 import { HistoryScreen } from '@/progress/History';
 import { PastDayScreen } from '@/progress/PastDay';
 import { ReviewScreen } from '@/review/Review';
@@ -51,6 +52,7 @@ const Stack = createNativeStackNavigator({
     MakeBlock: MakeBlockScreen,
     NextBlock: NextBlockScreen,
     PastDay: PastDayScreen,
+    Plus: PlusScreen,
     ReadyBlock: ReadyBlockScreen,
     Review: ReviewScreen,
     ReviewBlock: ReviewBlockScreen,

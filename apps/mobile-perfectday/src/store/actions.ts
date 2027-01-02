@@ -1,3 +1,4 @@
+import { type Subscription } from '@shared/services';
 import { now } from '@shared/time';
 import { type Profile, type ReviewChoice } from '@/types';
 import { createBlockActions } from './blockActions';
@@ -94,6 +95,12 @@ export const createActions = (get: Get, set: Set) => {
           week,
         };
         touch(state, 'reviews', week);
+      });
+    },
+    /** Keeps what the store said about Plus. */
+    rememberPlus: (subscription: Subscription, checkedAt: number): void => {
+      set((state) => {
+        state.plus = { checkedAt, subscription };
       });
     },
   };

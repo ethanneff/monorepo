@@ -2,6 +2,7 @@ import { View } from '@shared/components';
 import { useCallback, useState } from 'react';
 import { useAppNavigation } from '@/navigation/routes';
 import { Pet } from '@/pet/Pet';
+import { PlusLine } from '@/plus/PlusLine';
 import { getBlocks, getDoneDays } from '@/rules/blocks';
 import { countPoints, getLevel } from '@/rules/level';
 import { ME } from '@/store/state';
@@ -66,6 +67,7 @@ export const YouPage = () => {
       kind="tab"
     >
       <Account />
+      <PlusLine />
       <Words
         title="Your pet"
         variant="section"

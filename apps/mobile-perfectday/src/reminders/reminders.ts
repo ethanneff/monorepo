@@ -1,7 +1,7 @@
 import { now } from '@shared/time';
 import { services } from '@/services';
 import { useDay } from '@/store/store';
-import { planReminders, PREFIX } from './plan';
+import { planReminders, planTrialEnd, PREFIX, TRIAL } from './plan';
 
 type Result = 'denied' | 'failed' | 'granted';
 
@@ -19,14 +19,21 @@ const apply = async (mayAsk: boolean): Promise<Result> => {
   }
 
   const plan = planReminders(useDay.getState(), now());
-  const first = plan.at(0);
+  const trial = planTrialEnd(useDay.getState(), now());
+  const first = [...trial, ...plan].at(0);
 
   // The phone asks at the first one, so the others wait for the answer.
-  return permission === 'unasked' &&
+  if (
+    permission === 'unasked' &&
     first &&
     (await reminders.setOnce(first)) === 'denied'
-    ? 'denied'
-    : reminders.plan(PREFIX, plan);
+  ) {
+    return 'denied';
+  }
+
+  await reminders.plan(TRIAL, trial);
+
+  return reminders.plan(PREFIX, plan);
 };
 
 /** One at a time, so an older plan never lands on top of a newer one. */
@@ -59,6 +66,7 @@ export const refreshReminders = async (): Promise<void> => {
     useDay.subscribe((state, previous) => {
       if (
         state.blocks !== previous.blocks ||
+        state.plus !== previous.plus ||
         state.profiles !== previous.profiles ||
         state.steps !== previous.steps ||
         state.ticks !== previous.ticks

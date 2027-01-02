@@ -1,5 +1,5 @@
 import { type OneTimeReminder } from '@shared/services';
-import { addDays, getTimeAt } from '@shared/time';
+import { addDays, getDay, getTimeAt } from '@shared/time';
 import { getLibraryBlock } from '@/library/blocks';
 import { describeBlock } from '@/library/texts';
 import { getBlockDay, getBlocks, getSteps } from '@/rules/blocks';
@@ -12,6 +12,7 @@ import { sayReminder } from './texts';
 
 /** Every reminder's ID starts with this. */
 export const PREFIX = 'block:';
+export const TRIAL = 'trial:';
 
 /** An iPhone keeps 64 at most, for the whole app. */
 const MOST = 60;
@@ -40,6 +41,36 @@ const getText = (
       petName: hasPet ? profile.petName : undefined,
     }),
   };
+};
+
+/** The day before the last one, at ten, so there is time to decide. */
+const TRIAL_NOTICE = 2;
+const TEN: Clock = { hour: 10, minute: 0 };
+
+/** One reminder before a free time ends and is paid for. */
+export const planTrialEnd = (
+  { plus }: Pick<State, 'plus'>,
+  now: number,
+): OneTimeReminder[] => {
+  const { endsAt, isTrial, willRenew } = plus?.subscription ?? {};
+
+  if (!isTrial || !willRenew || endsAt === undefined) {
+    return [];
+  }
+
+  const day = addDays(getDay(endsAt), -TRIAL_NOTICE);
+  const at = getTimeAt(day, TEN);
+
+  return at > now
+    ? [
+        {
+          at,
+          body: 'After that Plus is paid. You can cancel it in the store until then.',
+          id: `${TRIAL}end`,
+          title: 'Your free time ends in two days',
+        },
+      ]
+    : [];
 };
 
 /** One reminder a day for each block with a time, and none once it is done. */

@@ -63,13 +63,15 @@ export const EditBlockScreen = ({ route }: ScreenProperties<'EditBlock'>) => {
     navigation.navigate('EditStep', { blockId });
   }, [blockId, navigation]);
   const pause = useCallback(() => {
+    navigation.goBack();
+
     if (block.state === 'paused') {
-      resumeBlock(blockId);
+      resumeBlock(blockId, () => {
+        navigation.navigate('Plus');
+      });
     } else {
       useDay.getState().actions.pauseBlock(blockId, true);
     }
-
-    navigation.goBack();
   }, [block.state, blockId, navigation]);
   const remove = useCallback(() => {
     confirm({
