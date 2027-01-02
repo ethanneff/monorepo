@@ -31,8 +31,13 @@ export const ReviewScreen = ({ route }: ScreenProperties<'Review'>) => {
     () => getWeekReview(state, week, getAppDay(now())),
     [state, week],
   );
+  // One change a week is what people keep up, so the first one is the only one.
+  const hasChanged = Object.values(state.choices).some(
+    (choice) => choice.week === week && choice.choice !== 'keep',
+  );
   const open = reviews.filter(
     ({ block, changes }) =>
+      !hasChanged &&
       changes.length > 0 &&
       !Object.hasOwn(state.choices, `${week} ${block.id}`),
   );
@@ -48,9 +53,7 @@ export const ReviewScreen = ({ route }: ScreenProperties<'Review'>) => {
     <Page
       footer={
         <BigButton
-          label={
-            open.length === 0 ? 'Finish this week' : 'Leave the rest as it is'
-          }
+          label={open.length === 0 ? 'Finish this week' : 'Leave it as it is'}
           onPress={finish}
           tone={open.length === 0 ? 'yellow' : 'line'}
         />
@@ -65,6 +68,9 @@ export const ReviewScreen = ({ route }: ScreenProperties<'Review'>) => {
         </View>
       }
     >
+      {open.length > 1 ? (
+        <Words title="Pick one change for this week. The others can wait." />
+      ) : null}
       {open.map((review) => (
         <ReviewLine
           key={review.block.id}

@@ -71,18 +71,22 @@ export const isComingBack = (state: Source, now: number): boolean => {
     return false;
   }
 
-  const hasBegun = Object.values(state.ticks).some(
-    ({ day, isDone }) => day === today && isDone,
+  const begun = new Set(
+    Object.values(state.ticks)
+      .filter(({ isDone }) => isDone)
+      .map(({ day }) => day),
   );
+  const yesterday = addDays(today, -1);
 
-  if (hasBegun) {
+  // One step is enough to be back, as the page for it says.
+  if (begun.has(today) || begun.has(yesterday)) {
     return false;
   }
 
-  const last = getDoneDays(state).at(-1) ?? first;
+  const last = [...begun].sort(compareDays).at(-1) ?? first;
 
   return (
-    getDayKind(state, addDays(today, -1), today) === 'missed' ||
+    getDayKind(state, yesterday, today) === 'missed' ||
     countDays(last, today) > AWAY
   );
 };

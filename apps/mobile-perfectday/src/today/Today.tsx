@@ -4,9 +4,10 @@ import { useAppNavigation } from '@/navigation/routes';
 import { getBlockDay, getBlocks } from '@/rules/blocks';
 import { getAppDay } from '@/rules/day';
 import { getDueBlock } from '@/rules/due';
-import { isComingBack } from '@/rules/misses';
+import { getFirstDay, isComingBack } from '@/rules/misses';
 import { getMood } from '@/rules/mood';
 import { useDay } from '@/store/store';
+import { announce } from '@/ui/announce';
 import { BigButton } from '@/ui/BigButton';
 import { formatWeekday } from '@/ui/format';
 import { Page } from '@/ui/Page';
@@ -16,6 +17,7 @@ import { Checklist } from './Checklist';
 import { ComeBack } from './ComeBack';
 import { Idle } from './Idle';
 import { Notices } from './Notices';
+import { NotYet } from './NotYet';
 import { PetHeader } from './PetHeader';
 
 /** The block to do now, or what comes next. */
@@ -39,6 +41,14 @@ export const TodayScreen = () => {
     (id: string) => {
       setHeld({ blockId: id, day: today });
       setBeat((count) => count + 1);
+
+      const latest = useDay.getState();
+
+      if (getBlockDay(latest, id, today)?.isDone === true) {
+        announce(
+          `All steps done. ${describeBlock(latest.blocks[id]).name} can be finished.`,
+        );
+      }
     },
     [today],
   );
@@ -74,7 +84,9 @@ export const TodayScreen = () => {
   }
 
   const { name, need, startsWhen } = describeBlock(block);
-  const isDone = getBlockDay(state, block.id, today)?.isDone === true;
+  const progress = getBlockDay(state, block.id, today);
+  const isDone = progress?.isDone === true;
+  const isNew = getFirstDay(state) === today && progress?.isStarted !== true;
   const mood = isDone ? 'happy' : getMood(state, now);
 
   return (
@@ -114,7 +126,8 @@ export const TodayScreen = () => {
         onTick={handleTick}
         today={today}
       />
-      {isDone ? null : <Notices now={now} />}
+      {isNew ? <NotYet blockId={block.id} /> : null}
+      {isDone || isNew ? null : <Notices now={now} />}
     </Page>
   );
 };

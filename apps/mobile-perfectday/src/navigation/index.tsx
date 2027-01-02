@@ -1,11 +1,12 @@
 import {
+  createNavigationContainerRef,
   createStaticNavigation,
   DefaultTheme,
   type Theme,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { hide } from 'expo-splash-screen';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { BlockScreen } from '@/blocks/Block';
 import { EditBlockScreen } from '@/blocks/EditBlock';
 import { EditStepScreen } from '@/blocks/EditStep';
@@ -21,6 +22,8 @@ import { palette } from '@/theme';
 import { DoneScreen } from '@/today/Done';
 import { DeleteAllScreen } from '@/you/DeleteAll';
 import { SignInScreen } from '@/you/SignIn';
+import { followReminders } from './followReminders';
+import { type Routes } from './routes';
 import { Tabs } from './tabs';
 
 const { background, card, foreground } = palette.light;
@@ -59,7 +62,11 @@ const theme: Theme = {
   colors: { ...DefaultTheme.colors, background, card, text: foreground },
 };
 
+const navigation = createNavigationContainerRef<Routes>();
+
 export const Navigation = () => {
+  useEffect(() => followReminders(navigation), []);
+
   // Only the first one counts, so finishing the first visit moves by itself.
   const start = useMemo(
     () => ({
@@ -78,6 +85,7 @@ export const Navigation = () => {
     <StaticNavigation
       initialState={start}
       onReady={hide}
+      ref={navigation}
       theme={theme}
     />
   );

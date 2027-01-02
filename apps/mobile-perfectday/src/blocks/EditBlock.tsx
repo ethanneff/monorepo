@@ -1,5 +1,5 @@
 import { View } from '@shared/components';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { getLibraryBlock } from '@/library/blocks';
 import { describeBlock } from '@/library/texts';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
@@ -31,7 +31,15 @@ export const EditBlockScreen = ({ route }: ScreenProperties<'EditBlock'>) => {
   const { change, isBlocked } = useReminder(blockId);
   const steps = getSteps(state, blockId);
 
+  const isChanged =
+    name !== before.name ||
+    startsWhen !== (before.startsWhen ?? '') ||
+    why !== (block.why ?? '');
   const save = useCallback(() => {
+    if (!isChanged) {
+      return;
+    }
+
     const known = getLibraryBlock(blockId);
 
     useDay.getState().actions.editBlock(blockId, {
@@ -40,8 +48,17 @@ export const EditBlockScreen = ({ route }: ScreenProperties<'EditBlock'>) => {
       startsWhen: startsWhen === known?.startsWhen ? undefined : startsWhen,
       why,
     });
+  }, [block.remindAt, blockId, isChanged, name, startsWhen, why]);
+  const leave = useCallback(() => {
     navigation.goBack();
-  }, [block.remindAt, blockId, name, navigation, startsWhen, why]);
+  }, [navigation]);
+
+  // Every way out keeps what was typed, as the time and the order already do.
+  useEffect(
+    () => navigation.addListener('beforeRemove', save),
+    [navigation, save],
+  );
+
   const addStep = useCallback(() => {
     navigation.navigate('EditStep', { blockId });
   }, [blockId, navigation]);
@@ -75,9 +92,8 @@ export const EditBlockScreen = ({ route }: ScreenProperties<'EditBlock'>) => {
       footer={
         <View gap={8}>
           <BigButton
-            disabled={name.trim() === ''}
-            label="Save"
-            onPress={save}
+            label="Done"
+            onPress={leave}
           />
           <BigButton
             label={

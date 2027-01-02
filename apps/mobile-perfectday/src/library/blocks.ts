@@ -1,4 +1,5 @@
-export type Evidence = 'comfort' | 'good' | 'strong';
+/** `early` is a link or a few small studies. The `why` says so too. */
+export type Evidence = 'comfort' | 'early' | 'good' | 'strong';
 
 export type LibraryBlock = {
   /** The hours it is due between. Without an end, until the day ends. */
@@ -40,12 +41,12 @@ export const library: LibraryBlock[] = [
     startsWhen: 'When your feet touch the floor',
     steps: [
       {
-        evidence: 'good',
+        evidence: 'early',
         id: 'morning-curtains',
         isCore: true,
         name: 'Open the curtains',
         source: 'https://pubmed.ncbi.nlm.nih.gov/41053799/',
-        why: 'People who get morning sun sleep earlier and a little better. That is a link, not proof.',
+        why: 'People who get more morning sun sleep earlier, and a little better. It is a link, not proof, and outdoor light counts more.',
       },
       {
         evidence: 'comfort',
@@ -107,13 +108,13 @@ export const library: LibraryBlock[] = [
         why: 'Fluoride protects your teeth from decay. Spit, but don’t rinse.',
       },
       {
-        evidence: 'good',
+        evidence: 'early',
         id: 'night-floss',
         isCore: true,
         name: 'Floss',
-        source: 'https://pubmed.ncbi.nlm.nih.gov/22989272/',
+        source: 'https://pubmed.ncbi.nlm.nih.gov/30968949/',
         time: '90 sec',
-        why: 'It clears plaque the brush can’t reach. After brushing, people kept it up better.',
+        why: 'It cleans where the brush can’t. Small trials suggest it calms sore gums.',
       },
       {
         evidence: 'good',

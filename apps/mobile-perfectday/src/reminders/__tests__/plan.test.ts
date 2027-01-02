@@ -11,6 +11,15 @@ describe('reminders', () => {
     startOver();
   });
 
+  it('say something else each day of a week', () => {
+    get().actions.editBlock('morning', { remindAt: { hour: 9, minute: 0 } });
+
+    const titles = planReminders(get(), at(MONDAY)).map(({ title }) => title);
+
+    expect(new Set(titles.slice(0, 5)).size).toBe(5);
+    expect(titles.every((title) => title.startsWith('Sunny'))).toBe(true);
+  });
+
   it('come once a day for 14 days, and say what the pet needs', () => {
     get().actions.editBlock('morning', { remindAt: { hour: 9, minute: 0 } });
 
@@ -21,7 +30,7 @@ describe('reminders', () => {
       at: at(MONDAY, 9),
       body: 'Morning: 2 small steps.',
       id: `block:morning:${MONDAY}`,
-      title: 'Sunny is thirsty',
+      title: expect.stringContaining('Sunny'),
     });
   });
 

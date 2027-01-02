@@ -29,7 +29,7 @@ A checklist app for building a good day, one small block at a time. A little sun
 - Change rows only through the actions in `src/store`. They give each change a later time, which the backup relies on.
 - A day ends at 3 am. Use `getAppDay`, not the calendar day.
 - What people write never goes into a notification, a log or an error.
-- A new ready-made step needs a why, a grade, and a source unless it is comfort. A test checks it.
+- A new ready-made step needs a why, a grade, and a source unless it is comfort. A test checks it. The grade never says more than the source does.
 - At most one new step a week, and three blocks being learned.
 
 ## Try a certain day

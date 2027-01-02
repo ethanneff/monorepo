@@ -12,6 +12,7 @@ import { useTheme } from '../Theme/useTheme';
 import { type Variant } from './utilities';
 
 type Properties = {
+  readonly accessibilityRole?: TextProps['accessibilityRole'];
   readonly accessible?: boolean;
   readonly color?: ColorName;
   readonly ellipsizeMode?: TextProps['ellipsizeMode'];
@@ -32,6 +33,7 @@ type Properties = {
 };
 
 export const Text = ({
+  accessibilityRole,
   accessible,
   color = 'foreground',
   ellipsizeMode,
@@ -54,6 +56,7 @@ export const Text = ({
 
   return (
     <RNText
+      accessibilityRole={accessibilityRole}
       accessible={accessible}
       ellipsizeMode={ellipsizeMode}
       maxFontSizeMultiplier={maxFontSizeMultiplier}

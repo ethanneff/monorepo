@@ -71,7 +71,7 @@ export const StepRow = ({ isDone, onTick, step }: Properties) => {
             onPress={toggle}
             style={{
               alignItems: 'center',
-              borderColor: colors.border,
+              borderColor: colors.input,
               borderRadius: 24,
               borderWidth: 1.5,
               justifyContent: 'center',

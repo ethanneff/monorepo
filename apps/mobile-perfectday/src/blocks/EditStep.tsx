@@ -6,7 +6,7 @@ import { getSteps } from '@/rules/blocks';
 import { useDay } from '@/store/store';
 import { WHY_LENGTH } from '@/store/text';
 import { BigButton } from '@/ui/BigButton';
-import { tell } from '@/ui/confirm';
+import { confirm, tell } from '@/ui/confirm';
 import { Field } from '@/ui/Field';
 import { Page } from '@/ui/Page';
 import { Switch } from '@/ui/Switch';
@@ -48,9 +48,20 @@ export const EditStepScreen = ({ route }: ScreenProperties<'EditStep'>) => {
       return;
     }
 
-    useDay.getState().actions.removeStep(stepId);
-    navigation.goBack();
-  }, [navigation, stepId]);
+    confirm({
+      no: 'Keep it',
+      text: 'The days you did it still count.',
+      title: `Take out “${name}”?`,
+      yes: {
+        isDangerous: true,
+        label: 'Take it out',
+        onPress: () => {
+          useDay.getState().actions.removeStep(stepId);
+          navigation.goBack();
+        },
+      },
+    });
+  }, [name, navigation, stepId]);
   const toggle = useCallback(() => {
     setIsCore((value) => !value);
   }, []);

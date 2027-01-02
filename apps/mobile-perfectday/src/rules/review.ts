@@ -76,9 +76,9 @@ const suggest = ({
 }): BlockReview['changes'] => {
   if (stop) {
     return [
-      { choice: 'change_start' },
       { choice: 'move_step_first', step: stop },
       { choice: 'remove_step', step: stop },
+      { choice: 'change_start' },
     ];
   }
 
@@ -131,8 +131,7 @@ const look = (state: Source, block: Block, week: string): BlockReview => {
 };
 
 /**
-How each block went in a week. At most three are marked to look at, the weakest
-ones. At most one that runs well gets a new step offered, if this week's is left.
+How each block went in a week. At most three get suggestions, the weakest ones. At most one that runs well gets a new step offered, if this week's is left.
 */
 export const getWeekReview = (
   state: Source & { addedOn?: string },
@@ -158,7 +157,7 @@ export const getWeekReview = (
 
   return all.map((review) => {
     if (review.kind === 'look' && !weakest.has(review.block.id)) {
-      return { ...review, changes: [], kind: 'well', stop: undefined };
+      return { ...review, changes: [], stop: undefined };
     }
 
     return next?.blockId === review.block.id

@@ -46,6 +46,7 @@ export const BigButton = ({
         borderWidth: 1.5,
         justifyContent: 'center',
         minHeight: small ? 48 : 56,
+        minWidth: 48,
         opacity: disabled ? 0.45 : 1,
         paddingHorizontal: small ? 16 : 20,
         paddingVertical: 8,

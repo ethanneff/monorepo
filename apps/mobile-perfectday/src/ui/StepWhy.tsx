@@ -37,7 +37,7 @@ export const StepWhy = ({ step }: { readonly step: Step }) => {
       <Words title={why} />
       {evidence === undefined ? null : (
         <Words
-          color="accent"
+          color={evidence === 'early' ? 'mutedForeground' : 'accent'}
           strong
           title={evidenceTexts[evidence]}
           variant="note"

@@ -1,7 +1,7 @@
 import { addDays, now } from '@shared/time';
 import { randomUUID } from 'expo-crypto';
 import { getLibraryBlock } from '@/library/blocks';
-import { getAppDay } from '@/rules/day';
+import { getAppDay, getMinutes } from '@/rules/day';
 import { getEarlier } from '@/rules/due';
 import {
   countLately,
@@ -68,11 +68,15 @@ export const createBlockActions = (get: Get, set: Set) => {
         state.addedOn = getAppDay(now());
       });
     },
-    /** Makes a block of the person's own. Nothing without a name and a step. */
+    /**
+    Makes a block of the person's own. Nothing without a name and a step. Without a
+    reminder it stands at its `usualTime`.
+    */
     addOwnBlock: ({
       steps,
+      usualTime,
       ...texts
-    }: Texts & { steps: string[] }): string | undefined => {
+    }: Texts & { steps: string[]; usualTime?: Clock }): string | undefined => {
       const name = clean(texts.name, NAME_LENGTH);
       const names = steps
         .map((step) => clean(step, NAME_LENGTH))
@@ -92,6 +96,10 @@ export const createBlockActions = (get: Get, set: Set) => {
           startsWhen: clean(texts.startsWhen, NAME_LENGTH),
           why: clean(texts.why, WHY_LENGTH),
         });
+
+        if (usualTime && !texts.remindAt) {
+          state.blocks[id].position = getMinutes(usualTime);
+        }
 
         for (const [index, step] of names.entries()) {
           putStep(state, {
@@ -118,7 +126,10 @@ export const createBlockActions = (get: Get, set: Set) => {
         block.startsWhen = clean(texts.startsWhen, NAME_LENGTH);
         block.why = clean(texts.why, WHY_LENGTH);
         block.remindAt = texts.remindAt;
-        block.position = getPlace(id, texts.remindAt);
+        // Without a reminder it stays where it stood.
+        block.position = texts.remindAt
+          ? getPlace(id, texts.remindAt)
+          : block.position;
       });
     },
     /**

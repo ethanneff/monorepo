@@ -82,9 +82,9 @@ describe('the weekly review', () => {
       stop: { id: 'morning-teeth' },
     });
     expect(review.changes.map(({ choice }) => choice)).toStrictEqual([
-      'change_start',
       'move_step_first',
       'remove_step',
+      'change_start',
     ]);
   });
 
@@ -101,7 +101,7 @@ describe('the weekly review', () => {
     ]);
   });
 
-  it('asks for a look at three blocks at most', () => {
+  it('suggests something for three blocks at most, and hides no weak one', () => {
     for (const name of ['A', 'B', 'C', 'D']) {
       get().actions.addOwnBlock({ name, steps: ['One'] });
     }
@@ -109,6 +109,7 @@ describe('the weekly review', () => {
     const reviews = getWeekReview(get(), MONDAY, day(6));
 
     expect(reviews).toHaveLength(5);
-    expect(reviews.filter(({ kind }) => kind === 'look')).toHaveLength(3);
+    expect(reviews.filter(({ kind }) => kind === 'look')).toHaveLength(5);
+    expect(reviews.filter(({ changes }) => changes.length > 0)).toHaveLength(3);
   });
 });

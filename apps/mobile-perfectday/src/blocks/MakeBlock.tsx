@@ -9,6 +9,7 @@ import { Field } from '@/ui/Field';
 import { Page } from '@/ui/Page';
 import { TimeField } from '@/ui/TimeField';
 import { Words } from '@/ui/Words';
+import { DayPart } from './DayPart';
 
 const NOON: Clock = { hour: 12, minute: 0 };
 
@@ -21,6 +22,7 @@ export const MakeBlockScreen = () => {
   const [second, setSecond] = useState('');
   const [why, setWhy] = useState('');
   const [remindAt, setRemindAt] = useState<Clock>();
+  const [usualTime, setUsualTime] = useState(NOON);
   const isReady = name.trim() !== '' && (first + second).trim() !== '';
 
   const save = useCallback(() => {
@@ -29,6 +31,7 @@ export const MakeBlockScreen = () => {
       remindAt,
       startsWhen,
       steps: [first, second],
+      usualTime,
       why,
     });
 
@@ -37,7 +40,7 @@ export const MakeBlockScreen = () => {
     }
 
     navigation.popToTop();
-  }, [first, name, navigation, remindAt, second, startsWhen, why]);
+  }, [first, name, navigation, remindAt, second, startsWhen, usualTime, why]);
 
   return (
     <Page
@@ -80,9 +83,13 @@ export const MakeBlockScreen = () => {
         length={WHY_LENGTH}
         onChange={setWhy}
       />
+      <DayPart
+        onPick={setUsualTime}
+        time={usualTime}
+      />
       <TimeField
         onChange={setRemindAt}
-        start={NOON}
+        start={usualTime}
         time={remindAt}
       />
     </Page>

@@ -140,12 +140,12 @@ export const ReviewBlockScreen = ({
         ))}
       </View>
       <Words
-        strong
         title={
           isAddition
             ? 'Ready for one more step?'
             : 'Pick one change for next week'
         }
+        variant="section"
       />
       {changes.map((change, index) => (
         <ChangeOption
