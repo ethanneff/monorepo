@@ -33,7 +33,7 @@ export const handleSendEmail = async ({
   const response = await send('https://api.resend.com/emails', {
     body: JSON.stringify({
       ...template(appName),
-      from: `${appName} <${appName.toLowerCase()}@${domain}>`,
+      from: `${appName} <${appName.toLowerCase().replaceAll(' ', '')}@${domain}>`,
       to: user.email,
     }),
     headers: {

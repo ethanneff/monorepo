@@ -159,6 +159,23 @@ create policy "own rows" on public.stretch_challenges to authenticated
 - **When sending pushes,** skip people whose `revoked_at` is set.
 - **Anyone who can sign in can join any app** they aren't blocked from. For an invite-only app, stop `join_app` from adding rows for it and add them yourself. For paid features, check `purchases.hasAccess()`.
 
+### Back up records
+
+Best Day Yet keeps everything in one table, `perfectday_records`. Each field of a record has the time it changed, and the newest change of a field wins:
+
+```json
+{
+  "id": "block:morning",
+  "fields": { "name": { "at": 1798800000000, "value": "Morning" } }
+}
+```
+
+- `perfectday_push` joins changes into the account, and `perfectday_pull` gives what arrived since the last look. Use them through `createSync` from `@shared/sync`.
+- On a tie the account's value stays, so a phone that fetches the same time takes the account's value over its own.
+- A phone gives each change a later time than the field had before, even if its clock went back: `Math.max(now(), at + 1)`.
+- A new field needs no migration. To remove something private, set its fields to `null`. Leaving them out keeps them.
+- One record that the database refuses stops the whole push. Limit texts on the phone, and take out half emojis and letters without a code, as `clean` in Oddquest's `src/data/rows.ts` does.
+
 ### Deleting someone at the vendors
 
 After `delete-account` removes someone's data here, it asks Google Analytics, PostHog, and RevenueCat to delete the person too. It answers the phone first, so a vendor that fails never stops a deletion. It tries each vendor three times, then emails the owner what to delete by hand.
