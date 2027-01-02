@@ -179,7 +179,7 @@ describe('building up', () => {
     get().actions.finishReview(MONDAY);
     await openApp();
     await press(/Ready for one more block/u);
-    await press('See its first steps');
+    await press(/^Night bathroom/u);
     await press('I already do this: Moisturize');
     await press('Start with 3 steps');
 

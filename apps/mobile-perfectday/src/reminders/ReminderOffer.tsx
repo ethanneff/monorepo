@@ -11,6 +11,8 @@ import { useReminder } from './useReminder';
 type Properties = {
   readonly blockId: string;
   readonly detail?: string;
+  /** After "No, thanks". */
+  readonly onClose?: () => void;
   readonly start: Clock;
   readonly title?: string;
 };
@@ -19,6 +21,7 @@ type Properties = {
 export const ReminderOffer = ({
   blockId,
   detail = 'One a day at a time you pick, and none once the block is done.',
+  onClose,
   start,
   title = 'Want a reminder tomorrow?',
 }: Properties) => {
@@ -27,7 +30,8 @@ export const ReminderOffer = ({
   const { change, isBlocked } = useReminder(blockId);
   const close = useCallback(() => {
     setIsGone(true);
-  }, []);
+    onClose?.();
+  }, [onClose]);
 
   if (isGone) {
     return null;
