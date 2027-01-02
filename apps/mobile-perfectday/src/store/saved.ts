@@ -85,11 +85,19 @@ const shapes = {
   },
 } satisfies Record<string, Shape>;
 
+const isArrival = isShaped({
+  blockId: isMaybe(isText),
+  petName: isMaybe(isText),
+});
+
 const isDraft = isShaped({
   first: isText,
   name: isText,
+  remindAt: isMaybe(isClock),
   second: isText,
   startsWhen: isText,
+  usualTime: isMaybe(isClock),
+  weekdays: isMaybe(isWeekdays),
   why: isText,
 });
 
@@ -101,6 +109,7 @@ const isPlus = isShaped({
     isTrial: isFlag,
     willRenew: isFlag,
   }),
+  trialSince: isMaybe(isDay),
 });
 
 const isTick: Check = (value) =>
@@ -113,6 +122,7 @@ const isTick: Check = (value) =>
 /** What goes into the phone's files. Only known fields, and never a function. */
 export const toSaved = (state: State): SavedState => ({
   addedOn: state.addedOn,
+  arrival: state.arrival,
   blocks: state.blocks,
   choices: state.choices,
   draft: state.draft,
@@ -198,6 +208,9 @@ export const openSaved = ({
     ...(isText(fields.owner) && { owner: fields.owner as string }),
     ...(isText(fields.ownerEmail) && {
       ownerEmail: fields.ownerEmail as string,
+    }),
+    ...(isArrival(fields.arrival) && {
+      arrival: fields.arrival as State['arrival'],
     }),
     ...(isDraft(fields.draft) && { draft: fields.draft as State['draft'] }),
     ...(isPlus(fields.plus) && { plus: fields.plus as State['plus'] }),

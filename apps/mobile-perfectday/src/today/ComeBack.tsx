@@ -42,6 +42,7 @@ export const ComeBack = ({ now, onOpen, onTick }: Properties) => {
       {step ? (
         <StepRow
           isDone={false}
+          isOnly
           onTick={handleTick}
           step={step}
         />

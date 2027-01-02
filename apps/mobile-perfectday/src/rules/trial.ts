@@ -1,21 +1,21 @@
-import { addDays, getDay } from '@shared/time';
 import { type Rows } from '@/types';
 import { type PlusAnswer } from './access';
-import { getDoneDays } from './blocks';
+import { compareDays, getDoneDays } from './blocks';
 
-const TRIAL_DAYS = 31;
-
-/** What someone did in their free time so far, in numbers they can check. */
+/**
+How often someone finished what Plus opened in their free time: blocks that began
+since then. The free block would have gone on anyway, so it doesn't count.
+*/
 export const countTrial = (
-  state: Pick<Rows, 'steps' | 'ticks'> & { plus?: PlusAnswer },
+  state: Pick<Rows, 'blocks' | 'steps' | 'ticks'> & { plus?: PlusAnswer },
 ): number => {
-  const { endsAt, isTrial } = state.plus?.subscription ?? {};
+  const since = state.plus?.trialSince;
 
-  if (!isTrial || endsAt === undefined) {
-    return 0;
-  }
-
-  const from = addDays(getDay(endsAt), -TRIAL_DAYS);
-
-  return getDoneDays(state).filter((day) => day >= from).length;
+  return since === undefined
+    ? 0
+    : Object.values(state.blocks)
+        .sort((a, b) => compareDays(a.startedOn, b.startedOn))
+        // The first one is the free one, also for someone who bought on day one.
+        .filter(({ startedOn }, index) => index > 0 && startedOn >= since)
+        .flatMap(({ id }) => getDoneDays(state, id)).length;
 };

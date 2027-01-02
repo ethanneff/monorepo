@@ -1,5 +1,5 @@
 import { View } from '@shared/components';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { describeStep } from '@/library/texts';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
 import { getSteps } from '@/rules/blocks';
@@ -10,6 +10,7 @@ import { confirm, tell } from '@/ui/confirm';
 import { Field } from '@/ui/Field';
 import { Page } from '@/ui/Page';
 import { Switch } from '@/ui/Switch';
+import { useKeep } from '@/ui/useKeep';
 import { Words } from '@/ui/Words';
 
 /** Changes a step, or adds one of the person's own. */
@@ -56,10 +57,7 @@ export const EditStepScreen = ({ route }: ScreenProperties<'EditStep'>) => {
   }, [navigation]);
 
   // Every way out keeps what was typed, as on the page before.
-  useEffect(
-    () => navigation.addListener('beforeRemove', keep),
-    [keep, navigation],
-  );
+  useKeep(keep);
 
   const remove = useCallback(() => {
     if (stepId === undefined) {

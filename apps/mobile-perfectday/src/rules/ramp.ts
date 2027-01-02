@@ -4,7 +4,7 @@ import { type LibraryBlock } from '@/library/types';
 import { type Block, type Rows } from '@/types';
 import { compareDays, getBlocks, getDoneDays } from './blocks';
 import { countDays } from './day';
-import { getPace, getWeekdays } from './pace';
+import { getPace, isRegular } from './pace';
 
 export const MOST_LEARNING = 3;
 
@@ -38,16 +38,18 @@ export const hasSettled = (state: Source, blockId: string): boolean => {
 };
 
 /**
-The daily block that was started last. The next one waits for it. A weekly one would
-hold everything up for a month.
+The block that was started last. The next one waits for it. A weekly one would hold
+everything up for a month, so it counts only when there is nothing else.
 */
 export const getNewestBlock = (
   state: Pick<Rows, 'blocks'>,
-): Block | undefined =>
-  getBlocks(state)
-    .filter((block) => getWeekdays(block) === undefined)
-    .sort((a, b) => compareDays(a.startedOn, b.startedOn))
-    .at(-1);
+): Block | undefined => {
+  const all = getBlocks(state).sort((a, b) =>
+    compareDays(a.startedOn, b.startedOn),
+  );
+
+  return all.findLast((block) => isRegular(block)) ?? all.at(-1);
+};
 
 /** Whether this week's one addition is still to be had. */
 export const canAdd = (addedOn: string | undefined, today: string): boolean =>

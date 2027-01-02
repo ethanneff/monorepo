@@ -1,9 +1,9 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { useAppNavigation } from '@/navigation/routes';
 import { getIsPlus } from '@/plus/access';
 import { turnOnReminders } from '@/reminders/reminders';
 import { canStartBlock } from '@/rules/access';
-import { EMPTY_DRAFT } from '@/store/state';
+import { type Draft, EMPTY_DRAFT } from '@/store/state';
 import { useDay } from '@/store/store';
 import { WHY_LENGTH } from '@/store/text';
 import { type Clock } from '@/types';
@@ -20,12 +20,39 @@ const NOON: Clock = { hour: 12, minute: 0 };
 /** Makes a block of the person's own, with one or two steps. */
 export const MakeBlockScreen = () => {
   const navigation = useAppNavigation();
-  const { first, name, second, startsWhen, why } = useDay(
-    ({ draft = EMPTY_DRAFT }) => draft,
+  const {
+    first,
+    name,
+    remindAt,
+    second,
+    startsWhen,
+    usualTime = NOON,
+    weekdays,
+    why,
+  } = useDay(({ draft = EMPTY_DRAFT }) => draft);
+  const keep = useCallback((change: Partial<Draft>) => {
+    const { actions, draft = EMPTY_DRAFT } = useDay.getState();
+
+    actions.keepDraft({ ...draft, ...change });
+  }, []);
+  const pickDays = useCallback(
+    (days: number[] | undefined) => {
+      keep({ weekdays: days });
+    },
+    [keep],
   );
-  const [remindAt, setRemindAt] = useState<Clock>();
-  const [usualTime, setUsualTime] = useState(NOON);
-  const [weekdays, setWeekdays] = useState<number[]>();
+  const pickTime = useCallback(
+    (time: Clock) => {
+      keep({ usualTime: time });
+    },
+    [keep],
+  );
+  const pickReminder = useCallback(
+    (time: Clock | undefined) => {
+      keep({ remindAt: time });
+    },
+    [keep],
+  );
   const isReady = name.trim() !== '' && (first + second).trim() !== '';
 
   const save = useCallback(() => {
@@ -106,15 +133,15 @@ export const MakeBlockScreen = () => {
         length={WHY_LENGTH}
       />
       <DaysField
-        onChange={setWeekdays}
+        onChange={pickDays}
         value={weekdays}
       />
       <DayPart
-        onPick={setUsualTime}
+        onPick={pickTime}
         time={usualTime}
       />
       <TimeField
-        onChange={setRemindAt}
+        onChange={pickReminder}
         start={usualTime}
         time={remindAt}
       />

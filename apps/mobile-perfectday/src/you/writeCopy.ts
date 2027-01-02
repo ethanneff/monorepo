@@ -2,7 +2,7 @@ import { describeBlock, describeStep } from '@/library/texts';
 import { sayChoice } from '@/progress/sayChoice';
 import { byPosition, compareDays, getSteps } from '@/rules/blocks';
 import { type Rows } from '@/types';
-import { formatClock } from '@/ui/format';
+import { formatClock, formatWeekdays } from '@/ui/format';
 
 const writeBlocks = (state: Rows): string[] =>
   Object.values(state.blocks)
@@ -16,6 +16,7 @@ const writeBlocks = (state: Rows): string[] =>
         name,
         ...(startsWhen === undefined ? [] : [`Starts: ${startsWhen}`]),
         ...(block.why === undefined ? [] : [`Your why: ${block.why}`]),
+        ...(block.weekdays ? [`Days: ${formatWeekdays(block.weekdays)}`] : []),
         ...(block.remindAt ? [`Reminder: ${formatClock(block.remindAt)}`] : []),
         ...[
           ...getSteps(state, block.id),
@@ -65,6 +66,9 @@ const writeReviews = (state: Rows): string[] =>
 export const writeCopy = (state: Rows): string =>
   [
     'Best Day Yet: my days',
+    ...Object.values(state.profiles).map(
+      ({ petName }) => `My friend: ${petName}`,
+    ),
     ...writeBlocks(state),
     '',
     'What I did, newest day first',

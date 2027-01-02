@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { addDays } from '@shared/time';
 import { act, screen } from '@testing-library/react-native';
+import { AppState } from 'react-native';
 import { isBlockOffered } from '@/rules/ramp';
+import { countTrial } from '@/rules/trial';
 import { services } from '@/services';
 import { useDay } from '@/store/store';
 import { openApp, press, type } from '@/testing/app';
@@ -212,5 +214,51 @@ describe('plus', () => {
     await press('Delete everything');
 
     expect(screen.getByText('Plus goes on')).toBeOnTheScreen();
+  });
+
+  it('counts only what Plus opened in the free month', async () => {
+    finishOn([0]);
+    standIn.set('trial');
+    await refreshPlus();
+    get().actions.addLibraryBlock('night');
+    finishOn([1, 2]);
+    finishOn([1, 2], 'night');
+
+    expect(countTrial(get())).toBe(2);
+  });
+
+  it('asks the store again when the app comes back', () => {
+    const ask = jest.spyOn(services.purchases, 'getSubscription');
+    const listen = jest.spyOn(AppState, 'addEventListener');
+    const { start } = jest.requireActual<typeof import('@/start')>('@/start');
+
+    start();
+    ask.mockClear();
+    listen.mock.calls[0][1]('active');
+
+    expect(ask).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the reminder before a free month is paid', () => {
+  it('is planned by buying alone', async () => {
+    const plan = jest
+      .spyOn(services.reminders, 'plan')
+      .mockResolvedValue('granted');
+
+    jest
+      .spyOn(services.reminders, 'getPermission')
+      .mockResolvedValue('granted');
+    standIn.set('free');
+    startOver();
+    await refreshPlus();
+    await openApp();
+    await press(/^You/u);
+    await press(/^Free/u);
+    await press('Start my free month');
+
+    expect(plan).toHaveBeenCalledWith('trial:', [
+      expect.objectContaining({ id: 'trial:end' }),
+    ]);
   });
 });

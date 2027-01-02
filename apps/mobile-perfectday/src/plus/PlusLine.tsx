@@ -20,11 +20,14 @@ const say = (
   const day = formatDay(getDay(endsAt));
 
   if (isTrial) {
-    const won = `${count(done, 'finished block')} so far.`;
+    const won =
+      done === 0
+        ? ''
+        : `You finished what Plus opened ${count(done, 'time')}. `;
 
     return willRenew
-      ? `${won} Free until ${day}, then paid. Cancel at least a day before to pay nothing.`
-      : `${won} Free until ${day}. It ends then, and nothing is paid.`;
+      ? `${won}Free until ${day}, then paid. Cancel at least a day before to pay nothing.`
+      : `${won}Free until ${day}. It ends then, and nothing is paid.`;
   }
 
   return willRenew ? `Renews on ${day}.` : `On until ${day}, and not renewed.`;

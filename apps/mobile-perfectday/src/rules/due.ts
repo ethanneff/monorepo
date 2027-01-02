@@ -49,7 +49,7 @@ const getHours = (
   const usual =
     known && !isMoved ? getMinutes({ hour: known.from, minute: 0 }) : early;
   const until =
-    known?.until === undefined
+    (isMoved && !block.remindAt) || known?.until === undefined
       ? DAY
       : getMinutes({ hour: known.until, minute: 0 });
 

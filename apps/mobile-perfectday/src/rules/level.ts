@@ -7,8 +7,11 @@ const TOP = 300;
 const LEVELS = [3, 10, 25, 50, 90, 150, 220, TOP];
 /** From then on each level takes as many as this. There is always a next one. */
 const STEADY = 100;
-/** After this many days without a finished block, the next one is a return. */
-const AWAY = 3;
+/**
+After more than a week without a finished block, the next one is a return. It is the
+same for everyone, so changing a block's days never changes a level.
+*/
+const AWAY = 7;
 
 /** Whether a day was the first good one after some days away. */
 export const isReturn = (

@@ -183,6 +183,21 @@ export const createStepActions = (get: Get, set: Set) => {
       });
       settle(get, set, blockId);
     },
+    /** The one step after some days away. It makes today a good day by itself. */
+    tickFirst: (stepId: string): void => {
+      const today = getAppDay(now());
+      const { blockId } = get().steps[stepId];
+
+      set((state) => {
+        beginDay(state, blockId, today);
+        setTick(state, getTickKey(today, stepId), true);
+
+        for (const { id } of getSteps(state, blockId)) {
+          releaseToday(state, id);
+        }
+      });
+      settle(get, set, blockId);
+    },
     /**
     Ticks a step on a day that is over, or takes it back. Only yesterday, for what was
     done and forgotten. A step that joined since is no part of that day.

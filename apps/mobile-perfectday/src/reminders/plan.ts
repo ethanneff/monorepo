@@ -1,5 +1,5 @@
 import { type OneTimeReminder } from '@shared/services';
-import { addDays, getDay, getTimeAt } from '@shared/time';
+import { addDays, getDay, getLocal, getTimeAt } from '@shared/time';
 import { getLibraryBlock } from '@/library/blocks';
 import { describeBlock } from '@/library/texts';
 import { getBlockDay, getBlocks, getSteps } from '@/rules/blocks';
@@ -8,7 +8,7 @@ import { getWeekdays } from '@/rules/pace';
 import { countTrial } from '@/rules/trial';
 import { ME, type State } from '@/store/state';
 import { type Block, type Clock } from '@/types';
-import { count } from '@/ui/format';
+import { count, formatClock, formatWeekday } from '@/ui/format';
 import { sayReminder } from './texts';
 
 /** Every reminder's ID starts with this. */
@@ -44,13 +44,15 @@ const getText = (
   };
 };
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 /** The day before the last one, at ten, so there is time to decide. */
 const TRIAL_NOTICE = 2;
 const TEN: Clock = { hour: 10, minute: 0 };
 
 /** One reminder before a free time ends and is paid for. */
 export const planTrialEnd = (
-  state: Pick<State, 'plus' | 'steps' | 'ticks'>,
+  state: Pick<State, 'blocks' | 'plus' | 'steps' | 'ticks'>,
   now: number,
 ): OneTimeReminder[] => {
   const { endsAt, isTrial, willRenew } = state.plus?.subscription ?? {};
@@ -62,15 +64,18 @@ export const planTrialEnd = (
   const day = addDays(getDay(endsAt), -TRIAL_NOTICE);
   const at = getTimeAt(day, TEN);
   const done = countTrial(state);
-  const won = done === 0 ? '' : `You finished ${count(done, 'block')} in it. `;
+  const won =
+    done === 0 ? '' : `You finished what Plus opened ${count(done, 'time')}. `;
+  // Apple asks for a full day.
+  const last = getLocal(endsAt - DAY_MS);
 
   return at > now
     ? [
         {
           at,
-          body: `${won}Plus is paid after that. To stop it, cancel in the store by tomorrow.`,
+          body: `${won}To stop it, cancel in the store before ${formatWeekday(last.day)}, ${formatClock(last)}.`,
           id: `${TRIAL}end`,
-          title: 'Your free time ends in two days',
+          title: 'Your free month ends soon, and Plus is paid',
         },
       ]
     : [];

@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { makeDisks } from '@shared/storage/testing';
 import { screen } from '@testing-library/react-native';
-import { Share } from 'react-native';
+import { shareAsync } from 'expo-sharing';
 import { openSaved, toSaved } from '@/store/saved';
 import { createDayStore, useDay } from '@/store/store';
 import { openApp, press } from '@/testing/app';
 import { MONDAY, startOver, travel } from '@/testing/time';
+import { writeCopy } from '@/you/writeCopy';
 
 const get = () => useDay.getState();
 
@@ -76,28 +77,27 @@ describe('keeping the days', () => {
   });
 
   it('gives people a copy of all they wrote and did, in plain words', async () => {
-    const share = jest.spyOn(Share, 'share').mockResolvedValue({
-      action: 'sharedAction',
-      activityType: undefined,
-    });
-
     get().actions.editBlock('morning', { why: 'Calm' });
     get().actions.tick('morning-water');
     get().actions.editBlock('morning', {
       remindAt: { hour: 7, minute: 30 },
       why: 'Calm',
     });
+    get().actions.setDays('morning', [0, 1, 2, 3, 4]);
     get().actions.choose(MONDAY, { blockId: 'morning', choice: 'keep' });
     get().actions.finishReview(MONDAY);
     await openApp();
     await press(/^You/u);
     await press('Get a copy of my days');
 
-    const { message = '' } = share.mock.calls[0][0] as { message?: string };
+    expect(shareAsync).toHaveBeenCalledTimes(1);
+
+    const message = writeCopy(get());
 
     expect(
       [
-        'Morning',
+        'My friend: Sunny',
+        'Days: Monday to Friday',
         'Your why: Calm',
         `${MONDAY}: Drink water`,
         'Brush your teeth (joins later)',
@@ -105,5 +105,28 @@ describe('keeping the days', () => {
         `Week of ${MONDAY}: Kept as it was`,
       ].filter((text) => !message.includes(text)),
     ).toStrictEqual([]);
+  });
+
+  it('asks the account for everything again when something was damaged', () => {
+    get().actions.openAccount('ann');
+    useDay.setState({ synced: { hasMet: true, revision: 9 } });
+
+    const saved = { ...toSaved(get()), reviews: { bad: 1 } };
+    const { isDamaged, state } = openSaved({ state: saved, version: 1 });
+
+    expect([isDamaged, state.synced.revision]).toStrictEqual([true, 0]);
+  });
+
+  it('lets what the account has win over the fresh start of a new phone', () => {
+    const { blocks, choices, profiles, reviews, steps, ticks } = get();
+    const old = { ...profiles.me, petName: 'Ray', updatedAt: 1 };
+
+    get().actions.openAccount('ann');
+    get().actions.mergeRemote(
+      { blocks, choices, profiles: { me: old }, reviews, steps, ticks },
+      { isLast: true, revision: 1 },
+    );
+
+    expect(get().profiles.me.petName).toBe('Ray');
   });
 });

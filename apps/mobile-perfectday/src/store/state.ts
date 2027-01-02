@@ -1,11 +1,14 @@
 import { type PlusAnswer } from '@/rules/access';
-import { type Rows } from '@/types';
+import { type Clock, type Rows } from '@/types';
 
 export type Draft = {
   first: string;
   name: string;
+  remindAt?: Clock;
   second: string;
   startsWhen: string;
+  usualTime?: Clock;
+  weekdays?: number[];
   why: string;
 };
 
@@ -23,6 +26,8 @@ export type Set = (change: (state: State) => void) => void;
 export type State = Rows & {
   /** The last day a new step joined. Only one may in a week. */
   addedOn?: string;
+  /** What someone picked on the first page, before they start. */
+  arrival?: { blockId?: string; petName?: string };
   /** What was typed for an own block that hasn't started yet. */
   draft?: Draft;
   /** The account that this data belongs to. */

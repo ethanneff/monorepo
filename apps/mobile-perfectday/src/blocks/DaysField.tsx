@@ -35,7 +35,7 @@ export const DaysField = ({ onChange, value = ALL }: Properties) => {
       <View
         flexDirection="row"
         justifyContent="space-between"
-        marginHorizontal={-4}
+        marginHorizontal={-12}
       >
         {ALL.map((day) => (
           <DayToggle

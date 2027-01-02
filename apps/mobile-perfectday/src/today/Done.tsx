@@ -88,7 +88,7 @@ export const DoneScreen = ({ route }: ScreenProperties<'Done'>) => {
 
   return (
     <Page
-      footer={
+      bar={
         <BigButton
           label="Enjoy your day"
           onPress={leave}

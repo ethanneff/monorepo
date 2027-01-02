@@ -73,7 +73,7 @@ export const ReviewBlockScreen = ({
 
   return (
     <Page
-      footer={
+      bar={
         <View gap={4}>
           <BigButton
             label={isAddition ? 'Add this step' : 'Use this change'}

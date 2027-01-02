@@ -78,8 +78,11 @@ describe('what runs behind the screens', () => {
 
     get().actions.editBlock('morning', { remindAt: { hour: 9, minute: 0 } });
     await refreshReminders();
+    // Nobody asks for it: a tick alone plans them again.
     get().actions.tickAll('morning');
-    await refreshReminders();
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
 
     expect(plan).toHaveBeenLastCalledWith(
       'block:',

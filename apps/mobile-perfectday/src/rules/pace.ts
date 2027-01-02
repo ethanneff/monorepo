@@ -28,9 +28,20 @@ export const getPace = (block: Pick<Block, 'id' | 'weekdays'>): Pace => {
     : DAILY;
 };
 
+/** Comes once or twice a week, like cleaning, so the exact day matters less. */
+const isSeldom = (weekdays: number[]): boolean => weekdays.length < OFTEN;
+
+/** Whether a block comes up often enough to lead to the next one. */
+export const isRegular = (block: Pick<Block, 'id' | 'weekdays'>): boolean => {
+  const weekdays = getWeekdays(block);
+
+  return weekdays === undefined || !isSeldom(weekdays);
+};
+
 /**
-Whether a block belongs to a day. One that is not for every day waits after its day
-until it is done, so a full Saturday only moves it to Sunday.
+Whether a block belongs to a day. One for once or twice a week waits after its day
+until it is done, so a full Saturday only moves it to Sunday. The others keep to the
+days someone picked.
 */
 export const isPlanned = (
   state: Pick<Rows, 'steps' | 'ticks'>,
@@ -41,6 +52,10 @@ export const isPlanned = (
 
   if (!weekdays) {
     return true;
+  }
+
+  if (!isSeldom(weekdays)) {
+    return weekdays.includes(getWeekday(day));
   }
 
   const monday = getWeekStart(day);

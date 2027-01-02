@@ -3,7 +3,12 @@ import { type Rows } from '@/types';
 import { getBlocks } from './blocks';
 
 /** What the store said last, so the app knows it offline too. */
-export type PlusAnswer = { checkedAt: number; subscription: Subscription };
+export type PlusAnswer = {
+  checkedAt: number;
+  subscription: Subscription;
+  /** The day the free time was first seen on this phone. */
+  trialSince?: string;
+};
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A renewal can reach the phone late, and nobody should be locked out for it. */

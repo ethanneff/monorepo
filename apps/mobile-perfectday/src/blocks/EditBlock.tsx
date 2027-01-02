@@ -1,5 +1,5 @@
 import { View } from '@shared/components';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { getLibraryBlock } from '@/library/blocks';
 import { describeBlock } from '@/library/texts';
 import { type ScreenProperties, useAppNavigation } from '@/navigation/routes';
@@ -17,6 +17,7 @@ import { confirm } from '@/ui/confirm';
 import { Field } from '@/ui/Field';
 import { Page } from '@/ui/Page';
 import { TimeField } from '@/ui/TimeField';
+import { useKeep } from '@/ui/useKeep';
 import { Words } from '@/ui/Words';
 import { DayPart } from './DayPart';
 import { DaysField } from './DaysField';
@@ -59,10 +60,7 @@ export const EditBlockScreen = ({ route }: ScreenProperties<'EditBlock'>) => {
   }, [navigation]);
 
   // Every way out keeps what was typed, as the time and the order already do.
-  useEffect(
-    () => navigation.addListener('beforeRemove', save),
-    [navigation, save],
-  );
+  useKeep(save);
 
   const pickDays = useCallback(
     (days: number[] | undefined) => {

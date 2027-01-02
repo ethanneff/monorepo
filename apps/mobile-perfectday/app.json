@@ -155,7 +155,8 @@
           "enableRemoteNotifications": false,
           "icon": "src/assets/images/notification.png"
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "scheme": "perfectday",
     "slug": "mobile-perfectday",

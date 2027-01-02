@@ -36,7 +36,7 @@ export const YouPage = () => {
     useDay.getState().actions.editPet({ hasPet: !profile.hasPet });
   }, [profile.hasPet]);
   const copy = useCallback(() => {
-    shareText(writeCopy(useDay.getState()));
+    shareText('best-day-yet.txt', writeCopy(useDay.getState()));
   }, []);
   const remove = useCallback(() => {
     navigation.navigate('DeleteAll');

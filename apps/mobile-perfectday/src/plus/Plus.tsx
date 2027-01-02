@@ -10,6 +10,7 @@ import { BigButton } from '@/ui/BigButton';
 import { count } from '@/ui/format';
 import { Page } from '@/ui/Page';
 import { Panel } from '@/ui/Panel';
+import { useIsShort } from '@/ui/useIsShort';
 import { Words } from '@/ui/Words';
 import { useIsPlus } from './access';
 import { LegalLinks } from './LegalLinks';
@@ -19,6 +20,8 @@ import { useCheckout } from './useCheckout';
 import { usePlans } from './usePlans';
 
 const PET_SIZE = 100;
+/** On a small phone the plans matter more. */
+const SMALL = 64;
 const TITLE = 'Open your whole day';
 const points = [
   '✓ Any of the 19 blocks, and your own, when you want them',
@@ -31,6 +34,7 @@ export const PlusScreen = ({ route }: ScreenProperties<'Plus'>) => {
   const wanted = getLibraryBlock(route.params?.id ?? '')?.name;
   const good = useDay((state) => new Set(getDoneDays(state)).size);
   const navigation = useAppNavigation();
+  const isShort = useIsShort();
   const isPlus = useIsPlus();
   const first = useDay((state) => getBlocks(state).at(0));
   const { plans, retry, status } = usePlans();
@@ -111,19 +115,11 @@ export const PlusScreen = ({ route }: ScreenProperties<'Plus'>) => {
               ? 'One block is free for as long as you like. Plus opens the rest of your day.'
               : `${count(good, 'good day')} so far. One block stays free, and Plus opens the rest of your day.`
           }
-          size={PET_SIZE}
+          size={isShort ? SMALL : PET_SIZE}
           title={wanted === undefined ? TITLE : `Add ${wanted}`}
         />
       }
     >
-      <View gap={2}>
-        {points.map((point) => (
-          <Words
-            key={point}
-            title={point}
-          />
-        ))}
-      </View>
       {status === 'loading' ? (
         <Words
           color="mutedForeground"
@@ -153,6 +149,14 @@ export const PlusScreen = ({ route }: ScreenProperties<'Plus'>) => {
           tone="chart3"
         />
       )}
+      <View gap={2}>
+        {points.map((point) => (
+          <Words
+            key={point}
+            title={point}
+          />
+        ))}
+      </View>
     </Page>
   );
 };

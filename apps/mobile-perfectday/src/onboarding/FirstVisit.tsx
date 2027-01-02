@@ -1,8 +1,8 @@
 import { View } from '@shared/components';
 import { now } from '@shared/time';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { supabase } from '@/data/client';
-import { library } from '@/library/blocks';
+import { getLibraryBlock, library } from '@/library/blocks';
 import { type LibraryBlock } from '@/library/types';
 import { useAppNavigation } from '@/navigation/routes';
 import { Pet } from '@/pet/Pet';
@@ -26,13 +26,20 @@ const sayStart = ({ startsWhen }: LibraryBlock): string =>
 export const FirstVisitScreen = () => {
   const navigation = useAppNavigation();
   const isShort = useIsShort();
-  const [block, setBlock] = useState(() => getFirstBlock(now()));
-  const [petName, setPetName] = useState(NAME);
+  const arrival = useDay((state) => state.arrival);
+  // What was picked stays when the app closes before the start.
+  const usual = useMemo(() => getFirstBlock(now()), []);
+  const block = getLibraryBlock(arrival?.blockId ?? '') ?? usual;
+  const petName = arrival?.petName ?? NAME;
   const other = library.find((known) => known.id !== block.id);
   const first = block.steps.filter(({ isCore }) => isCore);
 
+  const otherId = other?.id;
   const swap = useCallback(() => {
-    setBlock((old) => library.find(({ id }) => id !== old.id) ?? old);
+    useDay.getState().actions.keepArrival({ blockId: otherId });
+  }, [otherId]);
+  const rename = useCallback((name: string) => {
+    useDay.getState().actions.keepArrival({ petName: name });
   }, []);
   const hasBegun = useDay((state) => Object.hasOwn(state.profiles, ME));
 
@@ -68,6 +75,10 @@ export const FirstVisitScreen = () => {
               tone="quiet"
             />
           ) : null}
+        </View>
+      }
+      header={
+        <View gap={10}>
           {supabase ? (
             <BigButton
               label="I already have an account"
@@ -76,10 +87,6 @@ export const FirstVisitScreen = () => {
               tone="quiet"
             />
           ) : null}
-        </View>
-      }
-      header={
-        <View gap={10}>
           <Pet
             level={1}
             mood="calm"
@@ -97,8 +104,8 @@ export const FirstVisitScreen = () => {
           />
           <Field
             label="Your friend’s name"
-            onChange={setPetName}
-            start={NAME}
+            onChange={rename}
+            start={petName}
           />
         </View>
       }

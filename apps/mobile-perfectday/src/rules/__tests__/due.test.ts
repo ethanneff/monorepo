@@ -5,6 +5,7 @@ import { at, MONDAY, startOver, travel } from '@/testing/time';
 import { getDoneDays } from '../blocks';
 import { getDueBlock, getFirstBlock, getLaterBlock } from '../due';
 import { getPace } from '../pace';
+import { isBlockOffered } from '../ramp';
 
 const TUESDAY = addDays(MONDAY, 1);
 const get = () => useDay.getState();
@@ -138,5 +139,27 @@ describe('what is due', () => {
 
     expect(getDueBlock(get(), at(MONDAY, 11, 59))?.id).toBe('morning');
     expect(getDueBlock(get(), at(MONDAY, 12))?.id).toBe(id);
+  });
+
+  it('comes in the evening once someone moves a morning block there', () => {
+    get().actions.setUsualTime('morning', { hour: 20, minute: 0 });
+
+    expect(getDueBlock(get(), at(TUESDAY, 20))?.id).toBe('morning');
+  });
+
+  it('keeps to the days of a work week, and waits with a weekly one', () => {
+    get().actions.setDays('morning', [0, 1, 2, 3, 4]);
+
+    expect(getDueBlock(get(), at(addDays(MONDAY, 5), 8))).toBeUndefined();
+
+    get().actions.setDays('morning', [4]);
+
+    expect(getDueBlock(get(), at(addDays(MONDAY, 5), 8))?.id).toBe('morning');
+  });
+
+  it('offers no new block every day to someone with a work week', () => {
+    get().actions.setDays('morning', [0, 1, 2, 3, 4]);
+
+    expect(isBlockOffered(get(), TUESDAY)).toBe(false);
   });
 });

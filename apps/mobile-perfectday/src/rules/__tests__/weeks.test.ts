@@ -36,6 +36,26 @@ describe('good weeks', () => {
     expect(countGoodWeeks(get(), day(14))).toBe(0);
   });
 
+  it('ask only for the days a block has, and count no rhythm as a return', () => {
+    get().actions.setDays('morning', [0, 2, 4]);
+    finishOn([0, 2, 4, 7, 9, 11, 14, 16, 18]);
+
+    expect(countGoodWeeks(get(), day(18))).toBe(3);
+
+    get().actions.setDays('morning', [0]);
+
+    expect(countPoints(get())).toBe(9);
+  });
+
+  it('need three good days in the week someone began', () => {
+    get().actions.forget();
+    travel(day(3));
+    get().actions.begin('Sunny');
+    finishOn([3, 4]);
+
+    expect(countGoodWeeks(get(), day(7))).toBe(0);
+  });
+
   it('let someone begin in the middle of a week', () => {
     get().actions.forget();
     travel(day(3));
@@ -72,7 +92,7 @@ describe('the first day back', () => {
 
     expect(countPoints(get())).toBe(2);
 
-    finishOn([6]);
+    finishOn([9]);
 
     expect(countPoints(get())).toBe(4);
     expect(getLevel(countPoints(get())).level).toBe(2);

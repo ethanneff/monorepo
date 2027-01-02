@@ -87,6 +87,17 @@ export const Page = ({
           </View>
         </View>
       </ScrollView>
+      {/* What scrolls up never runs through the clock. */}
+      {kind === 'pushed' ? null : (
+        <View
+          backgroundColor={colors[tint]}
+          height={top}
+          left={0}
+          position="absolute"
+          right={0}
+          top={0}
+        />
+      )}
       {isFixed ? (
         <View
           backgroundColor={colors.card}

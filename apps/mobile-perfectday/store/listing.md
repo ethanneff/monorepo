@@ -31,7 +31,7 @@ WHAT YOU GET
 
 WHEN YOU MISS A DAY
 
-Nothing breaks. One small step is enough to be back, and your first day back counts twice.
+Nothing breaks. One small step is enough to be back, and after more than a week away your first day counts twice.
 
 YOURS
 
@@ -57,3 +57,5 @@ Privacy: https://eneff.com/bestdayyet/privacy
 | 5     | Why, open on a step  | Every step says why              |
 | 6     | Welcome back         | Missed a week? Nothing is lost.  |
 | 7     | Night bathroom, dark | Quiet at night                   |
+
+The pictures are in `pictures/`, 1320 by 2868. Google Play also needs `play-feature.png`, 1024 by 500.

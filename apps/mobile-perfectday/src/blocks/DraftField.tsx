@@ -1,10 +1,10 @@
 import { useCallback } from 'react';
-import { type Draft, EMPTY_DRAFT } from '@/store/state';
+import { EMPTY_DRAFT } from '@/store/state';
 import { useDay } from '@/store/store';
 import { Field } from '@/ui/Field';
 
 type Properties = {
-  readonly field: keyof Draft;
+  readonly field: 'first' | 'name' | 'second' | 'startsWhen' | 'why';
   readonly hint?: string;
   readonly label: string;
   readonly length?: number;
